@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
--- The unit frame panel: the leather fill and the skin's border. Round is the
+-- The unit frame panel: the skin palette's fill and the skin's border. Round is the
 -- backdrop's tooltip edge; Bevel / Thin are 1 px line rectangles
 -- (Theme.edgeRects). Adapted from AnotherLedger UI/Widgets.lua (skinEdges /
 -- paintEdges). Plain frames and textures, nothing secure.
@@ -41,10 +41,12 @@ end
 -- opts = { skin } (a Theme.skins entry; Classic when missing).
 function Panel:layout(opts)
   local T = ns.Theme
-  local border = ((opts and opts.skin) or T.skins.classic).border
+  local skin = (opts and opts.skin) or T.skins.classic
+  local border = skin.border
   local frame = self.frame
   frame:SetBackdrop(T.backdropSpec(border))
-  local bg, edge = T.colors.panelTint, T.colors.panelBorder
+  local colors = T.colorsOf(skin)
+  local bg, edge = colors.panelTint, colors.panelBorder
   frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1)
   frame:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1)
 

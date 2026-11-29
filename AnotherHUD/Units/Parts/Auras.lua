@@ -68,24 +68,25 @@ local function textSize(size)
   return math.max(8, math.floor(size * ns.Theme.sizes.unit.auraTextShare + 0.5))
 end
 
--- The edge color and width of one aura kind.
-local function edgeOf(debuff, kind)
+-- The edge color and width of one aura kind: buffs in the skin palette's
+-- border, debuffs in the game's debuff type color.
+local function edgeOf(debuff, skin, kind)
   local T = ns.Theme
-  if not debuff then return T.colors.panelBorder, 1 end
+  if not debuff then return T.colorsOf(skin).panelBorder, 1 end
   return T.unitColors.debuff[kind or "none"] or T.unitColors.debuff.none, 2
 end
 
 -- Places an icon's parts (edge behind, icon inset, time bottom center,
 -- stacks top right) on `holder` at `size`.
-local function placeIcon(p, holder, size, edgeWidth)
+local function placeIcon(p, holder, size, edgeWidth, font)
   p.edge:ClearAllPoints()
   p.edge:SetAllPoints(holder)
   p.icon:ClearAllPoints()
   p.icon:SetPoint("TOPLEFT", holder, "TOPLEFT", edgeWidth, -edgeWidth)
   p.icon:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -edgeWidth, edgeWidth)
   local fs = textSize(size)
-  p.time:SetFont(ns.Theme.fonts.file, fs, "OUTLINE")
-  p.count:SetFont(ns.Theme.fonts.file, fs, "OUTLINE")
+  p.time:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
+  p.count:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
   p.time:ClearAllPoints()
   p.time:SetPoint("CENTER", holder, "BOTTOM", 0, fs * 0.15)
   p.count:ClearAllPoints()
@@ -118,10 +119,10 @@ local function initButton(self, button, g)
     self.buttons[button] = entry
   end
   local p = entry.parts
-  local c, w = edgeOf(g.debuff)
+  local c, w = edgeOf(g.debuff, self.skin)
   tint(p.edge, c)
   button:SetSize(self.size, self.size)
-  placeIcon(p, button, self.size, w)
+  placeIcon(p, button, self.size, w, ns.Theme.fontOf(self.skin))
   -- UNVERIFIED (check in client): desaturating an aura group's icons (the
   -- button may reset the icon texture's desaturation).
   p.icon:SetDesaturated(not g.mine)
@@ -284,9 +285,9 @@ local function drawSamples(self)
       p.holder:ClearAllPoints()
       p.holder:SetPoint(anchor, self.frame, anchor, x, -(kindTop(self, o, debuff) + row * (size + gap)))
       p.holder:SetSize(size, size)
-      local c, w = edgeOf(debuff, s.kind)
+      local c, w = edgeOf(debuff, self.skin, s.kind)
       tint(p.edge, c)
-      placeIcon(p, p.holder, size, w)
+      placeIcon(p, p.holder, size, w, ns.Theme.fontOf(self.skin))
       p.icon:SetDesaturated(not s.mine)
       p.time:SetText(s.time)
       p.count:SetText(s.count or "")
@@ -300,7 +301,8 @@ local function drawSamples(self)
 end
 
 -- opts = { size, rows (per kind), width, buffs, debuffs, onlyMine, mirror
--- (portrait on the right: start at the right edge, grow left) }.
+-- (portrait on the right: start at the right edge, grow left), skin (a
+-- Theme.skins entry: buff edge and text font; Classic when missing) }.
 function Auras:layout(opts)
   local U = ns.Theme.sizes.unit
   local o = {
@@ -308,7 +310,7 @@ function Auras:layout(opts)
     buffs = opts.buffs ~= false, debuffs = opts.debuffs ~= false,
     onlyMine = opts.onlyMine and true or false, mirror = opts.mirror and true or false,
   }
-  self.opts, self.size = o, o.size
+  self.opts, self.size, self.skin = o, o.size, opts.skin
   self.perRow, self.shown = ns.UnitLayout.auras(o.width, o.size, U.auraGap, o.rows, MAX_AURAS)
   -- A kind's clip frame: its rows, the gap between them, nothing more.
   local clipH = o.rows * o.size + (o.rows - 1) * U.auraGap
@@ -359,4 +361,5 @@ end
 Auras.loadAuraContainer = loadAuraContainer
 Auras.makeContainer = makeContainer
 
+Auras.edgeColor = edgeOf
 ns.Units.Parts.Auras = Auras

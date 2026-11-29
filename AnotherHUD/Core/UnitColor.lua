@@ -45,9 +45,11 @@ function UnitColor.health(info)
   return c[1], c[2], c[3]
 end
 
--- classification -> ring color, badge color.
-function UnitColor.ring(classification)
-  local gold, border, rare = Theme.colors.gold, Theme.colors.panelBorder, Theme.unitColors.rare
+-- classification, colors (a palette, Theme.colorsOf; Theme.colors when nil)
+-- -> ring color, badge color.
+function UnitColor.ring(classification, colors)
+  colors = colors or Theme.colors
+  local gold, border, rare = colors.gold, colors.panelBorder, Theme.unitColors.rare
   local c = plain(classification)
   if c == "elite" or c == "worldboss" then return gold, gold end
   if c == "rare" then return rare, rare end

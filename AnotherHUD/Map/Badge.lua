@@ -36,7 +36,7 @@ function Badge:layout(size, skin)
   local button = self.button
   local c = size / 2
   button:SetSize(size, size)
-  local shades = Ring.shadesOf((skin or T.skins.classic).border)
+  local shades = Ring.shadesOf(skin or T.skins.classic)
   local n = #shades
   for i = 1, n do
     self.lines[i] = self.lines[i] or Ring.disc(button, "BORDER", math.min(7, i - 1))

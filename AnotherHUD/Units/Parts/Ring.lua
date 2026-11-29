@@ -17,13 +17,9 @@ local function tint(tex, c)
   tex:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
 end
 
--- The ring line shades (outside in) of a border.
-local function shades(border)
-  local T = ns.Theme
-  if border == "round" then return T.ringRoundShades end
-  local list = {}
-  for i, r in ipairs(T.edgeRects(border)) do list[i] = r.shade end
-  return list
+-- The ring line shades (outside in) of a skin (Theme.ringShades).
+local function shades(skin)
+  return ns.Theme.ringShades(skin)
 end
 
 local function disc(frame, layer, sub)
@@ -45,7 +41,7 @@ function Ring.create(parent)
   frame:SetAllPoints(parent)
   frame:SetFrameLevel((parent:GetFrameLevel() or 0) + 5)
   local self = setmetatable({ frame = frame, parent = parent, lines = {}, badgeLines = {},
-    ringColor = T.colors.panelBorder, badgeColor = T.colors.panelBorder, shades = {} }, Ring)
+    shades = {} }, Ring)
 
   self.shadow = disc(frame, "BACKGROUND", 0)
   self.portrait = frame:CreateTexture(nil, "ARTWORK")
@@ -76,15 +72,20 @@ local function stack(list, frame, n)
   for i = n + 1, #list do list[i]:Hide() end
 end
 
+-- Paints with the skin's palette; ring / badge colors from setColors, else
+-- the palette's border.
 function Ring:paint()
   local T = ns.Theme
+  local colors = T.colorsOf(self.skin)
+  local ringColor = self.ringColor or colors.panelBorder
+  local badgeColor = self.badgeColor or ringColor
   for i, k in ipairs(self.shades) do
-    tint(self.lines[i], T.scaleColor(self.ringColor, k))
-    tint(self.badgeLines[i], T.scaleColor(self.badgeColor, k))
+    tint(self.lines[i], T.scaleColor(ringColor, k))
+    tint(self.badgeLines[i], T.scaleColor(badgeColor, k))
   end
   tint(self.shadow, T.unitColors.ringShadow)
-  tint(self.badgeFill, T.colors.panelTint)
-  local g = T.colors.gold
+  tint(self.badgeFill, colors.panelTint)
+  local g = colors.gold
   self.level:SetTextColor(g[1], g[2], g[3], g[4] or 1)
 end
 
@@ -92,10 +93,11 @@ end
 function Ring:layout(L, opts)
   local T = ns.Theme
   local frame, r = self.frame, L.ring
-  local border = ((opts and opts.skin) or T.skins.classic).border
-  local list = shades(border)
+  local skin = (opts and opts.skin) or T.skins.classic
+  local list = shades(skin)
   local n = #list
-  self.shades = list
+  self.skin, self.shades = skin, list
+  self.level:SetFont(T.fontOf(skin), T.sizes.unit.badgeFont, "OUTLINE")
 
   place(self.shadow, frame, r.cx, r.cy, r.dia + 2)
   stack(self.lines, frame, n)
@@ -118,10 +120,11 @@ function Ring:layout(L, opts)
   self:paint()
 end
 
--- ringColor, badgeColor: color tables (Core/UnitColor.lua UnitColor.ring).
+-- ringColor, badgeColor: color tables (Core/UnitColor.lua UnitColor.ring);
+-- nil: the skin palette's border.
 function Ring:setColors(ringColor, badgeColor)
-  self.ringColor = ringColor or ns.Theme.colors.panelBorder
-  self.badgeColor = badgeColor or self.ringColor
+  self.ringColor = ringColor
+  self.badgeColor = badgeColor or ringColor
   self:paint()
 end
 
@@ -142,7 +145,7 @@ function Ring:setLevel(fmt, args)
   end
 end
 
--- The line shades of a border, shared with Role (its badge uses the same lines).
+-- The line shades of a skin, shared with Role, Badge (its badge uses the same lines).
 Ring.shadesOf = shades
 Ring.disc = disc
 Ring.place = place

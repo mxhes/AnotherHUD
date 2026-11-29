@@ -82,12 +82,14 @@ end
 
 -- The divider in the skin's Lines pick (docs/mockups/kit.js `rule`): Gold
 -- at the divider alpha, Groove a dark line (alpha 1) with a light
--- one under it (grooveLightAlpha), Plain greyed toward the panel (alpha 1).
-local function styleDivider(self, lines)
+-- one under it (grooveLightAlpha), Plain greyed toward the panel (alpha 1);
+-- in the skin palette's colors.
+local function styleDivider(self, skin)
   local T = ns.Theme
-  local main, second = T.lineColors(lines, T.colors.goldLine, T.colors.panelTint)
+  local colors, lines = T.colorsOf(skin), skin.lines
+  local main, second = T.lineColors(lines, colors.goldLine, colors.panelTint)
   local alpha = 1
-  if lines ~= "groove" and lines ~= "plain" then alpha = T.colors.divider[4] end
+  if lines ~= "groove" and lines ~= "plain" then alpha = colors.divider[4] end
   local d = self.divider
   d:SetTexture(T.textures.line)
   d:SetVertexColor(main[1], main[2], main[3], alpha)
@@ -98,8 +100,9 @@ local function styleDivider(self, lines)
   return second ~= nil
 end
 
-local function setFont(fs, size)
-  fs:SetFont(ns.Theme.fonts.file, size, "OUTLINE")
+-- font: a font file (Theme.fontOf); the game font when nil.
+local function setFont(fs, size, font)
+  fs:SetFont(font or ns.Theme.fonts.file, size, "OUTLINE")
 end
 
 -- Puts `fs` with its `side` ("LEFT" / "RIGHT") at x (frame pixels), centered
@@ -124,12 +127,13 @@ function Bars:layout(L, opts)
   local hs = L.health
   span(self.health, frame, L, bars.left, bars.right, hs.top, hs.bottom - hs.top)
 
+  local skin = opts.skin or T.skins.classic -- Classic when missing, like Panel / Ring
+  local font = T.fontOf(skin)
   local p = L.power
   if p then
     span(self.power, frame, L, bars.left, bars.right, p.top, p.bottom - p.top)
     span(self.divider, frame, L, bars.left, bars.right, p.top - 1, 1)
-    local skin = opts.skin or T.skins.classic -- Classic when missing, like Panel / Ring
-    local groove = styleDivider(self, skin.lines)
+    local groove = styleDivider(self, skin)
     span(self.groove, frame, L, bars.left, bars.right, p.top, 1)
     self.power:Show()
     self.divider:Show()
@@ -151,8 +155,8 @@ function Bars:layout(L, opts)
     near, far = bars.right - 4, bars.left + 4
     nearSide, farSide = "RIGHT", "LEFT"
   end
-  setFont(self.name, size)
-  setFont(self.healthText, size)
+  setFont(self.name, size, font)
+  setFont(self.healthText, size, font)
   anchorText(self.name, frame, nearSide, near, midH)
   anchorText(self.healthText, frame, farSide, far, midH)
   -- The name takes nameShare of the bar, the value the rest (4 px insets).
@@ -162,7 +166,7 @@ function Bars:layout(L, opts)
   if opts.showName == false then self.name:Hide() else self.name:Show() end
 
   if p and L.powerText then
-    setFont(self.powerText, L.powerText.size)
+    setFont(self.powerText, L.powerText.size, font)
     anchorText(self.powerText, frame, farSide, far, p.top + (p.bottom - p.top) / 2)
     self.powerText:Show()
   else

@@ -4,7 +4,8 @@ local ADDON, ns = ...
 -- size that Edit Mode moves like any module (child of `player`: off with
 -- it, not in the checklist; its options are the Player's Cast Bar
 -- section). Detach cast bar on (and the cast bar on): the Player's cast bar
--- is parented and anchored to the holder and the holder is shown. Off: the
+-- is parented and anchored to the holder, which shows and hides with the
+-- Player frame (Base.followPlayer; shown in Edit Mode). Off: the
 -- holder stays hidden, so Edit Mode can't select it, and the bar hangs
 -- under the Player frame. Shown and moved together through Combat.after.
 -- Also off while the Player is turned off (Player's apply re-applies the

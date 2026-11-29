@@ -6,3 +6,4 @@ Ideas not built yet. (Not on Forever, so left out: Rogue charged combo points, E
 - Party Style.
 - Pets & Targets.
 - Raid target icon on unit frames.
+- Tooltip skin: the tooltip in the unit frames' skins (border, background, health bar); mockup first.

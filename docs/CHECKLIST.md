@@ -375,6 +375,12 @@ In game:
   taint line, no blocked action.
 - Each Elements setting hides its element at once.
 
+Results: 2026-11-29, **pass**. After the two mask fixes above: the round
+map fills the ring evenly right after login and /reload; zone name and
+colors, clock in all Blizzard settings, calendar, coordinates, the ring in
+all three skins, the Elements settings and the combat guard all as
+expected; no taint line, no blocked action.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

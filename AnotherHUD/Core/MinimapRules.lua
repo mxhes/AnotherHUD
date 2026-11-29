@@ -37,6 +37,20 @@ function MinimapRules.zoom(current, delta, levels)
   return z
 end
 
+-- The corner slots (mockup 7): x / y side of the frame per slot.
+local CORNERS = { mail = { 0, 0 }, queue = { 1, 0 }, container = { 0, 1 }, tracking = { 1, 1 } }
+
+-- The centre of a corner badge in frame pixels from the frame's TOPLEFT
+-- (y downwards): inside the corners on Square, on the rim on Round (the
+-- inset scales with the map size); nil for an unknown slot or size.
+function MinimapRules.corner(slot, shape, size)
+  local c = CORNERS[slot]
+  if not c or not plain(size) then return nil end
+  local S = ns.Theme.sizes.minimap
+  local inset = shape == "Square" and S.cornerInset or size * S.roundCorner
+  return c[1] == 0 and inset or size - inset, c[2] == 0 and inset or size - inset
+end
+
 -- "14:05" / "09:05" (military) or "2:05 PM"; "" without plain numbers.
 function MinimapRules.clockText(hour, minute, military)
   if not plain(hour) or not plain(minute) then return "" end

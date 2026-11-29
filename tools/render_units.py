@@ -317,6 +317,50 @@ def calendar():
     ], 32, 32, 24, 24)
 
 
+def circle(cx, cy, r, n=48):
+    """A closed polygon path of n points around (cx, cy) (the path parser has
+    no arcs)."""
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        pts.append("%s%.3f %.3f" % ("M" if i == 0 else "L", cx + r * math.cos(a), cy + r * math.sin(a)))
+    return " ".join(pts) + " Z"
+
+
+def mail():
+    """White 32 x 32 envelope (mockup 7's mail badge symbol, tinted gold in
+    code): a 2 px outline and the flap as a V to the middle."""
+    white = (1.0, 1.0, 1.0)
+    return glyph([
+        ("stroke", "M3 6 H21 V18 H3 Z", white, 2.0),
+        ("stroke", "M3 6 L12 13 L21 6", white, 2.0),
+    ], 32, 32, 24, 24)
+
+
+def queue():
+    """White 32 x 32 eye (mockup 7's group finder symbol, a ring with a
+    filled centre, tinted light blue in code)."""
+    white = (1.0, 1.0, 1.0)
+    return glyph([
+        ("stroke", circle(12, 12, 8.5), white, 2.0),
+        ("fill", circle(12, 12, 4.5), white),
+    ], 32, 32, 24, 24)
+
+
+def tracking():
+    """White 32 x 32 crosshair (mockup 7's tracking symbol, tinted gold in
+    code): a circle, four ticks through it and a centre dot."""
+    white = (1.0, 1.0, 1.0)
+    return glyph([
+        ("stroke", circle(12, 12, 6.5), white, 2.0),
+        ("stroke", "M12 2 V8", white, 2.0),
+        ("stroke", "M12 16 V22", white, 2.0),
+        ("stroke", "M2 12 H8", white, 2.0),
+        ("stroke", "M16 12 H22", white, 2.0),
+        ("fill", circle(12, 12, 1.6, 16), white),
+    ], 32, 32, 24, 24)
+
+
 def smoothstep(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -354,7 +398,8 @@ def main():
     images = {"Disc": disc(), "BarSmooth": bar_smooth(), "BarGloss": bar_gloss(),
               "Spark": spark(), "Shield": shield(), "RoleTank": role_tank(),
               "RoleHealer": role_healer(), "RoleDamage": role_damage(),
-              "Crown": crown(), "Glow": glow(), "Calendar": calendar()}
+              "Crown": crown(), "Glow": glow(), "Calendar": calendar(),
+              "Mail": mail(), "Queue": queue(), "Tracking": tracking()}
     for name, (rows, w, h) in images.items():
         save_tga(rows, w, h, os.path.join(out, name + ".tga"))
         print("wrote %s.tga %dx%d" % (name, w, h))

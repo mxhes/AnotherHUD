@@ -52,6 +52,7 @@ Units/Party.lua
 Units/Boss.lua
 Bars/Tracking.lua
 Map/Badge.lua
+Map/Corner.lua
 Map/Minimap.lua
 Core/Core.lua
 Boot.lua

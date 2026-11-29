@@ -173,4 +173,10 @@ ns.Locale.register("deDE", {
   ["Show the calendar button below the map."] = "Zeigt den Kalenderknopf unter der Karte.",
   ["Coordinates"] = "Koordinaten",
   ["Show your coordinates below the map."] = "Zeigt deine Koordinaten unter der Karte.",
+  ["Mail"] = "Post",
+  ["Show the mail sign on the map when you have mail."] = "Zeigt das Briefsymbol auf der Karte, wenn du Post hast.",
+  ["Group finder"] = "Gruppensuche",
+  ["Show the group finder eye on the map's corner while you are queued."] = "Zeigt das Auge der Gruppensuche an der Kartenecke, solange du angemeldet bist.",
+  ["Tracking"] = "Verfolgung",
+  ["Show the tracking button on the map."] = "Zeigt den Verfolgungsknopf auf der Karte.",
 })

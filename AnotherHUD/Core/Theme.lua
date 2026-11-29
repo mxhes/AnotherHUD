@@ -34,6 +34,11 @@ Theme.textures = {
   crown = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Crown",
   -- Minimap calendar badge: a white calendar page (tinted gold in code).
   calendar = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Calendar",
+  -- Minimap corner badges (mockup 7 symbols, white, tinted in code):
+  -- envelope, group finder eye, tracking crosshair.
+  mail = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Mail",
+  queue = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Queue",
+  tracking = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Tracking",
   glow = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Glow",
   -- A plain white tile for 1 px lines (unit frame edges and dividers).
   line = "Interface\\Buttons\\WHITE8X8",
@@ -94,6 +99,8 @@ Theme.colors = {
   tipHint = { 0.25, 0.90, 0.25, 1 },
   -- Minimap coordinates (quiet grey, mockup 7).
   coords = { 0.85, 0.85, 0.85, 1 },
+  -- the group finder eye's symbol on the minimap (mockup 7)
+  queue = { 0.45, 0.85, 1, 1 },
 }
 
 -- Unit frame colors (approved art). Elite uses colors.gold and normal uses
@@ -182,7 +189,11 @@ Theme.sizes = {
   -- the badge glow; the clock and coordinate update intervals (s).
   minimap = { size = 180, zoneFont = 12, clockFont = 11, coordFont = 10, textGap = 4, clockShift = 14,
     calendarBadge = 18, calendarShift = 20, calendarDrop = 11, coordDrop = 22, badgeIcon = 0.6, glow = 8,
-    clockTick = 1, coordTick = 0.2 },
+    clockTick = 1, coordTick = 0.2,
+    -- the corner badges (mail, queue, container, tracking): diameter, inset
+    -- from the frame corner on Square, inset per map pixel on Round (22 px
+    -- on the 180 px mockup map, on the rim)
+    cornerBadge = 20, cornerInset = 16, roundCorner = 22 / 180 },
 }
 
 -- Minimap zone name colors by PvP type, {r, g, b} (the game's zone text

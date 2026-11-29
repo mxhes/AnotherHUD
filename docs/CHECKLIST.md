@@ -381,6 +381,54 @@ colors, clock in all Blizzard settings, calendar, coordinates, the ring in
 all three skins, the Elements settings and the combat guard all as
 expected; no taint line, no blocked action.
 
+## Minimap Plan 3 (mail, queue and tracking corners)
+
+Client APIs (`Map/Minimap.lua`, `Map/Corner.lua`, `UNVERIFIED (check in client)`):
+
+- Mail is `MinimapCluster.IndicatorFrame.MailFrame` (art `MailIcon`),
+  shown by Blizzard only with unread mail.
+- Tracking is `MinimapCluster.Tracking` (art `Background`, its `Button`'s
+  `StateTexture` / `AddTexture`; the `Button` opens the tracking menu).
+- The group finder eye is `QueueStatusButton` (art `Eye`, `Highlight`),
+  shown only while queued; Blizzard re-anchors it (`UpdateDefaultAnchor`)
+  and our `SetPoint` hook puts it back.
+- `GetNumPoints` / `GetPoint`, `SetParent` on texture regions and
+  `hooksecurefunc` on these frames' `SetParent` / `SetPoint`.
+
+In game:
+
+- New mail: the mail sign shows top left, its tooltip lists the senders;
+  it goes away once the mail is read.
+- The tracking button (bottom right) opens Blizzard's tracking menu and a
+  choice there works.
+- Queue for a dungeon: the eye shows top right; its tooltip and menu
+  work; leaving the queue from its menu works; accepting a dungeon works;
+  no blocked action, no taint line.
+- Edit Mode open / close and a layout switch keep all three on the
+  corners; on Round they sit on the rim in all three skins.
+- Each setting: Mail and Tracking hide; Group finder off puts the eye
+  back to Blizzard's place and look.
+- Minimap off in the AnotherHUD box and /reload: Blizzard's buttons are
+  back.
+- The eye stays a Blizzard Edit Mode frame: dragging it in Edit Mode, saving
+  and switching layouts snaps it back to our corner (its Edit Mode position
+  is ignored while the corner is on); with `/console taintLog 1`, queue and
+  accept a dungeon in combat: no AnotherHUD line in the taint log.
+- With Group finder off (or the module off) the eye shows at Blizzard's
+  place when queued.
+- Mail arriving / read gives no Lua error (Blizzard's mail frame calls
+  its parent's `Layout`).
+- The tracking menu opens fully on screen from the bottom-right corner;
+  where a game rule hides tracking, ours stays visible (we `Show` it).
+- The eye's badge is 20 px on screen (an Edit Mode scale on it would
+  change that).
+
+Results: 2026-11-29, **pass**. Mail sign, tooltip and reading mail
+without a Lua error; the tracking menu; the eye while queued (tooltip,
+menu, leaving, accepting a dungeon); Edit Mode, layout switch and the
+round rim in all skins; each setting; module off and /reload gives
+Blizzard's buttons back; no blocked action, no taint line.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

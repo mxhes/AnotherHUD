@@ -281,6 +281,8 @@ Results:
 - In Edit Mode both detached bars show and can be moved; after closing
   Edit Mode they follow the Player again.
 
+Results: 2026-11-29, **pass** (run by the player).
+
 ## Turned-off unit frames stop their events
 
 - Untick Target, then tick it again: its health, power, name and cast bar

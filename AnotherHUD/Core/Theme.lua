@@ -64,6 +64,8 @@ Theme.barTextures = {
 
 -- Font files a skin can pick (Media/Fonts; Inter is the Modern skin's font,
 -- copied from AnotherLedger with its license).
+-- UNVERIFIED (check in client): FontString:SetFont with the addon's Inter
+-- .ttf draws (works in AnotherLedger; not yet seen on AnotherHUD's frames).
 Theme.fontFiles = {
   game = "Fonts\\FRIZQT__.TTF",
   inter = "Interface\\AddOns\\AnotherHUD\\Media\\Fonts\\Inter-Regular.ttf",

@@ -24,6 +24,8 @@ Move every frame in Edit Mode: with Edit Mode open each one shows sample data, s
 - **Size**: width and height, portrait scale and power bar height.
 - **Text**: what the name, health and power texts show, and the text size.
 - **Look**: skin, class colors and bar texture.
+
+The skins: **Modern** (flat and navy with amber accents and a clean modern font, the look of AnotherLedger's Modern skin), **Classic** (dark leather with a soft round bronze edge), **Forge** (a heavier bevelled edge) and **Slate** (a thin plain edge). Each frame has its own pick, so frames in different skins can sit side by side. New profiles start with Modern; profiles you had before keep the skins they had.
 - **Behaviour**: whether the frame also shows in a vehicle.
 - **Cast Bar**: show it, its size, the spell icon, and (Player only) Detach cast bar.
 - **Resource Bar** (Player only): show it, Detach resource bar, its size when detached, and the recharge timers.

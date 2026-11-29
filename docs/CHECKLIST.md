@@ -20,12 +20,6 @@ and remove both once it is confirmed.
   line still snaps.
 - Edit Mode layouts: rename a layout with a moved frame, the frame stays
   put under the new name; delete a layout, no Lua error.
-- Turned-off unit frames (`Units/Base.lua` `listen` / `quiet`): untick
-  Target, then tick it again. Its health, power, name and cast bar still
-  update (the secure unit button template has no events of its own that
-  turning off would drop). The same goes for Party with Show Player off and
-  then on, and for the Party module off and on (the members re-order after a
-  roster change).
 
 ## Unit frames (Plan 3)
 
@@ -277,6 +271,16 @@ Results:
 - 2026-11-26, run by the player: everything that can be checked on WoW
   Forever works. Forever has no renown, friendship or paragon factions, so
   the "Renown / friendship factions" line above cannot be checked there.
+
+## Turned-off unit frames stop their events
+
+- Untick Target, then tick it again: its health, power, name and cast bar
+  still update (the secure unit button template has no events of its own
+  that turning off would drop). The same goes for Party with Show Player off
+  and then on, and for the Party module off and on (the members re-order
+  after a roster change).
+
+Results: 2026-11-29, **pass** (run by the player).
 
 ## Minimap spike (gate)
 

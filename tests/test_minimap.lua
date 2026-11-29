@@ -65,7 +65,7 @@ local function withMap(opts, fn)
   local globals = {
     LibStub = fakes.libstub({ LibEditMode = fakeLem(), ["LibDBIcon-1.0"] = opts.libdbicon }),
     AddonCompartmentFrame = opts.compartment or fakes.NIL,
-    AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL, EditModeManagerFrame = fakes.NIL,
+    AnotherHUDDB = opts.saved or fakes.NIL, AnotherHUDCharDB = fakes.NIL, EditModeManagerFrame = fakes.NIL,
     Minimap = map, MinimapCluster = cluster,
     GetMinimapShape = opts.shape or fakes.NIL,
   }
@@ -149,8 +149,9 @@ local function lastPoint(f)
   return p
 end
 
+-- The edge of the default skin (Modern).
 local function edge(ns)
-  return ns.UnitLayout.edgeWidth(ns.Theme.skins.classic.border)
+  return ns.UnitLayout.edgeWidth(ns.Theme.skins.modern.border)
 end
 
 h.test("the minimap module registers with Edit Mode and the checklist", function()
@@ -231,6 +232,23 @@ h.test("Modern map: ring inset on Round, Inter texts", function()
     h.eq(spec.edge, 4)
     h.eq(spec.zone._font[1], ns.Theme.fonts.file)
   end)
+end)
+
+h.test("Modern is the default; a profile saved before keeps Classic", function()
+  withMap({}, function(ns)
+    h.eq(ns.Options.get("minimap", "skin"), "Modern")
+    h.eq(ns.Options.get("player", "skin"), "Modern")
+    h.eq(ns.Options.get("tracking", "skin"), "Modern")
+    h.eq(ns.Modules.get("minimap").defaults.skin, "Modern")
+    h.eq(ns.Modules.get("tracking").defaults.skin, "Modern")
+  end)
+  withMap({ saved = { version = 1, profiles = { Default = { modules = { target = { skin = "Slate" } } } } } },
+    function(ns)
+      h.eq(ns.Options.get("minimap", "skin"), "Classic")
+      h.eq(ns.Options.get("player", "skin"), "Classic")
+      h.eq(ns.Options.get("target", "skin"), "Slate")
+      h.eq(ns.db.version, 2)
+    end)
 end)
 
 h.test("the ring sits below the map", function()

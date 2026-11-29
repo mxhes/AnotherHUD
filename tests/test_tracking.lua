@@ -99,8 +99,9 @@ local function lastPoint(f)
   return p
 end
 
+-- The edge of the default skin (Modern).
 local function edge(ns)
-  return ns.UnitLayout.edgeWidth(ns.Theme.skins.classic.border)
+  return ns.UnitLayout.edgeWidth(ns.Theme.skins.modern.border)
 end
 
 h.test("the tracking module registers with Edit Mode and the checklist", function()
@@ -146,7 +147,7 @@ h.test("XP and reputation stack with XP on top", function()
     h.eq(xp.bg._color[4], ns.Theme.sizes.unit.barBgAlpha)
     h.eq(xp.text._text, "Level 42  12,345 / 50,000 (24%)  +3,000 rested")
     h.eq(rep.text._text, "Argent Dawn  Friendly  1,200 / 6,000")
-    h.eq(xp.text._font, { ns.Theme.fonts.file, 10, "OUTLINE" })
+    h.eq(xp.text._font, { ns.Theme.fontFiles.inter, 10, "OUTLINE" }) -- the default (Modern) font
   end)
 end)
 

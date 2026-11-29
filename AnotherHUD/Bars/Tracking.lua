@@ -377,7 +377,7 @@ ns.Modules.define({
   id = ID, label = "XP / Reputation", kind = "bar",
   defaults = {
     width = S.width, height = S.height, text = "Hover", fontSize = S.textFont,
-    skin = "Classic", barTexture = "Smooth", showXP = true, showReputation = true, showHonor = false,
+    skin = "Modern", barTexture = "Smooth", showXP = true, showReputation = true, showHonor = false,
     outOfCombat = 100, mouseover = true,
   },
   settings = {

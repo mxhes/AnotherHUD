@@ -8,6 +8,12 @@ local Core = {}
 function Core.init()
   AnotherHUDDB, AnotherHUDCharDB = ns.DB.init(AnotherHUDDB, AnotherHUDCharDB)
   ns.db, ns.chardb = AnotherHUDDB, AnotherHUDCharDB
+  -- modules with a Skin setting keep Classic in profiles saved before Modern
+  local skinned = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.defaults and spec.defaults.skin ~= nil then skinned[#skinned + 1] = spec.id end
+  end
+  ns.DB.keepClassic(ns.db, skinned, ns.Theme.skinChoices)
   local em = ns.EditMode
   em.Glue.registerAll()
   if em.Glue.lib() then

@@ -49,3 +49,44 @@ h.test("copy is deep", function()
   c.t.x = 2
   h.eq(src.t.x, 1)
 end)
+
+h.test("keepClassic: old profiles keep Classic, chosen skins stay", function()
+  local DB = load().DB
+  local db = DB.init({ version = 1, profiles = {
+    Default = { modules = { target = { skin = "Forge" } } }, Alt = {} } }, nil)
+  DB.keepClassic(db, { "player", "target", "minimap" })
+  h.eq(db.profiles.Default.modules.player.skin, "Classic")
+  h.eq(db.profiles.Default.modules.target.skin, "Forge")
+  h.eq(db.profiles.Default.modules.minimap.skin, "Classic")
+  h.eq(db.profiles.Alt.modules.player.skin, "Classic")
+  h.eq(db.version, 2)
+end)
+
+h.test("keepClassic: a new install and a second run change nothing", function()
+  local DB = load().DB
+  local db = DB.init(nil, nil)
+  h.eq(db.version, 2)
+  DB.keepClassic(db, { "player" })
+  h.eq(db.profiles.Default.modules.player, nil)
+  local old = DB.init({ version = 1, profiles = { Default = { modules = {} } } }, nil)
+  DB.keepClassic(old, { "player" })
+  old.profiles.Default.modules.player.skin = "Modern"
+  DB.keepClassic(old, { "player" })
+  h.eq(old.profiles.Default.modules.player.skin, "Modern")
+end)
+
+h.test("keepClassic: saved data without a version counts as old", function()
+  local DB = load().DB
+  local db = DB.init({ profiles = { Default = { modules = {} } } }, nil)
+  DB.keepClassic(db, { "player" })
+  h.eq(db.profiles.Default.modules.player.skin, "Classic")
+end)
+
+h.test("keepClassic: a removed skin in old data becomes Classic", function()
+  local DB = load().DB
+  local db = DB.init({ version = 1, profiles = { Default = { modules = { player = { skin = "Gilded" },
+    target = { skin = "Forge" } } } } }, nil)
+  DB.keepClassic(db, { "player", "target" }, { "Modern", "Classic", "Forge", "Slate" })
+  h.eq(db.profiles.Default.modules.player.skin, "Classic")
+  h.eq(db.profiles.Default.modules.target.skin, "Forge")
+end)

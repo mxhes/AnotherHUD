@@ -9,12 +9,14 @@ local ADDON, ns = ...
 --   profile = "Default"                                  (active profile name)
 -- DB.init works on the tables it is given and touches no globals; Boot
 -- passes the saved variables and stores the result in ns.db / ns.chardb.
+-- version 2 (Modern skin): Modern became the default skin; DB.keepClassic
+-- moves saved data from before onto Classic where it had no skin stored.
 local DB = {}
 
 DB.DEFAULT_PROFILE = "Default"
 
 DB.defaults = {
-  version = 1,
+  version = 2,
   profiles = {},
   positions = {},
 }
@@ -31,6 +33,8 @@ end
 -- the active profile exists. `saved` / `charSaved` may be nil (first run).
 -- Returns db, chardb.
 function DB.init(saved, charSaved)
+  -- saved data from before versions were stored counts as version 1
+  if type(saved) == "table" and saved.version == nil then saved.version = 1 end
   local db = ns.Util.merge(type(saved) == "table" and saved or {}, DB.defaults)
   local chardb = ns.Util.merge(type(charSaved) == "table" and charSaved or {}, DB.charDefaults)
   if type(chardb.profile) ~= "string" or chardb.profile == "" then
@@ -46,6 +50,30 @@ function DB.init(saved, charSaved)
     if type(profile.modules) ~= "table" then profile.modules = {} end
   end
   return db, chardb
+end
+
+-- Saved data from before version 2: every profile keeps Classic for each
+-- module in `ids` (those with a Skin setting) that had no skin stored, or a
+-- skin that is no longer one of `choices` (a removed skin such as Gilded;
+-- nil: any stored skin is kept), so the new Modern default changes nobody's
+-- look. Sets version 2; does nothing on version 2 and up.
+function DB.keepClassic(db, ids, choices)
+  if (tonumber(db.version) or 1) >= 2 then return end
+  local valid
+  if choices then
+    valid = {}
+    for _, v in ipairs(choices) do valid[v] = true end
+  end
+  for _, profile in pairs(db.profiles) do
+    if type(profile) == "table" and type(profile.modules) == "table" then
+      for _, id in ipairs(ids) do
+        if type(profile.modules[id]) ~= "table" then profile.modules[id] = {} end
+        local skin = profile.modules[id].skin
+        if skin == nil or (valid and not valid[skin]) then profile.modules[id].skin = "Classic" end
+      end
+    end
+  end
+  db.version = 2
 end
 
 -- The active profile table (ns.db / ns.chardb, set by Boot after DB.init).

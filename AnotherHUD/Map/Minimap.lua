@@ -571,7 +571,7 @@ end
 
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
-  defaults = { size = ns.Theme.sizes.minimap.size, skin = "Classic", shape = "Square", wheelZoom = true,
+  defaults = { size = ns.Theme.sizes.minimap.size, skin = "Modern", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
     showMail = true, showQueue = true, showTracking = true, showContainer = true },
   settings = {

@@ -74,3 +74,15 @@ h.test("wheel zoom stays in range", function()
   h.eq(R.zoom(1, 1, nil), nil)
   h.eq(R.zoom(1, 0, 6), nil)
 end)
+
+h.test("corner positions", function()
+  local R = load().MinimapRules
+  local function r3(x, y) return { math.floor(x * 1000 + 0.5) / 1000, math.floor(y * 1000 + 0.5) / 1000 } end
+  h.eq({ R.corner("mail", "Square", 180) }, { 16, 16 })
+  h.eq({ R.corner("queue", "Square", 180) }, { 164, 16 })
+  h.eq({ R.corner("container", "Square", 240) }, { 16, 224 })
+  h.eq(r3(R.corner("tracking", "Round", 180)), { 158, 158 })
+  h.eq(r3(R.corner("mail", "Round", 240)), { 29.333, 29.333 })
+  h.eq(R.corner("nonsense", "Square", 180), nil)
+  h.eq(R.corner("mail", "Square", fakes.secret(180)), nil)
+end)

@@ -89,7 +89,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Badge.lua` | `ns.Map.Badge`: a small round minimap button in the level badge look (skin line discs, panel fill, gold icon, optional gold glow); `Badge.create(parent)`, `badge:layout(size, skin)`, `setIcon(file)`, `setGlow(on)` |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, `GetMinimapShape`; hides `MinimapCluster` |
 | `UI/Fonts.lua`, `UI/Widgets.lua`, `UI/Settings.lua` | widgets and the Settings window |
-| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar); generated, see below |
+| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking); generated, see below |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
 `tools/render_units.py` (repo root, not packaged) draws the `Media/Units`

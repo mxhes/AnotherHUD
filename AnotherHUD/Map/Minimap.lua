@@ -236,13 +236,14 @@ local function layoutElements(spec, skin)
   local frame = spec.frame
   spec.zone:ClearAllPoints()
   spec.zone:SetPoint("BOTTOM", frame, "TOP", 0, S.textGap)
-  spec.zone:SetFont(T.fonts.file, S.zoneFont, "OUTLINE")
+  local font = T.fontOf(skin)
+  spec.zone:SetFont(font, S.zoneFont, "OUTLINE")
   spec.clock:ClearAllPoints()
   spec.clock:SetPoint("TOP", frame, "BOTTOM", -S.clockShift, -S.textGap)
-  spec.clock:SetFont(T.fonts.file, S.clockFont, "OUTLINE")
+  spec.clock:SetFont(font, S.clockFont, "OUTLINE")
   spec.coords:ClearAllPoints()
   spec.coords:SetPoint("TOP", frame, "BOTTOM", 0, -S.coordDrop)
-  spec.coords:SetFont(T.fonts.file, S.coordFont, "OUTLINE")
+  spec.coords:SetFont(font, S.coordFont, "OUTLINE")
   spec.calendar:layout(S.calendarBadge, skin)
   spec.calendar.button:ClearAllPoints()
   spec.calendar.button:SetPoint("CENTER", frame, "BOTTOM", S.calendarShift, -S.calendarDrop)
@@ -478,7 +479,12 @@ local function apply(spec)
   local size = opt("size")
   frame:SetSize(size, size)
   local skin = ns.Units.Base.skinOf(frame)
-  spec.edge = ns.UnitLayout.edgeWidth(skin.border)
+  -- the map's inset: the panel edge on Square, the ring's lines on Round
+  if opt("shape") == "Square" then
+    spec.edge = ns.UnitLayout.edgeWidth(skin.border)
+  else
+    spec.edge = #ns.Theme.ringShades(skin)
+  end
   spec.panel:layout({ skin = skin })
   spec.ring:layout({ ring = { cx = size / 2, cy = size / 2, dia = size } }, { skin = skin })
   if opt("shape") == "Square" then
@@ -573,7 +579,7 @@ ns.Modules.define({
       slider("size", "Map size", "Width and height of the map.", 120, 320, 1),
     } },
     { section = "Look", controls = {
-      dropdown("skin", "Skin", "Border and decoration style of the frame.", { "Classic", "Forge", "Slate" }),
+      dropdown("skin", "Skin", "Border and decoration style of the frame.", ns.Theme.skinChoices),
       dropdown("shape", "Shape", "Square or round map.", { "Square", "Round" }),
     } },
     { section = "Elements", controls = {

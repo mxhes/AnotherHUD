@@ -65,12 +65,14 @@ end
 -- alpha, Groove a dark line (alpha 1) with a light one next to it,
 -- Plain greyed toward the panel (alpha 1). Returns true when the skin has a
 -- second line (the caller places and shows `groove`, else hides it). Shared
--- with the XP / Reputation bar (Bars/Tracking.lua).
-function Segments.paintDivider(d, groove, lines)
+-- with the XP / Reputation bar (Bars/Tracking.lua). colors: the skin's
+-- palette (Theme.colorsOf); Theme.colors when nil.
+function Segments.paintDivider(d, groove, lines, colors)
   local T = ns.Theme
-  local main, second = T.lineColors(lines, T.colors.goldLine, T.colors.panelTint)
+  colors = colors or T.colors
+  local main, second = T.lineColors(lines, colors.goldLine, colors.panelTint)
   local alpha = 1
-  if lines ~= "groove" and lines ~= "plain" then alpha = T.colors.divider[4] end
+  if lines ~= "groove" and lines ~= "plain" then alpha = colors.divider[4] end
   d:SetTexture(T.textures.line)
   d:SetVertexColor(main[1], main[2], main[3], alpha)
   if second then
@@ -82,7 +84,7 @@ end
 
 -- Divider `i` (made on demand) painted for `lines`; returns it and the
 -- groove texture when the skin has a second line.
-local function divider(self, i, lines)
+local function divider(self, i, skin)
   local d = self.dividers[i]
   if not d then
     d = self.top:CreateTexture(nil, "OVERLAY")
@@ -90,7 +92,7 @@ local function divider(self, i, lines)
     self.grooves[i] = self.top:CreateTexture(nil, "OVERLAY")
   end
   local groove = self.grooves[i]
-  local second = Segments.paintDivider(d, groove, lines)
+  local second = Segments.paintDivider(d, groove, skin.lines, ns.Theme.colorsOf(skin))
   return d, second and groove or nil
 end
 
@@ -127,7 +129,7 @@ function Segments:layout(o)
     s.full:SetMinMaxValues(i - 1, i)
     s.text:ClearAllPoints()
     s.text:SetPoint("CENTER", s.bg, "CENTER", 0, 0)
-    s.text:SetFont(T.fonts.file, T.sizes.resource.timerFont, "OUTLINE")
+    s.text:SetFont(T.fontOf(skin), T.sizes.resource.timerFont, "OUTLINE")
     s.bg:Show()
     s.partial:Show()
     s.full:Show()
@@ -142,7 +144,7 @@ function Segments:layout(o)
   end
 
   for i = 1, count - 1 do
-    local d, groove = divider(self, i, skin.lines)
+    local d, groove = divider(self, i, skin)
     local x = e + i * sw + (i - 1)
     d:ClearAllPoints()
     d:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -e)

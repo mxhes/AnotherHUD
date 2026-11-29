@@ -343,6 +343,20 @@ h.test("the divider uses the shared segment painter", function()
   end)
 end)
 
+h.test("Modern rows: Polaris divider, Inter texts", function()
+  withBar({}, function(ns)
+    local T = ns.Theme
+    local spec, _, xp = parts(ns)
+    ns.Options.set("tracking", "skin", "Modern")
+    local P = T.colorsOf(T.skins.modern)
+    h.eq(T.colorToHex(spec.divider._color), T.colorToHex(T.lineColors("plain", P.goldLine, P.panelTint)))
+    h.eq(xp.text._font[1], ns.Theme.fontFiles.inter)
+    h.eq(T.colorToHex(spec.panel.frame._bgColor), "1c2234")
+    ns.Options.set("tracking", "skin", "Classic")
+    h.eq(xp.text._font[1], T.fonts.file)
+  end)
+end)
+
 -- The honor row of the tracking spec.
 local function honorRow(ns)
   return ns.Modules.get("tracking").honor

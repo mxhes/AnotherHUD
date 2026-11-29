@@ -280,6 +280,7 @@ function Container:layout()
   local panel = self.panel
   panel:SetSize(g.w, g.h)
   self.skinPanel:layout({ skin = skin })
+  self.empty:SetFont(T.fontOf(skin), S.containerFont, "OUTLINE")
   for i, rec in ipairs(shown) do
     local x, y = g.cells[i][1], g.cells[i][2]
     local ring = self.rings[i]

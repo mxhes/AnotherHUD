@@ -48,6 +48,7 @@ ns.Locale.register("deDE", {
   ["Value + Percent"] = "Wert + Prozent",
   ["Skin"] = "Design",
   ["Border and decoration style of the frame."] = "Rahmen- und Zierstil.",
+  ["Modern"] = "Modern", -- same word in German (as in AnotherLedger)
   ["Classic"] = "Klassisch",
   ["Forge"] = "Schmiede",
   ["Slate"] = "Schiefer",

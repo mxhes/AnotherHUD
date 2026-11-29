@@ -248,7 +248,7 @@ local function apply(spec)
     row.text:SetPoint("CENTER", row.bg, "CENTER", 0, 0)
     -- the row's inner width: a long name is cut by the client, not run over
     row.text:SetWidth(iw)
-    row.text:SetFont(T.fonts.file, opt("fontSize"), "OUTLINE")
+    row.text:SetFont(T.fontOf(skin), opt("fontSize"), "OUTLINE")
     row.text:SetWordWrap(false)
     spec.shownRows[k] = true
   end
@@ -259,7 +259,7 @@ local function apply(spec)
     local div, groove = pair[1], pair[2]
     if j < #rows then
       -- painted like the segment dividers (shared painter)
-      local second = ns.Bars.Segments.paintDivider(div, groove, skin.lines)
+      local second = ns.Bars.Segments.paintDivider(div, groove, skin.lines, T.colorsOf(skin))
       local y = -(e + j * hgt + (j - 1) * gap)
       div:ClearAllPoints()
       div:SetPoint("TOPLEFT", frame, "TOPLEFT", e, y)
@@ -390,7 +390,7 @@ ns.Modules.define({
       slider("fontSize", "Text size", "Size of the bar texts.", 8, 16, 1),
     } },
     { section = "Look", controls = {
-      dropdown("skin", "Skin", "Border and decoration style of the bars.", { "Classic", "Forge", "Slate" }),
+      dropdown("skin", "Skin", "Border and decoration style of the bars.", ns.Theme.skinChoices),
       dropdown("barTexture", "Bar texture", "Look of the bar fill.", { "Smooth", "Flat", "Gloss" }),
     } },
     { section = "Behaviour", controls = {

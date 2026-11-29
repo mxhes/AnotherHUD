@@ -114,6 +114,9 @@ local function hideMapArt(m)
     keepHidden(_G.ExpansionLandingPageMinimapButton)
     local backdrop = _G.MinimapBackdrop
     keepHidden(type(backdrop) == "table" and backdrop.ExternalEventURLButton or nil)
+    -- Blizzard's addon compartment: the container replaces it.
+    -- UNVERIFIED (check in client): AddonCompartmentFrame exists on Forever.
+    keepHidden(_G.AddonCompartmentFrame)
   end)
 end
 
@@ -386,6 +389,81 @@ local function createCorners(spec)
   end
 end
 
+-- LibDBIcon, when another addon loaded it.
+-- UNVERIFIED (check in client): LibStub("LibDBIcon-1.0", true) answers the
+-- library with `objects` (name -> button) and the CallbackHandler
+-- RegisterCallback; it fires "LibDBIcon_IconCreated" for a new button.
+local function dbicon()
+  local stub = _G.LibStub
+  if type(stub) ~= "table" and type(stub) ~= "function" then return nil end
+  local ok, lib = pcall(stub, "LibDBIcon-1.0", true)
+  if ok and type(lib) == "table" then return lib end
+  return nil
+end
+
+-- The frames the container looks at: children of the map and of
+-- MinimapBackdrop, UIParent children anchored to the map, LibDBIcon's
+-- buttons (each once). Forbidden frames and failing GetPoint calls are skipped.
+-- UNVERIFIED (check in client): GetChildren answers the frames; GetPoint on
+-- an addon's frame answers its anchor frame.
+local function containerSources()
+  local list, seen = {}, {}
+  local function add(f)
+    if type(f) ~= "table" or seen[f] then return end
+    if type(f.IsForbidden) == "function" and f:IsForbidden() then return end
+    seen[f] = true
+    list[#list + 1] = f
+  end
+  local m = blizzardMap()
+  if m then
+    for _, f in ipairs({ m:GetChildren() }) do add(f) end
+  end
+  local backdrop = _G.MinimapBackdrop
+  if type(backdrop) == "table" then
+    for _, f in ipairs({ backdrop:GetChildren() }) do add(f) end
+  end
+  if m and type(UIParent) == "table" then
+    for _, f in ipairs({ UIParent:GetChildren() }) do
+      if type(f) == "table" and type(f.GetNumPoints) == "function" then
+        local ok, rel = pcall(function() return select(2, f:GetPoint(1)) end)
+        if ok and rel == m then add(f) end
+      end
+    end
+  end
+  local lib = dbicon()
+  if lib and type(lib.objects) == "table" then
+    for _, f in pairs(lib.objects) do add(f) end
+  end
+  return list
+end
+
+-- The container by its option: on its corner and collecting; off (or the
+-- module off), every button back around the map.
+local function placeContainer(spec)
+  ns.Combat.after("minimap:container", function()
+    local c = spec.container
+    if not c or not spec.frame then return end
+    if ns.Modules.isEnabled(ID) and opt("showContainer") == true then
+      local x, y = Rules.corner("container", opt("shape"), opt("size"))
+      c:place(x, y, ns.Units.Base.skinOf(spec.frame))
+      c:scan()
+    else
+      c:releaseAll()
+      c:hide()
+    end
+  end)
+end
+
+-- LibDBIcon's new buttons trigger a scan (registered once, when the library
+-- is there at PLAYER_ENTERING_WORLD, after all addons loaded).
+local function watchDbicon(spec)
+  if spec.dbiconWatched then return end
+  local lib = dbicon()
+  if not lib or type(lib.RegisterCallback) ~= "function" then return end
+  lib.RegisterCallback(spec.container, "LibDBIcon_IconCreated", function() placeContainer(spec) end)
+  spec.dbiconWatched = true
+end
+
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
@@ -394,6 +472,7 @@ local function apply(spec)
     ticker(spec, false)
     place(spec)
     placeCorners(spec)
+    placeContainer(spec)
     return
   end
   local size = opt("size")
@@ -414,6 +493,7 @@ local function apply(spec)
   place(spec)
   mask(spec)
   placeCorners(spec)
+  placeContainer(spec)
 end
 
 -- UNVERIFIED (check in client): Minimap:GetZoom / SetZoom / GetZoomLevels
@@ -487,7 +567,7 @@ ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
   defaults = { size = ns.Theme.sizes.minimap.size, skin = "Classic", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
-    showMail = true, showQueue = true, showTracking = true },
+    showMail = true, showQueue = true, showTracking = true, showContainer = true },
   settings = {
     { section = "Size", controls = {
       slider("size", "Map size", "Width and height of the map.", 120, 320, 1),
@@ -504,6 +584,8 @@ ns.Modules.define({
       checkbox("showMail", "Mail", "Show the mail sign on the map when you have mail."),
       checkbox("showQueue", "Group finder", "Show the group finder eye on the map's corner while you are queued."),
       checkbox("showTracking", "Tracking", "Show the tracking button on the map."),
+      checkbox("showContainer", "Addon buttons",
+        "Gather the addons' minimap buttons behind the bottom left button of the map."),
     } },
     { section = "Behaviour", controls = {
       checkbox("wheelZoom", "Mouse wheel zoom", "Zoom the map with the mouse wheel."),
@@ -532,6 +614,8 @@ ns.Modules.define({
     spec.placing = false
     createElements(spec)
     createCorners(spec)
+    spec.container = ns.Map.Container.new({ parent = spec.elements, anchor = spec.frame,
+      sources = containerSources })
     local m = blizzardMap()
     if m then
       hookMap(spec, m)
@@ -551,6 +635,12 @@ ns.Modules.define({
         mask(spec)
         if type(C_Timer) == "table" and C_Timer.After then C_Timer.After(0, function() mask(spec) end) end
         placeCorners(spec)
+        watchDbicon(spec)
+        placeContainer(spec)
+        -- a second look for buttons that addons make a moment after login
+        if type(C_Timer) == "table" and C_Timer.After then
+          C_Timer.After(ns.Theme.sizes.minimap.containerRescan, function() placeContainer(spec) end)
+        end
         if ns.Modules.isEnabled(ID) then updateAll(spec) end
       elseif not ns.Modules.isEnabled(ID) then
         return
@@ -572,6 +662,7 @@ ns.Modules.define({
       place(spec)
       mask(spec)
       placeCorners(spec)
+      placeContainer(spec)
     end
   end,
 })

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the frame rate no longer drops while moving with quest or route addons whose markers sit on the minimap.
 - Player frame with portrait ring, health and power, auras and a cast bar; the cast bar can be detached and moved on its own.
 - Target and Target of Target frames, with cast bar and auras on the Target.
 - Focus frame.

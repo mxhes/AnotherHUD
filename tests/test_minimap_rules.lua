@@ -90,11 +90,16 @@ end)
 h.test("addon button names", function()
   local R = load().MinimapRules
   h.eq(R.isAddonButton("Button", "LibDBIcon10_AnotherLedger"), true)
-  h.eq(R.isAddonButton("CheckButton", "SomeAddonButton"), true)
+  h.eq(R.isAddonButton("CheckButton", "SomeAddonButton", true), true)
+  -- a named button without the minimap button art is a map pin (Questie,
+  -- route addons): their pins move every frame while the player walks
+  h.eq(R.isAddonButton("Button", "QuestieFrame12", false), false)
+  h.eq(R.isAddonButton("Button", "QuestieFrame12"), false)
+  h.eq(R.isAddonButton("Button", "LibDBIcon10_AnotherLedger", false), true)
   h.eq(R.isAddonButton("Frame", "LibDBIcon10_X"), false)
   h.eq(R.isAddonButton("Button", nil), false)
   h.eq(R.isAddonButton("Button", ""), false)
-  h.eq(R.isAddonButton("Button", "MinimapZoomIn"), false)
+  h.eq(R.isAddonButton("Button", "MinimapZoomIn", true), false)
   h.eq(R.isAddonButton("Button", "MiniMapTracking"), false)
   h.eq(R.isAddonButton("Button", "GameTimeFrame"), false)
   h.eq(R.isAddonButton("Button", "AddonCompartmentFrame"), false)

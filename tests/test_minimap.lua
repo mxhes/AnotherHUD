@@ -604,6 +604,9 @@ local function addonButton(name, rel)
   b.points = { { "CENTER", rel, "CENTER", -50, 60 } }
   b.GetNumPoints = function(self) return #self.points end
   b.GetPoint = function(self, i) return (table.unpack or unpack)(self.points[i]) end
+  -- the usual minimap button border (an addon button, not a map pin)
+  b.border = fakes.frame()
+  b.border._texture, b.border._parent = 136430, b
   return b
 end
 

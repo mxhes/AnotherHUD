@@ -249,6 +249,21 @@ h.test("a mouseover fade is stopped while collected", function()
   end)
 end)
 
+-- 2026-11-29 in the client: map pins (Questie, route addons) were taken in
+-- and fought over every frame while walking (AnotherHUD's CPU time climbed,
+-- frame rate dropped while moving).
+h.test("a map pin without minimap button art stays on the map", function()
+  withContainer({}, function(_, _, c, map, list)
+    local pin = addon("QuestieFrame12", map)
+    pin.border, pin.background = nil, nil
+    pin._regions = { pin.icon }
+    list[1] = pin
+    c:scan()
+    h.eq(pin._parent, map)
+    h.eq(c.taken[pin], nil)
+  end)
+end)
+
 h.test("a protected button stays on the map", function()
   withContainer({}, function(_, _, c, map, list)
     local a = addon("A", map, { protected = true })

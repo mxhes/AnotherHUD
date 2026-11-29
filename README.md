@@ -30,7 +30,7 @@ Move every frame in Edit Mode: with Edit Mode open each one shows sample data, s
 - **Auras**: buffs, debuffs, icon size, rows, and only your own auras.
 - **Fading**: opacity out of combat and showing fully on mouseover.
 
-Not every frame has every section; a section only appears where it makes sense. The Player's cast bar can be detached ("Detach cast bar" in the Cast Bar section) and then moves as its own frame, "Player Cast Bar". Left off, it hangs under the Player frame.
+Not every frame has every section; a section only appears where it makes sense. The Player's cast bar can be detached ("Detach cast bar" in the Cast Bar section) and then moves as its own frame, "Player Cast Bar". Left off, it hangs under the Player frame. Detached, the cast bar and the resource bar show and hide with the Player frame: with "Show in vehicle" off they go away in a vehicle too.
 
 ## Class resources
 

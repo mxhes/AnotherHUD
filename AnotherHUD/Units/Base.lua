@@ -587,6 +587,24 @@ function Base.applyFrame(frame)
   Base.fade(frame)
 end
 
+-- A detached bar's holder (cast bar, resource bar) shows and hides with the
+-- Player frame: the Player's visibility condition as its state driver while
+-- on and Edit Mode is closed; in Edit Mode simply shown (to be moved); off,
+-- hidden without a driver. Callers run it inside their Combat.after.
+-- UNVERIFIED (check in client): a state driver on a plain holder frame.
+function Base.followPlayer(holder, on)
+  UnregisterStateDriver(holder, "visibility")
+  local glue = ns.EditMode and ns.EditMode.Glue
+  if on and not (glue ~= nil and glue.inEditMode()) then
+    RegisterStateDriver(holder, "visibility",
+      ns.UnitState.visibility("player", ns.Options.get("player", "showInVehicle")))
+  elseif on then
+    holder:Show()
+  else
+    holder:Hide()
+  end
+end
+
 function Base.apply(spec)
   if spec.frame then Base.applyFrame(spec.frame) end
 end

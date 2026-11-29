@@ -4,7 +4,8 @@ local ADDON, ns = ...
 -- size that Edit Mode moves like any module (child of `player`: off with
 -- it, not in the checklist; its options are the Player's Cast Bar
 -- section). Detach cast bar on (and the cast bar on): the Player's cast bar
--- is parented and anchored to the holder and the holder is shown. Off: the
+-- is parented and anchored to the holder, which shows and hides with the
+-- Player frame (Base.followPlayer; shown in Edit Mode). Off: the
 -- holder stays hidden, so Edit Mode can't select it, and the bar hangs
 -- under the Player frame. Shown and moved together through Combat.after.
 -- Also off while the Player is turned off (Player's apply re-applies the
@@ -24,7 +25,8 @@ local function apply(spec)
     holder:SetSize(get("player", "castWidth"), get("player", "castHeight"))
     -- UNVERIFIED (check in client): LibEditMode does not show or select a
     -- registered frame while it is hidden.
-    if on then holder:Show() else holder:Hide() end
+    -- Detached: shown and hidden with the Player frame (vehicles).
+    ns.Units.Base.followPlayer(holder, on)
   end)
   local player = ns.Modules.get("player")
   if player and player.frame then ns.Units.Base.anchorCast(player.frame, on and holder or nil) end
@@ -41,4 +43,6 @@ ns.Modules.define({
     apply(spec)
   end,
   apply = function(spec) apply(spec) end,
+  -- Edit Mode open: the holder shown to be moved; closed: its driver back.
+  onEditMode = function(spec) apply(spec) end,
 })

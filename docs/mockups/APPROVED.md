@@ -154,3 +154,23 @@ Shared rules (all mockups):
   corners on Square, on the rim on Round.
 - Container: a click opens a skinned panel left of the map with the addon
   buttons as 26 px round buttons with the ring, 4 per row, 4 px apart.
+
+## 8. Modern skin (`8-modern.html`)
+
+- Approved 2026-11-29: **as shown**, for AnotherHUD and AnotherBars, with
+  the **2 px ring**.
+- AnotherLedger's Modern skin: its colors are the Polaris preset (panel
+  `#1c2234`, border `#3a4566`, amber `#e6ba66` for level numbers, elite rings
+  and the cooldown time, line `#5f6f99`, hover accent `#80d1ff`); the Inter
+  font for every frame text (outline kept on bars).
+- Panels and buttons: one 1 px edge in the border color with 4 px round
+  corners (Ledger's Rounded edge); dividers in the Plain style.
+- Rings (portrait, level / role / corner badges, round minimap, container
+  buttons): two 1 px lines in the border color (2 px).
+- Buttons: Flat shading; hover lights the edge sky blue (accent) with a
+  faint sky blue fill; active edge and proc glow in amber.
+- Unchanged: health, power, class, reaction, cast, debuff, resource and XP /
+  reputation colors.
+- Each skin carries its colors and font: Classic, Forge and Slate keep the
+  leather colors and the game font. In AnotherHUD each frame follows its own
+  skin pick.

@@ -4,16 +4,80 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/Theme.lua" })
 end
 
-h.test("theme has the three skins, no Gilded", function()
+h.test("theme has four skins, Modern first, no Gilded", function()
   local Theme = load().Theme
-  for _, id in ipairs({ "classic", "forge", "slate" }) do
+  for _, id in ipairs({ "modern", "classic", "forge", "slate" }) do
     h.eq(type(Theme.skins[id]), "table", id)
     h.eq(Theme.skins[id].id, id)
   end
   h.eq(Theme.skins.gilded, nil)
-  h.eq(Theme.skinOrder, { "classic", "forge", "slate" })
+  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate" })
+  h.eq(Theme.skinChoices, { "Modern", "Classic", "Forge", "Slate" })
+  h.eq(Theme.skins.modern.border, "rounded")
+  h.eq(Theme.skins.modern.lines, "plain")
+  h.eq(Theme.skins.modern.buttons, "flat")
   h.eq(Theme.edgeStuds, nil)
   h.eq(#Theme.edgeRects("gilded"), 0)
+end)
+
+h.test("colorsOf: Polaris for Modern, leather otherwise", function()
+  local Theme = load().Theme
+  local p = Theme.colorsOf(Theme.skins.modern)
+  h.eq(Theme.colorToHex(p.panelTint), "1c2234")
+  h.eq(Theme.colorToHex(p.panelBorder), "3a4566")
+  h.eq(Theme.colorToHex(p.gold), "e6ba66")
+  h.eq(Theme.colorToHex(p.goldLine), "5f6f99")
+  h.eq(Theme.colorToHex(p.buttonEdgeHover), "80d1ff")
+  h.eq(Theme.colorToHex(p.tipLabel), "ccbd9e")
+  h.eq(rawequal(Theme.colorsOf(Theme.skins.classic), Theme.colors), true)
+  h.eq(rawequal(Theme.colorsOf(nil), Theme.colors), true)
+  h.eq(rawequal(Theme.colorsOf({ palette = "nope" }), Theme.colors), true)
+  for k in pairs(Theme.colors) do h.eq(type(p[k]), "table", k) end
+end)
+
+h.test("setColor changes leather only", function()
+  local Theme = load().Theme
+  Theme.setColor("panelTint", "ff0000")
+  h.eq(Theme.colorToHex(Theme.colors.panelTint), "ff0000")
+  h.eq(Theme.colorToHex(Theme.colorsOf(Theme.skins.modern).panelTint), "1c2234")
+end)
+
+h.test("fontOf and ringShades", function()
+  local Theme = load().Theme
+  h.eq(Theme.fontOf(Theme.skins.modern), "Interface\\AddOns\\AnotherHUD\\Media\\Fonts\\Inter-Regular.ttf")
+  h.eq(Theme.fontOf(Theme.skins.forge), "Fonts\\FRIZQT__.TTF")
+  h.eq(Theme.fontOf(nil), "Fonts\\FRIZQT__.TTF")
+  h.eq(Theme.ringShades(Theme.skins.modern), { 1, 1 })
+  h.eq(Theme.ringShades(Theme.skins.classic), Theme.ringRoundShades)
+  h.eq(Theme.ringShades(Theme.skins.slate), { 0.2, 1 })
+  h.eq(Theme.ringShades(nil), Theme.ringRoundShades)
+end)
+
+h.test("rounded border: Ledger's strip, one line wide", function()
+  local Theme = load().Theme
+  local b = Theme.backdropSpec("rounded")
+  h.eq(b.edgeFile, Theme.textures.skinRounded)
+  h.eq(b.edgeSize, 8)
+  h.eq(b.insets.left, 1)
+  h.eq(#Theme.edgeRects("rounded"), 0)
+end)
+
+h.test("Polaris texts read on the Polaris panel", function()
+  local Theme = load().Theme
+  local c = Theme.colorsOf(Theme.skins.modern)
+  local p = c.panelTint
+  for _, k in ipairs({ "ink", "gold", "hint" }) do
+    h.eq(Theme.contrast(c[k][1], c[k][2], c[k][3], p[1], p[2], p[3]) >= 4.5, true, k)
+  end
+end)
+
+h.test("Modern media files exist", function()
+  for _, path in ipairs({ "Media/Skins/Rounded.tga", "Media/Fonts/Inter-Regular.ttf",
+    "Media/Fonts/Inter-SemiBold.ttf", "Media/Fonts/Inter-LICENSE.txt" }) do
+    local f = io.open("AnotherHUD/" .. path, "rb")
+    h.eq(f ~= nil, true, path)
+    if f then f:close() end
+  end
 end)
 
 h.test("every skin picks valid parts", function()

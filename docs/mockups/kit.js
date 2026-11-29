@@ -16,15 +16,33 @@ const K = (() => {
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const css = (c, a = 1) => `rgba(${c.map(v => Math.round(v * 255)).join(',')},${a})`;
 
-  const SKINS = {
-    classic: { label: 'Classic', border: 'round', buttons: 'bronze', lines: 'gold' },
-    forge: { label: 'Forge', border: 'bevel', buttons: 'raised', lines: 'groove' },
-    slate: { label: 'Slate', border: 'thin', buttons: 'flat', lines: 'plain' },
+  // Each skin's colors (Modern brings AnotherLedger's Polaris preset; the
+  // others keep the leather colors). K.use(skin) copies them into C.
+  const hex = h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255);
+  const PALETTES = {
+    leather: Object.assign({}, C, { accent: [1, 0.82, 0.20] }),
+    polaris: Object.assign({}, C, {
+      panel: hex('1c2234'), border: hex('3a4566'), gold: hex('e6ba66'), goldLine: hex('5f6f99'),
+      hint: hex('9aa8bd'), buttonFill: hex('232a40'), inputFill: hex('161b2a'), accent: hex('80d1ff'),
+    }),
   };
+  Object.assign(C, PALETTES.leather);
+
+  const SKINS = {
+    classic: { label: 'Classic', border: 'round', buttons: 'bronze', lines: 'gold', palette: 'leather' },
+    forge: { label: 'Forge', border: 'bevel', buttons: 'raised', lines: 'groove', palette: 'leather' },
+    slate: { label: 'Slate', border: 'thin', buttons: 'flat', lines: 'plain', palette: 'leather' },
+    modern: { label: 'Modern', border: 'rounded', buttons: 'flat', lines: 'plain', palette: 'polaris', font: 'inter', ring: 'rounded2' },
+  };
+  function use(skin) { Object.assign(C, PALETTES[SKINS[skin].palette]); }
   const d = S.edgeDark, l = S.edgeLight;
-  // Theme.edgeRects: shades from the outside in.
+  // Theme.edgeRects: shades from the outside in. Rounded: AnotherLedger's
+  // Modern edge, one 1 px line with 4 px round corners; its rings (portrait,
+  // badges, round minimap) are 2 px (rounded2, approved 2026-11-29).
   const EDGES = {
     round: null,
+    rounded: [1],
+    rounded2: [1, 1],
     thin: [d, 1],
     bevel: [d, l, 1, 1, d],
   };
@@ -36,6 +54,7 @@ const K = (() => {
     }
     return EDGES[border].map((k, i) => `inset 0 0 0 ${i + 1}px ${css(sc(col, k))}`).join(', ');
   }
+  function shades(border) { return EDGES[border] || [0.35, 1, 1, 0.45]; }
   function edgeWidth(border) { return border === 'round' ? 4 : EDGES[border].length; }
 
   function stud(x, y, size = 10, col = C.border) {
@@ -46,7 +65,7 @@ const K = (() => {
   // A skinned panel. opts: {w, h, x, y, alpha, studs (bool), inner (html), cls}
   function panel(skin, o) {
     const s = SKINS[skin];
-    const r = s.border === 'round' ? 5 : 0;
+    const r = s.border === 'round' ? 5 : s.border.startsWith('rounded') ? 4 : 0;
     const a = o.alpha == null ? 0.92 : o.alpha;
     return `<div class="panel ${o.cls || ''}" style="left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w}px;height:${o.h}px;border-radius:${r}px;background:${css(C.panel, a)};box-shadow:${edgeShadow(s.border)}">${o.inner || ''}</div>`;
   }
@@ -71,7 +90,7 @@ const K = (() => {
   function ring(skin, cx, cy, dia, opts = {}) {
     const s = SKINS[skin];
     const col = opts.col || C.border;
-    let shades = EDGES[s.border];
+    let shades = EDGES[s.ring || s.border];
     if (!shades) shades = [0.35, 1, 1, 0.45]; // round: soft tooltip-like edge
     if (opts.thick) shades = shades.flatMap(k => [k, k]);
     const w = shades.length;
@@ -121,15 +140,15 @@ const K = (() => {
 
   // Page scaffolding: a skin picker + zoom; render(skin) returns html of one cell.
   function page(opts) {
-    const state = { skins: ['classic', 'forge'], zoom: opts.zoom || 2 };
+    const state = { skins: opts.skins || ['classic', 'forge'], zoom: opts.zoom || 2 };
     const root = document.getElementById('cells');
     const pick = document.getElementById('skins');
-    pick.innerHTML = Object.keys(SKINS).map(k =>
+    pick.innerHTML = Object.keys(SKINS).filter(k => !SKINS[k].hidden).map(k =>
       `<label><input type="checkbox" value="${k}" ${state.skins.includes(k) ? 'checked' : ''}> ${SKINS[k].label}</label>`).join('') +
       ` <span class="sep">|</span> Zoom <select id="zoom">${[1, 1.5, 2].map(z => `<option value="${z}" ${z === state.zoom ? 'selected' : ''}>${z}x</option>`).join('')}</select>`;
     function draw() {
       root.innerHTML = opts.variants.map(v => `<section class="variant"><h2>${v.title}</h2><p class="note">${v.note || ''}</p><div class="row">` +
-        state.skins.map(sk => `<figure><figcaption>${SKINS[sk].label}</figcaption><div class="stage" style="width:${v.w * state.zoom}px;height:${v.h * state.zoom}px"><div class="scene" style="width:${v.w}px;height:${v.h}px;transform:scale(${state.zoom})">${v.render(sk)}</div></div></figure>`).join('') +
+        state.skins.map(sk => { use(sk); return `<figure><figcaption>${SKINS[sk].label}</figcaption><div class="stage ${SKINS[sk].font || ''}" style="width:${v.w * state.zoom}px;height:${v.h * state.zoom}px"><div class="scene" style="width:${v.w}px;height:${v.h}px;transform:scale(${state.zoom})">${v.render(sk)}</div></div></figure>`; }).join('') +
         `</div></section>`).join('');
     }
     pick.addEventListener('change', e => {
@@ -140,5 +159,5 @@ const K = (() => {
     draw();
   }
 
-  return { C, S, SKINS, sc, mix, css, panel, rule, ring, portrait, bar, text, stud, edgeWidth, CLASS, POWER, REACT, TEX, page };
+  return { C, S, SKINS, PALETTES, use, shades, sc, mix, css, panel, rule, ring, portrait, bar, text, stud, edgeWidth, CLASS, POWER, REACT, TEX, page };
 })();

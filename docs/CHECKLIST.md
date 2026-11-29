@@ -470,6 +470,13 @@ In game:
   and /reload.
 - No Lua error, no taint line, Blizzard's addon compartment button hidden.
 
+Results: 2026-11-29, **pass**. All addon buttons (AnotherLedger's included)
+in the panel by name without the gold border; clicks, tooltips and the three
+ways to close; no dragging; mouseover buttons visible; the panel opens right
+at the left screen edge; Round, all skins and /reload; Addon buttons off and
+the module off give the buttons back; no Lua error, no taint line, the
+compartment button hidden.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

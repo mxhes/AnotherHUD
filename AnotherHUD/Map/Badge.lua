@@ -51,7 +51,7 @@ function Badge:layout(size, skin)
   self.icon:ClearAllPoints()
   self.icon:SetPoint("CENTER", button, "CENTER", 0, 0)
   self.icon:SetSize(icon, icon)
-  tint(self.icon, T.colors.gold)
+  tint(self.icon, self.iconColor or T.colors.gold)
   local g = size + 2 * T.sizes.minimap.glow
   self.glow:ClearAllPoints()
   self.glow:SetPoint("CENTER", button, "CENTER", 0, 0)
@@ -61,6 +61,11 @@ end
 
 function Badge:setIcon(file)
   self.icon:SetTexture(file)
+end
+
+-- The icon tint used by layout (gold when not set).
+function Badge:setIconColor(color)
+  self.iconColor = color
 end
 
 function Badge:setGlow(on)

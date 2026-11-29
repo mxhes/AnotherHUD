@@ -97,6 +97,8 @@ function methods.GetHeight(self) return self._height end
 function methods.GetScale(self) return self._scale or 1 end
 -- Frame level: kept as set (nil until set, as before).
 function methods.SetFrameLevel(self, l) self._level = l end
+-- EnableMouse keeps _mouse (nil until set).
+function methods.EnableMouse(self, on) self._mouse = on end
 function methods.GetFrameLevel(self) return self._level end
 
 function fakes.frame(name)
@@ -152,8 +154,10 @@ function fakes.client(opts)
   local previous = {}
   for _, k in ipairs(GLOBALS) do previous[k] = rawget(_G, k) end
 
-  _G.CreateFrame = function(_, name)
+  _G.CreateFrame = function(_, name, parent)
     local f = fakes.frame(name)
+    -- the parent is kept (GetParent), not recorded as a SetParent call
+    f._parent = parent
     created[#created + 1] = f
     if name then _G[name] = f end
     return f

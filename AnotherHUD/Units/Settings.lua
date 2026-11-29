@@ -64,10 +64,10 @@ builders["Text"] = function(d, opts)
 end
 
 builders["Look"] = function(d)
-  d.skin, d.classColor, d.barTexture = "Classic", true, "Smooth"
+  d.skin, d.classColor, d.barTexture = "Modern", true, "Smooth"
   return {
     dropdown("skin", "Skin", "Border and decoration style of the frame.",
-      { "Classic", "Forge", "Slate" }),
+      ns.Theme.skinChoices),
     checkbox("classColor", "Class colors", "Color the health bar by class."),
     dropdown("barTexture", "Bar texture", "Look of the bar fill.", { "Smooth", "Flat", "Gloss" }),
   }

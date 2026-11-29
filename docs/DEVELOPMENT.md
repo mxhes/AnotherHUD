@@ -55,7 +55,7 @@ PowerShell; nothing here is done by the build.
 | `AnotherHUD.toc` | load order |
 | `embeds.xml` | LibStub, CallbackHandler, LibEditMode |
 | `Core/Util.lua`, `Core/Locale.lua`, `Locales/deDE.lua` | helpers, texts |
-| `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger) |
+| `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger); palettes per skin (`Theme.palettes.leather` is `Theme.colors`, `polaris` the Modern colors), `Theme.colorsOf(skin)`, `Theme.fontOf(skin)`, `Theme.ringShades(skin)`, `Theme.skinChoices` (the Skin dropdown values) |
 | `Core/DB.lua`, `Core/Options.lua`, `Core/Profiles.lua` | saved state, settings, profiles |
 | `Core/Modules.lua` | module registry |
 | `Core/Combat.lua` | combat-lockdown queue |
@@ -84,7 +84,7 @@ PowerShell; nothing here is done by the build.
 | `Units/PlayerCastBar.lua` | `playercast`: the detached player cast bar's holder (child of `player`) |
 | `Units/Party.lua` | the party block (`defineGroup`): player + party1-4, line auras, role badge, dispel glow, range fade, Sort by Role / Show Player; hides `PartyFrame`, `CompactPartyFrame` |
 | `Units/Boss.lua` | the boss block (`defineGroup`): boss1-5, mirrored, attached cast bars, my debuffs on the left; re-orders on `INSTANCE_ENCOUNTER_ENGAGE_UNIT` (`orderEvents`); hides `BossTargetFrameContainer` |
-| `Bars/Segments.lua` | segmented bar widget: one panel in the skin border split into equal slots by skin-line dividers; per slot a background, a partial and a full `StatusBar` and a timer text (`Segments.create(parent)`, `seg:layout(o)`, `setPoints`, `setFragments`, `setPartial`, `setSlot`, `clearPartials`; `Segments.paintDivider(d, groove, lines)`, the skin-line divider painter the XP / Reputation bar shares) |
+| `Bars/Segments.lua` | segmented bar widget: one panel in the skin border split into equal slots by skin-line dividers; per slot a background, a partial and a full `StatusBar` and a timer text (`Segments.create(parent)`, `seg:layout(o)`, `setPoints`, `setFragments`, `setPartial`, `setSlot`, `clearPartials`; `Segments.paintDivider(d, groove, lines, colors)`, the skin-line divider painter (colors: the skin's palette) the XP / Reputation bar shares) |
 | `Bars/Resource.lua` | `resource`: the class resource bar (`AnotherHUDResourceBar`, a `Segments`) and its detached holder (`AnotherHUDResourceBarHolder`, child of `player`) |
 | `Bars/Tracking.lua` | `tracking`: the XP / Reputation bar (`AnotherHUDTrackingBar` on `UIParent`): panel, XP row (bar over the rested band), reputation row, honor row (Show honor), dividers, texts, click to open the reputation / PvP pane; hides Blizzard's status tracking bars |
 | `Map/Badge.lua` | `ns.Map.Badge`: a small round minimap button in the level badge look (skin line discs, panel fill, gold icon, optional gold glow); `Badge.create(parent)`, `badge:layout(size, skin)`, `setIcon(file)`, `setGlow(on)` |
@@ -92,7 +92,9 @@ PowerShell; nothing here is done by the build.
 | `Map/Container.lua` | `ns.Map.Container`: the addon container (a badge on the map's bottom left corner, a skinned panel beside the map with the addons' minimap buttons on rings, 4 per row, alphabetical, a full-screen click catcher); `Container.new(def)`, `place(x, y, skin)`, `hide()`, `scan()`, `releaseAll()`, `layout()`, `open()` / `close()` / `toggle()`; each button collected once per frame and given back with its parent, anchors, size, art and drag scripts |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
-| `UI/Fonts.lua`, `UI/Widgets.lua`, `UI/Settings.lua` | widgets and the Settings window |
+| `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): a Skin dropdown that sets every module with a Skin setting (`Settings.setSkin`, through `Options.set`); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
+| `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
+| `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
@@ -513,9 +515,29 @@ Blizzard action buttons.
 - `AnotherHUDDB` (account): profiles (module settings, look), positions per
   Edit Mode layout.
 - `AnotherHUDCharDB` (character): chosen profile.
+- `profile.skin`: the last skin picked on the options page; the dropdown
+  shows it while the frames' skins differ (else the shared skin).
 - `Options.get` reads a saved dropdown value that is no longer one of the
   control's values as the default (a saved `skin = "Gilded"`, a removed
-  skin, reads as Classic).
+  skin, reads as the default, Modern).
+- `AnotherHUDDB.version` 2 (Modern skin): Modern became the default skin.
+  `Core.init` runs `DB.keepClassic(db, ids, Theme.skinChoices)` once on
+  version-1 data: in every profile each module with a Skin setting gets
+  `skin = "Classic"` where none (or a removed one) was stored, so nobody's
+  look changes; then version 2. Saved data without a version counts as 1.
+
+## Skins and palettes
+
+A skin (`Theme.skins`) names its border, ring shades, buttons and lines
+picks, a palette and a font. Classic, Forge and Slate use the leather
+palette (`Theme.colors`) and the game font; Modern (approved mockup 8) uses
+Polaris (AnotherLedger's preset of the same name), Inter, the Rounded edge
+(1 px) and a 2 px ring. Every skinned part keeps the skin from its last
+`layout` and paints from `Theme.colorsOf(skin)` / `Theme.fontOf(skin)`,
+never from `Theme.colors` or `Theme.fonts.file` directly, so frames in
+different skins sit side by side. Unit, resource, XP / reputation and zone
+colors don't depend on the skin. The round minimap insets the map by the
+ring's line count, the square one by the border's edge width.
 
 ## Events
 

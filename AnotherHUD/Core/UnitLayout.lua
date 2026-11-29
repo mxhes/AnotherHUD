@@ -6,9 +6,11 @@ local UnitLayout = {}
 
 local function round(x) return math.floor(x + 0.5) end
 
--- Width of a skin's border: its line count; Round has a soft 4 px edge.
+-- Width of a skin's border: its line count; Round has a soft 4 px edge,
+-- Rounded (Modern) a 1 px line drawn by its backdrop strip.
 function UnitLayout.edgeWidth(border)
   if border == "round" then return 4 end
+  if border == "rounded" then return 1 end
   return #ns.Theme.edgeRects(border)
 end
 

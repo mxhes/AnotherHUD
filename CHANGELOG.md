@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Options page (game Options > AddOns > AnotherHUD, or /ahud): a Skin dropdown that gives every frame the same skin at once.
+- New Modern skin (flat navy look with amber accents and a modern font, as in AnotherLedger); new profiles start with it, existing profiles keep their skins.
 - Tooltip: move the game tooltip in Edit Mode, pin it to the mouse cursor with adjustable offsets, and scale it.
 - Fix: the frame rate no longer drops while moving with quest or route addons whose markers sit on the minimap.
 - Player frame with portrait ring, health and power, auras and a cast bar; the cast bar can be detached and moved on its own.

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 8: Modern skin</title>
+<link rel="stylesheet" href="kit.css"></head>
+<body>
+<h1>Mockup 8: Modern skin (AnotherHUD and AnotherBars)</h1>
+<p class="lead">AnotherLedger's Modern skin on the HUD and the action bars: Polaris colors (navy panel #1c2234, border #3a4566, amber #e6ba66 for levels and elite rings, sky blue #80d1ff for hover), one 1 px edge with 4 px round corners on panels and buttons, 2 px rings (portrait, badges, round minimap), plain dividers, the Inter font. Health, power, class, reaction, cast and debuff colors stay as they are. Each frame follows its own skin pick, so a Modern Player frame can sit next to a Classic Target frame. Classic is shown next to it for comparison; tick other skins above.</p>
+<div id="skins"></div>
+<div id="cells"></div>
+
+<div class="pick" id="pick">
+  <b>Approved (2026-11-29):</b> as shown, with the 2 px ring (the 1 px ring was too quiet next to the portrait).
+</div>
+
+<script src="kit.js"></script>
+<script src="units.js"></script>
+<script>
+const { C, css, sc } = K;
+
+// --- unit frames -----------------------------------------------------------
+const player = { w: 200, h: 60, powerH: 15, layout: 'overhang', name: 'Arthelis', level: 80, hp: 0.72,
+  hpText: '72.4K / 100K', pp: 0.55, ppText: '55%', hpColor: K.CLASS.paladin, ppColor: K.POWER.mana, hue: 28 };
+const target = { w: 200, h: 60, powerH: 15, layout: 'overhang', mirror: true, name: 'Hogger', level: 82, hp: 0.46,
+  hpText: '46%', pp: 0.8, ppText: '', hpColor: K.REACT.hostile, ppColor: K.POWER.rage, hue: 90 };
+function units(s) {
+  const cast = U.cast(s, { x: 18, y: 14 + 74, w: 200, h: 18, v: 0.62, spell: 'Flash of Light', time: '0.9' });
+  const t = U.frame(s, Object.assign({}, target, { x: 262, y: 14, ringCol: C.gold, badgeCol: C.gold }));
+  const tcast = U.cast(s, { x: 262, y: 88, w: 200, h: 18, v: 0.3, spell: 'Rending Claw', time: '1.4', state: 'shield' });
+  const debuffs = U.auras(s, 262, 112, 22, 2, [
+    { kind: 'magic', hue: 210, time: '12' }, { kind: 'curse', hue: 280, time: '4' }, { kind: 'none', hue: 10, time: '8', count: 3 }]);
+  const tot = U.frame(s, { x: 342, y: 146, w: 120, h: 26, powerH: 0, layout: 'overhang', mirror: true, name: 'Arthelis',
+    hp: 0.72, hpColor: K.CLASS.paladin, hue: 28, fs: 10 });
+  return U.frame(s, Object.assign({}, player, { x: 18, y: 14 })) + cast + t + tcast + debuffs + tot;
+}
+function party(s) {
+  const m = [
+    { name: 'Arthelis', hp: 0.9, hpText: '90%', hpColor: K.CLASS.paladin, ppColor: K.POWER.mana, hue: 28 },
+    { name: 'Brannoc', hp: 0.55, hpText: '55%', hpColor: K.CLASS.warrior, ppColor: K.POWER.rage, hue: 200 },
+    { name: 'Ysolde', hp: 0.3, hpText: '30%', hpColor: K.CLASS.mage, ppColor: K.POWER.mana, hue: 300 },
+  ];
+  return m.map((p, i) => U.frame(s, Object.assign({ x: 30, y: 12 + i * 48, w: 160, h: 40, powerH: 5, layout: 'overhang',
+    ps: 0.92, pp: 0.6, fs: 10 }, p))).join('') +
+    U.frame(s, { x: 240, y: 12, w: 200, h: 46, powerH: 8, layout: 'none', name: 'Vexallus', level: '??', hp: 0.64,
+      hpText: '64%', pp: 0.4, hpColor: K.REACT.hostile, ppColor: K.POWER.mana, fs: 11 }) +
+    U.cast(s, { x: 240, y: 62, w: 200, h: 16, v: 0.5, spell: 'Chain Lightning', time: '1.2' });
+}
+
+// --- class resource bar and XP / Reputation --------------------------------
+function resource(s, x, y, w, h, n, lit, col) {
+  const e = K.edgeWidth(K.SKINS[s].border);
+  let html = K.panel(s, { w, h, x: 0, y: 0 });
+  const iw = w - 2 * e - 2, ih = h - 2 * e - 2, sw = (iw - (n - 1)) / n;
+  for (let i = 0; i < n; i++) {
+    const sx = e + 1 + i * (sw + 1);
+    html += K.bar(sx, e + 1, sw, ih, i < lit ? 1 : 0, col);
+    if (i > 0) html += K.rule(s, sx - 1, e + 1, ih, true);
+  }
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`;
+}
+function tracking(s, x, y, w) {
+  const e = K.edgeWidth(K.SKINS[s].border), h = 10;
+  const H = 2 * h + 1 + 2 * e + 2;
+  let html = K.panel(s, { w, h: H, x: 0, y: 0 });
+  const bw = w - 2 * e - 2;
+  html += K.bar(e + 1, e + 1, bw, h, 0.62, [0.58, 0, 0.55], 'smooth',
+    `<i style="position:absolute;left:${Math.round(bw * 0.62)}px;top:0;bottom:0;width:${Math.round(bw * 0.12)}px;background:rgba(0,100,224,.4)"></i>`);
+  html += K.rule(s, e + 1, e + 1 + h, bw);
+  html += K.bar(e + 1, e + 2 + h, bw, h, 0.35, [0, 0.6, 0.1]);
+  html += K.text(w / 2, e - 1, 'Level 80 · 62% · 12% rested', { size: 9, align: 'center' });
+  html += K.text(w / 2, e + h, 'Stormwind · Honored 3500 / 12000', { size: 9, align: 'center' });
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${w}px;height:${H}px">${html}</div>`;
+}
+function bars(s) {
+  return U.frame(s, Object.assign({}, player, { x: 18, y: 14 })) +
+    resource(s, 18 + 51, 14 + 60 + 4, 149, 18, 5, 3, [1, 0.82, 0.25]) +
+    resource(s, 260, 20, 200, 20, 5, 4, [0.95, 0.35, 0.2]) +
+    tracking(s, 18, 118, 444);
+}
+
+// --- minimap (from mockup 7) -------------------------------------------------
+const MAP = 160;
+function terrain(w, h, round) {
+  const clip = round ? 'border-radius:50%;' : '';
+  return `<i class="abs" style="left:0;top:0;width:${w}px;height:${h}px;${clip}overflow:hidden;background:
+    radial-gradient(ellipse 30% 22% at 28% 30%, #4f7a3e 0 60%, transparent 62%),
+    radial-gradient(ellipse 26% 30% at 72% 64%, #3f6a8a 0 55%, transparent 57%),
+    linear-gradient(115deg, transparent 47%, #b59a63 47% 50%, transparent 50%),
+    linear-gradient(#5d6b3c, #4a5a33)"></i>
+    <i class="abs" style="left:${w / 2 - 6}px;top:${h / 2 - 7}px;width:12px;height:14px;background:#ffd94a;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)"></i>`;
+}
+function badge(s, cx, cy, sym, o = {}) {
+  const d = o.d || 20;
+  return `<i class="portrait" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;background:${css(C.panel, 0.95)}"></i>` +
+    K.ring(s, cx, cy, d).html + K.text(cx, cy - 7, sym, { size: o.size || 10, align: 'center', color: o.color || C.gold });
+}
+function map(s, x, y, round) {
+  const e = K.edgeWidth(K.SKINS[s].border);
+  let html = '';
+  if (round) {
+    html += `<div class="abs" style="left:${e}px;top:${e}px;width:${MAP - 2 * e}px;height:${MAP - 2 * e}px">${terrain(MAP - 2 * e, MAP - 2 * e, true)}</div>`;
+    html += K.ring(s, MAP / 2, MAP / 2, MAP).html;
+  } else {
+    html += K.panel(s, { w: MAP, h: MAP, x: 0, y: 0 });
+    html += `<div class="abs" style="left:${e}px;top:${e}px;width:${MAP - 2 * e}px;height:${MAP - 2 * e}px">${terrain(MAP - 2 * e, MAP - 2 * e, false)}</div>`;
+  }
+  const inset = round ? 20 : 15;
+  html += badge(s, inset, inset, '✉');
+  html += badge(s, MAP - inset, inset, '◉', { color: [0.45, 0.85, 1] });
+  html += badge(s, inset, MAP - inset, '▦');
+  html += badge(s, MAP - inset, MAP - inset, '⌖', { size: 12 });
+  html += K.text(MAP / 2, -18, 'Elwynn Forest', { size: 12, align: 'center', color: [0.3, 0.95, 0.3] });
+  html += K.text(MAP / 2 - 14, MAP + 4, '14:32', { size: 11, align: 'center' });
+  html += badge(s, MAP / 2 + 20, MAP + 11, '▤', { d: 18 });
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${MAP}px;height:${MAP}px">${html}</div>`;
+}
+
+// --- action buttons (AnotherBars mockup 4 look, skin edge) -------------------
+function iconBg(h) {
+  return `radial-gradient(circle at 45% 40%, hsl(${h},90%,85%) 0 8%, hsl(${h},80%,55%) 30%, hsl(${h + 20},70%,28%) 65%, hsl(${h + 30},60%,10%) 100%)`;
+}
+function button(s, x, y, sz, o) {
+  const sk = K.SKINS[s];
+  const list = sk.border === 'round' ? [0.35, 1, 1] : K.shades(sk.border);
+  const e = list.length, hover = o.state === 'hover';
+  const ec = hover ? C.accent : C.border;
+  const r = sk.border === 'round' || sk.border.startsWith('rounded') ? 4 : 0;
+  const shadow = list.map((k, i) => `inset 0 0 0 ${i + 1}px ${css(sc(ec, k))}`).join(', ');
+  let html = '';
+  if (o.glow) html += `<i class="abs" style="left:-5px;top:-5px;width:${sz + 10}px;height:${sz + 10}px;border-radius:${r + 5}px;box-shadow:0 0 6px 2px ${css(C.gold, .9)}, inset 0 0 0 2px ${css(C.gold)}"></i>`;
+  html += `<i class="icon" style="left:${e}px;top:${e}px;width:${sz - 2 * e}px;height:${sz - 2 * e}px;border-radius:${Math.max(0, r - e)}px;background:${iconBg(o.hue)};${o.state === 'range' ? 'filter:sepia(1) saturate(4) hue-rotate(-30deg) brightness(.7);' : ''}"></i>`;
+  if (o.state === 'cd') {
+    html += `<i class="abs" style="left:${e}px;top:${e}px;width:${sz - 2 * e}px;height:${sz - 2 * e}px;border-radius:${Math.max(0, r - e)}px;background:conic-gradient(rgba(0,0,0,.72) 0 220deg, transparent 220deg)"></i>`;
+    html += K.text(sz / 2, sz / 2 - 9, '12', { size: 15, align: 'center', color: C.gold });
+  }
+  if (sk.buttons === 'bronze') html += `<i class="abs" style="left:${e}px;top:${e}px;right:${e}px;bottom:${e}px;border-radius:${Math.max(0, r - e)}px;box-shadow:inset 0 0 0 1px ${css(sc(C.border, 0.3), .85)}, inset 0 8px 8px -6px rgba(255,220,160,.18)"></i>`;
+  if (o.state === 'active') html += `<i class="abs" style="left:${e}px;top:${e}px;right:${e}px;bottom:${e}px;border-radius:${Math.max(0, r - e)}px;box-shadow:inset 0 0 0 2px ${css(C.gold)}"></i>`;
+  if (hover) html += `<i class="abs" style="left:${e}px;top:${e}px;right:${e}px;bottom:${e}px;border-radius:${Math.max(0, r - e)}px;background:${css(C.accent, .14)}"></i>`;
+  html += K.text(e + 2, e, o.key || '', { size: 10, align: 'right', color: o.state === 'range' ? [1, 0.25, 0.25] : null });
+  if (o.count) html += K.text(e + 2, sz - e - 13, o.count, { size: 12, align: 'right' });
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:${r}px;box-shadow:${shadow}">${html}</div>`;
+}
+function buttons(s) {
+  const row = [
+    { hue: 28, key: '1' }, { hue: 200, key: '2', state: 'hover' }, { hue: 0, key: '3', state: 'cd' },
+    { hue: 280, key: '4', state: 'active' }, { hue: 120, key: '5', glow: true }, { hue: 45, key: '6', state: 'range' },
+    { hue: 180, key: 'S1', count: '7' },
+  ];
+  return row.map((o, i) => button(s, 18 + i * 46, 18, 40, o)).join('');
+}
+
+K.page({ zoom: 1.5, skins: ['classic', 'modern'], variants: [
+  { title: 'Player, Target (elite), Target of Target', note: 'The elite ring and the level badge in amber; cast bars and debuff edges keep their own colors.',
+    w: 480, h: 186, render: units },
+  { title: 'Party and Boss', note: 'Party at 160 x 40 with small rings; a boss frame with its cast bar.',
+    w: 470, h: 160, render: party },
+  { title: 'Class resource bar and XP / Reputation', note: 'Attached and detached resource bar (dividers in the Lines pick), XP with rested band over reputation.',
+    w: 480, h: 160, render: bars },
+  { title: 'Minimap, square and round', note: 'Corner badges and the calendar use the ring look; the map edge is the 1 px rounded line.',
+    w: 420, h: 220, render: s => map(s, 20, 26, false) + map(s, 230, 26, true) },
+  { title: 'Action buttons (AnotherBars)', note: 'Normal, hover (sky blue edge in Modern, gold in Classic), cooldown, active, proc glow, out of range, a stance button with a count.',
+    w: 350, h: 76, render: buttons },
+]});
+</script>
+</body></html>

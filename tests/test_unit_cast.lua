@@ -166,6 +166,29 @@ h.test("cast sample is a static bar", function()
   end)
 end)
 
+h.test("Modern cast bar: Polaris icon edge, Inter texts", function()
+  withUnits({}, function(ns)
+    local T = ns.Theme
+    local cast = ns.Units.Parts.CastBar.create(fakes.frame(), "target")
+    cast:layout({ width = 200, height = 18, icon = true, skin = T.skins.modern })
+    h.eq(T.colorToHex(cast.iconEdge._color), "3a4566")
+    h.eq(cast.name._font[1], T.fontOf(T.skins.modern))
+    h.eq(cast.time._font[1], T.fontOf(T.skins.modern))
+    cast:layout({ width = 200, height = 18, icon = true, skin = T.skins.classic })
+    h.eq(T.colorToHex(cast.iconEdge._color), T.colorToHex(T.colors.panelBorder))
+    h.eq(cast.name._font[1], T.fonts.file)
+  end)
+end)
+
+h.test("Modern auras: Polaris buff edge, Inter texts", function()
+  withUnits({}, function(ns)
+    local T = ns.Theme
+    local auras = ns.Units.Parts.Auras
+    h.eq(T.colorToHex((auras.edgeColor(nil, T.skins.modern))), "3a4566")
+    h.eq(T.colorToHex((auras.edgeColor(nil))), T.colorToHex(T.colors.panelBorder))
+  end)
+end)
+
 h.test("cast events list", function()
   withUnits({}, function(ns)
     local seen = {}

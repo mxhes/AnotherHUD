@@ -24,8 +24,7 @@ function Role.create(parent)
   local frame = CreateFrame("Frame", nil, parent)
   frame:SetAllPoints(parent)
   frame:SetFrameLevel((parent:GetFrameLevel() or 0) + 6)
-  local self = setmetatable({ frame = frame, parent = parent, lines = {}, shades = {},
-    color = T.colors.panelBorder }, Role)
+  local self = setmetatable({ frame = frame, parent = parent, lines = {}, shades = {} }, Role)
   self.badge = CreateFrame("Frame", nil, frame)
   self.badge:SetAllPoints(frame)
   self.fill = Ring.disc(self.badge, "ARTWORK", 0)
@@ -41,8 +40,9 @@ end
 function Role:layout(L, opts)
   local T = ns.Theme
   local Ring = ns.Units.Parts.Ring
-  local border = ((opts and opts.skin) or T.skins.classic).border
-  local list = Ring.shadesOf(border)
+  local skin = (opts and opts.skin) or T.skins.classic
+  local colors = T.colorsOf(skin)
+  local list = Ring.shadesOf(skin)
   local n = #list
   self.shades = list
   self.L = L
@@ -52,11 +52,11 @@ function Role:layout(L, opts)
       self.lines[i] = self.lines[i] or Ring.disc(self.badge, "BORDER", math.min(7, i - 1))
       self.lines[i]:Show()
       Ring.place(self.lines[i], self.badge, b.cx, b.cy, b.size - 2 * (i - 1))
-      tint(self.lines[i], T.scaleColor(self.color, list[i]))
+      tint(self.lines[i], T.scaleColor(colors.panelBorder, list[i]))
     end
     for i = n + 1, #self.lines do self.lines[i]:Hide() end
     Ring.place(self.fill, self.badge, b.cx, b.cy, b.size - 2 * n)
-    tint(self.fill, T.colors.panelTint)
+    tint(self.fill, colors.panelTint)
     local g = b.size * GLYPH_SHARE
     self.glyph:ClearAllPoints()
     self.glyph:SetPoint("CENTER", self.badge, "TOPLEFT", b.cx, -b.cy)

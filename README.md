@@ -24,6 +24,8 @@ Move every frame in Edit Mode: with Edit Mode open each one shows sample data, s
 - **Size**: width and height, portrait scale and power bar height.
 - **Text**: what the name, health and power texts show, and the text size.
 - **Look**: skin, class colors and bar texture.
+
+The skins: **Modern** (flat and navy with amber accents and a clean modern font, the look of AnotherLedger's Modern skin), **Classic** (dark leather with a soft round bronze edge), **Forge** (a heavier bevelled edge) and **Slate** (a thin plain edge). Each frame has its own pick, so frames in different skins can sit side by side. New profiles start with Modern; profiles you had before keep the skins they had.
 - **Behaviour**: whether the frame also shows in a vehicle.
 - **Cast Bar**: show it, its size, the spell icon, and (Player only) Detach cast bar.
 - **Resource Bar** (Player only): show it, Detach resource bar, its size when detached, and the recharge timers.
@@ -53,6 +55,10 @@ The numbers (level, XP and percent, rested XP; faction, standing and progress; h
 The minimap sits in an AnotherHUD frame at the top right of the screen, in the same skin as the unit frames. "Shape" in the Look section makes it square (inside the skin's border) or round, and "Map size" sets its size. The mouse wheel over the map zooms in and out; turn "Mouse wheel zoom" off in the Behaviour section and the wheel does nothing there. Move it in Edit Mode like the other frames.
 
 Round maps sit in the skin's ring, like the portraits. Around the map: the zone name above it, colored like Blizzard's (sanctuary, friendly, contested, hostile), opens the world map on a click; the clock below it follows Blizzard's clock settings (local or realm time, 24-hour) and opens Blizzard's clock on a click; the calendar button next to it opens the calendar and glows while an invite is waiting; coordinates below the clock are off by default. Each one is a setting in the Elements section. Clicks do nothing in combat. On the map's corners, in the same round badge look: the mail sign top left when you have mail, the group finder eye top right while you are queued, and the tracking button bottom right. They work like Blizzard's (their menus and tooltips included); on a round map they sit on the rim. Each one is a setting in the Elements section; with "Group finder" off the eye goes back to Blizzard's own place and look, so the queue stays reachable. The button in the bottom left corner gathers the minimap buttons of your other addons: a click opens them in a panel beside the map (on the right when the map sits at the left screen edge), a click on one of them, on the button again or anywhere else closes it. They are sorted by name and can't be dragged while they are in there. It is the "Addon buttons" setting in Elements; turned off, the buttons sit around the map as before. Turned off in the AnotherHUD box, Blizzard's minimap comes back after a /reload.
+
+## Options
+
+The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once. Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
 
 ## Tooltip
 

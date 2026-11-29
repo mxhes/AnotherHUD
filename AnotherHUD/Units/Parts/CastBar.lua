@@ -145,13 +145,13 @@ function CastBar:layout(opts)
   local frame = self.frame
   frame:SetSize(w, hgt)
 
-  -- The icon: a square as high as the bar, panelBorder behind, the spell
+  -- The icon: a square as high as the bar, the skin's panelBorder behind, the spell
   -- texture inset by castIconEdge; the bar's panel starts 2 px past it.
   local ox = 0
   if opts.icon ~= false then
     local e = U.castIconEdge
     self.iconEdge:SetTexture(T.textures.line)
-    tint(self.iconEdge, T.colors.panelBorder)
+    tint(self.iconEdge, T.colorsOf(skin).panelBorder)
     self.iconEdge:ClearAllPoints()
     self.iconEdge:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     self.iconEdge:SetSize(hgt, hgt)
@@ -202,8 +202,8 @@ function CastBar:layout(opts)
   -- inside the bar.
   local size = math.max(9, math.min(10, hgt - 8))
   local inset = U.castTextInset
-  self.name:SetFont(T.fonts.file, size, "OUTLINE")
-  self.time:SetFont(T.fonts.file, size, "OUTLINE")
+  self.name:SetFont(T.fontOf(skin), size, "OUTLINE")
+  self.time:SetFont(T.fontOf(skin), size, "OUTLINE")
   self.name:ClearAllPoints()
   self.name:SetPoint("LEFT", bar, "LEFT", inset, 0)
   self.name:SetWidth(math.max(1, bw * U.castNameShare - inset))

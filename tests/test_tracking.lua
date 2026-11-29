@@ -99,8 +99,9 @@ local function lastPoint(f)
   return p
 end
 
+-- The edge of the default skin (Modern).
 local function edge(ns)
-  return ns.UnitLayout.edgeWidth(ns.Theme.skins.classic.border)
+  return ns.UnitLayout.edgeWidth(ns.Theme.skins.modern.border)
 end
 
 h.test("the tracking module registers with Edit Mode and the checklist", function()
@@ -146,7 +147,7 @@ h.test("XP and reputation stack with XP on top", function()
     h.eq(xp.bg._color[4], ns.Theme.sizes.unit.barBgAlpha)
     h.eq(xp.text._text, "Level 42  12,345 / 50,000 (24%)  +3,000 rested")
     h.eq(rep.text._text, "Argent Dawn  Friendly  1,200 / 6,000")
-    h.eq(xp.text._font, { ns.Theme.fonts.file, 10, "OUTLINE" })
+    h.eq(xp.text._font, { ns.Theme.fontFiles.inter, 10, "OUTLINE" }) -- the default (Modern) font
   end)
 end)
 
@@ -340,6 +341,20 @@ h.test("the divider uses the shared segment painter", function()
     Segments.paintDivider = real
     h.eq(seen, { spec.divider, spec.groove, "groove" })
     h.eq(spec.groove:IsShown(), true, "Forge groove line")
+  end)
+end)
+
+h.test("Modern rows: Polaris divider, Inter texts", function()
+  withBar({}, function(ns)
+    local T = ns.Theme
+    local spec, _, xp = parts(ns)
+    ns.Options.set("tracking", "skin", "Modern")
+    local P = T.colorsOf(T.skins.modern)
+    h.eq(T.colorToHex(spec.divider._color), T.colorToHex(T.lineColors("plain", P.goldLine, P.panelTint)))
+    h.eq(xp.text._font[1], ns.Theme.fontFiles.inter)
+    h.eq(T.colorToHex(spec.panel.frame._bgColor), "1c2234")
+    ns.Options.set("tracking", "skin", "Classic")
+    h.eq(xp.text._font[1], T.fonts.file)
   end)
 end)
 

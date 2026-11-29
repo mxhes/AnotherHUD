@@ -65,7 +65,7 @@ h.test("every control has a default, label and tooltip", function()
   h.eq(defaults.powerHeight, 15)
   h.eq(defaults.healthText, "Value")
   h.eq(defaults.powerText, "Percent")
-  h.eq(defaults.skin, "Classic")
+  h.eq(defaults.skin, "Modern")
   h.eq(defaults.barTexture, "Smooth")
   h.eq(defaults.castDetach, false)
   h.eq(defaults.outOfCombat, 100)
@@ -140,8 +140,10 @@ h.test("German labels fit 24 glyphs", function()
   local ns = load("deDE")
   local L, glyphs = ns.L, ns.Options.glyphs
   local settings = ns.Units.Settings.build(ALL, {})
+  -- words spelled the same in German still need an entry
+  local SAME = { Modern = true }
   local function check(x)
-    h.eq(L[x] ~= x, true, x .. " translated")
+    h.eq(L[x] ~= x or (SAME[x] and rawget(L, x) ~= nil) == true, true, x .. " translated")
     h.eq(glyphs(L[x]) <= 24, true, L[x])
   end
   for _, section in ipairs(settings) do

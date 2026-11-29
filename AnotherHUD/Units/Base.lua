@@ -199,7 +199,7 @@ function Base.update(frame, valuesOnly)
   bars:setColors({ r, g, b }, powerRGB)
   if valuesOnly then return end
 
-  ring:setColors(ns.UnitColor.ring(UnitClassification(unit)))
+  ring:setColors(ns.UnitColor.ring(UnitClassification(unit), ns.Theme.colorsOf(skinOf(frame))))
   ring:setUnit(unit)
   local level = type(_G.UnitEffectiveLevel) == "function" and _G.UnitEffectiveLevel or UnitLevel
   ring:setLevel(ns.UnitText.level(level(unit)))
@@ -227,7 +227,7 @@ local function memberSample(frame, s)
     classColor = opt(frame, "classColor"), dead = dead, offline = offline })
   bars:setColors({ r, g, b }, { ns.UnitColor.power("MANA") })
   bars:setTexts(s.name or "", healthFmt, healthArgs, powerFmt, powerArgs)
-  ring:setColors(ns.UnitColor.ring(s.classification))
+  ring:setColors(ns.UnitColor.ring(s.classification, ns.Theme.colorsOf(skinOf(frame))))
   ring:setUnit("player")
   ring:setLevel(ns.UnitText.level(s.level))
   if frame.role then
@@ -266,7 +266,7 @@ local function sample(frame, on)
     classColor = opt(frame, "classColor") })
   bars:setColors({ r, g, b }, { ns.UnitColor.power("MANA") })
   bars:setTexts(name, healthFmt, healthArgs, powerFmt, powerArgs)
-  ring:setColors(ns.UnitColor.ring(nil))
+  ring:setColors(ns.UnitColor.ring(nil, ns.Theme.colorsOf(skinOf(frame))))
   ring:setUnit("player")
   ring:setLevel(ns.UnitText.level(UnitLevel("player")))
 end
@@ -571,7 +571,7 @@ function Base.applyFrame(frame)
       local side = frame.auraSide
       frame.auras:layout({ size = opt(frame, "auraSize"), rows = opt(frame, "auraRows"), width = w,
         buffs = opt(frame, "buffs"), debuffs = opt(frame, "debuffs"), onlyMine = opt(frame, "onlyMine"),
-        mirror = side == "left" or (not side and frame.mirror) })
+        mirror = side == "left" or (not side and frame.mirror), skin = skin })
       placeAuras(frame)
     end
 

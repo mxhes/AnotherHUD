@@ -92,6 +92,10 @@ function methods.SetSize(self, w, h) self._width, self._height = w, h end
 function methods.SetVertexColor(self, r, g, b, a) self._color = { r, g, b, a } end
 function methods.SetTextColor(self, r, g, b, a) self._textColor = { r, g, b, a } end
 function methods.SetFont(self, file, size, flags) self._font = { file, size, flags } end
+-- SetBackdrop keeps the table; the backdrop colors keep { r, g, b, a }.
+function methods.SetBackdrop(self, b) self._backdrop = b end
+function methods.SetBackdropColor(self, r, g, b, a) self._bgColor = { r, g, b, a } end
+function methods.SetBackdropBorderColor(self, r, g, b, a) self._borderColor = { r, g, b, a } end
 function methods.SetWidth(self, w) self._width = w end
 function methods.SetHeight(self, h) self._height = h end
 function methods.UnregisterEvent(self, ev) self._events[ev] = nil end

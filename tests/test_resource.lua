@@ -371,11 +371,11 @@ h.test("Base exports skinOf", function()
   end)
 end)
 
-h.test("a saved Gilded skin (removed) loads as Classic", function()
+h.test("a saved skin that is no longer a choice reads as the default", function()
   withBar({ class = "PALADIN" }, function(ns)
     ns.DB.profile().modules.player = { skin = "Gilded" }
-    h.eq(ns.Options.get("player", "skin"), "Classic")
-    h.eq(ns.Units.Base.skinOf(ns.Modules.get("player").frame).id, "classic")
+    h.eq(ns.Options.get("player", "skin"), "Modern")
+    h.eq(ns.Units.Base.skinOf(ns.Modules.get("player").frame).id, "modern")
   end)
 end)
 

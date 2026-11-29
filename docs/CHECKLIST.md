@@ -21,6 +21,22 @@ and remove both once it is confirmed.
 - Edit Mode layouts: rename a layout with a moved frame, the frame stays
   put under the new name; delete a layout, no Lua error.
 
+## Modern skin
+
+- [ ] The Rounded edge (`Media/Skins/Rounded.tga` as a backdrop edge file) draws a thin line with round corners on the unit frames, cast bars, resource bar, XP / Reputation bar, square minimap and the addon container, at UI scale 1 and 0.64; no square fill corners poke out.
+- [ ] Inter (`Theme.fontFiles.inter`, an addon .ttf on `FontString:SetFont`) shows on every frame text: names, values, level badges, cast texts, aura timers, resource timers, XP rows, zone, clock and coordinates.
+- [ ] 2 px rings on portraits, level / role / corner / calendar badges and container buttons; on a round Modern minimap the map circle meets the ring.
+- [ ] A Modern Player next to a Classic Target: navy vs leather, Inter vs the game font; switching a frame's skin in Edit Mode repaints it at once (no leftover colors).
+- [ ] An elite target on a Modern frame: amber ring and level badge.
+- [ ] Updating with old saved variables: every frame keeps its look (Classic, or the skin picked before); a new profile starts with Modern.
+
+## Options page
+
+- [ ] Options > AddOns lists "AnotherHUD"; its page shows a Skin dropdown with Modern, Classic, Forge and Slate (`UI/Settings.lua`: `Settings.RegisterVerticalLayoutCategory`, `RegisterProxySetting`, `CreateDropdown`, `RegisterAddOnCategory` on Forever).
+- [ ] Picking a skin there repaints every frame at once (out of combat; in combat after it ends); reopening the page shows the pick.
+- [ ] /ahud and /anotherhud open the page (`Settings.OpenToCategory`); so does the Settings button in a frame's Edit Mode panel.
+- [ ] A frame changed in Edit Mode afterwards keeps its own skin; no Lua error with the page open while Edit Mode changes a skin.
+
 ## Movable tooltip
 
 - [x] Edit Mode shows a "Tooltip" frame near the bottom right; drag it, close Edit Mode: hovering a mob, a player, a unit frame, a bag item and a buff shows the tooltip at the new spot; after a `/reload` it is still there.

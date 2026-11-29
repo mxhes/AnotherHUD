@@ -36,27 +36,29 @@ function Badge:layout(size, skin)
   local button = self.button
   local c = size / 2
   button:SetSize(size, size)
-  local shades = Ring.shadesOf((skin or T.skins.classic).border)
+  skin = skin or T.skins.classic
+  local colors = T.colorsOf(skin)
+  local shades = Ring.shadesOf(skin)
   local n = #shades
   for i = 1, n do
     self.lines[i] = self.lines[i] or Ring.disc(button, "BORDER", math.min(7, i - 1))
     Ring.place(self.lines[i], button, c, c, size - 2 * (i - 1))
-    tint(self.lines[i], T.scaleColor(T.colors.panelBorder, shades[i]))
+    tint(self.lines[i], T.scaleColor(colors.panelBorder, shades[i]))
     self.lines[i]:Show()
   end
   for i = n + 1, #self.lines do self.lines[i]:Hide() end
   Ring.place(self.fill, button, c, c, size - 2 * n)
-  tint(self.fill, T.colors.panelTint)
+  tint(self.fill, colors.panelTint)
   local icon = size * T.sizes.minimap.badgeIcon
   self.icon:ClearAllPoints()
   self.icon:SetPoint("CENTER", button, "CENTER", 0, 0)
   self.icon:SetSize(icon, icon)
-  tint(self.icon, self.iconColor or T.colors.gold)
+  tint(self.icon, self.iconColor or colors.gold)
   local g = size + 2 * T.sizes.minimap.glow
   self.glow:ClearAllPoints()
   self.glow:SetPoint("CENTER", button, "CENTER", 0, 0)
   self.glow:SetSize(g, g)
-  tint(self.glow, T.colors.gold)
+  tint(self.glow, colors.gold)
 end
 
 function Badge:setIcon(file)

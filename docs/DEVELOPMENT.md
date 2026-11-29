@@ -65,6 +65,7 @@ PowerShell; nothing here is done by the build.
 | `Core/Resource.lua` | pure class resource rules: the resource of a class / spec (`forPlayer`), Druid Cat Form (`active`), segment count, rune order, the regenerating essence segment, timer text, the attached box under the Player frame and the space it keeps |
 | `Core/Tracking.lua` | pure XP / reputation rules: the XP bar's range, rested end and text (`xp`, `xpText`), the honor row (`honor`, `honorText`), the row a click hits (`rowAt`), the watched faction's range and text in both client shapes (`reputation`), standing names, number grouping, reaction colors (`reactionColor`, a copy) |
 | `Core/MinimapRules.lua` | pure minimap rules: the mask texture of a Shape (`mask`), the `GetMinimapShape` answer (`shapeName`), the mouse wheel zoom step within the zoom levels (`zoom`), the clock text in 24 h / 12 h (`clockText`), the coordinate text (`coordText`), the zone name color of a PvP type (`zoneColor`, a copy of `Theme.minimapZoneColors`) |
+| `Core/TooltipRules.lua` | pure tooltip rules: where the default-anchored tooltip goes (`anchor`: the cursor with offsets, or the anchor frame's point) and the Scale factor (`scale`, clamped to 0.5..1.5) |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration |
 | `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |
@@ -90,6 +91,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Corner.lua` | `ns.Map.Corner`: one of Blizzard's minimap buttons taken onto a map corner in the badge look (Blizzard's frame stays the clickable part, its art in a hidden frame, a Badge drawn as its child); `Corner.new(def)`, `corner:take(parent, relTo, x, y, skin)`, `stash()`, `release()`; all state in the corner object |
 | `Map/Container.lua` | `ns.Map.Container`: the addon container (a badge on the map's bottom left corner, a skinned panel beside the map with the addons' minimap buttons on rings, 4 per row, alphabetical, a full-screen click catcher); `Container.new(def)`, `place(x, y, skin)`, `hide()`, `scan()`, `releaseAll()`, `layout()`, `open()` / `close()` / `toggle()`; each button collected once per frame and given back with its parent, anchors, size, art and drag scripts |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
+| `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
 | `UI/Fonts.lua`, `UI/Widgets.lua`, `UI/Settings.lua` | widgets and the Settings window |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
@@ -266,6 +268,7 @@ flags), `defaults` (overrides), `blizzard`, `defaultPosition`, optional
 | `pet` | `AnotherHUDPetFrame` | pet | Size (portrait, power), Text, Look, Auras, Fading | 120 x 34, power 6, 10 pt, health Percent, power None | `PetFrame` |
 | `tracking` (kind `bar`) | `AnotherHUDTrackingBar` | (plain frame; `Bars/Tracking.lua`, loaded after `Units/Boss.lua`) | Size, Text, Look, Behaviour, Fading (own controls) | none | `StatusTrackingBarManager` (its two bar containers stay its children: Blizzard calls their `GetParent():CheckForLayoutChange()` when Edit Mode closes) |
 | `minimap` (kind `misc`) | `AnotherHUDMinimap` | (plain frame; `Map/Minimap.lua`, loaded after `Bars/Tracking.lua`) | Size, Look (Skin, Shape), Elements (Zone name, Clock, Calendar, Coordinates, Mail, Group finder, Tracking, Addon buttons), Behaviour (Mouse wheel zoom) | 180 x 180, Square, all elements on but Coordinates, wheel zoom on | `MinimapCluster` |
+| `tooltip` (kind `misc`) | `AnotherHUDTooltipAnchor` | (plain frame, 200 x 80; `Misc/Tooltip.lua`, loaded after `Map/Minimap.lua`) | Position (Pin to cursor, Cursor offset X / Y), Size (Scale) | pin off, offsets 16 / 4, scale 100 | none |
 
 `targettarget` has no `blizzard` list (nil, not `{}`), so turning it off
 needs no `/reload`. The detached cast bar: `playercast` is a plain frame on
@@ -473,6 +476,18 @@ anchors are protected, so nothing can be re-ordered in combat. Someone who
 joins mid-fight shows in the next slot (their token) wherever that slot
 happens to sit, and the block is re-sorted by role when combat ends
 (`Combat.after` runs `group:<id>:order` on `PLAYER_REGEN_ENABLED`).
+
+**Tooltip.** `Misc/Tooltip.lua` defines `tooltip` (kind `misc`, listed in
+the checklist). Its frame `AnotherHUDTooltipAnchor` is empty: LibEditMode's
+selection draws the box and the name in Edit Mode; it stays shown (an anchor
+on a hidden frame is avoided) with the mouse off. `hooksecurefunc` on
+`GameTooltip_SetDefaultAnchor(tip, parent)` runs after Blizzard's code, and
+only for `GameTooltip` while the module is on: with Pin to cursor it calls
+`tip:SetOwner(parent, "ANCHOR_CURSOR_RIGHT", x, y)`, else it re-anchors
+`tip` to the frame by the frame's own point (the one LibEditMode chose by
+screen third), so the tooltip grows away from the nearest edge. `apply` sets
+`GameTooltip:SetScale` (Scale / 100; 1 when off). No Blizzard function is
+replaced and nothing is hidden, so off needs no `/reload`.
 
 **Modules honor `isEnabled`.** A module's `apply` (and `onEditMode`) must
 honor `Modules.isEnabled(id)`: off means hide, drop the sample and the driver,

@@ -25,6 +25,7 @@ Core/GroupLayout.lua
 Core/Resource.lua
 Core/Tracking.lua
 Core/MinimapRules.lua
+Core/TooltipRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -55,5 +56,6 @@ Map/Badge.lua
 Map/Corner.lua
 Map/Container.lua
 Map/Minimap.lua
+Misc/Tooltip.lua
 Core/Core.lua
 Boot.lua

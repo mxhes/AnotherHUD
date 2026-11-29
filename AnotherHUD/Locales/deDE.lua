@@ -182,4 +182,15 @@ ns.Locale.register("deDE", {
   ["Addon buttons"] = "Addon-Knöpfe",
   ["Gather the addons' minimap buttons behind the bottom left button of the map."] = "Sammelt die Minimap-Knöpfe der Addons hinter dem Knopf unten links auf der Karte.",
   ["Show the tracking button on the map."] = "Zeigt den Verfolgungsknopf auf der Karte.",
+  -- Tooltip (Misc/Tooltip.lua)
+  ["Tooltip"] = "Tooltip",
+  ["Position"] = "Position",
+  ["Pin to cursor"] = "Am Mauszeiger",
+  ["Show the tooltip at the mouse cursor instead of at this frame."] = "Zeigt den Tooltip am Mauszeiger statt an diesem Rahmen.",
+  ["Cursor offset X"] = "Abstand zum Zeiger X",
+  ["Distance of the tooltip to the right of the cursor."] = "Abstand des Tooltips rechts vom Mauszeiger.",
+  ["Cursor offset Y"] = "Abstand zum Zeiger Y",
+  ["Distance of the tooltip above the cursor."] = "Abstand des Tooltips über dem Mauszeiger.",
+  ["Scale"] = "Skalierung",
+  ["Size of the tooltip, in percent."] = "Größe des Tooltips in Prozent.",
 })

@@ -51,14 +51,14 @@ local function withInit(opts, fn)
   if not ok then error(err, 0) end
 end
 
-h.test("all eleven modules register with Edit Mode", function()
+h.test("all twelve modules register with Edit Mode", function()
   withInit({}, function(ns, _, lem)
-    h.eq(lem.frames, 11)
+    h.eq(lem.frames, 12)
     for _, id in ipairs({ "player", "playercast", "resource", "tracking", "target", "targettarget", "focus", "pet",
-      "party", "boss", "minimap" }) do
+      "party", "boss", "minimap", "tooltip" }) do
       h.eq(ns.Modules.get(id) ~= nil and ns.Modules.get(id).frame ~= nil, true, id .. " frame")
       local bar = id == "resource" or id == "tracking"
-      h.eq(ns.Modules.get(id).kind, id == "minimap" and "misc" or bar and "bar" or "unit", id .. " kind")
+      h.eq(ns.Modules.get(id).kind, (id == "minimap" or id == "tooltip") and "misc" or bar and "bar" or "unit", id .. " kind")
     end
     h.eq(ns.Modules.get("resource").frame:GetName(), "AnotherHUDResourceBarHolder")
     h.eq(ns.Modules.get("tracking").frame:GetName(), "AnotherHUDTrackingBar")
@@ -71,11 +71,11 @@ h.test("all eleven modules register with Edit Mode", function()
   end)
 end)
 
-h.test("checklist shows the unit frames, the XP / Reputation bar and the minimap", function()
+h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap and the tooltip", function()
   withInit({}, function(ns)
     local ids = {}
     for _, entry in ipairs(ns.EditMode.Checklist.entries()) do ids[#ids + 1] = entry.id end
-    h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap" })
+    h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip" })
   end)
 end)
 
@@ -123,7 +123,8 @@ h.test("labels and defaults fit", function()
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
   h.eq(ns.Options.longLabels(ns.Modules.list(), ns.L, 24), {})
   for _, spec in ipairs(ns.Modules.list()) do
-    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss", true, spec.label .. " translated") -- "Boss" is the same word in German
+    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss" or spec.label == "Tooltip", true,
+      spec.label .. " translated") -- "Boss" and "Tooltip" are the same words in German
   end
 end)
 

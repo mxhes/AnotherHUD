@@ -40,6 +40,14 @@ record("SetPoint")
 record("Show", function(self) self._shown = true end)
 record("Hide", function(self) self._shown = false end)
 record("SetParent", function(self, p) self._parent = p end)
+-- GetPoint answers the last SetPoint's arguments (nil before any).
+function methods.GetPoint(self)
+  for i = #self.calls, 1, -1 do
+    local c = self.calls[i]
+    if c[1] == "SetPoint" then return unpack(c, 2) end
+  end
+  return nil
+end
 function methods.IsShown(self) return self._shown end
 function methods.GetParent(self) return self._parent end
 function methods.GetName(self) return self._name end

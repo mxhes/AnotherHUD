@@ -45,6 +45,8 @@ function Container.new(def)
   self.panel:SetFrameStrata("DIALOG")
   self.panel:SetFrameLevel(LEVEL)
   self.panel:EnableMouse(true)
+  -- many rows or a map near a screen edge: kept on screen
+  self.panel:SetClampedToScreen(true)
   self.panel:Hide()
   self.skinPanel = ns.Units.Parts.Panel.create(self.panel)
   self.skinPanel.frame:SetFrameLevel(LEVEL)
@@ -129,9 +131,32 @@ local function artOf(f)
   return list
 end
 
+-- Calls f:method(...) when the frame has it (older clients lack the fixed
+-- strata / level methods); answers its first return.
+local function try(f, method, ...)
+  if type(f[method]) == "function" then return f[method](f, ...) end
+  return nil
+end
+
+-- Strata and level, also when the addon pinned them: LibDBIcon creates its
+-- buttons MEDIUM, level 8, with SetFixedFrameStrata / SetFixedFrameLevel, so
+-- SetParent and SetFrameLevel alone leave them under our DIALOG panel.
+-- UNVERIFIED (check in client): IsFixedFrameStrata / IsFixedFrameLevel and
+-- the Set* pair; LibDBIcon pins its buttons.
+local function setLayer(f, strata, level, fixedStrata, fixedLevel)
+  try(f, "SetFixedFrameStrata", false)
+  try(f, "SetFixedFrameLevel", false)
+  if strata then f:SetFrameStrata(strata) end
+  if type(level) == "number" then f:SetFrameLevel(level) end
+  if fixedStrata then try(f, "SetFixedFrameStrata", true) end
+  if fixedLevel then try(f, "SetFixedFrameLevel", true) end
+end
+
 local function remember(f)
   local o = { parent = f:GetParent(), points = {}, width = f:GetWidth(), height = f:GetHeight(),
-    level = f:GetFrameLevel(), alpha = f:GetAlpha(), art = {},
+    level = f:GetFrameLevel(), strata = try(f, "GetFrameStrata"),
+    fixedStrata = try(f, "IsFixedFrameStrata") and true or false,
+    fixedLevel = try(f, "IsFixedFrameLevel") and true or false, alpha = f:GetAlpha(), art = {},
     dragStart = f:GetScript("OnDragStart"), dragStop = f:GetScript("OnDragStop") }
   for i = 1, (f:GetNumPoints() or 0) do o.points[i] = { f:GetPoint(i) } end
   for _, r in ipairs(artOf(f)) do o.art[#o.art + 1] = { region = r, parent = r:GetParent() } end
@@ -151,6 +176,7 @@ local function hook(self, rec)
   end
   hooksecurefunc(f, "SetPoint", relayout)
   hooksecurefunc(f, "SetParent", relayout)
+  hooksecurefunc(f, "SetSize", relayout)
   hooksecurefunc(f, "Show", relayout)
   hooksecurefunc(f, "Hide", relayout)
   hooksecurefunc(f, "SetAlpha", function()
@@ -160,6 +186,18 @@ local function hook(self, rec)
   f:HookScript("OnClick", function()
     if rec.collected then self:close() end
   end)
+  -- LibDBIcon's "show on mouseover" fades with an animation group
+  -- (fadeOut), not SetAlpha: stopped while collected.
+  -- UNVERIFIED (check in client): LibDBIcon buttons keep it in `fadeOut`
+  -- and HookScript("OnPlay") works on it.
+  local fade = f.fadeOut
+  if type(fade) == "table" and type(fade.HookScript) == "function" then
+    fade:HookScript("OnPlay", function(anim)
+      if not rec.collected then return end
+      anim:Stop()
+      guarded(self, function() f:SetAlpha(1) end)
+    end)
+  end
 end
 
 local function collect(self, f)
@@ -178,7 +216,7 @@ local function collect(self, f)
     f:SetParent(self.panel)
     local s = ns.Theme.sizes.minimap.containerButton
     f:SetSize(s, s)
-    f:SetFrameLevel(LEVEL + 2)
+    setLayer(f, "DIALOG", LEVEL + 2, rec.original.fixedStrata, rec.original.fixedLevel)
     f:SetAlpha(1)
   end)
   rec.collected = true
@@ -194,7 +232,7 @@ local function release(self, rec)
       for _, p in ipairs(o.points) do f:SetPoint(unpack(p)) end
     end
     if o.width and o.height then f:SetSize(o.width, o.height) end
-    if type(o.level) == "number" then f:SetFrameLevel(o.level) end
+    setLayer(f, o.strata, o.level, o.fixedStrata, o.fixedLevel)
     if o.alpha ~= nil then f:SetAlpha(o.alpha) end
     for _, a in ipairs(o.art) do a.region:SetParent(a.parent) end
     f:SetScript("OnDragStart", o.dragStart)
@@ -208,7 +246,10 @@ end
 -- strings for addon buttons.
 function Container:scan()
   for _, f in ipairs(self.def.sources() or {}) do
+    -- a protected (secure) button would make the panel protected in
+    -- combat: it stays where its addon put it
     if type(f) == "table" and type(f.GetObjectType) == "function"
+      and not try(f, "IsProtected")
       and Rules.isAddonButton(f:GetObjectType(), f:GetName()) then
       collect(self, f)
     end
@@ -252,16 +293,27 @@ function Container:layout()
     ring.button:ClearAllPoints()
     ring.button:SetPoint("CENTER", panel, "TOPLEFT", x, -y)
     ring.button:Show()
+    -- the addon may have moved it to another parent or size meanwhile
     guarded(self, function()
-      rec.button:ClearAllPoints()
-      rec.button:SetPoint("CENTER", panel, "TOPLEFT", x, -y)
+      local f = rec.button
+      if f:GetParent() ~= panel then f:SetParent(panel) end
+      f:SetSize(S.containerButton, S.containerButton)
+      f:ClearAllPoints()
+      f:SetPoint("CENTER", panel, "TOPLEFT", x, -y)
     end)
   end
   for i = #shown + 1, #self.rings do self.rings[i].button:Hide() end
   if #shown == 0 then self.empty:Show() else self.empty:Hide() end
+  -- the map's left edge in UIParent units (the panel's), when the scales
+  -- are plain numbers
   local anchor = self.def.anchor
+  local left = anchor:GetLeft()
+  local mine, theirs = try(anchor, "GetEffectiveScale"), try(UIParent, "GetEffectiveScale")
+  if type(left) == "number" and type(mine) == "number" and type(theirs) == "number" and theirs > 0 then
+    left = left * mine / theirs
+  end
   panel:ClearAllPoints()
-  if Rules.panelSide(anchor:GetLeft(), g.w, S.containerSide) == "RIGHT" then
+  if Rules.panelSide(left, g.w, S.containerSide) == "RIGHT" then
     panel:SetPoint("BOTTOMLEFT", anchor, "BOTTOMRIGHT", S.containerSide, 0)
   else
     panel:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMLEFT", -S.containerSide, 0)

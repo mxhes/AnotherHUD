@@ -441,6 +441,13 @@ Client APIs (`Map/Minimap.lua`, `Map/Container.lua`, `Core/MinimapRules.lua`,
   `border` / `background` fields, `RegisterCallback` for
   `LibDBIcon_IconCreated`.
 - `hooksecurefunc` and `HookScript` on other addons' buttons.
+- LibDBIcon pins its buttons (MEDIUM strata, level 8, fixed);
+  `IsFixedFrameStrata` / `IsFixedFrameLevel` and `SetFixedFrameStrata` /
+  `SetFixedFrameLevel` let us lift them above the panel and pin them back.
+- LibDBIcon's mouseover fade is the `fadeOut` animation group;
+  `HookScript("OnPlay")` on it works.
+- `IsProtected` answers true for secure addon buttons (those stay on the
+  map); `SetClampedToScreen` keeps the panel on screen.
 - The click catcher (a full-screen `DIALOG` button) takes a click anywhere
   else; `AddonCompartmentFrame` exists and stays hidden.
 

@@ -379,7 +379,12 @@ every open out of combat. A taken button keeps its icon; its minimap
 border / background (`isButtonArt`, LibDBIcon's `border` / `background`)
 goes into `Container.hidden`, its drag scripts are cleared, it is 26 px on
 a ring Badge in `MinimapRules.grid` (alphabetical, hidden ones skipped) and
-kept at alpha 1. Hooks on its `SetPoint` / `SetParent` / `Show` / `Hide`
+kept at alpha 1 (LibDBIcon's `fadeOut` animation is stopped). Its strata and
+level go to `DIALOG` above the panel even when the addon pinned them
+(LibDBIcon's fixed MEDIUM / 8), and are pinned back the same way; release
+restores them. Protected buttons are never taken (they would make the panel
+protected in combat). The panel is clamped to the screen; the side check
+uses the map's left edge in UIParent units. Hooks on its `SetPoint` / `SetParent` / `Show` / `Hide`
 re-queue the layout (`"minimap:containerLayout"`). The panel and a
 full-screen click catcher are `DIALOG` strata frames on `UIParent`; the
 panel opens left of the map, right when `MinimapRules.panelSide` says the

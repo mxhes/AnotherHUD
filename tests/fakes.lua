@@ -106,6 +106,7 @@ function methods.GetObjectType(self) return self._type or "Frame" end
 function methods.GetChildren(self) return unpack(self._children or {}) end
 function methods.GetRegions(self) return unpack(self._regions or {}) end
 function methods.GetTexture(self) return self._texture end
+function methods.SetClampedToScreen(self, on) self._clamped = on end
 
 function fakes.frame(name)
   local f = { calls = {}, _scripts = {}, _events = {}, _attrs = {}, _shown = true, _name = name }

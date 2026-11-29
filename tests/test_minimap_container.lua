@@ -32,6 +32,19 @@ local function addon(name, map, opts)
   b.border._parent, b.background._parent, b.icon._parent = b, b, b
   b._regions = { b.border, b.background, b.icon }
   b.dragStart, b.dragStop = function() end, function() end
+  -- LibDBIcon's pinned strata and level: set only while not fixed
+  b._strata, b._level, b._fixedStrata, b._fixedLevel = "MEDIUM", 8, opts.fixed, opts.fixed
+  b.GetFrameStrata = function(self) return self._strata end
+  b.SetFrameStrata = function(self, s) if not self._fixedStrata then self._strata = s end end
+  b.SetFrameLevel = function(self, l) if not self._fixedLevel then self._level = l end end
+  b.IsFixedFrameStrata = function(self) return self._fixedStrata end
+  b.IsFixedFrameLevel = function(self) return self._fixedLevel end
+  b.SetFixedFrameStrata = function(self, on) self._fixedStrata = on end
+  b.SetFixedFrameLevel = function(self, on) self._fixedLevel = on end
+  b.IsProtected = function() return opts.protected end
+  -- LibDBIcon's mouseover fade (an animation group)
+  b.fadeOut = fakes.frame()
+  b.fadeOut.Stop = function(self) self._stopped = true end
   b._scripts.OnDragStart, b._scripts.OnDragStop = b.dragStart, b.dragStop
   return b
 end
@@ -208,5 +221,63 @@ h.test("the badge sits on its corner in the container look", function()
     c:hide()
     h.eq(c.badge.button:IsShown(), false)
     h.eq(c:isOpen(), false)
+  end)
+end)
+
+h.test("pinned LibDBIcon buttons draw above the panel and get their pin back", function()
+  withContainer({}, function(_, _, c, map, list)
+    local a = addon("A", map, { fixed = true })
+    list[1] = a
+    c:scan()
+    h.eq(a._strata, "DIALOG")
+    h.eq(a._level > (c.panel:GetFrameLevel() or 0) + 1, true, "above the panel and the rings")
+    h.eq({ a._fixedStrata, a._fixedLevel }, { true, true }, "pinned again")
+    c:releaseAll()
+    h.eq({ a._strata, a._level, a._fixedStrata, a._fixedLevel }, { "MEDIUM", 8, true, true })
+  end)
+end)
+
+h.test("a mouseover fade is stopped while collected", function()
+  withContainer({}, function(_, _, c, map, list)
+    local a = addon("A", map)
+    list[1] = a
+    c:scan()
+    a:SetAlpha(0.2)
+    a.fadeOut._scripts.OnPlay(a.fadeOut)
+    h.eq(a.fadeOut._stopped, true)
+    h.eq(a:GetAlpha(), 1)
+  end)
+end)
+
+h.test("a protected button stays on the map", function()
+  withContainer({}, function(_, _, c, map, list)
+    local a = addon("A", map, { protected = true })
+    list[1] = a
+    c:scan()
+    h.eq(a:GetParent(), map)
+    h.eq(c.taken[a], nil)
+  end)
+end)
+
+h.test("the panel stays on screen and uses the map's scale", function()
+  withContainer({ left = 100 }, function(_, _, c, map)
+    -- 100 px at scale 2 is 200 UIParent px: room on the left
+    map.GetEffectiveScale = function() return 2 end
+    UIParent.GetEffectiveScale = function() return 1 end
+    c:scan()
+    h.eq(c.panel._clamped, true)
+    h.eq(lastPoint(c.panel), { "SetPoint", "BOTTOMRIGHT", map, "BOTTOMLEFT", -8, 0 })
+  end)
+end)
+
+h.test("an addon re-parenting its button puts it back in the panel", function()
+  withContainer({}, function(_, _, c, map, list)
+    local a = addon("A", map)
+    list[1] = a
+    c:scan()
+    a:SetParent(map)
+    a:SetSize(31, 31)
+    h.eq(a:GetParent(), c.panel)
+    h.eq({ a._width, a._height }, { 26, 26 })
   end)
 end)

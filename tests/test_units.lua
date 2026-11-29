@@ -191,10 +191,12 @@ h.test("a frame turned off stays off until turned on", function()
     client.fire("PLAYER_TARGET_CHANGED")
     h.eq(frame:IsShown(), false, "unit change keeps it hidden")
     h.eq(client.drivers[frame], nil)
+    -- off, the frame ignores its events (no update while hidden)
+    local text = frame.bars.name:GetText()
     lem.callbacks.enter()
     h.eq(frame:IsShown(), false, "no sample while off")
     h.eq(frame.sampling, false)
-    h.eq(frame.bars.name:GetText() ~= ns.L["Target of Target"], true, "no sample name")
+    h.eq(frame.bars.name:GetText(), text, "no sample text written")
     lem.callbacks.exit()
     ns.EditMode.Checklist.toggle("targettarget", true)
     h.eq(client.drivers[frame] ~= nil, true, "driver back")
@@ -321,5 +323,37 @@ h.test("every module's apply honors isEnabled", function()
       end
     end
     h.eq(checked >= 8, true, "all modules checked")
+  end)
+end)
+
+-- Turned-off unit frames stop their events (spec 2026-11-29).
+
+local function eventSet(f)
+  local out = {}
+  for ev in pairs(f._events) do out[#out + 1] = ev end
+  table.sort(out)
+  return out
+end
+
+h.test("a unit frame turned off has no events, on again the same ones", function()
+  withInit({}, function(ns)
+    local frame = ns.Modules.get("target").frame
+    local before = eventSet(frame)
+    h.eq(#before > 0, true)
+    ns.EditMode.Checklist.toggle("target", false)
+    h.eq(next(frame._events), nil, "no events while off")
+    ns.EditMode.Checklist.toggle("target", true)
+    h.eq(eventSet(frame), before)
+  end)
+end)
+
+h.test("turned on in combat it fades with the real combat state", function()
+  withInit({}, function(ns, client)
+    local frame = ns.Modules.get("focus").frame
+    ns.EditMode.Checklist.toggle("focus", false)
+    client.setCombat(true)
+    ns.EditMode.Checklist.toggle("focus", true)
+    h.eq(frame.combat, true)
+    h.eq(frame._events.UNIT_HEALTH, true, "events back in combat")
   end)
 end)

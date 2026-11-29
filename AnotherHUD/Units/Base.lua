@@ -387,6 +387,26 @@ local function registerEvents(frame, unit, o)
   frame:SetScript("OnEvent", onEvent)
 end
 
+-- A frame turned on listens to its events again (the ones it was created
+-- with) and reads the combat state it missed; turned off it has none, so a
+-- hidden frame costs nothing. Not protected: runs at once, in combat too.
+-- Checked in the client 2026-11-29: off and on again, the frame still
+-- updates (SecureUnitButtonTemplate has no events of its own to lose).
+-- UNVERIFIED (check in client): UnregisterAllEvents / RegisterUnitEvent on
+-- it in combat.
+local function listen(frame)
+  if frame.listening then return end
+  registerEvents(frame, frame.unit, frame.eventOpts)
+  frame.listening = true
+  frame.combat = InCombatLockdown() and true or false
+end
+
+local function quiet(frame)
+  if not frame.listening then return end
+  frame:UnregisterAllEvents()
+  frame.listening = false
+end
+
 -- o = { unit, name (global frame name), mirror, castBar, auras, badge (px or
 -- nil), and for group members: key (combat key, default spec.id), parent
 -- (default UIParent), member (spec.frame is not set), sample (function(frame)
@@ -455,7 +475,9 @@ function Base.create(spec, o)
   -- the last unit it showed.
   frame:HookScript("OnShow", function(self) Base.update(self) end)
 
-  registerEvents(frame, unit, o)
+  frame.eventOpts = { castBar = o.castBar, roster = o.roster, role = o.role }
+  frame.listening = false
+  listen(frame)
   if unit == "targettarget" then
     -- No unit events for targettarget: a refresh every THROTTLE s while
     -- shown; values only while the GUID stays the same (a secret or missing
@@ -484,6 +506,7 @@ end
 -- off, state driver gone, hidden (out of combat; under both secure keys, so
 -- a queued apply or Edit Mode show can't bring it back).
 local function turnOff(frame)
+  quiet(frame)
   if frame.sampling then sample(frame, false) end
   frame.sampling = false
   local function off()
@@ -495,12 +518,13 @@ local function turnOff(frame)
 end
 
 -- Reads every option and lays one frame out (out of combat), then the
--- values and the opacity. A frame turned off only hides.
+-- values and the opacity. A frame turned off hides and drops its events.
 function Base.applyFrame(frame)
   if not enabled(frame) then
     turnOff(frame)
     return
   end
+  listen(frame)
   local key = "unit:" .. frame.key
   if editing(frame) then
     -- Turned back on while Edit Mode is open: the sample, as on enter.
@@ -574,6 +598,7 @@ function Base.editModeFrame(frame, active)
     turnOff(frame)
     return
   end
+  listen(frame)
   local key = "unit:" .. frame.key .. ":edit"
   if active then
     frame.sampling = true

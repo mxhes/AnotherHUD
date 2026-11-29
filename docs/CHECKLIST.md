@@ -272,6 +272,16 @@ Results:
   Forever works. Forever has no renown, friendship or paragon factions, so
   the "Renown / friendship factions" line above cannot be checked there.
 
+## Turned-off unit frames stop their events
+
+- Untick Target, then tick it again: its health, power, name and cast bar
+  still update (the secure unit button template has no events of its own
+  that turning off would drop). The same goes for Party with Show Player off
+  and then on, and for the Party module off and on (the members re-order
+  after a roster change).
+
+Results: 2026-11-29, **pass** (run by the player).
+
 ## Minimap spike (gate)
 
 The hard gate of the minimap (spec `docs/superpowers/specs/2026-11-28-minimap-design.md`):

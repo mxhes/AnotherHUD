@@ -29,7 +29,7 @@ local function onDefaultAnchor(spec, tip, parent)
   local a = R.anchor({ pin = opt("pinCursor"), x = opt("cursorX"), y = opt("cursorY"),
     point = (spec.frame:GetPoint()) })
   if a.mode == "cursor" then
-    -- UNVERIFIED (check in client): SetOwner(owner, "ANCHOR_CURSOR_RIGHT",
+    -- Checked in the client (2026-11-29): SetOwner(owner, "ANCHOR_CURSOR_RIGHT",
     -- x, y) on Forever keeps the tooltip at the cursor's right with the
     -- offsets and follows the mouse, and setting the owner again right after
     -- Blizzard's SetOwner(parent, "ANCHOR_NONE") keeps the lines added after.
@@ -75,7 +75,7 @@ ns.Modules.define({
     frame:SetSize(SIZE.width, SIZE.height)
     frame:EnableMouse(false)
     spec.frame = frame
-    -- UNVERIFIED (check in client): Forever has GameTooltip_SetDefaultAnchor
+    -- Checked in the client (2026-11-29): Forever has GameTooltip_SetDefaultAnchor
     -- (tooltip, parent) and Blizzard's unit frames, bags, buffs and action
     -- buttons go through it.
     if not spec.hooked and type(_G.GameTooltip_SetDefaultAnchor) == "function" then

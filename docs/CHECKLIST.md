@@ -23,14 +23,16 @@ and remove both once it is confirmed.
 
 ## Movable tooltip
 
-Not run in the client yet (`Misc/Tooltip.lua`, `UNVERIFIED` comments).
+- [x] Edit Mode shows a "Tooltip" frame near the bottom right; drag it, close Edit Mode: hovering a mob, a player, a unit frame, a bag item and a buff shows the tooltip at the new spot; after a `/reload` it is still there.
+- [x] Dragged to the top left, the tooltip opens downwards and to the right of the spot; at the top right, downwards and to the left.
+- [x] Pin to cursor on: the tooltip sits right of and above the mouse and follows it; Cursor offset X / Y move it; no lines go missing (unit names, item stats).
+- [x] Scale 50 / 150 makes the tooltip smaller / bigger; turned off in the AnotherHUD box the tooltip goes back to Blizzard's spot and size without a `/reload`.
+- [x] Outside Edit Mode the anchor frame blocks no clicks (click the world under where it sits).
+- [x] No taint: open and close the spellbook, talents, the world map and Edit Mode in and out of combat; `/console taintLog 1` shows nothing from AnotherHUD.
 
-- [ ] Edit Mode shows a "Tooltip" frame near the bottom right; drag it, close Edit Mode: hovering a mob, a player, a unit frame, a bag item and a buff shows the tooltip at the new spot; after a `/reload` it is still there.
-- [ ] Dragged to the top left, the tooltip opens downwards and to the right of the spot; at the top right, downwards and to the left.
-- [ ] Pin to cursor on: the tooltip sits right of and above the mouse and follows it; Cursor offset X / Y move it; no lines go missing (unit names, item stats).
-- [ ] Scale 50 / 150 makes the tooltip smaller / bigger; turned off in the AnotherHUD box the tooltip goes back to Blizzard's spot and size without a `/reload`.
-- [ ] Outside Edit Mode the anchor frame blocks no clicks (click the world under where it sits).
-- [ ] No taint: open and close the spellbook, talents, the world map and Edit Mode in and out of combat; `/console taintLog 1` shows nothing from AnotherHUD.
+Results:
+
+- 2026-11-29, **pass** (run by the player): everything works.
 
 ## Minimap container leaves map pins alone
 

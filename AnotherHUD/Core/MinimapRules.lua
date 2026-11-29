@@ -60,13 +60,18 @@ MinimapRules.BLIZZARD_BUTTONS = {
 }
 
 -- Whether a frame of this object type and name is an addon's minimap button
--- (the container takes it). Unnamed frames, Blizzard's ("Minimap..." in any
--- case, BLIZZARD_BUTTONS) and ours are not.
-function MinimapRules.isAddonButton(objectType, name)
+-- (the container takes it): a LibDBIcon button, or a named button that wears
+-- the usual minimap button art (`hasArt`, see isButtonArt). Unnamed frames,
+-- Blizzard's ("Minimap..." in any case, BLIZZARD_BUTTONS), ours and map pins
+-- are not: pins (Questie, route addons) have no button art and move every
+-- frame while the player walks, so taking them in fought their addon each
+-- frame (seen in the client 2026-11-29: frame rate dropped while moving).
+function MinimapRules.isAddonButton(objectType, name, hasArt)
   if objectType ~= "Button" and objectType ~= "CheckButton" then return false end
   if Util.isSecret(name) or type(name) ~= "string" or name == "" then return false end
   if name:lower():find("^minimap") or name:find("^AnotherHUD") then return false end
-  return not MinimapRules.BLIZZARD_BUTTONS[name]
+  if MinimapRules.BLIZZARD_BUTTONS[name] then return false end
+  return name:find("^LibDBIcon10_") ~= nil or hasArt == true
 end
 
 -- The usual minimap button border and background (file IDs and paths),

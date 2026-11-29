@@ -380,8 +380,11 @@ off (or the module off) gives every button back (`releaseAll`). Sources
 (`containerSources`): children of `Minimap` and `MinimapBackdrop`,
 `UIParent` children whose first anchor is `Minimap`, and LibDBIcon's
 `objects`; `MinimapRules.isAddonButton` (a Button or CheckButton with a
-name, not `Minimap...`, not `AnotherHUD...`, not in `BLIZZARD_BUTTONS`)
-picks the ones taken; anything else stays where its addon put it. Scans:
+name, not `Minimap...`, not `AnotherHUD...`, not in `BLIZZARD_BUTTONS`,
+and either named `LibDBIcon10_...` or wearing the minimap button art,
+`isButtonArt`) picks the ones taken; map pins (Questie, route addons:
+named buttons without that art, moved every frame while walking) are left
+alone, as taking them fought their addon each frame; anything else stays where its addon put it. Scans:
 `PLAYER_ENTERING_WORLD`, `containerRescan` seconds later, LibDBIcon's
 `LibDBIcon_IconCreated` (registered once at `PLAYER_ENTERING_WORLD`) and
 every open out of combat. A taken button keeps its icon; its minimap

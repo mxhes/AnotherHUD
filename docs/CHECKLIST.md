@@ -21,6 +21,17 @@ and remove both once it is confirmed.
 - Edit Mode layouts: rename a layout with a moved frame, the frame stays
   put under the new name; delete a layout, no Lua error.
 
+## Minimap container leaves map pins alone
+
+Seen 2026-11-29: the frame rate dropped while moving and AnotherHUD's CPU time climbed by seconds per second; the container took map pins (named buttons of quest and route addons on the minimap) in and fought their addon every frame.
+
+- [x] Walking and riding with Questie and Polestar on: the frame rate stays as with AnotherHUD off; AnotherHUD's CPU time (Titan Performance or `C_AddOnProfiler`) no longer climbs while moving.
+- [x] Quest and route pins stay on the minimap and move with it; the addon container still holds the LibDBIcon buttons (AnotherLedger, Details, ...) and other buttons with the usual minimap button border.
+
+Results:
+
+- 2026-11-29, **pass** (run by the player): the frame rate stays up while moving.
+
 ## Unit frames (Plan 3)
 
 Other unit frame addons off for this test. Run with the Player, Target, Target of

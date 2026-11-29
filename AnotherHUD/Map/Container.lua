@@ -250,7 +250,7 @@ function Container:scan()
     -- combat: it stays where its addon put it
     if type(f) == "table" and type(f.GetObjectType) == "function"
       and not try(f, "IsProtected")
-      and Rules.isAddonButton(f:GetObjectType(), f:GetName()) then
+      and Rules.isAddonButton(f:GetObjectType(), f:GetName(), #artOf(f) > 0) then
       collect(self, f)
     end
   end

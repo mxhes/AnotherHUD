@@ -367,7 +367,10 @@ In game:
   map (our disc as mask, `Minimap:SetMaskTexture` with an addon texture
   file) fills the ring evenly. First run 2026-11-28: with Blizzard's atlas
   the map circle sat smaller and off-centre in the ring; switched to our
-  disc.
+  disc. Second run: off right after login, even after closing Edit Mode
+  (the client reset the mask without our hook); ours now goes back on at
+  `PLAYER_ENTERING_WORLD` and a frame later. Check: even right after login
+  and after /reload.
 - Clicks on the zone name, clock and calendar do nothing in combat; no
   taint line, no blocked action.
 - Each Elements setting hides its element at once.

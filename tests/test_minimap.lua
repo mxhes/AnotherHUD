@@ -209,6 +209,17 @@ h.test("Blizzard setting its own mask is undone", function()
   end)
 end)
 
+-- Seen on Forever 2026-11-28: after login the map had Blizzard's mask again
+-- without our SetMaskTexture hook firing; closing Edit Mode fixed it.
+h.test("entering the world puts our mask back", function()
+  withMap({}, function(ns, client, map)
+    ns.Options.set("minimap", "shape", "Round")
+    map._mask = "ui-hud-minimap-frame-generic-mask" -- set by the client, no hook
+    client.fire("PLAYER_ENTERING_WORLD")
+    h.eq(map._mask, ns.Theme.textures.disc)
+  end)
+end)
+
 h.test("Blizzard's ring and buttons on the map are hidden", function()
   withMap({}, function(_, _, map, _, b)
     h.eq(b.MinimapCompassTexture._alpha, 0, "ring art")

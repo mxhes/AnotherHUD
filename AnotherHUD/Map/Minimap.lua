@@ -452,6 +452,12 @@ ns.Modules.define({
         place(spec)
       elseif event == "PLAYER_ENTERING_WORLD" then
         place(spec)
+        -- Seen on Forever 2026-11-28: after login the map had Blizzard's mask
+        -- again without our SetMaskTexture hook firing. Ours goes back on now
+        -- and once more a frame later.
+        -- UNVERIFIED (check in client): that is late enough after login.
+        mask(spec)
+        if type(C_Timer) == "table" and C_Timer.After then C_Timer.After(0, function() mask(spec) end) end
         if ns.Modules.isEnabled(ID) then updateAll(spec) end
       elseif not ns.Modules.isEnabled(ID) then
         return
@@ -469,6 +475,9 @@ ns.Modules.define({
   apply = function(spec) apply(spec) end,
   -- Edit Mode open or closed, a layout switch: the map goes back in place.
   onEditMode = function(spec)
-    if spec.frame then place(spec) end
+    if spec.frame then
+      place(spec)
+      mask(spec)
+    end
   end,
 })

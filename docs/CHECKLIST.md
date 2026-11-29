@@ -25,12 +25,12 @@ and remove both once it is confirmed.
 
 Seen 2026-11-29: the frame rate dropped while moving and AnotherHUD's CPU time climbed by seconds per second; the container took map pins (named buttons of quest and route addons on the minimap) in and fought their addon every frame.
 
-- [ ] Walking and riding with Questie and Polestar on: the frame rate stays as with AnotherHUD off; AnotherHUD's CPU time (Titan Performance or `C_AddOnProfiler`) no longer climbs while moving.
-- [ ] Quest and route pins stay on the minimap and move with it; the addon container still holds the LibDBIcon buttons (AnotherLedger, Details, ...) and other buttons with the usual minimap button border.
+- [x] Walking and riding with Questie and Polestar on: the frame rate stays as with AnotherHUD off; AnotherHUD's CPU time (Titan Performance or `C_AddOnProfiler`) no longer climbs while moving.
+- [x] Quest and route pins stay on the minimap and move with it; the addon container still holds the LibDBIcon buttons (AnotherLedger, Details, ...) and other buttons with the usual minimap button border.
 
 Results:
 
-- (not run yet)
+- 2026-11-29, **pass** (run by the player): the frame rate stays up while moving.
 
 ## Unit frames (Plan 3)
 

@@ -16,6 +16,7 @@
 - Minimap in an AnotherHUD frame, square or round, with mouse wheel zoom (first step: Blizzard's mail, tracking, clock, calendar and zone name are hidden for now).
 - Minimap: round maps in the skin ring; zone name, clock, calendar button (glows with an invite) and coordinates (off by default) around the map, each one a setting.
 - Minimap: mail, the group finder eye and tracking sit on the map's corners in the badge look, each one a setting.
+- The detached cast bar and resource bar hide in vehicles with the Player frame ("Show in vehicle" off).
 - Unit frames turned off (and hidden party slots) no longer do any work in the background.
 - Minimap: the addons' minimap buttons gather behind a button in the map's bottom left corner (the Addon buttons setting).
 - Closing Edit Mode no longer shows a Lua warning from Blizzard's XP bar.

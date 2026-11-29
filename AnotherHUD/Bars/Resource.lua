@@ -207,16 +207,17 @@ local function apply(spec)
       bar:SetSize(w, h)
       -- UNVERIFIED (check in client): LibEditMode does not show or select a
       -- registered frame while it is hidden.
-      holder:Hide()
+      ns.Units.Base.followPlayer(holder, false)
     elseif on and not attached then
       w, h = get("player", "resourceWidth"), get("player", "resourceHeight")
       bar:SetParent(holder)
       bar:ClearAllPoints()
       bar:SetAllPoints(holder)
       bar:SetSize(w, h)
-      holder:Show()
+      -- detached: shown and hidden with the Player frame (vehicles)
+      ns.Units.Base.followPlayer(holder, true)
     else
-      holder:Hide()
+      ns.Units.Base.followPlayer(holder, false)
       bar:Hide()
     end
     if w and count >= 1 then
@@ -300,5 +301,7 @@ ns.Modules.define({
       update(spec)
     end
     refreshShown(spec)
+    -- a detached holder: shown to be moved, or its driver back
+    apply(spec)
   end,
 })

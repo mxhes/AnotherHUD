@@ -24,7 +24,8 @@ local function apply(spec)
     holder:SetSize(get("player", "castWidth"), get("player", "castHeight"))
     -- UNVERIFIED (check in client): LibEditMode does not show or select a
     -- registered frame while it is hidden.
-    if on then holder:Show() else holder:Hide() end
+    -- Detached: shown and hidden with the Player frame (vehicles).
+    ns.Units.Base.followPlayer(holder, on)
   end)
   local player = ns.Modules.get("player")
   if player and player.frame then ns.Units.Base.anchorCast(player.frame, on and holder or nil) end
@@ -41,4 +42,6 @@ ns.Modules.define({
     apply(spec)
   end,
   apply = function(spec) apply(spec) end,
+  -- Edit Mode open: the holder shown to be moved; closed: its driver back.
+  onEditMode = function(spec) apply(spec) end,
 })

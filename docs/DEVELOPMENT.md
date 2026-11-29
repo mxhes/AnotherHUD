@@ -234,7 +234,11 @@ group slot off) also drops all its events at once (`quiet`,
 registers the same ones again from `frame.eventOpts` and reads the combat
 state it missed. A group holder (`Units/Group.lua`) drops and regains its
 roster / encounter events with its module the same way. The detached cast bar holder is off
-while the Player is off. `Base.hideBlizzard(names)` hides
+while the Player is off. Detached, the cast bar and resource bar holders
+follow the Player frame's visibility (`Base.followPlayer`: the Player's
+`UnitState.visibility("player", showInVehicle)` as their state driver while
+Edit Mode is closed; in Edit Mode shown without a driver; attached or off,
+hidden without one). `Base.hideBlizzard(names)` hides
 each Blizzard frame once it exists, out of combat: `UnregisterAllEvents` on
 it and its child bars (`healthbar`, `manabar`, `spellbar`, `totFrame`,
 `powerBarAlt`), reparent to one hidden frame of ours (made on first use),

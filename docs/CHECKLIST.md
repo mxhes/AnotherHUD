@@ -272,6 +272,15 @@ Results:
   Forever works. Forever has no renown, friendship or paragon factions, so
   the "Renown / friendship factions" line above cannot be checked there.
 
+## Detached bars hide in vehicles
+
+- With the Player's "Show in vehicle" off and both bars detached, enter a
+  vehicle: the Player frame, the cast bar and the resource bar go away
+  together and come back on leaving it (a state driver on the plain
+  holder frames, `Base.followPlayer`). With the option on they stay.
+- In Edit Mode both detached bars show and can be moved; after closing
+  Edit Mode they follow the Player again.
+
 ## Turned-off unit frames stop their events
 
 - Untick Target, then tick it again: its health, power, name and cast bar

@@ -54,7 +54,7 @@ h.test("take puts the frame on the corner", function()
   withClient(function(ns)
     local c, b, host = setup(ns)
     c:take(host, host, 16, 16, ns.Theme.skins.classic)
-    h.eq(b:GetParent(), host)
+    h.eq(b:GetParent():GetParent(), host, "on its holder on host")
     h.eq(lastPoint(b), { "SetPoint", "CENTER", host, "TOPLEFT", 16, -16 })
     h.eq({ b._width, b._height }, { 20, 20 })
     h.eq(b.Icon:GetParent(), ns.Map.Corner.hidden)
@@ -141,5 +141,33 @@ h.test("a corner's icon color", function()
     d:take(host, host, 16, 16, ns.Theme.skins.classic)
     local g = ns.Theme.colors.gold
     h.eq(d.badge.icon._color, { g[1], g[2], g[3], g[4] or 1 })
+  end)
+end)
+
+-- Blizzard's mail frame ends its events with self:GetParent():Layout()
+-- (Blizzard_Minimap Minimap.lua); real frames have no Layout, so the
+-- frames we park it on must bring their own.
+h.test("the frame's parent has a Layout, taken and stashed", function()
+  withClient(function(ns)
+    local c, b, host = setup(ns)
+    c:take(host, host, 16, 16, ns.Theme.skins.classic)
+    h.eq(type(rawget(b:GetParent(), "Layout")), "function", "taken")
+    h.eq(b:GetParent():GetParent(), host, "its holder sits on the given parent")
+    c:stash()
+    h.eq(type(rawget(b:GetParent(), "Layout")), "function", "stashed")
+  end)
+end)
+
+-- The eye has no anchors until Edit Mode places it, after we took it.
+h.test("release uses Blizzard's latest anchors", function()
+  withClient(function(ns)
+    local c, b, host, home = setup(ns)
+    b.points = {}
+    c:take(host, host, 16, 16, ns.Theme.skins.classic)
+    b.points = { { "TOPRIGHT", home, "BOTTOMLEFT", 5, 6 } }
+    b:SetPoint("TOPRIGHT", home, "BOTTOMLEFT", 5, 6)
+    b.calls = {}
+    c:release()
+    h.eq(lastPoint(b), { "SetPoint", "TOPRIGHT", home, "BOTTOMLEFT", 5, 6 })
   end)
 end)

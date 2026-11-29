@@ -410,6 +410,18 @@ In game:
   back to Blizzard's place and look.
 - Minimap off in the AnotherHUD box and /reload: Blizzard's buttons are
   back.
+- The eye stays a Blizzard Edit Mode frame: dragging it in Edit Mode, saving
+  and switching layouts snaps it back to our corner (its Edit Mode position
+  is ignored while the corner is on); with `/console taintLog 1`, queue and
+  accept a dungeon in combat: no AnotherHUD line in the taint log.
+- With Group finder off (or the module off) the eye shows at Blizzard's
+  place when queued.
+- Mail arriving / read gives no Lua error (Blizzard's mail frame calls
+  its parent's `Layout`).
+- The tracking menu opens fully on screen from the bottom-right corner;
+  where a game rule hides tracking, ours stays visible (we `Show` it).
+- The eye's badge is 20 px on screen (an Edit Mode scale on it would
+  change that).
 
 ## Edit Mode spike (Plan 1, Task 7)
 

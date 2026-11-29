@@ -20,6 +20,9 @@ function Corner.new(def)
   if not Corner.hidden then
     Corner.hidden = CreateFrame("Frame")
     Corner.hidden:Hide()
+    -- Blizzard's mail frame ends its events with self:GetParent():Layout()
+    -- (its home is a layout frame); the frames we park it on bring a no-op.
+    Corner.hidden.Layout = function() end
   end
   return setmetatable({ def = def }, Corner)
 end
@@ -39,8 +42,23 @@ local function remember(self, f)
     if self.busy or not self.taken then return end
     if self.def.onMoved then self.def.onMoved() end
   end
-  hooksecurefunc(f, "SetParent", moved)
-  hooksecurefunc(f, "SetPoint", moved)
+  -- Blizzard's own moves are its latest wish (the eye gets its anchors from
+  -- Edit Mode only after we took it): release gives that back.
+  hooksecurefunc(f, "SetParent", function(_, p)
+    if self.busy or not self.taken then return end
+    if p ~= nil and p ~= Corner.hidden and p ~= self.holder then o.parent = p end
+    moved()
+  end)
+  hooksecurefunc(f, "SetPoint", function()
+    if self.busy or not self.taken then return end
+    local points = {}
+    for i = 1, (f:GetNumPoints() or 0) do
+      local p = { f:GetPoint(i) }
+      if p[2] ~= self.relTo then points[#points + 1] = p end
+    end
+    if #points > 0 then o.points = points end
+    moved()
+  end)
 end
 
 -- Runs fn with the busy guard (our own moves don't call onMoved).
@@ -59,8 +77,17 @@ function Corner:take(parent, relTo, x, y, skin)
   remember(self, f)
   local T = ns.Theme
   local d = T.sizes.minimap.cornerBadge
+  -- our own holder (with a no-op Layout, see Corner.new) between the
+  -- given parent and Blizzard's frame
+  if not self.holder then
+    self.holder = CreateFrame("Frame", nil, parent)
+    self.holder.Layout = function() end
+  end
+  self.holder:SetParent(parent)
+  self.holder:SetAllPoints(parent)
+  self.relTo = relTo
   guarded(self, function()
-    f:SetParent(parent)
+    f:SetParent(self.holder)
     f:ClearAllPoints()
     f:SetPoint("CENTER", relTo, "TOPLEFT", x, -y)
     f:SetSize(d, d)
@@ -94,8 +121,10 @@ function Corner:release()
   self.taken = false
   guarded(self, function()
     f:SetParent(o.parent)
-    f:ClearAllPoints()
-    for _, p in ipairs(o.points) do f:SetPoint(unpack(p)) end
+    if #o.points > 0 then
+      f:ClearAllPoints()
+      for _, p in ipairs(o.points) do f:SetPoint(unpack(p)) end
+    end
     if o.width and o.height then f:SetSize(o.width, o.height) end
     for _, a in ipairs(o.art) do a.region:SetParent(a.parent) end
   end)

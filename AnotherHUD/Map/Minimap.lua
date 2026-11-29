@@ -301,6 +301,91 @@ local function createElements(spec)
   spec.calendar.button:SetScript("OnClick", onClick(function() call("ToggleCalendar") end))
 end
 
+-- Blizzard's corner buttons (Blizzard's camelot Minimap.xml and
+-- QueueStatusFrame.xml): the frame and its art regions, nil when missing.
+-- UNVERIFIED (check in client): on Forever mail is
+-- MinimapCluster.IndicatorFrame.MailFrame (art MailIcon, shown only with
+-- mail), tracking MinimapCluster.Tracking (art Background and its Button's
+-- StateTexture / AddTexture; the Button is the dropdown), the group finder
+-- eye QueueStatusButton (its own Edit Mode system; art Eye and Highlight,
+-- shown only while queued).
+local function clusterPart(...)
+  local t = _G.MinimapCluster
+  for i = 1, select("#", ...) do
+    if type(t) ~= "table" then return nil end
+    t = t[select(i, ...)]
+  end
+  if type(t) == "table" then return t end
+  return nil
+end
+
+local function regions(...)
+  local list = {}
+  for i = 1, select("#", ...) do
+    local r = select(i, ...)
+    if type(r) == "table" then list[#list + 1] = r end
+  end
+  return list
+end
+
+local CORNERS = {
+  { slot = "mail", option = "showMail", icon = "mail",
+    get = function() return clusterPart("IndicatorFrame", "MailFrame") end,
+    art = function(f) return regions(f.MailIcon) end },
+  { slot = "queue", option = "showQueue", icon = "queue", color = "queue", giveBack = true,
+    get = function()
+      local q = _G.QueueStatusButton
+      if type(q) == "table" then return q end
+      return nil
+    end,
+    art = function(f) return regions(f.Eye, f.Highlight) end },
+  { slot = "tracking", option = "showTracking", icon = "tracking", show = true,
+    get = function() return clusterPart("Tracking") end,
+    art = function(f)
+      local b = f.Button
+      return regions(f.Background, type(b) == "table" and b.StateTexture or nil,
+        type(b) == "table" and b.AddTexture or nil)
+    end },
+}
+
+-- Each corner by its option: taken onto the map; off, mail and tracking go
+-- into the hidden frame and the eye back to Blizzard (so the queue stays
+-- reachable). Module off: all three back to Blizzard.
+local function placeCorners(spec)
+  ns.Combat.after("minimap:corners", function()
+    if not spec.frame or not spec.corners then return end
+    local on = ns.Modules.isEnabled(ID)
+    local skin = on and ns.Units.Base.skinOf(spec.frame) or nil
+    for _, def in ipairs(CORNERS) do
+      local c = spec.corners[def.slot]
+      if not on then
+        c:release()
+      elseif opt(def.option) == true then
+        local x, y = Rules.corner(def.slot, opt("shape"), opt("size"))
+        c:take(spec.elements, spec.frame, x, y, skin)
+        local f = def.show and def.get()
+        if f then f:Show() end
+      elseif def.giveBack then
+        c:release()
+      else
+        c:stash()
+      end
+    end
+  end)
+end
+
+local function createCorners(spec)
+  local T = ns.Theme
+  spec.corners = {}
+  for _, def in ipairs(CORNERS) do
+    spec.corners[def.slot] = ns.Map.Corner.new({
+      get = def.get, art = def.art, icon = T.textures[def.icon],
+      color = def.color and T.colors[def.color] or nil,
+      onMoved = function() placeCorners(spec) end,
+    })
+  end
+end
+
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
@@ -308,6 +393,7 @@ local function apply(spec)
     frame:Hide()
     ticker(spec, false)
     place(spec)
+    placeCorners(spec)
     return
   end
   local size = opt("size")
@@ -327,6 +413,7 @@ local function apply(spec)
   frame:Show()
   place(spec)
   mask(spec)
+  placeCorners(spec)
 end
 
 -- UNVERIFIED (check in client): Minimap:GetZoom / SetZoom / GetZoomLevels
@@ -399,7 +486,8 @@ end
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
   defaults = { size = ns.Theme.sizes.minimap.size, skin = "Classic", shape = "Square", wheelZoom = true,
-    showZone = true, showClock = true, showCalendar = true, showCoords = false },
+    showZone = true, showClock = true, showCalendar = true, showCoords = false,
+    showMail = true, showQueue = true, showTracking = true },
   settings = {
     { section = "Size", controls = {
       slider("size", "Map size", "Width and height of the map.", 120, 320, 1),
@@ -413,6 +501,9 @@ ns.Modules.define({
       checkbox("showClock", "Clock", "Show the clock below the map."),
       checkbox("showCalendar", "Calendar", "Show the calendar button below the map."),
       checkbox("showCoords", "Coordinates", "Show your coordinates below the map."),
+      checkbox("showMail", "Mail", "Show the mail sign on the map when you have mail."),
+      checkbox("showQueue", "Group finder", "Show the group finder eye on the map's corner while you are queued."),
+      checkbox("showTracking", "Tracking", "Show the tracking button on the map."),
     } },
     { section = "Behaviour", controls = {
       checkbox("wheelZoom", "Mouse wheel zoom", "Zoom the map with the mouse wheel."),
@@ -440,6 +531,7 @@ ns.Modules.define({
     spec.ring.portrait:Hide()
     spec.placing = false
     createElements(spec)
+    createCorners(spec)
     local m = blizzardMap()
     if m then
       hookMap(spec, m)
@@ -458,6 +550,7 @@ ns.Modules.define({
         -- UNVERIFIED (check in client): that is late enough after login.
         mask(spec)
         if type(C_Timer) == "table" and C_Timer.After then C_Timer.After(0, function() mask(spec) end) end
+        placeCorners(spec)
         if ns.Modules.isEnabled(ID) then updateAll(spec) end
       elseif not ns.Modules.isEnabled(ID) then
         return
@@ -478,6 +571,7 @@ ns.Modules.define({
     if spec.frame then
       place(spec)
       mask(spec)
+      placeCorners(spec)
     end
   end,
 })

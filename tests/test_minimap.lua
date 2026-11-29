@@ -95,6 +95,37 @@ local function withMap(opts, fn)
   globals.ToggleWorldMap = record("worldmap")
   globals.TimeManager_Toggle = record("clock")
   globals.C_AddOns = { LoadAddOn = record("load:") }
+  -- Blizzard's corner buttons (camelot Minimap.xml / QueueStatusFrame.xml):
+  -- each with two anchors, its own size and its art regions; r.mail,
+  -- r.tracking, r.queue. opts.noQueue / opts.noTracking leave one out.
+  local function button(home, w, hgt, keys)
+    local f = fakes.frame()
+    f._parent, f._width, f._height = home, w, hgt
+    f.points = { { "TOPLEFT", home, "TOPLEFT", 1, -1 }, { "BOTTOMRIGHT", home, "BOTTOMRIGHT", -1, 1 } }
+    f.GetNumPoints = function(self) return #self.points end
+    f.GetPoint = function(self, i) return table.unpack and table.unpack(self.points[i]) or unpack(self.points[i]) end
+    for _, k in ipairs(keys) do
+      f[k] = fakes.frame()
+      f[k]._parent = f
+    end
+    return f
+  end
+  cluster.IndicatorFrame = fakes.frame()
+  r.mail = button(cluster.IndicatorFrame, 32, 24, { "MailIcon" })
+  cluster.IndicatorFrame.MailFrame = r.mail
+  if not opts.noTracking then
+    r.tracking = button(cluster, 17, 17, { "Background", "Button" })
+    r.tracking.Button.StateTexture, r.tracking.Button.AddTexture = fakes.frame(), fakes.frame()
+    r.tracking.Button.StateTexture._parent = r.tracking.Button
+    r.tracking.Button.AddTexture._parent = r.tracking.Button
+    cluster.Tracking = r.tracking
+  end
+  if opts.noQueue then
+    globals.QueueStatusButton = fakes.NIL
+  else
+    r.queue = button(fakes.frame("UIParent"), 45, 45, { "Eye", "Highlight" })
+    globals.QueueStatusButton = r.queue
+  end
   opts.r = r
   if opts.off then
     globals.AnotherHUDDB = { profileKeys = {}, profiles = { Default = { modules = { minimap = { enabled = false } } } } }
@@ -462,5 +493,102 @@ h.test("texts and badge follow the frame at any size", function()
     h.eq(spec.zone._font[2], 12)
     h.eq(spec.clock._font[2], 11)
     h.eq(spec.calendar.button._width, 18)
+  end)
+end)
+
+
+-- Minimap Plan 3: Blizzard's mail, group finder eye and tracking on the
+-- map's corners.
+
+local function centre(f)
+  local p = lastPoint(f)
+  return { p[2], p[4], math.floor(p[5] * 1000 + 0.5) / 1000, math.floor(p[6] * 1000 + 0.5) / 1000 }
+end
+
+h.test("mail, queue and tracking sit on the corners", function()
+  withMap({}, function(ns, _, _, _, _, r)
+    local spec = ns.Modules.get("minimap")
+    local hidden = ns.Map.Corner.hidden
+    h.eq(centre(r.mail), { "CENTER", "TOPLEFT", 16, -16 })
+    h.eq(centre(r.queue), { "CENTER", "TOPLEFT", 164, -16 })
+    h.eq(centre(r.tracking), { "CENTER", "TOPLEFT", 164, -164 })
+    h.eq(lastPoint(r.mail)[3], spec.frame)
+    for _, f in ipairs({ r.mail, r.queue, r.tracking }) do
+      h.eq(f:GetParent(), spec.elements)
+      h.eq({ f._width, f._height }, { 20, 20 })
+    end
+    h.eq(r.mail.MailIcon:GetParent(), hidden)
+    h.eq(r.queue.Eye:GetParent(), hidden)
+    h.eq(r.queue.Highlight:GetParent(), hidden)
+    h.eq(r.tracking.Background:GetParent(), hidden)
+    h.eq(r.tracking.Button.StateTexture:GetParent(), hidden)
+    h.eq(r.tracking.Button.AddTexture:GetParent(), hidden)
+    h.eq(r.tracking:IsShown(), true, "tracking shown while taken")
+    h.eq(spec.corners.queue.badge.icon._color, { 0.45, 0.85, 1, 1 })
+  end)
+end)
+
+h.test("round corners sit on the rim and follow the size", function()
+  withMap({}, function(ns, _, _, _, _, r)
+    ns.Options.set("minimap", "shape", "Round")
+    ns.Options.set("minimap", "size", 240)
+    h.eq(centre(r.mail), { "CENTER", "TOPLEFT", 29.333, -29.333 })
+    h.eq(centre(r.tracking), { "CENTER", "TOPLEFT", 210.667, -210.667 })
+    h.eq(r.mail._width, 20)
+  end)
+end)
+
+h.test("Blizzard moving the eye puts it back", function()
+  withMap({}, function(ns, client, map, _, _, r)
+    r.queue:SetPoint("CENTER", map, "TOPRIGHT", 0, 0)
+    h.eq(centre(r.queue), { "CENTER", "TOPLEFT", 164, -16 })
+    client.setCombat(true)
+    r.queue:SetPoint("CENTER", map, "TOPRIGHT", 0, 0)
+    h.eq(lastPoint(r.queue)[3], map, "nothing in combat")
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(centre(r.queue), { "CENTER", "TOPLEFT", 164, -16 })
+  end)
+end)
+
+h.test("each corner can be turned off", function()
+  withMap({}, function(ns, _, _, cluster, _, r)
+    local hidden = ns.Map.Corner.hidden
+    ns.Options.set("minimap", "showMail", false)
+    h.eq(r.mail:GetParent(), hidden)
+    ns.Options.set("minimap", "showTracking", false)
+    h.eq(r.tracking:GetParent(), hidden)
+    ns.Options.set("minimap", "showQueue", false)
+    h.eq(r.queue:GetParent(), r.queue.points[1][2], "the eye goes back to Blizzard")
+    h.eq(r.queue.Eye:GetParent(), r.queue)
+    ns.Options.set("minimap", "showMail", true)
+    h.eq(r.mail:GetParent(), ns.Modules.get("minimap").elements)
+    h.eq(cluster.IndicatorFrame ~= nil, true)
+  end)
+end)
+
+h.test("module off gives Blizzard its buttons back, on again takes them once", function()
+  withMap({}, function(ns, _, _, cluster, _, r)
+    local spec = ns.Modules.get("minimap")
+    local badge = spec.corners.mail.badge
+    ns.EditMode.Checklist.toggle("minimap", false)
+    h.eq(r.mail:GetParent(), cluster.IndicatorFrame)
+    h.eq(r.mail.MailIcon:GetParent(), r.mail)
+    h.eq(r.tracking:GetParent(), cluster)
+    h.eq(r.queue.Eye:GetParent(), r.queue)
+    h.eq({ r.mail._width, r.mail._height }, { 32, 24 })
+    h.eq(badge.button:IsShown(), false)
+    ns.EditMode.Checklist.toggle("minimap", true)
+    h.eq(r.mail:GetParent(), spec.elements)
+    h.eq(spec.corners.mail.badge, badge, "no second badge")
+  end)
+end)
+
+h.test("a missing Blizzard button leaves its corner empty", function()
+  withMap({ noQueue = true, noTracking = true }, function(ns, _, _, _, _, r)
+    local spec = ns.Modules.get("minimap")
+    h.eq(r.mail:GetParent(), spec.elements)
+    h.eq(spec.corners.queue.badge, nil)
+    h.eq(spec.corners.tracking.badge, nil)
   end)
 end)

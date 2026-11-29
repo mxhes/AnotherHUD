@@ -381,6 +381,36 @@ colors, clock in all Blizzard settings, calendar, coordinates, the ring in
 all three skins, the Elements settings and the combat guard all as
 expected; no taint line, no blocked action.
 
+## Minimap Plan 3 (mail, queue and tracking corners)
+
+Client APIs (`Map/Minimap.lua`, `Map/Corner.lua`, `UNVERIFIED (check in client)`):
+
+- Mail is `MinimapCluster.IndicatorFrame.MailFrame` (art `MailIcon`),
+  shown by Blizzard only with unread mail.
+- Tracking is `MinimapCluster.Tracking` (art `Background`, its `Button`'s
+  `StateTexture` / `AddTexture`; the `Button` opens the tracking menu).
+- The group finder eye is `QueueStatusButton` (art `Eye`, `Highlight`),
+  shown only while queued; Blizzard re-anchors it (`UpdateDefaultAnchor`)
+  and our `SetPoint` hook puts it back.
+- `GetNumPoints` / `GetPoint`, `SetParent` on texture regions and
+  `hooksecurefunc` on these frames' `SetParent` / `SetPoint`.
+
+In game:
+
+- New mail: the mail sign shows top left, its tooltip lists the senders;
+  it goes away once the mail is read.
+- The tracking button (bottom right) opens Blizzard's tracking menu and a
+  choice there works.
+- Queue for a dungeon: the eye shows top right; its tooltip and menu
+  work; leaving the queue from its menu works; accepting a dungeon works;
+  no blocked action, no taint line.
+- Edit Mode open / close and a layout switch keep all three on the
+  corners; on Round they sit on the rim in all three skins.
+- Each setting: Mail and Tracking hide; Group finder off puts the eye
+  back to Blizzard's place and look.
+- Minimap off in the AnotherHUD box and /reload: Blizzard's buttons are
+  back.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

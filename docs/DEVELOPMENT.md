@@ -88,9 +88,10 @@ PowerShell; nothing here is done by the build.
 | `Bars/Tracking.lua` | `tracking`: the XP / Reputation bar (`AnotherHUDTrackingBar` on `UIParent`): panel, XP row (bar over the rested band), reputation row, honor row (Show honor), dividers, texts, click to open the reputation / PvP pane; hides Blizzard's status tracking bars |
 | `Map/Badge.lua` | `ns.Map.Badge`: a small round minimap button in the level badge look (skin line discs, panel fill, gold icon, optional gold glow); `Badge.create(parent)`, `badge:layout(size, skin)`, `setIcon(file)`, `setGlow(on)` |
 | `Map/Corner.lua` | `ns.Map.Corner`: one of Blizzard's minimap buttons taken onto a map corner in the badge look (Blizzard's frame stays the clickable part, its art in a hidden frame, a Badge drawn as its child); `Corner.new(def)`, `corner:take(parent, relTo, x, y, skin)`, `stash()`, `release()`; all state in the corner object |
-| `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, `GetMinimapShape`; hides `MinimapCluster` |
+| `Map/Container.lua` | `ns.Map.Container`: the addon container (a badge on the map's bottom left corner, a skinned panel beside the map with the addons' minimap buttons on rings, 4 per row, alphabetical, a full-screen click catcher); `Container.new(def)`, `place(x, y, skin)`, `hide()`, `scan()`, `releaseAll()`, `layout()`, `open()` / `close()` / `toggle()`; each button collected once per frame and given back with its parent, anchors, size, art and drag scripts |
+| `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `UI/Fonts.lua`, `UI/Widgets.lua`, `UI/Settings.lua` | widgets and the Settings window |
-| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking); generated, see below |
+| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
 `tools/render_units.py` (repo root, not packaged) draws the `Media/Units`
@@ -255,7 +256,7 @@ flags), `defaults` (overrides), `blizzard`, `defaultPosition`, optional
 | `focus` | `AnotherHUDFocusFrame` | focus, badge 14 | as Target | 160 x 40, power 8, 10 pt, health Percent, power None | `FocusFrame` |
 | `pet` | `AnotherHUDPetFrame` | pet | Size (portrait, power), Text, Look, Auras, Fading | 120 x 34, power 6, 10 pt, health Percent, power None | `PetFrame` |
 | `tracking` (kind `bar`) | `AnotherHUDTrackingBar` | (plain frame; `Bars/Tracking.lua`, loaded after `Units/Boss.lua`) | Size, Text, Look, Behaviour, Fading (own controls) | none | `StatusTrackingBarManager` (its two bar containers stay its children: Blizzard calls their `GetParent():CheckForLayoutChange()` when Edit Mode closes) |
-| `minimap` (kind `misc`) | `AnotherHUDMinimap` | (plain frame; `Map/Minimap.lua`, loaded after `Bars/Tracking.lua`) | Size, Look (Skin, Shape), Elements (Zone name, Clock, Calendar, Coordinates, Mail, Group finder, Tracking), Behaviour (Mouse wheel zoom) | 180 x 180, Square, all elements on but Coordinates, wheel zoom on | `MinimapCluster` |
+| `minimap` (kind `misc`) | `AnotherHUDMinimap` | (plain frame; `Map/Minimap.lua`, loaded after `Bars/Tracking.lua`) | Size, Look (Skin, Shape), Elements (Zone name, Clock, Calendar, Coordinates, Mail, Group finder, Tracking, Addon buttons), Behaviour (Mouse wheel zoom) | 180 x 180, Square, all elements on but Coordinates, wheel zoom on | `MinimapCluster` |
 
 `targettarget` has no `blizzard` list (nil, not `{}`), so turning it off
 needs no `/reload`. The detached cast bar: `playercast` is a plain frame on
@@ -361,8 +362,33 @@ shows and hides with it (mail with mail, the eye while queued). Hooks on
 each frame's `SetParent` / `SetPoint` re-queue `placeCorners` (the eye's
 `UpdateDefaultAnchor` and the cluster's re-layouts move them). An option
 off: mail and tracking into `Corner.hidden`, the eye back to Blizzard
-(`release`). Module off: all three back. The bottom-left slot
-(`"container"`) is the Plan 4 addon container's.
+(`release`). Module off: all three back.
+
+The addon container (`spec.container`, `Map/Container.lua`) sits in the
+bottom-left slot (`"container"`). `placeContainer` (under
+`"minimap:container"`) places its badge and scans, or with Addon buttons
+off (or the module off) gives every button back (`releaseAll`). Sources
+(`containerSources`): children of `Minimap` and `MinimapBackdrop`,
+`UIParent` children whose first anchor is `Minimap`, and LibDBIcon's
+`objects`; `MinimapRules.isAddonButton` (a Button or CheckButton with a
+name, not `Minimap...`, not `AnotherHUD...`, not in `BLIZZARD_BUTTONS`)
+picks the ones taken; anything else stays where its addon put it. Scans:
+`PLAYER_ENTERING_WORLD`, `containerRescan` seconds later, LibDBIcon's
+`LibDBIcon_IconCreated` (registered once at `PLAYER_ENTERING_WORLD`) and
+every open out of combat. A taken button keeps its icon; its minimap
+border / background (`isButtonArt`, LibDBIcon's `border` / `background`)
+goes into `Container.hidden`, its drag scripts are cleared, it is 26 px on
+a ring Badge in `MinimapRules.grid` (alphabetical, hidden ones skipped) and
+kept at alpha 1 (LibDBIcon's `fadeOut` animation is stopped). Its strata and
+level go to `DIALOG` above the panel even when the addon pinned them
+(LibDBIcon's fixed MEDIUM / 8), and are pinned back the same way; release
+restores them. Protected buttons are never taken (they would make the panel
+protected in combat). The panel is clamped to the screen; the side check
+uses the map's left edge in UIParent units. Hooks on its `SetPoint` / `SetParent` / `Show` / `Hide`
+re-queue the layout (`"minimap:containerLayout"`). The panel and a
+full-screen click catcher are `DIALOG` strata frames on `UIParent`; the
+panel opens left of the map, right when `MinimapRules.panelSide` says the
+screen edge is too close. `AddonCompartmentFrame` is kept hidden.
 Turned off live, the map goes back to `spec.original` with the round mask;
 the cluster stays hidden until /reload (as the checklist says). Off at
 login, nothing is built and nothing of Blizzard's is touched.

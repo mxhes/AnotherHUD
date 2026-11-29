@@ -35,7 +35,8 @@ Theme.textures = {
   -- Minimap calendar badge: a white calendar page (tinted gold in code).
   calendar = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Calendar",
   -- Minimap corner badges (mockup 7 symbols, white, tinted in code):
-  -- envelope, group finder eye, tracking crosshair.
+  -- envelope, group finder eye, tracking crosshair, addon container grid.
+  container = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Container",
   mail = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Mail",
   queue = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Queue",
   tracking = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Tracking",
@@ -193,7 +194,12 @@ Theme.sizes = {
     -- the corner badges (mail, queue, container, tracking): diameter, inset
     -- from the frame corner on Square, inset per map pixel on Round (22 px
     -- on the 180 px mockup map, on the rim)
-    cornerBadge = 20, cornerInset = 16, roundCorner = 22 / 180 },
+    cornerBadge = 20, cornerInset = 16, roundCorner = 22 / 180,
+    -- the addon container panel: button diameter, gap, per row, padding in
+    -- the skin edge, gap to the map, the re-scan after login (seconds), the
+    -- empty text font
+    containerButton = 26, containerGap = 4, containerCols = 4, containerPad = 4, containerSide = 8,
+    containerRescan = 2, containerFont = 10 },
 }
 
 -- Minimap zone name colors by PvP type, {r, g, b} (the game's zone text

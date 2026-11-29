@@ -429,6 +429,54 @@ menu, leaving, accepting a dungeon); Edit Mode, layout switch and the
 round rim in all skins; each setting; module off and /reload gives
 Blizzard's buttons back; no blocked action, no taint line.
 
+## Minimap Plan 4 (addon container)
+
+Client APIs (`Map/Minimap.lua`, `Map/Container.lua`, `Core/MinimapRules.lua`,
+`UNVERIFIED (check in client)`):
+
+- `GetChildren` on `Minimap`, `MinimapBackdrop` and `UIParent`;
+  `GetObjectType`, `GetName`, `GetPoint`, `GetRegions` and `GetTexture` on
+  addon buttons (the border / background file IDs 136430 / 136467).
+- LibDBIcon: `LibStub("LibDBIcon-1.0", true).objects`, its buttons'
+  `border` / `background` fields, `RegisterCallback` for
+  `LibDBIcon_IconCreated`.
+- `hooksecurefunc` and `HookScript` on other addons' buttons.
+- LibDBIcon pins its buttons (MEDIUM strata, level 8, fixed);
+  `IsFixedFrameStrata` / `IsFixedFrameLevel` and `SetFixedFrameStrata` /
+  `SetFixedFrameLevel` let us lift them above the panel and pin them back.
+- LibDBIcon's mouseover fade is the `fadeOut` animation group;
+  `HookScript("OnPlay")` on it works.
+- `IsProtected` answers true for secure addon buttons (those stay on the
+  map); `SetClampedToScreen` keeps the panel on screen.
+- The click catcher (a full-screen `DIALOG` button) takes a click anywhere
+  else; `AddonCompartmentFrame` exists and stays hidden.
+
+In game:
+
+- The bottom-left badge opens a panel left of the map with every addon
+  minimap button (AnotherLedger's included) on a ring, by name, 4 per row,
+  without the gold border.
+- Clicks, right-clicks and tooltips of those buttons work; a click on one,
+  a second badge click and a click elsewhere each close the panel.
+- Dragging a button in the panel does nothing.
+- An addon button set to show only on mouseover is visible in the panel.
+- An addon that hides its button (its own setting): it leaves the panel.
+- Move the map to the left screen edge in Edit Mode: the panel opens to
+  the right.
+- Round shape, all three skins, /reload: the badge on the rim, the buttons
+  still gathered.
+- Addon buttons off: the buttons sit around the map again and can be
+  dragged; on again: back in the panel. Same with the minimap module off
+  and /reload.
+- No Lua error, no taint line, Blizzard's addon compartment button hidden.
+
+Results: 2026-11-29, **pass**. All addon buttons (AnotherLedger's included)
+in the panel by name without the gold border; clicks, tooltips and the three
+ways to close; no dragging; mouseover buttons visible; the panel opens right
+at the left screen edge; Round, all skins and /reload; Addon buttons off and
+the module off give the buttons back; no Lua error, no taint line, the
+compartment button hidden.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

@@ -63,7 +63,8 @@ local function withMap(opts, fn)
   local map = fakeMinimap(cluster)
   if opts.wheel then map._scripts.OnMouseWheel = opts.wheel end
   local globals = {
-    LibStub = fakes.libstub({ LibEditMode = fakeLem() }),
+    LibStub = fakes.libstub({ LibEditMode = fakeLem(), ["LibDBIcon-1.0"] = opts.libdbicon }),
+    AddonCompartmentFrame = opts.compartment or fakes.NIL,
     AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL, EditModeManagerFrame = fakes.NIL,
     Minimap = map, MinimapCluster = cluster,
     GetMinimapShape = opts.shape or fakes.NIL,
@@ -590,5 +591,104 @@ h.test("a missing Blizzard button leaves its corner empty", function()
     h.eq(r.mail:GetParent():GetParent(), spec.elements)
     h.eq(spec.corners.queue.badge, nil)
     h.eq(spec.corners.tracking.badge, nil)
+  end)
+end)
+
+
+-- Minimap Plan 4: the addon container in the bottom left corner.
+
+local function addonButton(name, rel)
+  local b = fakes.frame(name)
+  b._type = "Button"
+  b._width, b._height = 31, 31
+  b.points = { { "CENTER", rel, "CENTER", -50, 60 } }
+  b.GetNumPoints = function(self) return #self.points end
+  b.GetPoint = function(self, i) return (table.unpack or unpack)(self.points[i]) end
+  return b
+end
+
+-- An addon button on the map (a child of it), collected at the next scan
+-- (PLAYER_ENTERING_WORLD).
+local function onMap(map, name)
+  local b = addonButton(name, map)
+  b._parent = map
+  return b
+end
+
+h.test("the container badge sits bottom left and collects the map's addon buttons", function()
+  withMap({}, function(ns, client, map)
+    local a, zoom = onMap(map, "LibDBIcon10_A"), onMap(map, "MinimapZoomIn")
+    map._children = { a, zoom }
+    -- an addon button on UIParent anchored to the map, and one not
+    local u, other = addonButton("SomeAddonButton", map), addonButton("OtherButton", UIParent)
+    u._parent, other._parent = UIParent, UIParent
+    UIParent._children = { u, other }
+    client.fire("PLAYER_ENTERING_WORLD")
+    local spec = ns.Modules.get("minimap")
+    local c = spec.container
+    h.eq(lastPoint(c.badge.button), { "SetPoint", "CENTER", spec.frame, "TOPLEFT", 16, -164 })
+    h.eq(c.badge.button:IsShown(), true)
+    h.eq(a:GetParent(), c.panel)
+    h.eq(u:GetParent(), c.panel)
+    h.eq(zoom:GetParent(), map, "Blizzard's button stays")
+    h.eq(other:GetParent(), UIParent, "not anchored to the map")
+  end)
+end)
+
+h.test("Addon buttons off gives the buttons back", function()
+  withMap({}, function(ns, client, map)
+    local a = onMap(map, "LibDBIcon10_A")
+    map._children = { a }
+    client.fire("PLAYER_ENTERING_WORLD")
+    local c = ns.Modules.get("minimap").container
+    h.eq(a:GetParent(), c.panel)
+    ns.Options.set("minimap", "showContainer", false)
+    h.eq(a:GetParent(), map)
+    h.eq(c.badge.button:IsShown(), false)
+    ns.Options.set("minimap", "showContainer", true)
+    h.eq(a:GetParent(), c.panel)
+  end)
+end)
+
+h.test("module off gives the addon buttons back", function()
+  withMap({}, function(ns, client, map)
+    local a = onMap(map, "LibDBIcon10_A")
+    map._children = { a }
+    client.fire("PLAYER_ENTERING_WORLD")
+    local c = ns.Modules.get("minimap").container
+    h.eq(a:GetParent(), c.panel)
+    ns.EditMode.Checklist.toggle("minimap", false)
+    h.eq(a:GetParent(), map)
+    h.eq(c.badge.button:IsShown(), false)
+  end)
+end)
+
+h.test("a new LibDBIcon button is collected", function()
+  local lib = { objects = {} }
+  function lib.RegisterCallback(owner, event, fn)
+    lib.owner, lib.event, lib.fn = owner, event, fn
+  end
+  withMap({ libdbicon = lib }, function(ns, client, map)
+    local c = ns.Modules.get("minimap").container
+    client.fire("PLAYER_ENTERING_WORLD")
+    h.eq(lib.event, "LibDBIcon_IconCreated")
+    h.eq(lib.owner, c)
+    local b = addonButton("LibDBIcon10_New", map)
+    b._parent = UIParent
+    lib.objects.New = b
+    lib.fn("LibDBIcon_IconCreated", b, "New")
+    h.eq(b:GetParent(), c.panel)
+    -- PLAYER_ENTERING_WORLD again registers no second callback
+    lib.event = nil
+    client.fire("PLAYER_ENTERING_WORLD")
+    h.eq(lib.event, nil)
+  end)
+end)
+
+h.test("the compartment button stays hidden", function()
+  local comp = fakes.frame("AddonCompartmentFrame")
+  withMap({ compartment = comp }, function()
+    comp:Show()
+    h.eq(comp:IsShown(), false)
   end)
 end)

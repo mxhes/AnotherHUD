@@ -51,6 +51,69 @@ function MinimapRules.corner(slot, shape, size)
   return c[1] == 0 and inset or size - inset, c[2] == 0 and inset or size - inset
 end
 
+-- Blizzard's own buttons on or around the map whose names don't start with
+-- "Minimap" (never taken into the addon container).
+MinimapRules.BLIZZARD_BUTTONS = {
+  GameTimeFrame = true, TimeManagerClockButton = true, QueueStatusButton = true,
+  ExpansionLandingPageMinimapButton = true, GarrisonLandingPageMinimapButton = true,
+  AddonCompartmentFrame = true, GuildInstanceDifficulty = true,
+}
+
+-- Whether a frame of this object type and name is an addon's minimap button
+-- (the container takes it). Unnamed frames, Blizzard's ("Minimap..." in any
+-- case, BLIZZARD_BUTTONS) and ours are not.
+function MinimapRules.isAddonButton(objectType, name)
+  if objectType ~= "Button" and objectType ~= "CheckButton" then return false end
+  if Util.isSecret(name) or type(name) ~= "string" or name == "" then return false end
+  if name:lower():find("^minimap") or name:find("^AnotherHUD") then return false end
+  return not MinimapRules.BLIZZARD_BUTTONS[name]
+end
+
+-- The usual minimap button border and background (file IDs and paths),
+-- hidden while a button sits in the container.
+-- UNVERIFIED (check in client): GetTexture() answers these file IDs (or
+-- paths) for MiniMap-TrackingBorder and UI-Minimap-Background.
+local BUTTON_ART = {
+  [136430] = true, [136467] = true,
+  ["interface\\minimap\\minimap-trackingborder"] = true,
+  ["interface\\minimap\\ui-minimap-background"] = true,
+}
+
+function MinimapRules.isButtonArt(texture)
+  if Util.isSecret(texture) then return false end
+  if type(texture) == "string" then texture = texture:lower() end
+  return texture ~= nil and BUTTON_ART[texture] == true
+end
+
+-- The container panel for n buttons inside a skin edge of `edge` px:
+-- { w, h, cells }, cells[i] = { x, y } the i-th button's centre from the
+-- panel's TOPLEFT (y downwards), row by row; as wide as the buttons when
+-- fewer than a full row, a full row wide when empty.
+function MinimapRules.grid(n, edge)
+  local S = ns.Theme.sizes.minimap
+  local size, gap, pad = S.containerButton, S.containerGap, S.containerPad
+  local cols = n > 0 and math.min(n, S.containerCols) or S.containerCols
+  local rows = math.max(1, math.ceil(n / cols))
+  local inset = edge + pad
+  local cells = {}
+  for i = 1, n do
+    local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
+    cells[i] = { inset + c * (size + gap) + size / 2, inset + r * (size + gap) + size / 2 }
+  end
+  return {
+    w = cols * size + (cols - 1) * gap + 2 * inset,
+    h = rows * size + (rows - 1) * gap + 2 * inset,
+    cells = cells,
+  }
+end
+
+-- Which side of the map the panel opens on: right when the map's left edge
+-- is too close to the screen's left for the panel, left otherwise.
+function MinimapRules.panelSide(mapLeft, width, gap)
+  if plain(mapLeft) and mapLeft < width + gap then return "RIGHT" end
+  return "LEFT"
+end
+
 -- "14:05" / "09:05" (military) or "2:05 PM"; "" without plain numbers.
 function MinimapRules.clockText(hour, minute, military)
   if not plain(hour) or not plain(minute) then return "" end

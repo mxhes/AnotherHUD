@@ -90,7 +90,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Corner.lua` | `ns.Map.Corner`: one of Blizzard's minimap buttons taken onto a map corner in the badge look (Blizzard's frame stays the clickable part, its art in a hidden frame, a Badge drawn as its child); `Corner.new(def)`, `corner:take(parent, relTo, x, y, skin)`, `stash()`, `release()`; all state in the corner object |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, `GetMinimapShape`; hides `MinimapCluster` |
 | `UI/Fonts.lua`, `UI/Widgets.lua`, `UI/Settings.lua` | widgets and the Settings window |
-| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking); generated, see below |
+| `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
 `tools/render_units.py` (repo root, not packaged) draws the `Media/Units`

@@ -361,6 +361,19 @@ def tracking():
     ], 32, 32, 24, 24)
 
 
+def container():
+    """White 32 x 32 grid (mockup 7's addon container symbol, tinted gold in
+    code): a square outline split into 3 x 3 by two lines each way."""
+    white = (1.0, 1.0, 1.0)
+    return glyph([
+        ("stroke", "M4 4 H20 V20 H4 Z", white, 2.0),
+        ("stroke", "M9.333 4 V20", white, 2.0),
+        ("stroke", "M14.667 4 V20", white, 2.0),
+        ("stroke", "M4 9.333 H20", white, 2.0),
+        ("stroke", "M4 14.667 H20", white, 2.0),
+    ], 32, 32, 24, 24)
+
+
 def smoothstep(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -399,7 +412,8 @@ def main():
               "Spark": spark(), "Shield": shield(), "RoleTank": role_tank(),
               "RoleHealer": role_healer(), "RoleDamage": role_damage(),
               "Crown": crown(), "Glow": glow(), "Calendar": calendar(),
-              "Mail": mail(), "Queue": queue(), "Tracking": tracking()}
+              "Mail": mail(), "Queue": queue(), "Tracking": tracking(),
+              "Container": container()}
     for name, (rows, w, h) in images.items():
         save_tga(rows, w, h, os.path.join(out, name + ".tga"))
         print("wrote %s.tga %dx%d" % (name, w, h))

@@ -363,7 +363,11 @@ In game:
 - The calendar button opens the calendar and glows with a pending invite.
 - Coordinates (turned on) match the world map's and are empty in an
   instance.
-- The round ring looks like the mockup in all three skins.
+- The round ring looks like the mockup in all three skins, and the round
+  map (our disc as mask, `Minimap:SetMaskTexture` with an addon texture
+  file) fills the ring evenly. First run 2026-11-28: with Blizzard's atlas
+  the map circle sat smaller and off-centre in the ring; switched to our
+  disc.
 - Clicks on the zone name, clock and calendar do nothing in combat; no
   taint line, no blocked action.
 - Each Elements setting hides its element at once.

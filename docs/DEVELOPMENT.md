@@ -314,7 +314,7 @@ size are kept in `spec.original`. `hooksecurefunc` on `Minimap:SetParent` /
 (`spec.placing` guards our own calls); `PLAYER_ENTERING_WORLD` and Edit
 Mode open / close re-queue it too. The mask (`MinimapRules.mask`, under
 `"minimap:mask"`) is `Interface\Buttons\WHITE8x8` for Square and
-Blizzard's round mask atlas `ui-hud-minimap-frame-generic-mask` for Round; a hook on `Minimap:SetMaskTexture` puts
+our disc texture (`Theme.textures.disc`, the one the skin ring is drawn with) for Round, so the map circle meets the ring (Blizzard's round mask atlas `ui-hud-minimap-frame-generic-mask` gave a smaller, off-centre circle; it is only put back as `MinimapRules.BLIZZARD_MASK` when the module turns off); a hook on `Minimap:SetMaskTexture` puts
 ours back when Blizzard sets its own (Forever's
 `MinimapCluster:UpdateMinimapConfig` does, after login). Blizzard's art and
 buttons that travel with the map (children of `Minimap` and

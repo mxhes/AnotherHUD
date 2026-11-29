@@ -41,7 +41,7 @@ local function restore(spec, m)
   m:ClearAllPoints()
   for _, p in ipairs(o.points) do m:SetPoint(unpack(p)) end
   if o.width and o.height then m:SetSize(o.width, o.height) end
-  m:SetMaskTexture(Rules.mask("Round"))
+  m:SetMaskTexture(Rules.BLIZZARD_MASK)
 end
 
 -- UNVERIFIED (check in client): Minimap can be re-parented, anchored and

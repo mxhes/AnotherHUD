@@ -50,8 +50,11 @@ end)
 h.test("minimap mask follows the shape", function()
   local R = load().MinimapRules
   h.eq(R.mask("Square"), "Interface\\Buttons\\WHITE8x8")
-  h.eq(R.mask("Round"), "ui-hud-minimap-frame-generic-mask")
-  h.eq(R.mask(nil), "ui-hud-minimap-frame-generic-mask")
+  -- our disc, the one the skin ring is drawn with: a centred circle that
+  -- meets the ring (Blizzard's atlas is smaller and off-centre)
+  h.eq(R.mask("Round"), "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Disc")
+  h.eq(R.mask(nil), "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Disc")
+  h.eq(R.BLIZZARD_MASK, "ui-hud-minimap-frame-generic-mask")
 end)
 
 h.test("shape name for GetMinimapShape", function()

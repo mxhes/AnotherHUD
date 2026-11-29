@@ -6,14 +6,17 @@ local MinimapRules = {}
 local Util = ns.Util
 
 -- Square: a plain white texture (square confirmed in the client 2026-11-28).
--- Round: Blizzard's own round mask atlas, the one Forever's minimap sets
--- itself (Textures\MinimapMask gave a broken map on Forever, 2026-11-28).
--- UNVERIFIED (check in client): the atlas gives a round map.
+-- Round: our disc (Theme.textures.disc), the texture the skin ring is drawn
+-- with, so the map circle meets the ring. Blizzard's own atlas (the one
+-- Forever's minimap sets itself) gave a smaller, off-centre circle in the
+-- ring (2026-11-28); it is only put back when the module turns off.
+-- UNVERIFIED (check in client): Minimap:SetMaskTexture with an addon
+-- texture file gives a round map that fills the frame.
 local MASKS = { Square = "Interface\\Buttons\\WHITE8x8" }
-local ROUND_MASK = "ui-hud-minimap-frame-generic-mask"
+MinimapRules.BLIZZARD_MASK = "ui-hud-minimap-frame-generic-mask"
 
 function MinimapRules.mask(shape)
-  return MASKS[shape] or ROUND_MASK
+  return MASKS[shape] or ns.Theme.textures.disc
 end
 
 -- What GetMinimapShape() answers for a Shape setting.

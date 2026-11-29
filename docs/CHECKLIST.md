@@ -423,6 +423,12 @@ In game:
 - The eye's badge is 20 px on screen (an Edit Mode scale on it would
   change that).
 
+Results: 2026-11-29, **pass**. Mail sign, tooltip and reading mail
+without a Lua error; the tracking menu; the eye while queued (tooltip,
+menu, leaving, accepting a dungeon); Edit Mode, layout switch and the
+round rim in all skins; each setting; module off and /reload gives
+Blizzard's buttons back; no blocked action, no taint line.
+
 ## Edit Mode spike (Plan 1, Task 7)
 
 Setup first: link the addon and copy the libraries as in

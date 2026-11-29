@@ -228,7 +228,12 @@ runs (and a running cast is picked up). A module turned off
 (`Modules.isEnabled` false) makes `Base.apply` and `Base.editMode` only
 drop the sample, unregister the driver and hide the frame (queued under
 `unit:<id>` and `unit:<id>:edit`); turned on again while Edit Mode is
-open, `Base.apply` starts the sample. The detached cast bar holder is off
+open, `Base.apply` starts the sample. A frame turned off (module off or its
+group slot off) also drops all its events at once (`quiet`,
+`UnregisterAllEvents`; not protected, so in combat too); turned on, `listen`
+registers the same ones again from `frame.eventOpts` and reads the combat
+state it missed. A group holder (`Units/Group.lua`) drops and regains its
+roster / encounter events with its module the same way. The detached cast bar holder is off
 while the Player is off. `Base.hideBlizzard(names)` hides
 each Blizzard frame once it exists, out of combat: `UnregisterAllEvents` on
 it and its child bars (`healthbar`, `manabar`, `spellbar`, `totFrame`,

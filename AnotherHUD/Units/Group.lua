@@ -101,9 +101,30 @@ function ns.Units.defineGroup(o)
 
   -- The holder: hidden while off, shown without a driver in Edit Mode, else
   -- driven by o.visibility().
+  -- The holder's own events: roster and world (re-order, Blizzard's late
+  -- frames), roles, o.orderEvents. Dropped while the module is off, back
+  -- when it is on (not protected: at once, in combat too).
+  local function listen(holder, on)
+    if not on then
+      if holder.listening then holder:UnregisterAllEvents() end
+      holder.listening = false
+      return
+    end
+    if holder.listening then return end
+    holder:RegisterEvent("GROUP_ROSTER_UPDATE")
+    holder:RegisterEvent("PLAYER_ENTERING_WORLD")
+    if o.roles then holder:RegisterEvent("PLAYER_ROLES_ASSIGNED") end
+    -- Bosses fire neither roster event: orderEvents (Boss passes
+    -- INSTANCE_ENCOUNTER_ENGAGE_UNIT) queue the same re-order.
+    -- UNVERIFIED (check in client): INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when boss units change.
+    for _, event in ipairs(o.orderEvents or {}) do holder:RegisterEvent(event) end
+    holder.listening = true
+  end
+
   local function holderState(spec)
     local holder = spec.frame
     local on = ns.Modules.isEnabled(id)
+    listen(holder, on)
     Combat.after(holderKey, function()
       UnregisterStateDriver(holder, "visibility")
       if not on then
@@ -160,13 +181,8 @@ function ns.Units.defineGroup(o)
         range = o.range, role = o.role, dispel = o.dispel, roster = o.roster,
       })
     end
-    holder:RegisterEvent("GROUP_ROSTER_UPDATE")
-    holder:RegisterEvent("PLAYER_ENTERING_WORLD")
-    if o.roles then holder:RegisterEvent("PLAYER_ROLES_ASSIGNED") end
-    -- Bosses fire neither roster event: orderEvents (Boss passes
-    -- INSTANCE_ENCOUNTER_ENGAGE_UNIT) queue the same re-order.
-    -- UNVERIFIED (check in client): INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when boss units change.
-    for _, event in ipairs(o.orderEvents or {}) do holder:RegisterEvent(event) end
+    holder.listening = false
+    listen(holder, ns.Modules.isEnabled(id))
     holder:SetScript("OnEvent", onEvent)
     if o.range then
       -- Range has no event: Base.fade on every shown member each rangeTick s.

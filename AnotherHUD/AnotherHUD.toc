@@ -57,5 +57,6 @@ Map/Corner.lua
 Map/Container.lua
 Map/Minimap.lua
 Misc/Tooltip.lua
+UI/Settings.lua
 Core/Core.lua
 Boot.lua

@@ -30,6 +30,13 @@ and remove both once it is confirmed.
 - [ ] An elite target on a Modern frame: amber ring and level badge.
 - [ ] Updating with old saved variables: every frame keeps its look (Classic, or the skin picked before); a new profile starts with Modern.
 
+## Options page
+
+- [ ] Options > AddOns lists "AnotherHUD"; its page shows a Skin dropdown with Modern, Classic, Forge and Slate (`UI/Settings.lua`: `Settings.RegisterVerticalLayoutCategory`, `RegisterProxySetting`, `CreateDropdown`, `RegisterAddOnCategory` on Forever).
+- [ ] Picking a skin there repaints every frame at once (out of combat; in combat after it ends); reopening the page shows the pick.
+- [ ] /ahud and /anotherhud open the page (`Settings.OpenToCategory`); so does the Settings button in a frame's Edit Mode panel.
+- [ ] A frame changed in Edit Mode afterwards keeps its own skin; no Lua error with the page open while Edit Mode changes a skin.
+
 ## Movable tooltip
 
 - [x] Edit Mode shows a "Tooltip" frame near the bottom right; drag it, close Edit Mode: hovering a mob, a player, a unit frame, a bag item and a buff shows the tooltip at the new spot; after a `/reload` it is still there.

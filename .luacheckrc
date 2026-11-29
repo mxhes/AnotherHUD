@@ -20,6 +20,8 @@ ignore = {
 -- Globals the addon sets: its saved variables.
 globals = {
   "AnotherHUDDB", "AnotherHUDCharDB",
+  -- the /ahud slash command (UI/Settings.lua)
+  "SLASH_ANOTHERHUD1", "SLASH_ANOTHERHUD2", "SlashCmdList",
   -- defined by Map/Minimap.lua only when no other addon did
   "GetMinimapShape",
 }

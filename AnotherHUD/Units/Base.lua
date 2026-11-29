@@ -390,6 +390,9 @@ end
 -- A frame turned on listens to its events again (the ones it was created
 -- with) and reads the combat state it missed; turned off it has none, so a
 -- hidden frame costs nothing. Not protected: runs at once, in combat too.
+-- UNVERIFIED (check in client): SecureUnitButtonTemplate registers no events
+-- of its own (UnregisterAllEvents would drop them for good), and
+-- UnregisterAllEvents / RegisterUnitEvent work on it in combat.
 local function listen(frame)
   if frame.listening then return end
   registerEvents(frame, frame.unit, frame.eventOpts)

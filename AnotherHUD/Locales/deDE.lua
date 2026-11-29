@@ -178,5 +178,6 @@ ns.Locale.register("deDE", {
   ["Group finder"] = "Gruppensuche",
   ["Show the group finder eye on the map's corner while you are queued."] = "Zeigt das Auge der Gruppensuche an der Kartenecke, solange du angemeldet bist.",
   ["Tracking"] = "Verfolgung",
+  ["No addon buttons"] = "Keine Addon-Knöpfe",
   ["Show the tracking button on the map."] = "Zeigt den Verfolgungsknopf auf der Karte.",
 })

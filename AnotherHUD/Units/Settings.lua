@@ -6,7 +6,7 @@ local ADDON, ns = ...
 --     { "Size", "Text", "Look", portrait = true, power = true }, { width = 160 })
 -- The array part of `parts` is the sections in panel order; the hash part
 -- switches on controls that only some frames have (portrait, power bar,
--- detachable cast bar). Texts are English keys, translated where drawn
+-- detachable cast bar, level, group roles). Texts are English keys, translated where drawn
 -- (EditMode/Panel.lua). Pure data: no client calls.
 ns.Units = ns.Units or {}
 local Settings = {}
@@ -36,7 +36,9 @@ builders["Size"] = function(d, opts)
     slider("height", "Height", "Height of the frame.", 20, 120, 1),
   }
   if opts.portrait then
-    d.portraitScale = 100
+    d.showPortrait, d.portraitScale = true, 100
+    controls[#controls + 1] = checkbox("showPortrait", "Show portrait",
+      "Show the round portrait. Off: the bars fill the frame.")
     controls[#controls + 1] = slider("portraitScale", "Portrait scale",
       "Size of the portrait ring, in percent.", 50, 150, 5)
   end
@@ -52,8 +54,19 @@ builders["Text"] = function(d, opts)
   d.showName, d.healthText, d.fontSize = true, "Value", 11
   local controls = {
     checkbox("showName", "Show name", "Show the unit's name."),
-    dropdown("healthText", "Health text", "What the health bar shows as text.", ns.UnitText.FORMATS),
   }
+  if opts.level then
+    d.showLevel = true
+    controls[#controls + 1] = checkbox("showLevel", "Show level", "Show the unit's level.")
+  end
+  if opts.roles then
+    d.showRole, d.showLeader = true, true
+    controls[#controls + 1] = checkbox("showRole", "Show role icon",
+      "Show the role icon (tank, healer, damage).")
+    controls[#controls + 1] = checkbox("showLeader", "Show leader crown", "Show a crown on the group leader.")
+  end
+  controls[#controls + 1] = dropdown("healthText", "Health text", "What the health bar shows as text.",
+    ns.UnitText.FORMATS)
   if opts.power then
     d.powerText = "Percent"
     controls[#controls + 1] = dropdown("powerText", "Power text",
@@ -158,12 +171,13 @@ builders["Group"] = function(d, opts)
 end
 
 -- `parts`: section names in panel order plus the option fields `portrait`,
--- `power`, `detach`, `orientation`, `roles`, `resource`. `defaults`
+-- `power`, `detach`, `orientation`, `roles`, `resource`, `level`. `defaults`
 -- overrides the shared defaults per unit.
 -- Returns a fresh settings list and a fresh merged defaults table.
 function Settings.build(parts, defaults)
   local opts = { portrait = parts.portrait, power = parts.power, detach = parts.detach,
-    orientation = parts.orientation, roles = parts.roles, resource = parts.resource }
+    orientation = parts.orientation, roles = parts.roles, resource = parts.resource,
+    level = parts.level }
   local merged, settings = {}, {}
   for _, name in ipairs(parts) do
     local builder = builders[name]

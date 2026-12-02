@@ -20,7 +20,7 @@ ns.Units.defineGroup({
     boss("Vyrastra", 62), boss("Ironmaw", 88), boss("The Hollow King", 31),
     boss("Grimscale", 54), boss("Sister Vexa", 77),
   },
-  parts = { "Group", "Size", "Text", "Look", "Cast Bar", "Auras", portrait = true, power = true },
+  parts = { "Group", "Size", "Text", "Look", "Cast Bar", "Auras", portrait = true, level = true, power = true },
   defaults = { width = 180, height = 42, powerHeight = 6, fontSize = 10, healthText = "Percent",
     powerText = "None", castWidth = 180, castHeight = 16, buffs = false, onlyMine = true, gap = 12 },
   blizzard = { "BossTargetFrameContainer" },

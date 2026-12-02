@@ -13,7 +13,7 @@ local function load(locale)
 end
 
 local ALL = { "Size", "Text", "Look", "Behaviour", "Cast Bar", "Auras", "Fading",
-  portrait = true, power = true, detach = true }
+  portrait = true, power = true, detach = true, level = true, roles = true }
 
 local function keys(settings)
   local set = {}
@@ -256,4 +256,35 @@ h.test("the resource size defaults come from the Theme", function()
   ns.Theme.sizes.resource.detachedWidth, ns.Theme.sizes.resource.detachedHeight = 250, 30
   local _, defaults = ns.Units.Settings.build({ "Resource Bar", resource = true }, {})
   h.eq({ defaults.resourceWidth, defaults.resourceHeight }, { 250, 30 })
+end)
+
+h.test("show portrait sits above portrait scale", function()
+  local settings, defaults = load().Units.Settings.build({ "Size", portrait = true }, {})
+  local list = {}
+  for _, c in ipairs(settings[1].controls) do list[#list + 1] = c.key end
+  h.eq(list, { "width", "height", "showPortrait", "portraitScale" })
+  h.eq(settings[1].controls[3].type, "checkbox")
+  h.eq(settings[1].controls[3].label, "Show portrait")
+  h.eq(defaults.showPortrait, true)
+end)
+
+h.test("show level only with level, role and crown only with roles", function()
+  local S = load().Units.Settings
+  local set = keys((S.build({ "Text" }, {})))
+  h.eq(set.showLevel, nil)
+  h.eq(set.showRole, nil)
+  h.eq(set.showLeader, nil)
+  local settings, defaults = S.build({ "Text", level = true }, {})
+  set = keys(settings)
+  h.eq(set.showLevel.type, "checkbox")
+  h.eq(set.showLevel.label, "Show level")
+  h.eq(defaults.showLevel, true)
+  settings, defaults = S.build({ "Text", "Group", roles = true }, {})
+  set = keys(settings)
+  h.eq(set.showRole.type, "checkbox")
+  h.eq(set.showRole.label, "Show role icon")
+  h.eq(set.showLeader.type, "checkbox")
+  h.eq(set.showLeader.label, "Show leader crown")
+  h.eq(defaults.showRole, true)
+  h.eq(defaults.showLeader, true)
 end)

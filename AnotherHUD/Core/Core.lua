@@ -5,6 +5,20 @@ local ADDON, ns = ...
 -- only) the checklist toggles.
 local Core = {}
 
+-- Addons loaded after us may register fonts (LibSharedMedia) until login:
+-- the list is read again then, and the frames with text options re-apply
+-- when it changed (a saved font that was missing reads right now).
+function Core.watchFonts()
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_LOGIN")
+  f:SetScript("OnEvent", function()
+    if not ns.Fonts.refresh() then return end
+    for _, spec in ipairs(ns.Modules.list()) do
+      if spec.defaults and spec.defaults.fontFace ~= nil and spec.apply then spec.apply(spec) end
+    end
+  end)
+end
+
 function Core.init()
   AnotherHUDDB, AnotherHUDCharDB = ns.DB.init(AnotherHUDDB, AnotherHUDCharDB)
   ns.db, ns.chardb = AnotherHUDDB, AnotherHUDCharDB
@@ -14,6 +28,9 @@ function Core.init()
     if spec.defaults and spec.defaults.skin ~= nil then skinned[#skinned + 1] = spec.id end
   end
   ns.DB.keepClassic(ns.db, skinned, ns.Theme.skinChoices)
+  -- the Font list: game fonts now, other addons' fonts again at login
+  ns.Fonts.refresh()
+  Core.watchFonts()
   -- the options page (Blizzard's Settings panel) and /ahud
   if ns.UI and ns.UI.Settings then
     ns.UI.Settings.register()

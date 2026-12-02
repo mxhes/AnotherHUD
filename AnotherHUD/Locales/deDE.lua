@@ -213,4 +213,7 @@ ns.Locale.register("deDE", {
   ["Skin font"] = "Schrift des Skins",
   ["Thin"] = "Dünn",
   ["Thick"] = "Dick",
+  ["Font of the texts of all frames."] = "Schriftart der Texte aller Rahmen.",
+  ["Dark edge around the letters of all frames."] = "Dunkler Rand um die Buchstaben aller Rahmen.",
+  ["A soft shadow under the texts of all frames."] = "Ein weicher Schatten unter den Texten aller Rahmen.",
 })

@@ -173,3 +173,33 @@ h.test("fonts: German texts fit 24 glyphs", function()
     h.eq(ns.Options.glyphs(ns.L[text]) <= 24, true, ns.L[text])
   end
 end)
+
+h.test("fonts: fonts found at login re-apply the frames with text options", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 10,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local fontTable = {}
+  local lsm = { HashTable = function() return fontTable end }
+  local ok, err = pcall(fakes.withGlobals, { LibStub = fakes.libstub({ ["LibSharedMedia-3.0"] = lsm }),
+    AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL, EditModeManagerFrame = fakes.NIL }, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    local applied = {}
+    for _, spec in ipairs(ns.Modules.list()) do
+      local orig = spec.apply
+      spec.apply = function(sp, ...) applied[sp.id] = true; if orig then return orig(sp, ...) end end
+    end
+    client.fire("PLAYER_LOGIN")
+    h.eq(next(applied), nil, "nothing new, nothing re-applied")
+    fontTable.Later = "later.ttf"
+    client.fire("PLAYER_LOGIN")
+    h.eq(ns.Fonts.files.Later, "later.ttf")
+    h.eq(applied.target, true)
+    h.eq(applied.minimap, true)
+    h.eq(applied.tooltip, nil, "no text options")
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)

@@ -37,6 +37,7 @@ Checked in the client 2026-11-29.
 - [ ] Show portrait off on each of the seven frames (Player, Target, Target of Target, Focus, Pet, Party, Boss) in each skin: no ring, badge or portrait leftovers; the health / power bars fill the frame inside its edge; back on, the frame looks as before.
 - [ ] The level in front of the name: a normal mob in the soft text color, an elite "82+" in amber, a rare in silver, a rare elite silver with an amber "+", a boss "??" in amber; mirrored frames (Target, Focus, Boss) end "82+ Hogger" at the right edge.
 - [ ] In an instance (secret names and levels) the name shows with the level in front of it and no Lua error (`Bars:drawName`: `SetFormattedText` with a secret `%s` after color codes and a `|T` escape, UNVERIFIED).
+- [ ] With the portrait on and off, in an instance (secret names), names and health texts keep updating with no Lua error (`Bars:drawName` passes the name on untested).
 - [ ] Party without portraits: the role icon in front of the name at text height, the crown on the top edge above the leader's name; a role change and a leader change update both.
 - [ ] Show level, Show role icon and Show leader crown hide their piece with the portrait on (badge, role badge, crown on the ring) and off (before the name, on the edge); Show name off with Show level on shows the level alone.
 - [ ] The attached resource bar under a Player without portrait is as wide as the frame; the cast bar and auras sit under it as before.

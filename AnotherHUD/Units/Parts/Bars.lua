@@ -56,6 +56,9 @@ function Bars.create(parent)
   self.healthText = font(top)
   self.powerText = font(top)
   self.healthRGB = ns.Theme.unitColors.healthDefault
+  -- The name as given (may be secret): never tested or joined, only passed
+  -- on (Bars:drawName); "" until the first setTexts.
+  self.nameText, self.prefixFmt, self.prefixArgs = "", "", {}
   return self
 end
 
@@ -210,17 +213,17 @@ end
 -- UNVERIFIED (check in client): SetFormattedText with a secret "%s" name
 -- after color codes and a |T texture escape.
 function Bars:drawName()
-  local fs, prefix = self.name, self.prefixFmt or ""
+  local fs, prefix = self.name, self.prefixFmt
   local showName = self.showName ~= false
   if prefix == "" then
-    fs:SetText(self.nameText or "")
+    fs:SetText(self.nameText)
     if showName then fs:Show() else fs:Hide() end
     return
   end
   local args = {}
   for i, v in ipairs(self.prefixArgs or {}) do args[i] = v end
   if showName then
-    args[#args + 1] = self.nameText or ""
+    args[#args + 1] = self.nameText
     fs:SetFormattedText(prefix .. "%s", unpack(args))
   else
     fs:SetFormattedText(prefix, unpack(args))

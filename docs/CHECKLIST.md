@@ -34,7 +34,13 @@ Checked in the client 2026-11-29.
 
 ## Aura timers inside the icon
 
-- [ ] Player, Target, Focus, Pet, Party and Boss auras in the world (not Edit Mode): the time ("25 m", "8") sits whole inside the bottom of each icon, nothing cut off; with more auras than the rows hold, no sliver of a hidden row shows.
+Checked in the client 2026-12-02.
+
+- [x] Player, Target, Focus, Pet, Party and Boss auras in the world (not Edit Mode): the time ("25 m", "8") sits whole inside the bottom of each icon, nothing cut off; with more auras than the rows hold, no sliver of a hidden row shows.
+
+Results:
+
+- 2026-12-02, **pass** (run by the player): works.
 
 ## Frames without a portrait
 

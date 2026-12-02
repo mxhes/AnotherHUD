@@ -74,13 +74,17 @@ Results:
 
 ## Text options
 
-Not run in the client yet.
+Checked in the client 2026-12-02.
 
-- [ ] Edit Mode: a unit frame's Text section shows Font, Outline and Text shadow after Text size; the minimap has them in Look, XP / Reputation in Text. The Font list scrolls and lists Skin font, Inter, Inter SemiBold, Friz Quadrata, Arial Narrow, Skurri, Morpheus and the game fonts the client has (`Fonts.refresh`: `GetFont` on the game font objects).
-- [ ] With an addon that ships LibSharedMedia fonts: they are in the list (`LibStub("LibSharedMedia-3.0", true):HashTable("font")`), also the ones it registers after AnotherHUD loaded (read again at PLAYER_LOGIN).
-- [ ] Picking a font, Thick / None outline and Text shadow repaints names, values, level, cast bar, aura timers and stacks, resource timers, XP rows, zone, clock, coordinates and the addon container text; the default (Skin font, Thin, no shadow) looks exactly as before.
-- [ ] A font file the client can't load draws in the skin font (`SetFont` returns false), no Lua error.
-- [ ] Options page: Font and Outline dropdowns and the Text shadow checkbox (`Settings.CreateCheckbox`, `Settings.VarType.Boolean` on Forever) next to Skin; each sets every frame; a frame changed in Edit Mode afterwards keeps its pick.
+- [x] Edit Mode: a unit frame's Text section shows Font, Outline and Text shadow after Text size; the minimap has them in Look, XP / Reputation in Text. The Font list scrolls and lists Skin font, Inter, Inter SemiBold, Friz Quadrata, Arial Narrow, Skurri, Morpheus and the game fonts the client has (`Fonts.refresh`: `GetFont` on the game font objects).
+- [x] With an addon that ships LibSharedMedia fonts: they are in the list (`LibStub("LibSharedMedia-3.0", true):HashTable("font")`), also the ones it registers after AnotherHUD loaded (read again at PLAYER_LOGIN).
+- [x] Picking a font, Thick / None outline and Text shadow repaints names, values, level, cast bar, aura timers and stacks, resource timers, XP rows, zone, clock, coordinates and the addon container text; the default (Skin font, Thin, no shadow) looks exactly as before.
+- [x] A font file the client can't load draws in the skin font (`SetFont` returns false), no Lua error.
+- [x] Options page: Font and Outline dropdowns and the Text shadow checkbox (`Settings.CreateCheckbox`, `Settings.VarType.Boolean` on Forever) next to Skin; each sets every frame; a frame changed in Edit Mode afterwards keeps its pick.
+
+Results:
+
+- 2026-12-02, **pass** (run by the player): works.
 
 ## Options page
 

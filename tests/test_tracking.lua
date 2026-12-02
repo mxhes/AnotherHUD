@@ -503,3 +503,13 @@ h.test("the Edit Mode sample with only Show honor on shows only honor", function
     h.eq(frame._height, 10 + 2 * edge(ns))
   end)
 end)
+
+h.test("bar texts follow the text options", function()
+  withBar({}, function(ns)
+    local _, _, xp = parts(ns)
+    ns.Options.set("tracking", "fontShadow", true)
+    ns.Options.set("tracking", "fontFace", "Skurri")
+    h.eq(xp.text._shadow, { 1, -1, 0, 0, 0, 1 })
+    h.eq(xp.text._font[1], "Fonts\\skurri.ttf")
+  end)
+end)

@@ -729,3 +729,16 @@ h.test("the compartment button stays hidden", function()
     h.eq(comp:IsShown(), false)
   end)
 end)
+
+h.test("map texts follow the text options", function()
+  withMap({}, function(ns)
+    local spec = ns.Modules.get("minimap")
+    ns.Options.set("minimap", "fontFace", "Morpheus")
+    ns.Options.set("minimap", "fontOutline", "Thick")
+    for name, fs in pairs({ zone = spec.zone, clock = spec.clock, coords = spec.coords,
+      empty = spec.container.empty }) do
+      h.eq(fs._font[1], "Fonts\\MORPHEUS.ttf", name)
+      h.eq(fs._font[3], "THICKOUTLINE", name)
+    end
+  end)
+end)

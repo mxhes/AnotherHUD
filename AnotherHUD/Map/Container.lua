@@ -51,7 +51,7 @@ function Container.new(def)
   self.skinPanel = ns.Units.Parts.Panel.create(self.panel)
   self.skinPanel.frame:SetFrameLevel(LEVEL)
   self.empty = self.panel:CreateFontString(nil, "OVERLAY")
-  self.empty:SetFont(T.fonts.file, T.sizes.minimap.containerFont, "OUTLINE")
+  ns.Fonts.apply(self.empty, nil, T.sizes.minimap.containerFont)
   self.empty:SetPoint("CENTER", self.panel, "CENTER", 0, 0)
   self.empty:SetText(ns.L["No addon buttons"])
   self.empty:Hide()
@@ -71,9 +71,10 @@ local function skinOf(self)
 end
 
 -- The badge centred on (x, y) frame pixels of the anchor's TOPLEFT, in the
--- badge look of skin (also the panel's skin).
-function Container:place(x, y, skin)
-  self.skin = skin
+-- badge look of skin (also the panel's skin); `text` the text style
+-- (Fonts.style) of the empty text.
+function Container:place(x, y, skin, text)
+  self.skin, self.text = skin, text
   local b = self.badge
   b:layout(ns.Theme.sizes.minimap.cornerBadge, skinOf(self))
   b.button:ClearAllPoints()
@@ -280,7 +281,7 @@ function Container:layout()
   local panel = self.panel
   panel:SetSize(g.w, g.h)
   self.skinPanel:layout({ skin = skin })
-  self.empty:SetFont(T.fontOf(skin), S.containerFont, "OUTLINE")
+  ns.Fonts.apply(self.empty, self.text or ns.Fonts.style(skin), S.containerFont)
   for i, rec in ipairs(shown) do
     local x, y = g.cells[i][1], g.cells[i][2]
     local ring = self.rings[i]

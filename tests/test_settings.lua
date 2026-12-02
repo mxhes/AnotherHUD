@@ -4,7 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 -- The AnotherHUD page in Blizzard's Settings panel (UI/Settings.lua): the
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
     "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}

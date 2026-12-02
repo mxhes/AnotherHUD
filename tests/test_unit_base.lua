@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
     "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
     "Core/UnitText.lua", "Core/UnitColor.lua", "Core/UnitState.lua", "Core/UnitLayout.lua",
     "Units/Settings.lua", "Units/Parts/Panel.lua", "Units/Parts/Ring.lua", "Units/Parts/Bars.lua",

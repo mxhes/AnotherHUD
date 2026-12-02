@@ -58,7 +58,13 @@ local function setting(spec, control, types)
   if control.type == "slider" then
     s.minValue, s.maxValue, s.valueStep = control.min, control.max, control.step
   elseif control.type == "dropdown" then
-    s.values = dropdownValues(control)
+    if control.live then
+      -- a list that grows (the Font list): read on each open, scrolling
+      s.values = function() return dropdownValues(control) end
+      s.height = 300
+    else
+      s.values = dropdownValues(control)
+    end
   elseif isColor then
     local alpha = type(default) == "table" and default[4]
     s.hasOpacity = control.hasOpacity == true or (type(alpha) == "number" and alpha < 1)

@@ -90,3 +90,86 @@ h.test("fonts: apply falls back when the client refuses the file", function()
   F.apply(fs, style, 11)
   h.eq(fs._font, { INTER, 11, "OUTLINE" })
 end)
+
+-- Task 2: the three controls in every module with text.
+local function controlKeys(spec, section)
+  for _, s in ipairs(spec.settings) do
+    if s.section == section then
+      local out = {}
+      for _, c in ipairs(s.controls) do out[#out + 1] = c.key end
+      return out, s.controls
+    end
+  end
+end
+
+h.test("fonts: controls write the defaults and share the list", function()
+  local ns = load()
+  local d = {}
+  local controls = ns.Fonts.controls(d)
+  h.eq(d, { fontFace = "Skin font", fontOutline = "Thin", fontShadow = false })
+  h.eq(controls[1].key, "fontFace")
+  h.eq(controls[1].type, "dropdown")
+  h.eq(controls[1].values == ns.Fonts.names, true, "the shared list")
+  h.eq(controls[1].live, true)
+  h.eq(controls[2].key, "fontOutline")
+  h.eq(controls[2].values, { "None", "Thin", "Thick" })
+  h.eq(controls[3].key, "fontShadow")
+  h.eq(controls[3].type, "checkbox")
+  for _, c in ipairs(controls) do h.eq(type(c.label) == "string" and type(c.tooltip) == "string", true) end
+end)
+
+h.test("fonts: unit frames, XP / Reputation and the minimap have the controls", function()
+  local ns = h.load(h.toc())
+  local keys = controlKeys(ns.Modules.get("target"), "Text")
+  h.eq({ keys[#keys - 3], keys[#keys - 2], keys[#keys - 1], keys[#keys] },
+    { "fontSize", "fontFace", "fontOutline", "fontShadow" })
+  keys = controlKeys(ns.Modules.get("tracking"), "Text")
+  h.eq({ keys[#keys - 2], keys[#keys - 1], keys[#keys] }, { "fontFace", "fontOutline", "fontShadow" })
+  keys = controlKeys(ns.Modules.get("minimap"), "Look")
+  h.eq({ keys[#keys - 2], keys[#keys - 1], keys[#keys] }, { "fontFace", "fontOutline", "fontShadow" })
+  for _, id in ipairs({ "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap" }) do
+    local spec = ns.Modules.get(id)
+    h.eq(spec.defaults.fontFace, "Skin font", id)
+    h.eq(spec.defaults.fontOutline, "Thin", id)
+    h.eq(spec.defaults.fontShadow, false, id)
+  end
+end)
+
+h.test("fonts: a gone font reads as Skin font; a font found later is accepted", function()
+  local ns = h.load(h.toc())
+  ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().modules.target = { fontFace = "Gone Font" }
+  h.eq(ns.Options.get("target", "fontFace"), "Skin font")
+  h.eq(ns.Options.set("target", "fontFace", "Arial Narrow"), true)
+  h.eq(ns.Options.get("target", "fontFace"), "Arial Narrow")
+  h.eq(ns.Options.set("target", "fontFace", "Later Font"), false)
+  ns.Fonts.names[#ns.Fonts.names + 1] = "Later Font"
+  h.eq(ns.Options.set("target", "fontFace", "Later Font"), true)
+end)
+
+h.test("fonts: the Edit Mode Font list is live and scrolls", function()
+  local ns = h.load(h.toc())
+  ns.db, ns.chardb = ns.DB.init(nil, nil)
+  local types = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10 }
+  local font, outline
+  for _, s in ipairs(ns.EditMode.Panel.build(ns.Modules.get("target"), types)) do
+    if s.name == "Font" then font = s end
+    if s.name == "Outline" then outline = s end
+  end
+  h.eq(type(font.values), "function")
+  h.eq(font.height, 300)
+  h.eq(font.values()[1], { text = "Skin font", value = "Skin font" })
+  ns.Fonts.names[#ns.Fonts.names + 1] = "Later Font"
+  local list = font.values()
+  h.eq(list[#list], { text = "Later Font", value = "Later Font" })
+  h.eq(type(outline.values), "table")
+end)
+
+h.test("fonts: German texts fit 24 glyphs", function()
+  local ns
+  fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
+  for _, text in ipairs({ "Font", "Outline", "Text shadow", "Skin font", "None", "Thin", "Thick" }) do
+    h.eq(ns.L[text] ~= text, true, text .. " translated")
+    h.eq(ns.Options.glyphs(ns.L[text]) <= 24, true, ns.L[text])
+  end
+end)

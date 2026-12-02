@@ -1,7 +1,7 @@
 local h = ...
 local fakes = dofile("tests/fakes.lua")
 
-local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua",
+local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
   "Core/UnitText.lua", "Core/Options.lua", "Units/Settings.lua" }
 
 local function load(locale)
@@ -151,7 +151,10 @@ h.test("German labels fit 24 glyphs", function()
     for _, control in ipairs(section.controls) do
       check(control.label)
       h.eq(L[control.tooltip] ~= control.tooltip, true, control.tooltip .. " translated")
-      for _, v in ipairs(control.values or {}) do check(v) end
+      -- font names (the live Font list) are names, not texts
+      if not control.live then
+        for _, v in ipairs(control.values or {}) do check(v) end
+      end
     end
   end
 end)

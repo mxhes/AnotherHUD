@@ -140,4 +140,20 @@ function Fonts.apply(fs, style, size)
   end
 end
 
+-- The Font, Outline and Text shadow controls of a module's settings, with
+-- their defaults written into `d` (today's look). The Font control holds
+-- Fonts.names itself (`live`: the Edit Mode panel reads it on each open).
+function Fonts.controls(d)
+  d.fontFace, d.fontOutline, d.fontShadow = Fonts.SKIN, "Thin", false
+  local outlines = {}
+  for i, v in ipairs(Fonts.outlineChoices) do outlines[i] = v end
+  return {
+    { key = "fontFace", type = "dropdown", label = "Font", tooltip = "Font of the texts on the frame.",
+      values = Fonts.names, live = true },
+    { key = "fontOutline", type = "dropdown", label = "Outline", tooltip = "Dark edge around the letters.",
+      values = outlines },
+    { key = "fontShadow", type = "checkbox", label = "Text shadow", tooltip = "A soft shadow under the texts." },
+  }
+end
+
 ns.Fonts = Fonts

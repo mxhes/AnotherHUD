@@ -569,11 +569,15 @@ local function dropdown(key, label, tooltip, values)
   return { key = key, type = "dropdown", label = label, tooltip = tooltip, values = values }
 end
 
+local fontDefaults = {}
+local fontControls = ns.Fonts.controls(fontDefaults)
+
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
   defaults = { size = ns.Theme.sizes.minimap.size, skin = "Modern", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
-    showMail = true, showQueue = true, showTracking = true, showContainer = true },
+    showMail = true, showQueue = true, showTracking = true, showContainer = true,
+    fontFace = fontDefaults.fontFace, fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow },
   settings = {
     { section = "Size", controls = {
       slider("size", "Map size", "Width and height of the map.", 120, 320, 1),
@@ -581,6 +585,7 @@ ns.Modules.define({
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the frame.", ns.Theme.skinChoices),
       dropdown("shape", "Shape", "Square or round map.", { "Square", "Round" }),
+      fontControls[1], fontControls[2], fontControls[3],
     } },
     { section = "Elements", controls = {
       checkbox("showZone", "Zone name", "Show the zone name above the map."),

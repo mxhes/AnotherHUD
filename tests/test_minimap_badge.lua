@@ -4,7 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 -- The minimap badge part (Map/Badge.lua): the level badge look with an icon.
 
 local function load()
-  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/UnitLayout.lua",
+  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/UnitLayout.lua",
     "Units/Parts/Ring.lua", "Map/Badge.lua" })
 end
 

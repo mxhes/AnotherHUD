@@ -204,4 +204,13 @@ ns.Locale.register("deDE", {
   ["Distance of the tooltip above the cursor."] = "Abstand des Tooltips über dem Mauszeiger.",
   ["Scale"] = "Skalierung",
   ["Size of the tooltip, in percent."] = "Größe des Tooltips in Prozent.",
+  ["Font"] = "Schriftart",
+  ["Font of the texts on the frame."] = "Schriftart der Texte auf dem Rahmen.",
+  ["Outline"] = "Kontur",
+  ["Dark edge around the letters."] = "Dunkler Rand um die Buchstaben.",
+  ["Text shadow"] = "Textschatten",
+  ["A soft shadow under the texts."] = "Ein weicher Schatten unter den Texten.",
+  ["Skin font"] = "Schrift des Skins",
+  ["Thin"] = "Dünn",
+  ["Thick"] = "Dick",
 })

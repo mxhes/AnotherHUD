@@ -32,6 +32,16 @@ Checked in the client 2026-11-29.
 - [x] An elite target on a Modern frame: amber ring and level badge.
 - [x] Updating with old saved variables: every frame keeps its look (Classic, or the skin picked before); a new profile starts with Modern.
 
+## Aura timers inside the icon
+
+Checked in the client 2026-12-02.
+
+- [x] Player, Target, Focus, Pet, Party and Boss auras in the world (not Edit Mode): the time ("25 m", "8") sits whole inside the bottom of each icon, nothing cut off; with more auras than the rows hold, no sliver of a hidden row shows.
+
+Results:
+
+- 2026-12-02, **pass** (run by the player): works.
+
 ## Foldable Edit Mode panels
 
 - [ ] Every AnotherHUD frame's Edit Mode panel shows its section titles with Blizzard's fold arrow; the first time only the first section (Size on unit frames) is open.

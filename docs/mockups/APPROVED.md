@@ -174,3 +174,18 @@ Shared rules (all mockups):
 - Each skin carries its colors and font: Classic, Forge and Slate keep the
   leather colors and the game font. In AnotherHUD each frame follows its own
   skin pick.
+
+## 9. Frames without a portrait (`9-no-portrait.html`)
+
+- Approved 2026-12-02: **as shown**.
+- Every unit frame has its own "Show portrait" checkbox (on by default).
+  Off: no ring, the health / power bars fill the frame; the attached
+  resource bar follows the wider bar column.
+- The level goes in front of the name: normal in the plain text color,
+  elite amber with a "+", rare silver, rare elite silver with an amber "+",
+  boss "??" in amber. Only frames that have a level badge today (Player,
+  Target, Focus, Boss); Pet, Target of Target and Party get none.
+- Party: the role glyph (no badge disc) in front of the name; the leader
+  crown on the frame's top edge above the name.
+- Show / hide checkboxes per frame for the level (Show level) and on Party
+  the role icon and leader crown, with or without the portrait.

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 9: Frames without a portrait</title>
+<link rel="stylesheet" href="kit.css"></head>
+<body>
+<h1>Mockup 9: Frames without a portrait</h1>
+<p class="lead">Every unit frame gets its own "Show portrait" checkbox (on by default). With the portrait off the ring goes and the health / power bars fill the whole frame; the class resource bar under the Player frame follows the wider bar column. What sat on the ring moves onto the bars: the level goes in front of the name (normal: plain text color; elite: amber with a "+"; rare: silver; rare elite: silver with an amber "+"; boss "??" amber), the role becomes a small glyph in front of the name, the leader crown sits on the frame's top edge above the name. Each frame also gets show / hide checkboxes for these (Show level, and on Party Show role icon and Show leader crown); they work with or without the portrait. Below the portrait version for comparison; tick other skins above.</p>
+<div id="skins"></div>
+<div id="cells"></div>
+
+<div class="pick" id="pick">
+  <b>Approved (2026-12-02):</b> as shown; the Pet keeps no level (it has no level badge today).
+</div>
+
+<script src="kit.js"></script>
+<script src="units.js"></script>
+<script>
+const { C, css, sc } = K;
+const RARE = [0.78, 0.78, 0.81];
+
+// The level in front of the name. kind: normal | elite | rare | rareelite | boss
+function lvl(level, kind) {
+  if (kind === 'boss') return `<b style="color:${css(C.gold)}">??</b> `;
+  const col = kind === 'elite' ? C.gold : (kind === 'rare' || kind === 'rareelite') ? RARE : C.hint;
+  const plus = kind === 'elite' || kind === 'rareelite' ? `<b style="color:${css(C.gold)}">+</b>` : '';
+  return `<b style="color:${css(col)}">${level}</b>${plus} `;
+}
+const GLYPH = {
+  tank: '<path d="M12 2 L20 5 L19 13 Q17 19 12 22 Q7 19 5 13 L4 5 Z" fill="#4aa3ff" stroke="#0b1a2e" stroke-width="1.5"/><path d="M12 5 V19" stroke="#cfe6ff" stroke-width="1.5"/>',
+  healer: '<path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z" fill="#46d65a" stroke="#0b2410" stroke-width="1.5"/>',
+  dps: '<path d="M18 3 L21 3 L21 6 L10 17 L7 14 Z" fill="#e8e8ee" stroke="#2a1010" stroke-width="1.2"/><path d="M5 13 L11 19 M4 20 L7 17" stroke="#d24a3a" stroke-width="2.4" stroke-linecap="round"/>',
+};
+// The role glyph inline before the name, the size of the text.
+const glyph = (r, s) => `<svg style="display:inline-block;vertical-align:-2px;margin-right:2px" width="${s}" height="${s}" viewBox="0 0 24 24">${GLYPH[r]}</svg>`;
+function crown(x, y, s = 12) {
+  return `<svg class="abs" style="left:${x}px;top:${y}px" width="${s}" height="${s * 0.75}" viewBox="0 0 24 18"><path d="M2 16 L3 4 L8 9 L12 2 L16 9 L21 4 L22 16 Z" fill="${css(C.gold)}" stroke="#3a2600" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+}
+function segments(skin, x, y, w, h, n, lit, col) {
+  const e = K.edgeWidth(K.SKINS[skin].border);
+  let html = K.panel(skin, { w, h, x: 0, y: 0, studs: false });
+  const iw = w - 2 * e - 2, sw = (iw - (n - 1)) / n;
+  for (let i = 0; i < n; i++) {
+    const sx = e + 1 + i * (sw + 1);
+    html += K.bar(sx, e + 1, sw, h - 2 * e - 2, i < lit ? 1 : 0, col, 'smooth');
+    if (i < n - 1) html += K.rule(skin, sx + sw, e + 1, h - 2 * e - 2, true);
+  }
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`;
+}
+
+// --- Player, Target, Target of Target ------------------------------------
+function solo(s, portrait) {
+  const layout = portrait ? 'overhang' : 'none';
+  const pl = { x: 18, y: 14, w: 200, h: 60, powerH: 15, layout, hp: 0.72, hpText: '72.4K / 100K', pp: 0.55, ppText: '55%',
+    hpColor: K.CLASS.paladin, ppColor: K.POWER.mana, hue: 28 };
+  const tg = { x: 262, y: 14, w: 200, h: 60, powerH: 15, layout, mirror: true, hp: 0.46, hpText: '46%', pp: 0.8,
+    hpColor: K.REACT.hostile, ppColor: K.POWER.rage, hue: 90 };
+  if (portrait) {
+    Object.assign(pl, { name: 'Arthelis', level: 80 });
+    Object.assign(tg, { name: 'Hogger', level: 82, ringCol: C.gold, badgeCol: C.gold });
+  } else {
+    pl.name = lvl(80, 'normal') + 'Arthelis';
+    tg.name = lvl(82, 'elite') + 'Hogger';
+  }
+  // Resource bar: under the bar column (with the portrait it starts right of the ring).
+  const rx = portrait ? 18 + 64 : 18, rw = portrait ? 136 : 200;
+  const res = segments(s, rx, 78, rw, 16, 5, 3, [1, 0.82, 0.25]);
+  const cast = U.cast(s, { x: 18, y: 100, w: 200, h: 18, v: 0.62, spell: 'Flash of Light', time: '0.9' });
+  const tcast = U.cast(s, { x: 262, y: 84, w: 200, h: 18, v: 0.3, spell: 'Rending Claw', time: '1.4', state: 'shield' });
+  const tot = U.frame(s, { x: 342, y: 112, w: 120, h: 26, powerH: 0, layout, mirror: true,
+    name: portrait ? 'Arthelis' : 'Arthelis', hp: 0.72, hpColor: K.CLASS.paladin, hue: 28, fs: 10 });
+  return U.frame(s, pl) + res + cast + U.frame(s, tg) + tcast + tot;
+}
+
+// --- Focus and Pet --------------------------------------------------------
+function small(s, portrait) {
+  const layout = portrait ? 'overhang' : 'none';
+  const focus = { x: 18, y: 14, w: 180, h: 46, powerH: 8, layout, hp: 0.9, hpText: '90%', pp: 0.5,
+    hpColor: K.REACT.hostile, ppColor: K.POWER.mana, hue: 250, fs: 11 };
+  const focus2 = Object.assign({}, focus, { y: 72, hp: 0.35, hpText: '35%', hue: 160 });
+  if (portrait) {
+    Object.assign(focus, { name: 'Gloomfang', level: 61, ringCol: RARE, badgeCol: RARE });
+    Object.assign(focus2, { name: 'Skarr', level: 63, ringCol: RARE, badgeCol: C.gold });
+  } else {
+    focus.name = lvl(61, 'rare') + 'Gloomfang';
+    focus2.name = lvl(63, 'rareelite') + 'Skarr';
+  }
+  const pet = { x: 240, y: 20, w: 130, h: 32, powerH: 5, layout, hp: 0.8, hpText: '80%', pp: 0.6,
+    hpColor: K.REACT.friendly, ppColor: K.POWER.focus, hue: 40, fs: 10 };
+  pet.name = portrait ? 'Wolfie' : 'Wolfie';
+  if (portrait) pet.level = 80; else pet.name = lvl(80, 'normal') + 'Wolfie';
+  return U.frame(s, focus) + U.frame(s, focus2) + U.frame(s, pet);
+}
+
+// --- Party ----------------------------------------------------------------
+const members = [
+  { name: 'Arthelis', cls: 'paladin', role: 'tank', hp: 0.84, lead: true, hue: 28 },
+  { name: 'Lunaria', cls: 'priest', role: 'healer', hp: 0.97, hue: 300, mana: 0.7 },
+  { name: 'Brakka', cls: 'warrior', role: 'dps', hp: 0.41, hue: 10 },
+  { name: 'Ssylith', cls: 'mage', role: 'dps', hp: 0.66, hue: 200, far: true },
+  { name: 'Torvald', cls: 'hunter', role: 'dps', hp: 0, hue: 90, dead: true },
+];
+function roleBadge(skin, cx, cy, r, dia) {
+  const ring = K.ring(skin, cx, cy, dia, { studs: false });
+  return `<i class="portrait" style="left:${cx - dia / 2}px;top:${cy - dia / 2}px;width:${dia}px;height:${dia}px;background:${css(C.panel)}"></i>${ring.html}` +
+    `<svg class="abs" style="left:${cx - dia * 0.36}px;top:${cy - dia * 0.36}px" width="${dia * 0.72}" height="${dia * 0.72}" viewBox="0 0 24 24">${GLYPH[r]}</svg>`;
+}
+function party(s, portrait, ox, oy) {
+  const w = 160, h = 40, gap = 8;
+  return members.map((m, i) => {
+    const y = oy + i * (h + gap);
+    const hpText = m.dead ? '<span style="color:#bbb">Dead</span>' : Math.round(m.hp * 100) + '%';
+    const p = { x: ox, y, w, h, powerH: 5, hp: m.hp, hpText, pp: m.dead ? 0 : (m.mana || 0.6),
+      ppColor: m.role === 'dps' && m.cls === 'warrior' ? K.POWER.rage : K.POWER.mana,
+      hpColor: m.dead ? [0.35, 0.35, 0.35] : K.CLASS[m.cls], hue: m.hue, fs: 10, alpha: 0.92,
+      layout: portrait ? 'overhang' : 'none', ps: 0.92 };
+    let extra = '';
+    if (portrait) {
+      p.name = m.name;
+      const dia = Math.round(h * 1.25 * 0.92), cx = ox + Math.round(dia * 0.32), cy = y + h / 2;
+      extra += roleBadge(s, cx - dia * 0.33, cy + dia * 0.33, m.role, 15);
+      if (m.lead) extra += crown(cx - 6, cy - dia / 2 - 7);
+    } else {
+      p.name = glyph(m.role, 11) + m.name;
+      const e = K.edgeWidth(K.SKINS[s].border);
+      if (m.lead) extra += crown(ox + e + 5, y - 6);
+    }
+    const fade = m.far ? 'opacity:.55;' : '';
+    return `<div class="abs" style="${fade}left:0;top:0">${U.frame(s, p)}${extra}</div>`;
+  }).join('');
+}
+
+// --- Boss -----------------------------------------------------------------
+function bosses(s, portrait) {
+  const names = ['Vyrastra', 'Ironmaw'];
+  return names.map((n, i) => {
+    const y = 14 + i * 70;
+    const p = { x: 90, y, w: 180, h: 42, powerH: 6, layout: portrait ? 'overhang' : 'none', mirror: true,
+      hp: [0.62, 0.88][i], hpText: ['62%', '88%'][i], pp: 0.5, ppColor: K.POWER.energy,
+      hpColor: K.REACT.hostile, hue: [140, 20][i], fs: 10 };
+    if (portrait) Object.assign(p, { name: n, ringCol: C.gold, badge: 14, level: '??' });
+    else p.name = lvl(0, 'boss') + n;
+    return U.frame(s, p) + U.cast(s, { x: 90, y: y + 46, w: 180, h: 16, v: [0.55, 0.2][i],
+      spell: ['Searing Breath', 'Grinding Jaws'][i], time: ['1.4', '2.1'][i] });
+  }).join('');
+}
+
+K.page({ zoom: 1.5, skins: ['modern', 'classic'], variants: [
+  { title: 'Player, Target, Target of Target: portrait off', note: 'Player level in the plain text color; the elite Target "82+" in amber. The resource bar spans the full 200 px (with the portrait: 136 px, right of the ring).',
+    w: 480, h: 150, render: s => solo(s, false) },
+  { title: 'For comparison: portrait on (as today)', note: '',
+    w: 480, h: 150, render: s => solo(s, true) },
+  { title: 'Focus (rare, rare elite) and Pet: portrait off', note: 'Rare "61" in silver; rare elite "63" in silver with an amber "+".',
+    w: 400, h: 130, render: s => small(s, false) },
+  { title: 'Party: portrait off / on', note: 'Off: role glyph (same glyphs, no badge disc) in front of the name; the leader crown on the top edge above the name. Party shows no level today, so none is added.',
+    w: 440, h: 260, render: s => party(s, false, 18, 14) + party(s, true, 230, 14) },
+  { title: 'Boss: portrait off', note: 'Mirrored like the Target; "??" in amber in front of the name.',
+    w: 300, h: 150, render: s => bosses(s, false) },
+]});
+</script>
+</body></html>

@@ -2,3 +2,5 @@
 # Libraries fetched by the packager (.pkgmeta externals)
 AnotherHUD/Libs/
 .release/
+# Local Claude Code settings (browser preview)
+.claude/

@@ -53,9 +53,9 @@ function Settings.setSkin(value)
   return true
 end
 
--- UNVERIFIED (check in client): Settings.RegisterVerticalLayoutCategory,
--- RegisterProxySetting, CreateDropdown, CreateControlTextContainer,
--- RegisterAddOnCategory and OpenToCategory on Forever (as in AnotherBars).
+-- Settings.RegisterVerticalLayoutCategory, RegisterProxySetting,
+-- CreateDropdown, CreateControlTextContainer, RegisterAddOnCategory and
+-- OpenToCategory work on Forever (checked in the client 2026-12-02).
 function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end

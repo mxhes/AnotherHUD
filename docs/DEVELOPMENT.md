@@ -153,9 +153,12 @@ line; nothing else names it.
 enabled module it creates the frame if needed (`spec.create`, queued with
 `Combat.after("create:" .. id)`), then hands it to LibEditMode: `AddFrame`
 with our move callback and `spec.defaultPosition`, `AddFrameSettings` with
-the rows `EditMode/Panel.build` makes from `spec.settings` (one Divider row
-per section, a disabled line when the library has no Divider type; every
-setter goes through `Options.set`), and one Settings button (the library's
+the rows `EditMode/Panel.build` makes from `spec.settings` (one Expander row
+per section: a closed section's rows hide through their `hidden` function and
+the dialog re-lays itself out; the fold state is `db.panelOpen[id][section]`,
+account-wide, the first section open until set, and a library reset leaves it
+alone; a Divider row when the library has no Expander type, a disabled line
+when it has neither; every setter goes through `Options.set`), and one Settings button (the library's
 dialog brings its own Reset Settings, which calls every row's setter with
 its default, and Reset Position, which calls our move callback with the
 default position). Positions live in

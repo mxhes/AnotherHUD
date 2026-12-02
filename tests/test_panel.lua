@@ -2,6 +2,9 @@ local h = ...
 
 -- LibEditMode's SettingType with and without the Divider row type.
 local TYPES = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divider = "divider" }
+-- With the library's Expander row type (foldable sections).
+local FOLD = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divider = "divider",
+  Expander = "expander" }
 local BASIC = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10 }
 
 local function load()
@@ -128,4 +131,51 @@ h.test("no header row type at all still builds", function()
   -- only the slider has a row type; headers fall back to nothing usable
   h.eq(find(settings, "Width").kind, 2)
   h.eq(find(settings, "Mode"), nil)
+end)
+
+h.test("foldable sections: expander headers, first open, rows hide when folded", function()
+  local ns, spec = load()
+  local settings = ns.EditMode.Panel.build(spec, FOLD)
+  h.eq(#settings, 6)
+  local size, look = settings[1], settings[4]
+  h.eq(size.kind, FOLD.Expander)
+  h.eq(size.name, "Size")
+  h.eq(look.kind, FOLD.Expander)
+  h.eq(size.get("Modern"), true, "first section starts open")
+  h.eq(look.get("Modern"), false, "others start closed")
+  local width, show = find(settings, "Width"), find(settings, "Show")
+  h.eq(width.hidden("Modern"), false)
+  h.eq(show.hidden("Modern"), true)
+  look.set("Modern", true, false)
+  h.eq(show.hidden("Modern"), false)
+  size.set("Modern", false, false)
+  h.eq(width.hidden("Modern"), true)
+  h.eq(size.hidden, nil, "headers always show")
+end)
+
+h.test("fold state is saved per module and survives a rebuild", function()
+  local ns, spec = load()
+  local settings = ns.EditMode.Panel.build(spec, FOLD)
+  settings[4].set("Modern", true, false)
+  settings[1].set("Modern", false, false)
+  h.eq(ns.db.panelOpen.m, { Size = false, Look = true })
+  local again = ns.EditMode.Panel.build(spec, FOLD)
+  h.eq(again[1].get("Modern"), false)
+  h.eq(again[4].get("Modern"), true)
+  h.eq(find(again, "Width").hidden("Modern"), true)
+end)
+
+h.test("library Reset Settings leaves the fold state alone", function()
+  local ns, spec = load()
+  local settings = ns.EditMode.Panel.build(spec, FOLD)
+  settings[4].set("Modern", true, false)
+  settings[4].set("Modern", settings[4].default, true)
+  h.eq(settings[4].get("Modern"), true)
+end)
+
+h.test("without the Expander type nothing folds", function()
+  local ns, spec = load()
+  for _, types in ipairs({ TYPES, BASIC }) do
+    for _, s in ipairs(ns.EditMode.Panel.build(spec, types)) do h.eq(s.hidden, nil, s.name) end
+  end
 end)

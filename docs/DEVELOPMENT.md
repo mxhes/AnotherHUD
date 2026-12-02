@@ -60,7 +60,7 @@ PowerShell; nothing here is done by the build.
 | `Core/Modules.lua` | module registry |
 | `Core/Combat.lua` | combat-lockdown queue |
 | `Core/UnitText.lua`, `Core/UnitColor.lua`, `Core/UnitState.lua` | pure unit frame rules: bar / level texts, health / ring / power / cast colors, fading, visibility conditions |
-| `Core/UnitLayout.lua` | pure unit frame geometry from the approved mockups: ring, bars, badge, aura rows |
+| `Core/UnitLayout.lua` | pure unit frame geometry from the approved mockups: ring, bars, badge, aura rows; without the portrait bars edge to edge and the inline level / role spots |
 | `Core/GroupLayout.lua` | pure group rules: member order, block offsets, holder visibility conditions |
 | `Core/Resource.lua` | pure class resource rules: the resource of a class / spec (`forPlayer`), Druid Cat Form (`active`), segment count, rune order, the regenerating essence segment, timer text, the attached box under the Player frame and the space it keeps |
 | `Core/Tracking.lua` | pure XP / reputation rules: the XP bar's range, rested end and text (`xp`, `xpText`), the honor row (`honor`, `honorText`), the row a click hits (`rowAt`), the watched faction's range and text in both client shapes (`reputation`), standing names, number grouping, reaction colors (`reactionColor`, a copy) |
@@ -217,9 +217,18 @@ value through untouched (`UnitHealthPercent` / `UnitPowerPercent` with
 text mode falls back, "Percent" to "None" and "Value + Percent" to
 "Value"); only the dead /
 connected flags, the power token, reaction and classification are read, and
-only when plain. `Base.apply(spec)` reads the options and, in one
+only when plain. Without the portrait the level and role glyph go in front of
+the name (`UnitText.levelPrefix`, `UnitText.roleGlyph` into
+`Bars:setPrefix`): the name font string draws prefix and name in one
+`SetFormattedText`, so a secret name and level are never joined in Lua; with
+Show name off it shows the prefix alone. The level and classification of the
+last full update stay on the frame (`levelArg`, `classArg`, passed through
+untouched) for the redraw on a role event. `Base.apply(spec)` reads the options and, in one
 `Combat.after("unit:" .. id)`, sizes the frame, lays out the parts
-(`UnitLayout.frame`), places the cast bar `L.below` px under the frame
+(`UnitLayout.frame`; Show portrait off passes `portrait = false`: no
+`L.ring` / `L.badge` / `L.role`, bars from edge to edge, `L.inlineLevel` /
+`L.roleGlyph` and the crown on the top edge; Show level / Show role icon /
+Show leader crown drop `badge` / `role` / `crown`), places the cast bar `L.below` px under the frame
 (left-aligned, mirrored right-aligned; `Base.anchorCast(frame, holder)` moves
 it onto a detached holder) and the auras under it (`auraBelowCast` between)
 or `L.below` under the frame, and sets the state driver
@@ -295,7 +304,8 @@ recomputed on `PLAYER_ENTERING_WORLD` and `PLAYER_SPECIALIZATION_CHANGED`.
 It is on with the module enabled, Show resource bar and a resource for the
 class / spec. Apply, in one `Combat.after("bar:resource")`: attached, the
 bar is parented to the Player frame at `Resource.attached(frame.L)`
-(right of the ring, as wide as the bars, `gap` px under the frame) and the
+(right of the ring, as wide as the bars; the whole frame width without a
+portrait; `gap` px under the frame) and the
 holder hidden; detached, the holder is sized and shown and the bar fills
 it; off, both hide. The segments are laid out there too (the Player's skin
 and bar texture, the resource color, `Resource.count` of `UnitPowerMax`).

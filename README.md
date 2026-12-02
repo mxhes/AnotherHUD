@@ -21,8 +21,8 @@ AnotherHUD draws seven unit frames and hides Blizzard's in their place. Turn sin
 Move every frame in Edit Mode: with Edit Mode open each one shows sample data, so you can place it without a target. Click a frame to open its settings panel. The sections are:
 
 - **Group** (Party and Boss): how the frames are stacked (vertical or horizontal), which way new frames are added and the gap between them; stacked horizontally, each party member's auras sit under its frame instead of beside it; Party also has Sort by role (tanks, then healers, then damage) and Show player.
-- **Size**: width and height, portrait scale and power bar height.
-- **Text**: what the name, health and power texts show, and the text size.
+- **Size**: width and height, Show portrait, portrait scale and power bar height.
+- **Text**: what the name, health and power texts show, Show level (Player, Target, Focus, Boss), Show role icon and Show leader crown (Party), and the text size.
 - **Look**: skin, class colors and bar texture.
 
 The skins: **Modern** (flat and navy with amber accents and a clean modern font, the look of AnotherLedger's Modern skin), **Classic** (dark leather with a soft round bronze edge), **Forge** (a heavier bevelled edge) and **Slate** (a thin plain edge). Each frame has its own pick, so frames in different skins can sit side by side. New profiles start with Modern; profiles you had before keep the skins they had.
@@ -31,6 +31,8 @@ The skins: **Modern** (flat and navy with amber accents and a clean modern font,
 - **Resource Bar** (Player only): show it, Detach resource bar, its size when detached, and the recharge timers.
 - **Auras**: buffs, debuffs, icon size, rows, and only your own auras.
 - **Fading**: opacity out of combat and showing fully on mouseover.
+
+Every frame can hide its portrait (Show portrait in the Size section). The health and power bars then fill the whole frame, and what sat on the portrait moves onto the bar: the level stands in front of the name (amber with a "+" for elites, silver for rares, "??" for bosses), and on Party the role icon stands in front of the name and the leader's crown sits on the frame's top edge. The resource bar under the Player frame gets as wide as the frame. Show level, Show role icon and Show leader crown turn those pieces off, with or without the portrait.
 
 Not every frame has every section; a section only appears where it makes sense. The Player's cast bar can be detached ("Detach cast bar" in the Cast Bar section) and then moves as its own frame, "Player Cast Bar". Left off, it hangs under the Player frame. Detached, the cast bar and the resource bar show and hide with the Player frame: with "Show in vehicle" off they go away in a vehicle too.
 

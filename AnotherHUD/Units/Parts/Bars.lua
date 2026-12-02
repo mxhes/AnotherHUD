@@ -210,8 +210,8 @@ end
 -- portrait): one SetFormattedText, so a secret name and level never meet
 -- string math. With Show name off the prefix shows alone; with neither the
 -- font string hides.
--- UNVERIFIED (check in client): SetFormattedText with a secret "%s" name
--- after color codes and a |T texture escape.
+-- SetFormattedText takes a secret "%s" name after color codes and a |T
+-- texture escape (checked in the client 2026-12-02).
 function Bars:drawName()
   local fs, prefix = self.name, self.prefixFmt
   local showName = self.showName ~= false

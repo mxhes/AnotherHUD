@@ -74,10 +74,16 @@ Results:
 
 ## Options page
 
-- [ ] Options > AddOns lists "AnotherHUD"; its page shows a Skin dropdown with Modern, Classic, Forge and Slate (`UI/Settings.lua`: `Settings.RegisterVerticalLayoutCategory`, `RegisterProxySetting`, `CreateDropdown`, `RegisterAddOnCategory` on Forever).
-- [ ] Picking a skin there repaints every frame at once (out of combat; in combat after it ends); reopening the page shows the pick.
-- [ ] /ahud and /anotherhud open the page (`Settings.OpenToCategory`); so does the Settings button in a frame's Edit Mode panel.
-- [ ] A frame changed in Edit Mode afterwards keeps its own skin; no Lua error with the page open while Edit Mode changes a skin.
+Checked in the client 2026-12-02.
+
+- [x] Options > AddOns lists "AnotherHUD"; its page shows a Skin dropdown with Modern, Classic, Forge and Slate (`UI/Settings.lua`: `Settings.RegisterVerticalLayoutCategory`, `RegisterProxySetting`, `CreateDropdown`, `RegisterAddOnCategory` on Forever).
+- [x] Picking a skin there repaints every frame at once (out of combat; in combat after it ends); reopening the page shows the pick.
+- [x] /ahud and /anotherhud open the page (`Settings.OpenToCategory`); so does the Settings button in a frame's Edit Mode panel.
+- [x] A frame changed in Edit Mode afterwards keeps its own skin; no Lua error with the page open while Edit Mode changes a skin.
+
+Results:
+
+- 2026-12-02, **pass** (run by the player): works.
 
 ## Movable tooltip
 

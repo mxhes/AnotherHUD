@@ -128,6 +128,8 @@ end
 -- the shadow (1 px down right in black, or none).
 function Fonts.apply(fs, style, size)
   style = style or Fonts.style(nil)
+  -- UNVERIFIED (check in client): SetFont returns false for a file the
+  -- client can't load (on Forever it may return nothing; then no fallback).
   if fs:SetFont(style.file, size, style.flags) == false and style.fallback ~= style.file then
     fs:SetFont(style.fallback, size, style.flags)
   end

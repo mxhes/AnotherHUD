@@ -3,7 +3,6 @@
 ## Unreleased
 
 - Text options: Font, Outline and Text shadow for all frames on the options page, and per frame in Edit Mode.
-
 - Fix: aura timers on unit frames were cut off at the bottom; they now sit inside the icon.
 - Edit Mode panels: click a section title to fold it open or shut; panels start with only the first section open and remember the rest.
 - Unit frames: "Show portrait" per frame; without it the bars fill the frame and the level, role icon and leader crown move onto the bar. New "Show level", "Show role icon" and "Show leader crown" options.

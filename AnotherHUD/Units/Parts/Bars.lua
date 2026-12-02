@@ -23,7 +23,7 @@ end
 local function font(parent)
   local fs = parent:CreateFontString(nil, "OVERLAY")
   -- A font from the start, so texts set before the first layout show.
-  fs:SetFont(ns.Theme.fonts.file, ns.Theme.sizes.unit.textFont, "OUTLINE")
+  ns.Fonts.apply(fs, nil, ns.Theme.sizes.unit.textFont)
   fs:SetWordWrap(false)
   return fs
 end
@@ -103,9 +103,9 @@ local function styleDivider(self, skin)
   return second ~= nil
 end
 
--- font: a font file (Theme.fontOf); the game font when nil.
-local function setFont(fs, size, font)
-  fs:SetFont(font or ns.Theme.fonts.file, size, "OUTLINE")
+-- style: a text style (Fonts.style); the default style when nil.
+local function setFont(fs, size, style)
+  ns.Fonts.apply(fs, style, size)
 end
 
 -- Puts `fs` with its `side` ("LEFT" / "RIGHT") at x (frame pixels), centered
@@ -131,7 +131,7 @@ function Bars:layout(L, opts)
   span(self.health, frame, L, bars.left, bars.right, hs.top, hs.bottom - hs.top)
 
   local skin = opts.skin or T.skins.classic -- Classic when missing, like Panel / Ring
-  local font = T.fontOf(skin)
+  local font = opts.text or ns.Fonts.style(skin)
   local p = L.power
   if p then
     span(self.power, frame, L, bars.left, bars.right, p.top, p.bottom - p.top)

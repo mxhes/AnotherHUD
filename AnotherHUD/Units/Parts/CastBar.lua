@@ -30,7 +30,7 @@ end
 
 local function font(parent, justify)
   local fs = parent:CreateFontString(nil, "OVERLAY")
-  fs:SetFont(ns.Theme.fonts.file, ns.Theme.sizes.unit.textFont, "OUTLINE")
+  ns.Fonts.apply(fs, nil, ns.Theme.sizes.unit.textFont)
   fs:SetWordWrap(false)
   fs:SetJustifyH(justify)
   return fs
@@ -202,8 +202,9 @@ function CastBar:layout(opts)
   -- inside the bar.
   local size = math.max(9, math.min(10, hgt - 8))
   local inset = U.castTextInset
-  self.name:SetFont(T.fontOf(skin), size, "OUTLINE")
-  self.time:SetFont(T.fontOf(skin), size, "OUTLINE")
+  local style = opts.text or ns.Fonts.style(skin)
+  ns.Fonts.apply(self.name, style, size)
+  ns.Fonts.apply(self.time, style, size)
   self.name:ClearAllPoints()
   self.name:SetPoint("LEFT", bar, "LEFT", inset, 0)
   self.name:SetWidth(math.max(1, bw * U.castNameShare - inset))

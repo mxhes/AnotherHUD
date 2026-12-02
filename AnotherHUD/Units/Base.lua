@@ -100,6 +100,12 @@ local function skinOf(frame)
 end
 Base.skinOf = skinOf
 
+-- The text style of a frame (its skin and its Font / Outline / Text shadow).
+local function textStyleOf(frame)
+  return ns.Fonts.style(skinOf(frame), opt(frame, "fontFace"), opt(frame, "fontOutline"), opt(frame, "fontShadow"))
+end
+Base.textStyleOf = textStyleOf
+
 local function castOn(frame)
   return frame.cast and opt(frame, "castBar") == true or false
 end
@@ -562,6 +568,7 @@ function Base.applyFrame(frame)
   end
   ns.Combat.after(key, function()
     local skin = skinOf(frame)
+    local text = textStyleOf(frame)
     local w, h = opt(frame, "width"), opt(frame, "height")
     local L = ns.UnitLayout.frame({
       w = w, h = h, powerH = opt(frame, "powerHeight") or 0,
@@ -576,9 +583,9 @@ function Base.applyFrame(frame)
     frame.hasPower = L.power ~= nil
     frame:SetSize(w, h)
     frame.panel:layout({ skin = skin })
-    frame.ring:layout(L, { skin = skin })
+    frame.ring:layout(L, { skin = skin, text = text })
     frame.bars:layout(L, { texture = opt(frame, "barTexture"), fontSize = opt(frame, "fontSize"),
-      showName = opt(frame, "showName"), mirror = frame.mirror, skin = skin })
+      showName = opt(frame, "showName"), mirror = frame.mirror, skin = skin, text = text })
     if frame.role then frame.role:layout(L, { skin = skin }) end
     if frame.dispel then frame.dispel:layout() end
 
@@ -586,7 +593,7 @@ function Base.applyFrame(frame)
     if cast then
       if castOn(frame) then
         cast:layout({ width = opt(frame, "castWidth"), height = opt(frame, "castHeight"),
-          icon = opt(frame, "castIcon"), skin = skin, texture = opt(frame, "barTexture") })
+          icon = opt(frame, "castIcon"), skin = skin, texture = opt(frame, "barTexture"), text = text })
         if frame.sampling and not cast.sampling then cast:sample(true) end
       else
         if cast.sampling then cast:sample(false) end
@@ -600,7 +607,7 @@ function Base.applyFrame(frame)
       local side = frame.auraSide
       frame.auras:layout({ size = opt(frame, "auraSize"), rows = opt(frame, "auraRows"), width = w,
         buffs = opt(frame, "buffs"), debuffs = opt(frame, "debuffs"), onlyMine = opt(frame, "onlyMine"),
-        mirror = side == "left" or (not side and frame.mirror), skin = skin })
+        mirror = side == "left" or (not side and frame.mirror), skin = skin, text = text })
       placeAuras(frame)
     end
 

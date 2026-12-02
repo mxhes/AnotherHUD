@@ -58,6 +58,9 @@ Shared rules (all mockups):
   (magic 0.2/0.6/1, curse 0.6/0/1, poison 0/0.6/0, disease 0.6/0.4/0, none
   0.8/0/0); buffs 1 px `panelBorder` edge; other players' auras desaturated;
   time centered at the bottom, stacks top right (about 42% of the icon size).
+  Changed 2026-12-02 (approved by the player): the time sits just inside the
+  icon's bottom edge instead of hanging below it, so the aura rows' clip does
+  not cut it.
 - Classification on the ring tint: normal `panelBorder`; elite `gold`
   (1, 0.82, 0); rare silver (0.78, 0.78, 0.81); rare elite silver ring with
   a gold-ringed level badge.

@@ -506,6 +506,17 @@ h.test("aura line samples in one row", function()
   end)
 end)
 
+h.test("aura timer sits inside the icon (the clip frame cuts anything below)", function()
+  withContainers(function(ns)
+    local auras = lineAuras(ns)
+    auras:sample(true)
+    local p = auras.samples[1]
+    h.eq(point(p.time, "CENTER"), nil, "not centered on the bottom edge")
+    local b = point(p.time, "BOTTOM")
+    h.eq({ b[2], b[3], b[4], b[5], b[6] }, { "BOTTOM", p.holder, "BOTTOM", 0, 1 })
+  end)
+end)
+
 -- A plain value the client reports as secret (a table fake is rejected by
 -- the type checks alone, so it does not prove the isSecret guard).
 local function withSecretPlain(values, fn)

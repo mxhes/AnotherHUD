@@ -76,7 +76,7 @@ local function edgeOf(debuff, skin, kind)
   return T.unitColors.debuff[kind or "none"] or T.unitColors.debuff.none, 2
 end
 
--- Places an icon's parts (edge behind, icon inset, time bottom center,
+-- Places an icon's parts (edge behind, icon inset, time inside the bottom,
 -- stacks top right) on `holder` at `size`.
 local function placeIcon(p, holder, size, edgeWidth, font)
   p.edge:ClearAllPoints()
@@ -87,8 +87,10 @@ local function placeIcon(p, holder, size, edgeWidth, font)
   local fs = textSize(size)
   p.time:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
   p.count:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
+  -- Inside the icon's bottom edge: the kind's clip frame is exactly its rows
+  -- high and cuts anything that hangs below them.
   p.time:ClearAllPoints()
-  p.time:SetPoint("CENTER", holder, "BOTTOM", 0, fs * 0.15)
+  p.time:SetPoint("BOTTOM", holder, "BOTTOM", 0, 1)
   p.count:ClearAllPoints()
   p.count:SetPoint("TOPRIGHT", holder, "TOPRIGHT", -1, 2)
   p.count:SetJustifyH("RIGHT")

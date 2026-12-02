@@ -91,7 +91,22 @@ function methods.SetSize(self, w, h) self._width, self._height = w, h end
 -- SetVertexColor / SetTextColor keep { r, g, b, a } (a as given, may be nil).
 function methods.SetVertexColor(self, r, g, b, a) self._color = { r, g, b, a } end
 function methods.SetTextColor(self, r, g, b, a) self._textColor = { r, g, b, a } end
-function methods.SetFont(self, file, size, flags) self._font = { file, size, flags } end
+-- SetFont returns false for a file in _refuse (a test sets it), as the
+-- client does for a font it cannot load; else true.
+function methods.SetFont(self, file, size, flags)
+  if self._refuse and self._refuse[file] then return false end
+  self._font = { file, size, flags }
+  return true
+end
+-- The shadow: _shadow = { x, y, r, g, b, a } (nil until set).
+function methods.SetShadowOffset(self, x, y)
+  self._shadow = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  self._shadow[1], self._shadow[2] = x, y
+end
+function methods.SetShadowColor(self, r, g, b, a)
+  self._shadow = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  self._shadow[3], self._shadow[4], self._shadow[5], self._shadow[6] = r, g, b, a
+end
 -- SetBackdrop keeps the table; the backdrop colors keep { r, g, b, a }.
 function methods.SetBackdrop(self, b) self._backdrop = b end
 function methods.SetBackdropColor(self, r, g, b, a) self._bgColor = { r, g, b, a } end

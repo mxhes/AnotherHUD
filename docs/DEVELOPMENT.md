@@ -56,6 +56,7 @@ PowerShell; nothing here is done by the build.
 | `embeds.xml` | LibStub, CallbackHandler, LibEditMode |
 | `Core/Util.lua`, `Core/Locale.lua`, `Locales/deDE.lua` | helpers, texts |
 | `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger); palettes per skin (`Theme.palettes.leather` is `Theme.colors`, `polaris` the Modern colors), `Theme.colorsOf(skin)`, `Theme.fontOf(skin)`, `Theme.ringShades(skin)`, `Theme.skinChoices` (the Skin dropdown values) |
+| `Core/Fonts.lua` | text options: the Font list (`Fonts.names`, one shared table filled in place by `Fonts.refresh`: Skin font, Inter, game fonts, LibSharedMedia fonts when loaded), `Fonts.style(skin, face, outline, shadow)` (pure) and `Fonts.apply(fs, style, size)`, which every text on our frames goes through |
 | `Core/DB.lua`, `Core/Options.lua`, `Core/Profiles.lua` | saved state, settings, profiles |
 | `Core/Modules.lua` | module registry |
 | `Core/Combat.lua` | combat-lockdown queue |

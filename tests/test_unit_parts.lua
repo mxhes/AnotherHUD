@@ -198,7 +198,8 @@ end)
 local function hex(ns, c) return ns.Theme.colorToHex(c) end
 local INTER = "Interface\\AddOns\\AnotherHUD\\Media\\Fonts\\Inter-Regular.ttf"
 local function roleLayoutModern(ns)
-  return ns.UnitLayout.frame({ w = 160, h = 40, powerH = 5, portraitScale = 92, edge = 1, badge = false, role = true })
+  return ns.UnitLayout.frame({ w = 160, h = 40, powerH = 5, portraitScale = 92, edge = 1, badge = false, role = true,
+    crown = true })
 end
 
 h.test("Modern panel: Polaris fill and border, rounded strip", function()
@@ -263,7 +264,7 @@ end)
 
 -- Group parts: role badge, crown, dispel glow, aura line.
 local function roleLayout(ns, extra)
-  local o = { w = 160, h = 40, powerH = 5, portraitScale = 92, edge = 4, badge = false, role = true }
+  local o = { w = 160, h = 40, powerH = 5, portraitScale = 92, edge = 4, badge = false, role = true, crown = true }
   for k, v in pairs(extra or {}) do o[k] = v end
   return ns.UnitLayout.frame(o)
 end
@@ -345,7 +346,7 @@ h.test("crown only for a plain leader", function()
   end)
 end)
 
-h.test("role and crown hidden without L.role", function()
+h.test("role badge and crown hidden without L.role / L.crown", function()
   withClient(function(ns)
     local role = ns.Units.Parts.Role.create(fakes.frame())
     role:layout(roleLayout(ns), {})
@@ -354,6 +355,8 @@ h.test("role and crown hidden without L.role", function()
     h.eq(role.badge:IsShown(), true)
     role:layout(roleLayout(ns, { role = false }), {})
     h.eq(role.badge:IsShown(), false)
+    h.eq(role.crown:IsShown(), true, "the crown has its own switch")
+    role:layout(roleLayout(ns, { role = false, crown = false }), {})
     h.eq(role.crown:IsShown(), false)
   end)
 end)

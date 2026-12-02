@@ -541,7 +541,7 @@ function Base.applyFrame(frame)
       w = w, h = h, powerH = opt(frame, "powerHeight") or 0,
       portraitScale = opt(frame, "portraitScale") or 100, mirror = frame.mirror,
       edge = ns.UnitLayout.edgeWidth(skin.border), badge = frame.badge or nil,
-      role = frame.role and true or nil,
+      role = frame.role and true or nil, crown = frame.role and true or nil,
     })
     frame.L = L
     frame.hasPower = L.power ~= nil

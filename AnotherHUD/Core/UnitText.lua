@@ -35,4 +35,38 @@ function UnitText.level(level)
   return "%d", { level }
 end
 
+-- The level in front of the name on a frame without a portrait (mockup 9):
+-- colored by the classification (plain only; a secret one counts as normal)
+-- in the palette `colors` (Theme.colorsOf): normal hint, elite / world boss
+-- amber with a "+", rare silver, rare elite silver with an amber "+", no
+-- level "??" in amber. The level only travels on as an argument.
+-- Returns fmt (ending in a space), args.
+function UnitText.levelPrefix(level, classification, colors)
+  local hex = ns.Theme.colorToHex
+  local fmt, args = UnitText.level(level)
+  local c = classification
+  if Util.isSecret(c) then c = nil end
+  local gold = colors.gold
+  local col, plus = colors.hint, false
+  if fmt == "%s" then
+    col = gold
+  elseif c == "elite" or c == "worldboss" then
+    col, plus = gold, true
+  elseif c == "rare" then
+    col = ns.Theme.unitColors.rare
+  elseif c == "rareelite" then
+    col, plus = ns.Theme.unitColors.rare, true
+  end
+  local out = "|cff" .. hex(col) .. fmt .. "|r"
+  if plus then out = out .. "|cff" .. hex(gold) .. "+|r" end
+  return out .. " ", args
+end
+
+-- The role glyph in front of the name (a texture escape at text height);
+-- "" without a file.
+function UnitText.roleGlyph(file)
+  if not file then return "" end
+  return "|T" .. file .. ":0|t "
+end
+
 ns.UnitText = UnitText

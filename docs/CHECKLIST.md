@@ -44,10 +44,16 @@ Results:
 
 ## Foldable Edit Mode panels
 
-- [ ] Every AnotherHUD frame's Edit Mode panel shows its section titles with Blizzard's fold arrow; the first time only the first section (Size on unit frames) is open.
-- [ ] Clicking a title opens / closes that section and the panel shrinks / grows to fit at once (`hidden` rows and `RefreshWidgets` -> `Layout` in LibEditMode); no gap or overlap left behind.
-- [ ] Switching to another frame's panel and back, and after a `/reload`, the panel opens the way it was left.
-- [ ] Reset Settings resets the values but leaves open sections open; the Settings button still shows; no Lua error.
+Checked in the client 2026-12-02.
+
+- [x] Every AnotherHUD frame's Edit Mode panel shows its section titles with Blizzard's fold arrow; the first time only the first section (Size on unit frames) is open.
+- [x] Clicking a title opens / closes that section and the panel shrinks / grows to fit at once (`hidden` rows and `RefreshWidgets` -> `Layout` in LibEditMode); no gap or overlap left behind.
+- [x] Switching to another frame's panel and back, and after a `/reload`, the panel opens the way it was left.
+- [x] Reset Settings resets the values but leaves open sections open; the Settings button still shows; no Lua error.
+
+Results:
+
+- 2026-12-02, **pass** (run by the player): works.
 
 ## Frames without a portrait
 

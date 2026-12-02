@@ -18,7 +18,7 @@ AnotherHUD draws seven unit frames and hides Blizzard's in their place. Turn sin
 | Party | you and your party members in one block, each with a role badge, a crown for the leader, a glow when a debuff you can dispel is on them, and a faded look when they are out of range | Blizzard's party frames |
 | Boss | the bosses of an encounter, mirrored, each with its cast bar and your debuffs on it | Blizzard's boss frames |
 
-Move every frame in Edit Mode: with Edit Mode open each one shows sample data, so you can place it without a target. Click a frame to open its settings panel. The sections are:
+Move every frame in Edit Mode: with Edit Mode open each one shows sample data, so you can place it without a target. Click a frame to open its settings panel. Click a section title to fold it open or shut; the panel only shows the open sections and remembers which ones you had open (at first only Size). The sections are:
 
 - **Group** (Party and Boss): how the frames are stacked (vertical or horizontal), which way new frames are added and the gap between them; stacked horizontally, each party member's auras sit under its frame instead of beside it; Party also has Sort by role (tanks, then healers, then damage) and Show player.
 - **Size**: width and height, Show portrait, portrait scale and power bar height.

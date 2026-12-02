@@ -62,6 +62,8 @@ Round maps sit in the skin's ring, like the portraits. Around the map: the zone 
 
 The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once. Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
 
+The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
+
 ## Tooltip
 
 The game tooltip that pops up at its usual spot (over units in the world, unit frames, bags, buffs and most buttons) can be moved: in Edit Mode drag the "Tooltip" frame where you want it. The tooltip grows away from the nearest screen edge, so near the top left it opens downwards and to the right. Turn on "Pin to cursor" and it follows the mouse instead; "Cursor offset X" and "Cursor offset Y" set how far right of and above the pointer it sits. "Scale" makes it smaller or bigger. Tooltips that an addon or Blizzard place somewhere on purpose (next to a talent, for example) stay where they are. Turned off in the AnotherHUD box, the tooltip goes back to Blizzard's spot and size at once.

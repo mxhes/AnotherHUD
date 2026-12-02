@@ -54,7 +54,7 @@ end
 
 local function font(parent)
   local fs = parent:CreateFontString(nil, "OVERLAY")
-  fs:SetFont(ns.Theme.fonts.file, ns.Theme.sizes.unit.textFont, "OUTLINE")
+  ns.Fonts.apply(fs, nil, ns.Theme.sizes.unit.textFont)
   fs:SetWordWrap(false)
   return fs
 end
@@ -77,16 +77,16 @@ local function edgeOf(debuff, skin, kind)
 end
 
 -- Places an icon's parts (edge behind, icon inset, time inside the bottom,
--- stacks top right) on `holder` at `size`.
-local function placeIcon(p, holder, size, edgeWidth, font)
+-- stacks top right) on `holder` at `size`, texts in `style` (Fonts.style).
+local function placeIcon(p, holder, size, edgeWidth, style)
   p.edge:ClearAllPoints()
   p.edge:SetAllPoints(holder)
   p.icon:ClearAllPoints()
   p.icon:SetPoint("TOPLEFT", holder, "TOPLEFT", edgeWidth, -edgeWidth)
   p.icon:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -edgeWidth, edgeWidth)
   local fs = textSize(size)
-  p.time:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
-  p.count:SetFont(font or ns.Theme.fonts.file, fs, "OUTLINE")
+  ns.Fonts.apply(p.time, style, fs)
+  ns.Fonts.apply(p.count, style, fs)
   -- Inside the icon's bottom edge: the kind's clip frame is exactly its rows
   -- high and cuts anything that hangs below them.
   p.time:ClearAllPoints()
@@ -124,7 +124,7 @@ local function initButton(self, button, g)
   local c, w = edgeOf(g.debuff, self.skin)
   tint(p.edge, c)
   button:SetSize(self.size, self.size)
-  placeIcon(p, button, self.size, w, ns.Theme.fontOf(self.skin))
+  placeIcon(p, button, self.size, w, self.text)
   -- UNVERIFIED (check in client): desaturating an aura group's icons (the
   -- button may reset the icon texture's desaturation).
   p.icon:SetDesaturated(not g.mine)
@@ -289,7 +289,7 @@ local function drawSamples(self)
       p.holder:SetSize(size, size)
       local c, w = edgeOf(debuff, self.skin, s.kind)
       tint(p.edge, c)
-      placeIcon(p, p.holder, size, w, ns.Theme.fontOf(self.skin))
+      placeIcon(p, p.holder, size, w, self.text)
       p.icon:SetDesaturated(not s.mine)
       p.time:SetText(s.time)
       p.count:SetText(s.count or "")
@@ -313,6 +313,7 @@ function Auras:layout(opts)
     onlyMine = opts.onlyMine and true or false, mirror = opts.mirror and true or false,
   }
   self.opts, self.size, self.skin = o, o.size, opts.skin
+  self.text = opts.text or ns.Fonts.style(opts.skin)
   self.perRow, self.shown = ns.UnitLayout.auras(o.width, o.size, U.auraGap, o.rows, MAX_AURAS)
   -- A kind's clip frame: its rows, the gap between them, nothing more.
   local clipH = o.rows * o.size + (o.rows - 1) * U.auraGap

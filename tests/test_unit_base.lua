@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
     "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
     "Core/UnitText.lua", "Core/UnitColor.lua", "Core/UnitState.lua", "Core/UnitLayout.lua",
     "Units/Settings.lua", "Units/Parts/Panel.lua", "Units/Parts/Ring.lua", "Units/Parts/Bars.lua",
@@ -764,5 +764,36 @@ h.test("edit mode sample redraws when show portrait flips", function()
     h.eq(frame.ring.frame:IsShown(), false)
     h.eq(frame.bars.prefixFmt ~= "", true, "level before the sample name")
     h.eq(frame.bars.name._args[2], ns.L["Target"])
+  end)
+end)
+
+h.test("texts follow the frame's font, outline and shadow", function()
+  withUnits({}, {}, function(ns)
+    local spec = define(ns, "target", { fontFace = "Arial Narrow", fontOutline = "Thick", fontShadow = true })
+    local frame = make(ns, spec)
+    ns.Units.Base.editMode(spec, true)
+    local b, c, a = frame.bars, frame.cast, frame.auras.samples[1]
+    for name, fs in pairs({ name = b.name, health = b.healthText, power = b.powerText, level = frame.ring.level,
+      castName = c.name, castTime = c.time, auraTime = a.time, auraCount = a.count }) do
+      h.eq(fs._font[1], "Fonts\\ARIALN.TTF", name)
+      h.eq(fs._font[3], "THICKOUTLINE", name)
+      h.eq(fs._shadow, { 1, -1, 0, 0, 0, 1 }, name)
+    end
+    h.eq(ns.Units.Base.textStyleOf(frame).flags, "THICKOUTLINE")
+  end)
+end)
+
+h.test("texts keep today's look by default", function()
+  withUnits({}, {}, function(ns)
+    local spec = define(ns)
+    local frame = make(ns, spec)
+    ns.Units.Base.editMode(spec, true)
+    local inter = ns.Theme.fontOf(ns.Theme.skins.modern)
+    for name, fs in pairs({ name = frame.bars.name, level = frame.ring.level, castTime = frame.cast.time,
+      auraTime = frame.auras.samples[1].time }) do
+      h.eq(fs._font[1], inter, name)
+      h.eq(fs._font[3], "OUTLINE", name)
+      h.eq(fs._shadow[6], 0, name)
+    end
   end)
 end)

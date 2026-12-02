@@ -4,17 +4,19 @@ local fakes = dofile("tests/fakes.lua")
 -- The AnotherHUD page in Blizzard's Settings panel (UI/Settings.lua): the
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
     "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
   local function skinned(id)
+    local defaults = { skin = "Modern" }
+    local text = ns.Fonts.controls(defaults)
     ns.Modules.define{
       id = id, label = id, kind = "unit",
-      defaults = { skin = "Modern" },
+      defaults = defaults,
       settings = { { section = "Look", controls = {
         { key = "skin", type = "dropdown", label = "Skin", tooltip = "t", values = ns.Theme.skinChoices },
-      } } },
+      } }, { section = "Text", controls = text } },
       apply = function(spec, key, value) ns.applied[#ns.applied + 1] = { spec.id, key, value } end,
     }
   end
@@ -59,17 +61,22 @@ h.test("register builds a page with the skin dropdown", function()
   local ns = load()
   local made = {}
   local api = {
-    VarType = { String = "string" },
+    VarType = { String = "string", Boolean = "boolean" },
     RegisterVerticalLayoutCategory = function(name)
       made.name = name
       return { GetID = function() return 7 end }, {}
     end,
-    RegisterProxySetting = function(_, var, _, label, default, get, set)
-      made.var, made.label, made.default, made.get, made.set = var, label, default, get, set
-      return "setting"
+    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
+      made[var] = { type = vartype, label = label, default = default, get = get, set = set }
+      made.order = made.order or {}
+      made.order[#made.order + 1] = var
+      return var
     end,
     CreateDropdown = function(_, setting, options, tooltip)
-      made.setting, made.options, made.tooltip = setting, options, tooltip
+      made[setting].control, made[setting].options, made[setting].tooltip = "dropdown", options, tooltip
+    end,
+    CreateCheckbox = function(_, setting, tooltip)
+      made[setting].control, made[setting].tooltip = "checkbox", tooltip
     end,
     CreateControlTextContainer = function()
       local data = {}
@@ -81,12 +88,26 @@ h.test("register builds a page with the skin dropdown", function()
   fakes.withGlobals({ Settings = api }, function()
     ns.UI.Settings.register()
     h.eq(made.name, "AnotherHUD")
-    h.eq(made.var, "ANOTHERHUD_SKIN")
-    h.eq(made.default, "Modern")
-    h.eq(made.get(), "Modern")
-    made.set("Forge")
+    h.eq(made.order, { "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW" })
+    local skin = made.ANOTHERHUD_SKIN
+    h.eq(skin.default, "Modern")
+    h.eq(skin.get(), "Modern")
+    skin.set("Forge")
     h.eq(ns.Options.get("minimap", "skin"), "Forge")
-    h.eq(made.options()[1], { "Modern", "Modern" })
+    h.eq(skin.options()[1], { "Modern", "Modern" })
+    local font = made.ANOTHERHUD_FONT
+    h.eq({ font.label, font.default, font.control }, { "Font", "Skin font", "dropdown" })
+    h.eq(font.options()[1], { "Skin font", "Skin font" })
+    h.eq(#font.options(), #ns.Fonts.names)
+    font.set("Arial Narrow")
+    h.eq(ns.Options.get("target", "fontFace"), "Arial Narrow")
+    local outline = made.ANOTHERHUD_OUTLINE
+    h.eq({ outline.default, outline.control }, { "Thin", "dropdown" })
+    h.eq(outline.options()[3], { "Thick", "Thick" })
+    local shadow = made.ANOTHERHUD_SHADOW
+    h.eq({ shadow.type, shadow.default, shadow.control, shadow.get() }, { "boolean", false, "checkbox", false })
+    shadow.set(true)
+    h.eq(ns.Options.get("player", "fontShadow"), true)
     h.eq(made.registered, true)
     ns.UI.Settings.open("player")
     h.eq(made.opened, 7)
@@ -114,4 +135,36 @@ h.test("/ahud and /anotherhud open the page", function()
     list.ANOTHERHUD("")
     h.eq(opened, 1)
   end)
+end)
+
+h.test("setAll gives every frame a text option; bad values are refused", function()
+  local ns = load()
+  local S = ns.UI.Settings
+  ns.applied = {}
+  h.eq(S.setAll("fontOutline", "Thick"), true)
+  for _, id in ipairs({ "player", "target", "minimap" }) do h.eq(ns.Options.get(id, "fontOutline"), "Thick", id) end
+  h.eq(#ns.applied, 3)
+  h.eq(S.setAll("fontOutline", "Bold"), false)
+  h.eq(S.setAll("fontFace", "Nope"), false)
+  h.eq(S.setAll("fontShadow", "yes"), false)
+  h.eq(S.setAll("fontShadow", true), true)
+  h.eq(ns.Options.get("minimap", "fontShadow"), true)
+  h.eq(S.setAll("fontFace", "Morpheus"), true)
+  h.eq(ns.Options.get("target", "fontFace"), "Morpheus")
+  h.eq(ns.DB.profile().modules.tooltip, nil, "frames without the option untouched")
+end)
+
+h.test("current shows the shared value, else the last page pick, else the Player's", function()
+  local ns = load()
+  local S = ns.UI.Settings
+  h.eq(S.current("fontFace"), "Skin font")
+  h.eq(S.current("fontShadow"), false)
+  ns.Options.set("target", "fontFace", "Skurri")
+  h.eq(S.current("fontFace"), "Skin font", "mixed, nothing picked: the Player's")
+  S.setAll("fontShadow", false)
+  ns.Options.set("target", "fontShadow", true)
+  h.eq(S.current("fontShadow"), false, "mixed: the last pick here (false)")
+  S.setAll("fontFace", "Inter")
+  ns.Options.set("minimap", "fontFace", "Skurri")
+  h.eq(S.current("fontFace"), "Inter")
 end)

@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local function load()
-  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/MinimapRules.lua" })
+  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/MinimapRules.lua" })
 end
 
 h.test("clock text, 24 h and 12 h", function()

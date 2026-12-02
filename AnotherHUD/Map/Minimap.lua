@@ -236,14 +236,14 @@ local function layoutElements(spec, skin)
   local frame = spec.frame
   spec.zone:ClearAllPoints()
   spec.zone:SetPoint("BOTTOM", frame, "TOP", 0, S.textGap)
-  local font = T.fontOf(skin)
-  spec.zone:SetFont(font, S.zoneFont, "OUTLINE")
+  local font = ns.Fonts.style(skin, opt("fontFace"), opt("fontOutline"), opt("fontShadow"))
+  ns.Fonts.apply(spec.zone, font, S.zoneFont)
   spec.clock:ClearAllPoints()
   spec.clock:SetPoint("TOP", frame, "BOTTOM", -S.clockShift, -S.textGap)
-  spec.clock:SetFont(font, S.clockFont, "OUTLINE")
+  ns.Fonts.apply(spec.clock, font, S.clockFont)
   spec.coords:ClearAllPoints()
   spec.coords:SetPoint("TOP", frame, "BOTTOM", 0, -S.coordDrop)
-  spec.coords:SetFont(font, S.coordFont, "OUTLINE")
+  ns.Fonts.apply(spec.coords, font, S.coordFont)
   spec.calendar:layout(S.calendarBadge, skin)
   spec.calendar.button:ClearAllPoints()
   spec.calendar.button:SetPoint("CENTER", frame, "BOTTOM", S.calendarShift, -S.calendarDrop)
@@ -283,7 +283,7 @@ local function createElements(spec)
   local function text(color)
     local fs = el:CreateFontString(nil, "OVERLAY")
     -- a font before any SetText: the client errors on a font string without one
-    fs:SetFont(T.fonts.file, T.sizes.minimap.clockFont, "OUTLINE")
+    ns.Fonts.apply(fs, nil, T.sizes.minimap.clockFont)
     fs:SetText("")
     fs:SetTextColor(color[1], color[2], color[3], color[4])
     return fs
@@ -446,7 +446,8 @@ local function placeContainer(spec)
     if not c or not spec.frame then return end
     if ns.Modules.isEnabled(ID) and opt("showContainer") == true then
       local x, y = Rules.corner("container", opt("shape"), opt("size"))
-      c:place(x, y, ns.Units.Base.skinOf(spec.frame))
+      local skin = ns.Units.Base.skinOf(spec.frame)
+      c:place(x, y, skin, ns.Fonts.style(skin, opt("fontFace"), opt("fontOutline"), opt("fontShadow")))
       c:scan()
     else
       c:releaseAll()
@@ -569,11 +570,15 @@ local function dropdown(key, label, tooltip, values)
   return { key = key, type = "dropdown", label = label, tooltip = tooltip, values = values }
 end
 
+local fontDefaults = {}
+local fontControls = ns.Fonts.controls(fontDefaults)
+
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
   defaults = { size = ns.Theme.sizes.minimap.size, skin = "Modern", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
-    showMail = true, showQueue = true, showTracking = true, showContainer = true },
+    showMail = true, showQueue = true, showTracking = true, showContainer = true,
+    fontFace = fontDefaults.fontFace, fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow },
   settings = {
     { section = "Size", controls = {
       slider("size", "Map size", "Width and height of the map.", 120, 320, 1),
@@ -581,6 +586,7 @@ ns.Modules.define({
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the frame.", ns.Theme.skinChoices),
       dropdown("shape", "Shape", "Square or round map.", { "Square", "Round" }),
+      fontControls[1], fontControls[2], fontControls[3],
     } },
     { section = "Elements", controls = {
       checkbox("showZone", "Zone name", "Show the zone name above the map."),

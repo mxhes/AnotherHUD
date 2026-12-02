@@ -248,7 +248,7 @@ local function apply(spec)
     row.text:SetPoint("CENTER", row.bg, "CENTER", 0, 0)
     -- the row's inner width: a long name is cut by the client, not run over
     row.text:SetWidth(iw)
-    row.text:SetFont(T.fontOf(skin), opt("fontSize"), "OUTLINE")
+    ns.Fonts.apply(row.text, ns.Fonts.style(skin, opt("fontFace"), opt("fontOutline"), opt("fontShadow")), opt("fontSize"))
     row.text:SetWordWrap(false)
     spec.shownRows[k] = true
   end
@@ -309,7 +309,7 @@ local function row(spec, withRested)
   r.bar:SetFrameLevel(spec.levels.bar)
   r.text = spec.top:CreateFontString(nil, "OVERLAY")
   -- A font before any SetText: the client errors on a font string without one.
-  r.text:SetFont(ns.Theme.fonts.file, ns.Theme.sizes.tracking.textFont, "OUTLINE")
+  ns.Fonts.apply(r.text, nil, ns.Theme.sizes.tracking.textFont)
   r.text:SetText("")
   hideRow(r)
   return r
@@ -372,13 +372,16 @@ local function dropdown(key, label, tooltip, values)
 end
 
 local S = ns.Theme.sizes.tracking
+local fontDefaults = {}
+local fontControls = ns.Fonts.controls(fontDefaults)
 
 ns.Modules.define({
   id = ID, label = "XP / Reputation", kind = "bar",
   defaults = {
     width = S.width, height = S.height, text = "Hover", fontSize = S.textFont,
     skin = "Modern", barTexture = "Smooth", showXP = true, showReputation = true, showHonor = false,
-    outOfCombat = 100, mouseover = true,
+    outOfCombat = 100, mouseover = true, fontFace = fontDefaults.fontFace,
+    fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow,
   },
   settings = {
     { section = "Size", controls = {
@@ -388,6 +391,7 @@ ns.Modules.define({
     { section = "Text", controls = {
       dropdown("text", "Show text", "When the bars show their numbers.", { "Hover", "Always", "Never" }),
       slider("fontSize", "Text size", "Size of the bar texts.", 8, 16, 1),
+      fontControls[1], fontControls[2], fontControls[3],
     } },
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the bars.", ns.Theme.skinChoices),

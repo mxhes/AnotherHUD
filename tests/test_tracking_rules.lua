@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local function load()
-  return h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Tracking.lua" })
+  return h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/Tracking.lua" })
 end
 
 local function withSecrets(fn)

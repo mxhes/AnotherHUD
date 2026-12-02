@@ -73,6 +73,7 @@ builders["Text"] = function(d, opts)
       "What the power bar shows as text.", ns.UnitText.FORMATS)
   end
   controls[#controls + 1] = slider("fontSize", "Text size", "Size of the texts on the frame.", 8, 20, 1)
+  for _, c in ipairs(ns.Fonts.controls(d)) do controls[#controls + 1] = c end
   return controls
 end
 

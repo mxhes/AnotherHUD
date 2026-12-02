@@ -58,7 +58,7 @@ function Ring.create(parent)
   self.badge = badge
   self.badgeFill = disc(badge, "ARTWORK", 0)
   self.level = badge:CreateFontString(nil, "OVERLAY")
-  self.level:SetFont(T.fonts.file, T.sizes.unit.badgeFont, "OUTLINE")
+  ns.Fonts.apply(self.level, nil, T.sizes.unit.badgeFont)
   self.level:SetJustifyH("CENTER")
   return self
 end
@@ -103,7 +103,7 @@ function Ring:layout(L, opts)
   local list = shades(skin)
   local n = #list
   self.skin, self.shades = skin, list
-  self.level:SetFont(T.fontOf(skin), T.sizes.unit.badgeFont, "OUTLINE")
+  ns.Fonts.apply(self.level, opts and opts.text or ns.Fonts.style(skin), T.sizes.unit.badgeFont)
 
   place(self.shadow, frame, r.cx, r.cy, r.dia + 2)
   stack(self.lines, frame, n)

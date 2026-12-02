@@ -1,10 +1,11 @@
 local ADDON, ns = ...
 
 -- The options page: an "AnotherHUD" page in Blizzard's own Settings panel
--- (native controls, no art of ours) with the skin for all frames. Opened by
+-- (native controls, no art of ours) with the skin and the text options
+-- (font, outline, shadow) for all frames. Opened by
 -- the Edit Mode panels' Settings button (EditMode/Glue.lua) and /ahud.
 -- Adapted from AnotherBars UI/Settings.lua. The pure parts (skinChoices,
--- currentSkin, setSkin) are tested; register / open touch the client.
+-- current, setAll) are tested; register / open touch the client.
 ns.UI = ns.UI or {}
 local Settings = {}
 
@@ -16,58 +17,102 @@ function Settings.skinChoices()
   return ns.Theme.skinChoices
 end
 
--- The ids of the modules with a Skin setting, in define order.
-local function skinned()
+-- The ids of the modules with option `key` (a default for it), in define
+-- order.
+local function holders(key)
   local out = {}
   for _, spec in ipairs(ns.Modules.list()) do
-    if spec.defaults and spec.defaults.skin ~= nil then out[#out + 1] = spec.id end
+    if spec.defaults and spec.defaults[key] ~= nil then out[#out + 1] = spec.id end
   end
   return out
 end
 
--- What the dropdown shows: the skin every frame has; when they differ, the
--- last skin picked here, else the Player's (the first frame's).
-function Settings.currentSkin()
-  local ids = skinned()
-  local first = ids[1] and ns.Options.get(ids[1], "skin")
-  for i = 2, #ids do
-    if ns.Options.get(ids[i], "skin") ~= first then
-      return ns.DB.profile().skin or first
-    end
-  end
-  return first or ns.Theme.skinChoices[1]
+-- The page's choices per option: a list of values (dropdown) or "boolean"
+-- (checkbox). The Font list is the live one (Fonts.names).
+local function choicesOf(key)
+  if key == "skin" then return ns.Theme.skinChoices end
+  if key == "fontFace" then return ns.Fonts.names end
+  if key == "fontOutline" then return ns.Fonts.outlineChoices end
+  if key == "fontShadow" then return "boolean" end
 end
 
--- Gives every frame with a Skin setting the skin `value` (a Skin dropdown
--- value); each module re-applies itself (out of combat, Options.set). The
--- frames can still be changed one by one in Edit Mode afterwards. False for
--- an unknown skin.
-function Settings.setSkin(value)
+-- What the page shows for option `key`: the value every frame has; when they
+-- differ, the last value picked on the page, else the first frame's (the
+-- Player's).
+function Settings.current(key)
+  local ids = holders(key)
+  local first = ids[1] and ns.Options.get(ids[1], key)
+  for i = 2, #ids do
+    if ns.Options.get(ids[i], key) ~= first then
+      local picked = ns.DB.profile()[key]
+      if picked ~= nil then return picked end
+      return first
+    end
+  end
+  if first ~= nil then return first end
+  local choices = choicesOf(key)
+  if choices == "boolean" then return false end
+  return choices and choices[1]
+end
+
+-- Gives every frame with option `key` the value `value`; each module
+-- re-applies itself (out of combat, Options.set). The frames can still be
+-- changed one by one in Edit Mode afterwards. False for a value the option
+-- does not take.
+function Settings.setAll(key, value)
+  local choices = choicesOf(key)
   local ok = false
-  for _, v in ipairs(ns.Theme.skinChoices) do
-    if v == value then ok = true end
+  if choices == "boolean" then
+    ok = type(value) == "boolean"
+  elseif choices then
+    for _, v in ipairs(choices) do
+      if v == value then ok = true end
+    end
   end
   if not ok then return false end
-  ns.DB.profile().skin = value
-  for _, id in ipairs(skinned()) do ns.Options.set(id, "skin", value) end
+  ns.DB.profile()[key] = value
+  for _, id in ipairs(holders(key)) do ns.Options.set(id, key, value) end
   return true
 end
+
+-- The Skin dropdown (kept for the callers and tests of before).
+function Settings.currentSkin() return Settings.current("skin") end
+function Settings.setSkin(value) return Settings.setAll("skin", value) end
 
 -- Settings.RegisterVerticalLayoutCategory, RegisterProxySetting,
 -- CreateDropdown, CreateControlTextContainer, RegisterAddOnCategory and
 -- OpenToCategory work on Forever (checked in the client 2026-12-02).
+-- A dropdown on the page for option `key` (default `default`), filled from
+-- `values` (a list, or the live Font list) on each open.
+local function dropdown(api, types, var, key, label, tooltip, values, default)
+  local setting = api.RegisterProxySetting(category, var, types.String or "string", L[label],
+    default, function() return Settings.current(key) end, function(v) Settings.setAll(key, v) end)
+  api.CreateDropdown(category, setting, function()
+    local c = api.CreateControlTextContainer()
+    for _, v in ipairs(values) do c:Add(v, L[v]) end
+    return c:GetData()
+  end, L[tooltip])
+end
+
 function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end
   category = api.RegisterVerticalLayoutCategory("AnotherHUD")
   local types = api.VarType or {}
-  local skin = api.RegisterProxySetting(category, "ANOTHERHUD_SKIN", types.String or "string", L["Skin"],
-    ns.Theme.skinChoices[1], function() return Settings.currentSkin() end, function(v) Settings.setSkin(v) end)
-  api.CreateDropdown(category, skin, function()
-    local c = api.CreateControlTextContainer()
-    for _, v in ipairs(Settings.skinChoices()) do c:Add(v, L[v]) end
-    return c:GetData()
-  end, L["Border and decoration style of all frames."])
+  dropdown(api, types, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames.",
+    Settings.skinChoices(), ns.Theme.skinChoices[1])
+  dropdown(api, types, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames.", ns.Fonts.names,
+    ns.Fonts.SKIN)
+  dropdown(api, types, "ANOTHERHUD_OUTLINE", "fontOutline", "Outline",
+    "Dark edge around the letters of all frames.", ns.Fonts.outlineChoices, "Thin")
+  -- UNVERIFIED (check in client): Settings.CreateCheckbox and
+  -- Settings.VarType.Boolean on Forever.
+  if type(api.CreateCheckbox) == "function" then
+    local shadow = api.RegisterProxySetting(category, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
+      L["Text shadow"], false, function() return Settings.current("fontShadow") end,
+      function(v) Settings.setAll("fontShadow", v) end)
+    api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames."])
+  end
   api.RegisterAddOnCategory(category)
 end
 

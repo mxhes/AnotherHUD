@@ -6,7 +6,7 @@ local unpack = unpack or table.unpack
 -- map corner in the badge look, and given back.
 
 local function load()
-  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/UnitLayout.lua",
+  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/UnitLayout.lua",
     "Units/Parts/Ring.lua", "Map/Badge.lua", "Map/Corner.lua" })
 end
 

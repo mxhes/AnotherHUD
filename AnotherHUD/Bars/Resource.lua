@@ -222,6 +222,7 @@ local function apply(spec)
     end
     if w and count >= 1 then
       seg:layout({ w = w, h = h, count = count, skin = ns.Units.Base.skinOf(pframe), texture = get("player", "barTexture"),
+        text = ns.Units.Base.textStyleOf(pframe),
         rgb = ns.Theme.resourceColors[def.color] })
       update(spec)
     end

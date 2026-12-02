@@ -6,7 +6,7 @@ local unpack = unpack or table.unpack
 -- taken into a skinned panel grid behind a badge, and given back.
 
 local function load()
-  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/UnitLayout.lua",
+  return h.load({ "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/UnitLayout.lua",
     "Core/Combat.lua", "Core/MinimapRules.lua", "Units/Parts/Ring.lua", "Units/Parts/Panel.lua",
     "Map/Badge.lua", "Map/Container.lua" })
 end

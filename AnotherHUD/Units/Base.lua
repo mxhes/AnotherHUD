@@ -142,6 +142,24 @@ function Base.fade(frame)
   end
 end
 
+-- The name prefix on a frame without a portrait (L.inlineLevel /
+-- L.roleGlyph): the role glyph, then the level colored by classification.
+-- level / classification only travel on (they may be secret); they are kept
+-- on the frame for a role event's redraw.
+local function setPrefix(frame, level, classification)
+  frame.levelArg, frame.classArg = level, classification
+  local L = frame.L
+  if not L then return end
+  local fmt, args = "", {}
+  if L.roleGlyph and frame.role then fmt = ns.UnitText.roleGlyph(frame.role.glyphFile) end
+  if L.inlineLevel then
+    local lf, la = ns.UnitText.levelPrefix(level, classification, ns.Theme.colorsOf(skinOf(frame)))
+    fmt = fmt .. lf
+    for _, v in ipairs(la) do args[#args + 1] = v end
+  end
+  frame.bars:setPrefix(fmt, args)
+end
+
 -- Everything from the client into the parts (valuesOnly: bars and texts,
 -- not the colors, portrait, level and role; the bar colors too when the
 -- plain dead / offline flag changed). No unit: texts cleared, nothing else
@@ -150,6 +168,7 @@ function Base.update(frame, valuesOnly)
   if frame.sampling then return end
   local unit, bars, ring = frame.unit, frame.bars, frame.ring
   if not UnitExists(unit) then
+    bars:setPrefix("", {})
     bars:setTexts("", "", {}, "", {})
     ring:setLevel("", {})
     if frame.role then frame.role:setUnit(nil) end
@@ -199,11 +218,14 @@ function Base.update(frame, valuesOnly)
   bars:setColors({ r, g, b }, powerRGB)
   if valuesOnly then return end
 
-  ring:setColors(ns.UnitColor.ring(UnitClassification(unit), ns.Theme.colorsOf(skinOf(frame))))
+  local class = UnitClassification(unit)
+  ring:setColors(ns.UnitColor.ring(class, ns.Theme.colorsOf(skinOf(frame))))
   ring:setUnit(unit)
   local level = type(_G.UnitEffectiveLevel) == "function" and _G.UnitEffectiveLevel or UnitLevel
-  ring:setLevel(ns.UnitText.level(level(unit)))
+  local lvl = level(unit)
+  ring:setLevel(ns.UnitText.level(lvl))
   if frame.role then frame.role:setUnit(unit) end
+  setPrefix(frame, lvl, class)
 end
 
 -- A group member's sample s = { name, class, role, leader, dead, offline,
@@ -234,6 +256,7 @@ local function memberSample(frame, s)
     frame.role:setRole(s.role)
     frame.role:setLeader(s.leader == true)
   end
+  setPrefix(frame, s.level, s.classification)
 end
 
 -- The Edit Mode sample: plain values into the parts (cast bar and auras
@@ -269,6 +292,7 @@ local function sample(frame, on)
   ring:setColors(ns.UnitColor.ring(nil, ns.Theme.colorsOf(skinOf(frame))))
   ring:setUnit("player")
   ring:setLevel(ns.UnitText.level(UnitLevel("player")))
+  setPrefix(frame, UnitLevel("player"), nil)
 end
 
 -- Places the auras: beside the frame (auraSide "right": partyAuraGap right
@@ -343,6 +367,8 @@ local function onEvent(frame, event, ...)
   end
   if ROLE[event] then
     if frame.role then frame.role:setUnit(frame.unit) end
+    -- The role glyph before the name (no portrait) follows the role too.
+    if frame.L and frame.L.roleGlyph then setPrefix(frame, frame.levelArg, frame.classArg) end
     return
   end
   Base.update(frame, VALUES[event] or false)
@@ -540,8 +566,11 @@ function Base.applyFrame(frame)
     local L = ns.UnitLayout.frame({
       w = w, h = h, powerH = opt(frame, "powerHeight") or 0,
       portraitScale = opt(frame, "portraitScale") or 100, mirror = frame.mirror,
-      edge = ns.UnitLayout.edgeWidth(skin.border), badge = frame.badge or nil,
-      role = frame.role and true or nil,
+      edge = ns.UnitLayout.edgeWidth(skin.border),
+      badge = (frame.badge and opt(frame, "showLevel") ~= false) and frame.badge or nil,
+      role = (frame.role and opt(frame, "showRole") ~= false) or nil,
+      crown = (frame.role and opt(frame, "showLeader") ~= false) or nil,
+      portrait = opt(frame, "showPortrait") ~= false,
     })
     frame.L = L
     frame.hasPower = L.power ~= nil

@@ -14,26 +14,36 @@ function UnitLayout.edgeWidth(border)
   return #ns.Theme.edgeRects(border)
 end
 
--- o = { w, h, powerH, portraitScale (percent), mirror, edge, badge (px or nil), fontSize }
+-- o = { w, h, powerH, portraitScale (percent), mirror, edge, badge (px or nil),
+--   fontSize, role (role badge / glyph), crown (leader crown), portrait (false:
+--   no ring; the bars fill the frame and the level / role move before the name) }
 -- L.w, L.h repeat the frame size (parts anchor right-side points to it).
+-- Without the portrait: no L.ring / L.badge / L.role; L.inlineLevel and
+-- L.roleGlyph say the name carries the level / role glyph; the crown sits on
+-- the top edge above the start of the name.
 function UnitLayout.frame(o)
   local w, h, edge = o.w, o.h, o.edge
   local powerH = o.powerH or 0
-  local ps = (o.portraitScale or 100) / 100
-  local dia = round(h * 1.25 * ps)
-  local cx = round(dia * 0.32)
+  local portrait = o.portrait ~= false
+  local S = ns.Theme.sizes.unit
   local L = { w = w, h = h }
+  local dia = 0
 
   local bottom = h - edge - 1
-  local bars
-  if o.mirror then
-    bars = { left = edge + 1, right = w - cx - dia / 2 - 2 }
-    L.ring = { dia = dia, cx = w - cx, cy = h / 2 }
+  if portrait then
+    local ps = (o.portraitScale or 100) / 100
+    dia = round(h * 1.25 * ps)
+    local cx = round(dia * 0.32)
+    if o.mirror then
+      L.bars = { left = edge + 1, right = w - cx - dia / 2 - 2 }
+      L.ring = { dia = dia, cx = w - cx, cy = h / 2 }
+    else
+      L.bars = { left = cx + dia / 2 + 2, right = w - edge - 1 }
+      L.ring = { dia = dia, cx = cx, cy = h / 2 }
+    end
   else
-    bars = { left = cx + dia / 2 + 2, right = w - edge - 1 }
-    L.ring = { dia = dia, cx = cx, cy = h / 2 }
+    L.bars = { left = edge + 1, right = w - edge - 1 }
   end
-  L.bars = bars
 
   if powerH > 0 then
     L.power = { top = bottom - powerH, bottom = bottom }
@@ -42,16 +52,25 @@ function UnitLayout.frame(o)
     L.health = { top = edge + 1, bottom = bottom }
   end
 
-  if o.badge then
-    local dx = 0.33 * dia
-    L.badge = { size = o.badge, cx = L.ring.cx + (o.mirror and -dx or dx), cy = L.ring.cy + 0.36 * dia }
-  end
-
-  if o.role then
-    local S = ns.Theme.sizes.unit
-    local dx = 0.33 * dia
-    L.role = { size = S.roleBadge, cx = L.ring.cx + (o.mirror and dx or -dx), cy = L.ring.cy + 0.33 * dia }
-    L.crown = { size = S.crown, cx = L.ring.cx, top = L.ring.cy - dia / 2 - S.crownLift }
+  if portrait then
+    if o.badge then
+      local dx = 0.33 * dia
+      L.badge = { size = o.badge, cx = L.ring.cx + (o.mirror and -dx or dx), cy = L.ring.cy + 0.36 * dia }
+    end
+    if o.role then
+      local dx = 0.33 * dia
+      L.role = { size = S.roleBadge, cx = L.ring.cx + (o.mirror and dx or -dx), cy = L.ring.cy + 0.33 * dia }
+    end
+    if o.crown then
+      L.crown = { size = S.crown, cx = L.ring.cx, top = L.ring.cy - dia / 2 - S.crownLift }
+    end
+  else
+    if o.badge then L.inlineLevel = true end
+    if o.role then L.roleGlyph = true end
+    if o.crown then
+      local from = edge + 5 + S.crown / 2
+      L.crown = { size = S.crown, cx = o.mirror and w - from or from, top = -round(S.crown / 2) }
+    end
   end
 
   if powerH >= 9 then L.powerText = { size = math.min(10, powerH - 3) } end

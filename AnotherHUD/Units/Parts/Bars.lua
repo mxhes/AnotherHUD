@@ -56,6 +56,9 @@ function Bars.create(parent)
   self.healthText = font(top)
   self.powerText = font(top)
   self.healthRGB = ns.Theme.unitColors.healthDefault
+  -- The name as given (may be secret): never tested or joined, only passed
+  -- on (Bars:drawName); "" until the first setTexts.
+  self.nameText, self.prefixFmt, self.prefixArgs = "", "", {}
   return self
 end
 
@@ -163,7 +166,8 @@ function Bars:layout(L, opts)
   local bw, share = bars.right - bars.left, T.sizes.unit.nameShare
   self.name:SetWidth(bw * share - 4)
   self.healthText:SetWidth(bw * (1 - share) - 4)
-  if opts.showName == false then self.name:Hide() else self.name:Show() end
+  self.showName = opts.showName ~= false
+  self:drawName()
 
   if p and L.powerText then
     setFont(self.powerText, L.powerText.size, font)
@@ -202,9 +206,41 @@ local function formatted(fs, fmt, args)
   end
 end
 
+-- The name with its prefix (level / role glyph on a frame without a
+-- portrait): one SetFormattedText, so a secret name and level never meet
+-- string math. With Show name off the prefix shows alone; with neither the
+-- font string hides.
+-- SetFormattedText takes a secret "%s" name after color codes and a |T
+-- texture escape (checked in the client 2026-12-02).
+function Bars:drawName()
+  local fs, prefix = self.name, self.prefixFmt
+  local showName = self.showName ~= false
+  if prefix == "" then
+    fs:SetText(self.nameText)
+    if showName then fs:Show() else fs:Hide() end
+    return
+  end
+  local args = {}
+  for i, v in ipairs(self.prefixArgs or {}) do args[i] = v end
+  if showName then
+    args[#args + 1] = self.nameText
+    fs:SetFormattedText(prefix .. "%s", unpack(args))
+  else
+    fs:SetFormattedText(prefix, unpack(args))
+  end
+  fs:Show()
+end
+
+-- fmt / args: the name prefix (UnitText.levelPrefix / roleGlyph); "" clears.
+function Bars:setPrefix(fmt, args)
+  self.prefixFmt, self.prefixArgs = fmt or "", args or {}
+  self:drawName()
+end
+
 -- name may be secret; fmt / args from UnitText.bar.
 function Bars:setTexts(name, healthFmt, healthArgs, powerFmt, powerArgs)
-  self.name:SetText(name)
+  self.nameText = name
+  self:drawName()
   formatted(self.healthText, healthFmt, healthArgs)
   formatted(self.powerText, powerFmt, powerArgs)
 end

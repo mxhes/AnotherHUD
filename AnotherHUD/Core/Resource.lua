@@ -107,9 +107,10 @@ function Resource.timerText(left)
 end
 
 -- The attached bar's box under the Player frame (a UnitLayout.frame result):
--- x from the frame's left, as wide as the health / power column.
+-- x from the frame's left, as wide as the health / power column; the whole
+-- frame width when there is no portrait ring.
 function Resource.attached(L)
-  local x = math.floor(L.bars.left + 0.5)
+  local x = L.ring and math.floor(L.bars.left + 0.5) or 0
   return { x = x, w = L.w - x, h = Theme.sizes.resource.attachedHeight }
 end
 

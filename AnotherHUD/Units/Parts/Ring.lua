@@ -93,6 +93,12 @@ end
 function Ring:layout(L, opts)
   local T = ns.Theme
   local frame, r = self.frame, L.ring
+  -- No portrait (UnitLayout `portrait = false`): ring and badge go.
+  if not r then
+    frame:Hide()
+    return
+  end
+  frame:Show()
   local skin = (opts and opts.skin) or T.skins.classic
   local list = shades(skin)
   local n = #list

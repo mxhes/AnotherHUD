@@ -110,6 +110,12 @@ h.test("attached spans the health / power column", function()
   h.eq(ns.Resource.reserve(18), 26)
 end)
 
+h.test("attached spans the whole frame without a portrait", function()
+  local ns = load()
+  local L = ns.UnitLayout.frame({ w = 200, h = 60, powerH = 15, edge = 1, portrait = false })
+  h.eq(ns.Resource.attached(L), { x = 0, w = 200, h = 18 })
+end)
+
 h.test("theme carries the approved resource colors", function()
   local T = load().Theme
   local want = {

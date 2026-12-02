@@ -12,9 +12,9 @@ and remove both once it is confirmed.
   exists on Forever and turning Blizzard's Snap off stops our snapping.
 - Edit Mode grid: find a readable API for Blizzard's grid spacing; until
   then our frames don't snap to the grid (`opts.grid = nil` in `EditMode/Glue.lua`).
-- Edit Mode panel: the section titles show as Divider rows with the packaged
-  LibEditMode (else the disabled-checkbox fallback shows); our Settings
-  button sits next to the library's own Reset Settings / Reset Position.
+- Edit Mode panel: the section titles show as Expander rows with the packaged
+  LibEditMode (else Divider rows, else the disabled-checkbox fallback); our
+  Settings button sits next to the library's own Reset Settings / Reset Position.
 - Edit Mode: nudging a snapped frame with the arrow keys moves it off the
   snap line (a nudge is saved unsnapped, `EditMode/Glue.lua`); a drag near a
   line still snaps.
@@ -41,6 +41,13 @@ Checked in the client 2026-12-02.
 Results:
 
 - 2026-12-02, **pass** (run by the player): works.
+
+## Foldable Edit Mode panels
+
+- [ ] Every AnotherHUD frame's Edit Mode panel shows its section titles with Blizzard's fold arrow; the first time only the first section (Size on unit frames) is open.
+- [ ] Clicking a title opens / closes that section and the panel shrinks / grows to fit at once (`hidden` rows and `RefreshWidgets` -> `Layout` in LibEditMode); no gap or overlap left behind.
+- [ ] Switching to another frame's panel and back, and after a `/reload`, the panel opens the way it was left.
+- [ ] Reset Settings resets the values but leaves open sections open; the Settings button still shows; no Lua error.
 
 ## Frames without a portrait
 
@@ -101,7 +108,7 @@ Frames and Edit Mode:
   with sample data (no target needed) and drags; positions differ per layout.
 - Leaving Edit Mode with no target hides Target, Target of Target and Focus.
 - Panel (Player): sections Size, Text, Look, Behaviour, Cast Bar, Auras,
-  Fading show (Divider rows with the packaged LibEditMode), our Settings
+  Fading show (foldable Expander rows with the packaged LibEditMode), our Settings
   button sits next to Reset Settings / Reset Position.
 - The panel's `BackdropTemplate` child (`Units/Parts/Panel.lua`) shows the
   Round edge and fill.

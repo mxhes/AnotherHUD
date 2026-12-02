@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fix: aura timers on unit frames were cut off at the bottom; they now sit inside the icon.
+- Edit Mode panels: click a section title to fold it open or shut; panels start with only the first section open and remember the rest.
 - Unit frames: "Show portrait" per frame; without it the bars fill the frame and the level, role icon and leader crown move onto the bar. New "Show level", "Show role icon" and "Show leader crown" options.
 - Options page (game Options > AddOns > AnotherHUD, or /ahud): a Skin dropdown that gives every frame the same skin at once.
 - New Modern skin (flat navy look with amber accents and a modern font, as in AnotherLedger); new profiles start with it, existing profiles keep their skins.

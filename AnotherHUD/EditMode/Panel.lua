@@ -66,24 +66,45 @@ local function setting(spec, control, types)
   return s
 end
 
--- The section title row: the library's Divider when it has one, else an
--- open Expander (its state lives here, for this panel only), else a
--- disabled checkbox line carrying the name. Every header has a get / set
--- (no-op where nothing is stored), so a library Reset Settings that calls
--- set on every row cannot error.
-local function header(name, types)
+-- Fold state, account-wide: ns.db.panelOpen[moduleId][section] = true |
+-- false; a section never set is open when it is the module's first.
+local function openTable(id)
+  local db = ns.db
+  if not db then return nil end
+  db.panelOpen = db.panelOpen or {}
+  db.panelOpen[id] = db.panelOpen[id] or {}
+  return db.panelOpen[id]
+end
+
+local function isOpen(id, section, first)
+  local t = openTable(id)
+  local v = t and t[section]
+  if v == nil then return first end
+  return v
+end
+
+-- The section title row: the library's Expander (the section folds; its
+-- rows hide while closed), else a Divider, else a disabled checkbox line
+-- carrying the name. Every header has a get / set, so a library Reset
+-- Settings that calls set on every row cannot error; a reset leaves the
+-- fold state alone. Returns the row and whether the section folds.
+local function header(name, types, id, section, first)
+  if types.Expander ~= nil then
+    return { name = name, kind = types.Expander, default = first,
+      get = function() return isOpen(id, section, first) end,
+      set = function(_, v, fromReset)
+        if fromReset then return end
+        local t = openTable(id)
+        if t then t[section] = v and true or false end
+      end }, true
+  end
   if types.Divider ~= nil then
     return { name = name, kind = types.Divider,
-      get = function() return nil end, set = function() end }
-  end
-  if types.Expander ~= nil then
-    local open = true
-    return { name = name, kind = types.Expander, default = true,
-      get = function() return open end, set = function(_, v) open = v and true or false end }
+      get = function() return nil end, set = function() end }, false
   end
   if types.Checkbox ~= nil then
     return { name = name, kind = types.Checkbox, default = false, disabled = true,
-      get = function() return false end, set = function() end }
+      get = function() return false end, set = function() end }, false
   end
 end
 
@@ -92,12 +113,21 @@ end
 function Panel.build(spec, types)
   types = types or {}
   local out = {}
-  for _, section in ipairs(spec.settings or {}) do
-    local title = type(section.section) == "string" and header(L[section.section], types)
+  for i, section in ipairs(spec.settings or {}) do
+    local name = section.section
+    local title, folds
+    if type(name) == "string" then
+      title, folds = header(L[name], types, spec.id, name, i == 1)
+    end
     if title then out[#out + 1] = title end
     for _, control in ipairs(section.controls or {}) do
       local s = setting(spec, control, types)
-      if s then out[#out + 1] = s end
+      if s then
+        if folds then
+          s.hidden = function() return not isOpen(spec.id, name, i == 1) end
+        end
+        out[#out + 1] = s
+      end
     end
   end
   return out

@@ -93,7 +93,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Container.lua` | `ns.Map.Container`: the addon container (a badge on the map's bottom left corner, a skinned panel beside the map with the addons' minimap buttons on rings, 4 per row, alphabetical, a full-screen click catcher); `Container.new(def)`, `place(x, y, skin)`, `hide()`, `scan()`, `releaseAll()`, `layout()`, `open()` / `close()` / `toggle()`; each button collected once per frame and given back with its parent, anchors, size, art and drag scripts |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
-| `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): a Skin dropdown that sets every module with a Skin setting (`Settings.setSkin`, through `Options.set`); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
+| `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
@@ -549,7 +549,19 @@ Polaris (AnotherLedger's preset of the same name), Inter, the Rounded edge
 (1 px) and a 2 px ring. Every skinned part keeps the skin from its last
 `layout` and paints from `Theme.colorsOf(skin)` / `Theme.fontOf(skin)`,
 never from `Theme.colors` or `Theme.fonts.file` directly, so frames in
-different skins sit side by side. Unit, resource, XP / reputation and zone
+different skins sit side by side.
+
+Texts: every font string goes through `Fonts.apply(fs, style, size)`. A
+module builds its style once per layout with `Fonts.style(skin, fontFace,
+fontOutline, fontShadow)` from its own options (unit frames:
+`Units.Base.textStyleOf(frame)`, also used by the resource bar) and hands it
+to the parts as `opts.text`; a part without one uses `Fonts.style(skin)`
+(today's look). The three controls come from `Fonts.controls(defaults)`.
+The Font control holds `Fonts.names` itself and is `live`: the Edit Mode
+panel passes LibEditMode a values function (read on each open, scrolling),
+and `Options` checks values against the current list, so fonts found at
+PLAYER_LOGIN (`Core.watchFonts`) are accepted and a font that disappeared
+reads as Skin font. Unit, resource, XP / reputation and zone
 colors don't depend on the skin. The round minimap insets the map by the
 ring's line count, the square one by the border's edge width.
 

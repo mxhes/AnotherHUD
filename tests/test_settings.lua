@@ -219,11 +219,12 @@ h.test("register adds one checkbox per QoL group that toggles the module", funct
     CreateCheckbox = function(_, setting, tooltip) made[setting].control, made[setting].tooltip = "checkbox", tooltip end,
     CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
     RegisterAddOnCategory = function() end,
-    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end,
   }
   local layout = { AddInitializer = function(_, init) headers[#headers + 1] = init.text end }
   api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
-  fakes.withGlobals({ Settings = api }, function()
+  -- the header maker is a global in Blizzard's UI, not a Settings field
+  fakes.withGlobals({ Settings = api,
+    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
     local box = made.ANOTHERHUD_QOL_QOLSYSTEMS
     h.eq({ box.type, box.label, box.default, box.control, box.tooltip },
@@ -247,7 +248,7 @@ h.test("no section header when the header API is missing", function()
     CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
     RegisterAddOnCategory = function() end,
   }
-  fakes.withGlobals({ Settings = api }, function()
+  fakes.withGlobals({ Settings = api, CreateSettingsListSectionHeaderInitializer = fakes.NIL }, function()
     ns.UI.Settings.register()
     h.eq(made.ANOTHERHUD_QOL_QOLSYSTEMS, true)
   end)

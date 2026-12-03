@@ -9,13 +9,10 @@ and remove both once it is confirmed.
 ## Open checks
 
 Quality of life (Edit Mode frames): every entry's frame name, Edit Mode
-system key, Hide row and Hide checked in the client (2026-12-03). Still open:
+system key, Hide row and Hide checked in the client (2026-12-03); docked chat tabs, the objective tracker with a quest item in combat and load-on-demand frames after login left unchecked by the player's choice. Still open:
 
-- [ ] Chat, docked windows (`GeneralDockManager.DOCKED_CHAT_FRAMES`, else the chat frame's `isDocked` flag, `NUM_CHAT_WINDOWS`; `QoL/Systems.lua`): hide Chat with the Combat Log tab selected: chat area empty; a floating chat window stays.
-- [ ] Objective tracker with a quest item tracked (the frame is protected then), hidden, enter combat, open / close Edit Mode: no "blocked" message (`QoL/Systems.lua`, run-time `IsProtected`).
-- [ ] A load-on-demand frame (e.g. the talking head) hidden after login is parked once its `Blizzard_*` addon loads (`QoL/Systems.lua`, `ADDON_LOADED` / first `PLAYER_ENTERING_WORLD`).
 - [ ] Turning the group on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
-- [ ] The options page has a section header API for "Quality of life" (`UI/Settings.lua`); without it the checkbox still shows, no header.
+- [ ] The options page shows the "Quality of life" header (`UI/Settings.lua`, global `CreateSettingsListSectionHeaderInitializer`; the first try looked it up on the Settings table and showed none).
 - [ ] No taint: `/console taintLog 1`, switch the group on, hide and un-hide entries in and out of combat, open Edit Mode; the log names no AnotherHUD line.
 
 ## Release steps

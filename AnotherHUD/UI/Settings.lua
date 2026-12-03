@@ -116,11 +116,14 @@ end
 local function qolSection(api, types, layout)
   local groups = Settings.qolGroups()
   if #groups == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  -- UNVERIFIED (check in client): the section header API on Forever; no
-  -- header when the functions are missing.
-  if type(api.CreateSettingsListSectionHeaderInitializer) == "function" and type(layout) == "table"
-    and type(layout.AddInitializer) == "function" then
-    layout:AddInitializer(api.CreateSettingsListSectionHeaderInitializer(L["Quality of life"]))
+  -- The header maker is a global in Blizzard's UI (not a field of the
+  -- Settings table: looking it up there showed no header on Forever,
+  -- 2026-12-03). UNVERIFIED (check in client): the global exists on Forever
+  -- and draws the header; no header when it or the layout is missing.
+  local makeHeader = rawget(_G, "CreateSettingsListSectionHeaderInitializer")
+    or api.CreateSettingsListSectionHeaderInitializer
+  if type(makeHeader) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    layout:AddInitializer(makeHeader(L["Quality of life"]))
   end
   for _, group in ipairs(groups) do
     local id = group.id

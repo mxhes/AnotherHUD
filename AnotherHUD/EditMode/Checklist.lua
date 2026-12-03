@@ -34,7 +34,10 @@ end
 function Checklist.toggle(id, on)
   local needsReload = ns.Modules.setEnabled(id, on)
   local spec = ns.Modules.get(id)
-  if spec and spec.frame and type(spec.apply) == "function" then
+  if spec and type(spec.onToggle) == "function" then
+    -- The module owns its toggle (no frame / registerAll handling here).
+    spec.onToggle(spec, on)
+  elseif spec and spec.frame and type(spec.apply) == "function" then
     -- The module's own apply honors the flag (unit frames: state driver
     -- off and hidden, or back with their values / Edit Mode sample).
     spec.apply(spec)

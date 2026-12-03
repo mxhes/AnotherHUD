@@ -7,6 +7,13 @@ local ADDON, ns = ...
 --            parent = "<id>", onEditMode = function(spec, active) }
 -- `parent`: a child module (e.g. a detached cast bar's holder): it is off
 -- when its parent is off, and the Edit Mode checklist does not list it.
+-- `defaultEnabled = false`: the module is off until the profile turns it on
+-- (a saved flag, true or false, always wins; absent means on).
+-- `needsReload(spec) -> boolean`: when present it alone decides what
+-- setEnabled returns (instead of the blizzard / frame rule).
+-- `onToggle(spec, on)`: when present, Checklist.toggle calls it instead of
+-- applying / showing the frame or registering it, then still prints the
+-- reload line when needed.
 -- `onEditMode(spec, active)`: called by EditMode/Glue for every registered
 -- module when Edit Mode opens (true) / closes (false), and once right after
 -- a module registers while Edit Mode is already open.
@@ -51,7 +58,8 @@ function Modules.isEnabled(id)
   local parent = spec and spec.parent and byId[spec.parent]
   if parent and not Modules.isEnabled(parent.id) then return false end
   local saved = ns.DB.profile().modules[id]
-  return not (saved and saved.enabled == false)
+  if saved and saved.enabled ~= nil then return saved.enabled and true or false end
+  return not (spec and spec.defaultEnabled == false)
 end
 
 -- Stores the flag. Returns true when the change needs /reload: the module
@@ -61,6 +69,9 @@ function Modules.setEnabled(id, on)
   if type(modules[id]) ~= "table" then modules[id] = {} end
   modules[id].enabled = on and true or false
   local spec = byId[id]
+  if spec and type(spec.needsReload) == "function" then
+    return spec.needsReload(spec) and true or false
+  end
   return spec ~= nil and spec.blizzard ~= nil and spec.frame ~= nil
 end
 

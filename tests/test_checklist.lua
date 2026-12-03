@@ -94,6 +94,18 @@ h.test("toggle of a module hiding Blizzard frames asks for a reload", function()
   end)
 end)
 
+h.test("toggle calls onToggle instead of the frame path", function()
+  withClient(function(ns)
+    local seen = {}
+    define(ns, "q", { create = false, defaultEnabled = false,
+      onToggle = function(_, on) seen[#seen + 1] = on end })
+    ns.EditMode.Checklist.toggle("q", true)
+    ns.EditMode.Checklist.toggle("q", false)
+    h.eq(seen, { true, false })
+    h.eq(ns.Modules.isEnabled("q"), false)
+  end)
+end)
+
 -- A fake LibEditMode that records system settings (AnotherHUD adds none).
 local function fakeLem()
   local lem = { SettingType = { Checkbox = 1 }, added = {} }

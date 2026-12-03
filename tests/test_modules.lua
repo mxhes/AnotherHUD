@@ -67,3 +67,31 @@ h.test("a child follows its parent", function()
   ns.Modules.setEnabled("b", false) -- its own flag counts too
   h.eq(ns.Modules.isEnabled("b"), false)
 end)
+
+h.test("defaultEnabled false: off until set, then follows the flag", function()
+  local ns = load()
+  ns.Modules.define(spec({ defaultEnabled = false }))
+  h.eq(ns.Modules.isEnabled("a"), false)
+  ns.Modules.setEnabled("a", true)
+  h.eq(ns.Modules.isEnabled("a"), true)
+  ns.Modules.setEnabled("a", false)
+  h.eq(ns.Modules.isEnabled("a"), false)
+end)
+
+h.test("a child of an off-by-default parent is off until the parent is on", function()
+  local ns = load()
+  ns.Modules.define(spec({ id = "g", defaultEnabled = false }))
+  ns.Modules.define(spec({ id = "c", parent = "g" }))
+  h.eq(ns.Modules.isEnabled("c"), false)
+  ns.Modules.setEnabled("g", true)
+  h.eq(ns.Modules.isEnabled("c"), true)
+end)
+
+h.test("needsReload decides setEnabled's answer when present", function()
+  local ns = load()
+  local hooked = false
+  ns.Modules.define(spec({ needsReload = function() return hooked end }))
+  h.eq(ns.Modules.setEnabled("a", false), false)
+  hooked = true
+  h.eq(ns.Modules.setEnabled("a", false), true)
+end)

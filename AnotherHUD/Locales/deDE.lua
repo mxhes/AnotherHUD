@@ -218,6 +218,7 @@ ns.Locale.register("deDE", {
   ["Dark edge around the letters of all frames."] = "Dunkler Rand um die Buchstaben aller Rahmen.",
   ["A soft shadow under the texts of all frames."] = "Ein weicher Schatten unter den Texten aller Rahmen.",
   -- Quality of life, Edit Mode frames (QoL/QoL.lua, Core/QoLCatalog.lua)
+  ["Quality of life"] = "Komfort",
   ["Edit Mode frames"] = "Edit-Mode-Rahmen",
   ["Adds a Hide checkbox to Blizzard's own Edit Mode panels"] = "Fügt Blizzards eigenen Bearbeitungsmodus-Fenstern ein Kästchen „Ausblenden“ hinzu",
   ["Hide"] = "Ausblenden",

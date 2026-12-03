@@ -5,7 +5,8 @@ local fakes = dofile("tests/fakes.lua")
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "UI/Settings.lua" })
+    "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "EditMode/Checklist.lua",
+    "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
   local function skinned(id)
@@ -191,4 +192,64 @@ h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame",
   ns.Options.set("bars", "barTexture", "Flat")
   h.eq(ns.Options.get("bars", "barTexture"), "Flat")
   h.eq(ns.UI.Settings.setAll("barTexture", "Nope"), false)
+end)
+
+local function qolNs()
+  local ns = load()
+  ns.Modules.define{ id = "qolsystems", label = "Edit Mode frames", kind = "misc", qol = true,
+    defaultEnabled = false, tooltip = "Adds a Hide checkbox", onToggle = function() end }
+  return ns
+end
+
+h.test("qolGroups lists QoL group modules only", function()
+  local ns = qolNs()
+  h.eq(ns.UI.Settings.qolGroups(), { { id = "qolsystems", label = "Edit Mode frames", tooltip = "Adds a Hide checkbox" } })
+end)
+
+h.test("register adds one checkbox per QoL group that toggles the module", function()
+  local ns = qolNs()
+  local made, headers = {}, {}
+  local api = {
+    VarType = { String = "string", Boolean = "boolean" },
+    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
+    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
+      made[var] = { type = vartype, label = label, default = default, get = get, set = set }
+      return var
+    end,
+    CreateDropdown = function() end,
+    CreateCheckbox = function(_, setting, tooltip) made[setting].control, made[setting].tooltip = "checkbox", tooltip end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end,
+  }
+  local layout = { AddInitializer = function(_, init) headers[#headers + 1] = init.text end }
+  api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
+  fakes.withGlobals({ Settings = api }, function()
+    ns.UI.Settings.register()
+    local box = made.ANOTHERHUD_QOL_QOLSYSTEMS
+    h.eq({ box.type, box.label, box.default, box.control, box.tooltip },
+      { "boolean", "Edit Mode frames", false, "checkbox", "Adds a Hide checkbox" })
+    h.eq(box.get(), false)
+    box.set(true)
+    h.eq(ns.Modules.isEnabled("qolsystems"), true)
+    h.eq(box.get(), true)
+    h.eq(headers, { "Quality of life" })
+  end)
+end)
+
+h.test("no section header when the header API is missing", function()
+  local ns = qolNs()
+  local made = {}
+  local api = {
+    VarType = {},
+    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
+    RegisterProxySetting = function(_, var) made[var] = true return var end,
+    CreateDropdown = function() end, CreateCheckbox = function() end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+  }
+  fakes.withGlobals({ Settings = api }, function()
+    ns.UI.Settings.register()
+    h.eq(made.ANOTHERHUD_QOL_QOLSYSTEMS, true)
+  end)
 end)

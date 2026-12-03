@@ -1,9 +1,10 @@
 ## Interface: 16001
 ## Title: AnotherHUD
-## Notes: Unit frames and action bars with Edit Mode support.
+## Notes: Unit frames, resource and XP bars and the minimap, with Edit Mode support.
 ## Version: @project-version@
 ## Author: Maximilian Henjes
 ## X-Website: https://github.com/mxhes/AnotherHUD
+## X-Curse-Project-ID: 1821061
 ## SavedVariables: AnotherHUDDB
 ## SavedVariablesPerCharacter: AnotherHUDCharDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibEditMode

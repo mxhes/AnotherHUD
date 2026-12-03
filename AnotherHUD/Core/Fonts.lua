@@ -115,12 +115,26 @@ end
 -- the skin font, an unknown outline as Thin.
 function Fonts.style(skin, face, outline, shadow)
   local fallback = ns.Theme.fontOf(skin)
+  local picked = face and Fonts.files[face]
   return {
-    file = (face and Fonts.files[face]) or fallback,
+    file = picked or fallback,
     fallback = fallback,
+    -- numbers: the picked font, else the skin's number font (Blizzard:
+    -- Arial Narrow)
+    numberFile = picked or ns.Theme.numberFontOf(skin),
     flags = Fonts.FLAGS[outline] or Fonts.FLAGS.Thin,
     shadow = shadow == true,
   }
+end
+
+-- Pure. The variant of `style` (nil = the default style) for texts that
+-- are numbers (health / power values, timers, counts, clock): its numberFile.
+function Fonts.number(style)
+  style = style or Fonts.style(nil)
+  local out = {}
+  for k, v in pairs(style) do out[k] = v end
+  out.file = style.numberFile or style.file
+  return out
 end
 
 -- Sets font string `fs` to `style` (Fonts.style; nil = the default style)

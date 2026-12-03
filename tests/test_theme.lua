@@ -4,15 +4,16 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/Theme.lua" })
 end
 
-h.test("theme has four skins, Modern first, no Gilded", function()
+h.test("theme has five skins, Modern first, no Gilded", function()
   local Theme = load().Theme
-  for _, id in ipairs({ "modern", "classic", "forge", "slate" }) do
+  for _, id in ipairs({ "modern", "classic", "forge", "slate", "blizzard" }) do
     h.eq(type(Theme.skins[id]), "table", id)
     h.eq(Theme.skins[id].id, id)
   end
   h.eq(Theme.skins.gilded, nil)
-  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate" })
-  h.eq(Theme.skinChoices, { "Modern", "Classic", "Forge", "Slate" })
+  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate", "blizzard" })
+  h.eq(Theme.skinChoices, { "Modern", "Classic", "Forge", "Slate", "Blizzard" })
+  for i, id in ipairs(Theme.skinOrder) do h.eq(Theme.skins[id].label, Theme.skinChoices[i]) end
   h.eq(Theme.skins.modern.border, "rounded")
   h.eq(Theme.skins.modern.lines, "plain")
   h.eq(Theme.skins.modern.buttons, "flat")
@@ -33,6 +34,44 @@ h.test("colorsOf: Polaris for Modern, leather otherwise", function()
   h.eq(rawequal(Theme.colorsOf(nil), Theme.colors), true)
   h.eq(rawequal(Theme.colorsOf({ palette = "nope" }), Theme.colors), true)
   for k in pairs(Theme.colors) do h.eq(type(p[k]), "table", k) end
+end)
+
+h.test("Blizzard skin: approved palette, game art, number font, bar texture", function()
+  local Theme = load().Theme
+  local s = Theme.skins.blizzard
+  local p = Theme.colorsOf(s)
+  h.eq(Theme.colorToHex(p.panelTint), "1a1612")
+  h.eq(Theme.colorToHex(p.panelBorder), "8c6b3e")
+  h.eq(Theme.colorToHex(p.goldLine), "c9a24a")
+  h.eq(Theme.colorToHex(p.gold), "e6c35c")
+  h.eq(Theme.colorToHex(p.buttonEdgeHover), "ffd100")
+  h.eq(type(p.panelArtTint), "table")
+  for k in pairs(Theme.colors) do h.eq(type(p[k]), "table", k) end
+  h.eq(Theme.fontOf(s), "Fonts\\FRIZQT__.TTF")
+  h.eq(Theme.numberFontOf(s), "Fonts\\ARIALN.TTF")
+  h.eq(Theme.numberFontOf(Theme.skins.modern), Theme.fontOf(Theme.skins.modern))
+  h.eq(Theme.ringArtOf(s), Theme.ringArts.button)
+  h.eq(Theme.ringArtOf(s, "map"), Theme.ringArts.map)
+  h.eq(Theme.ringArtOf(Theme.skins.modern), nil)
+  h.eq(Theme.ringArtOf(nil, "map"), nil)
+  h.eq(Theme.barTextures[s.barTexture].file, "Interface\\TargetingFrame\\UI-StatusBar")
+  h.eq(Theme.barTextureChoices, { "Smooth", "Flat", "Gloss", "Blizzard" })
+  for _, name in ipairs(Theme.barTextureChoices) do h.eq(type(Theme.barTextures[name]), "table", name) end
+  h.eq(Theme.backdropSpec("round", s).bgFile, Theme.textures.rock)
+  h.eq(Theme.backdropSpec("round", Theme.skins.classic).bgFile, Theme.textures.parchment)
+  for _, k in ipairs({ "mail", "queue", "tracking", "container", "calendar" }) do
+    h.eq(type(Theme.gameIcons[k]), "string", k)
+  end
+  for _, r in ipairs({ "TANK", "HEALER", "DAMAGER" }) do h.eq(#Theme.roleCoords[r], 4, r) end
+end)
+
+h.test("Blizzard texts read on the Blizzard panel", function()
+  local Theme = load().Theme
+  local c = Theme.colorsOf(Theme.skins.blizzard)
+  local p = c.panelTint
+  for _, k in ipairs({ "ink", "gold", "hint" }) do
+    h.eq(Theme.contrast(c[k][1], c[k][2], c[k][3], p[1], p[2], p[3]) >= 4.5, true, k)
+  end
 end)
 
 h.test("setColor changes leather only", function()
@@ -201,4 +240,12 @@ h.test("unit art headers are 32-bit uncompressed TGA of the right size", functio
       h.eq(b[15] + b[16] * 256, wh[2], name .. " height")
     end
   end
+end)
+
+h.test("pipOffsets splits a width into equal parts", function()
+  local Theme = load().Theme
+  h.eq(Theme.pipOffsets(100, 4), { 25, 50, 75 })
+  h.eq(#Theme.pipOffsets(492, 20), 19)
+  h.eq(Theme.pipOffsets(100, nil), {})
+  h.eq(Theme.pipOffsets(100, 1), {})
 end)

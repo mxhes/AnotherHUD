@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blizzard skin mockup</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* Blizzard skin: numbers in Arial Narrow (the game's ARIALN.TTF), names and labels in Friz Quadrata. */
+.stage.blizz .txt.num { font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif; font-stretch: condensed; font-weight: 600; }
+table.spec { max-width: 1180px; }
+table.spec td:first-child { white-space: nowrap; color: #e6c35c; }
+.ev { color: #7fc77f; } .unv { color: #e6a35c; } .none { color: #e57a6a; }
+code { color: #d8cdb6; font-size: 12px; overflow-wrap: anywhere; }
+</style></head>
+<body>
+<h1>Mockup 10: Blizzard skin (AnotherHUD)</h1>
+<p class="lead">A new skin built from the game's own art wherever the game has a piece that fits: the gold-trimmed tooltip edge on a dark stone body, the gold metal ring of the minimap buttons around portraits and badges, the game's status bar texture, its spark, its round button look with real game icons on the minimap, Friz Quadrata for names and Arial Narrow for numbers. Health, power, class, reaction, cast, debuff, resource and XP colors stay as they are. The current default skin (Modern) is shown next to it; tick Classic above to compare with that too.</p>
+<div id="skins"></div>
+<div id="cells"></div>
+
+<h2>Where each part comes from</h2>
+<p class="note"><span class="ev">Seen on Forever</span> = an addon running on your client uses this file or atlas (so it exists); <span class="unv">Unverified</span> = could not be confirmed, check in the client; <span class="none">No Blizzard art</span> = the game has nothing that fits, our own art in the Blizzard colors.</p>
+<table class="spec" id="assets"></table>
+
+<div class="pick" id="pick"><b>Approved (2026-12-02):</b> our frame layout (sizes, mirroring, settings) drawn with the game's parts, not the game's fixed classic frame art. Elite: the brighter gold ring (rare silver), no elite dragon. Minimap zone name and clock as plain text, no plates. Cast bars: our gold edge (the game's spark and bar texture). Minimap corner buttons: game icons in the gold ring. Bar texture: "Blizzard" (UI-StatusBar) is a 4th choice, and picking the Blizzard skin on the options page sets it on every frame (still changeable per frame).</div>
+
+<script src="kit.js"></script>
+<script src="units.js"></script>
+<script>
+{
+const { C, css, sc } = K;
+const hex = h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255);
+
+// --- the Blizzard skin for the kit --------------------------------------------
+K.PALETTES.blizzard = Object.assign({}, K.PALETTES.leather, {
+  panel: hex('1a1612'), border: hex('8c6b3e'), gold: hex('e6c35c'), goldLine: hex('c9a24a'),
+  hint: hex('9a948a'), buttonFill: hex('8a2b12'), inputFill: hex('0e0c0a'), accent: hex('ffd100'),
+});
+K.SKINS.blizzard = { label: 'Blizzard', border: 'round', buttons: 'bronze', lines: 'gold', palette: 'blizzard', font: 'blizz' };
+let CUR = 'modern';
+
+// Body: dark stone (UI-Background-Rock, tinted) inside the gold-trimmed tooltip edge (UI-Tooltip-Border, tinted).
+const ROCK = 'radial-gradient(ellipse at 25% 20%, rgba(255,235,200,.06), transparent 55%), repeating-linear-gradient(37deg, rgba(255,255,255,.022) 0 2px, transparent 2px 6px), repeating-linear-gradient(-61deg, rgba(0,0,0,.18) 0 3px, transparent 3px 7px), rgba(26,22,18,.94)';
+const EDGE = 'inset 0 0 0 1px #24190b, inset 0 0 0 2px #e2c066, inset 0 0 0 3px #a17c3e, inset 0 0 0 4px rgba(0,0,0,.65), inset 0 7px 6px -6px rgba(255,226,150,.14), 0 0 0 1px rgba(0,0,0,.75)';
+const panel0 = K.panel;
+K.panel = (skin, o) => skin !== 'blizzard' ? panel0(skin, o) :
+  `<div class="panel ${o.cls || ''}" style="left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w}px;height:${o.h}px;border-radius:4px;background:${ROCK};box-shadow:${EDGE}">${o.inner || ''}</div>`;
+
+// Ring: the gold metal ring of the game's round buttons (MiniMap-TrackingBorder); elite brighter gold, rare silver.
+const METAL = { gold: ['#f6dc8c', '#b48a3a', '#4e3716'], elite: ['#fff2b0', '#e3b437', '#7a530c'], rare: ['#f4f4f8', '#a4a4ac', '#45454d'],
+  map: ['#e8cf8a', '#8f6c38', '#3d2b14'] };
+function metal(cx, cy, dia, kind, t) {
+  const [hi, mid, lo] = METAL[kind];
+  const m = `radial-gradient(circle closest-side, transparent calc(100% - ${t}px), #000 calc(100% - ${t - 0.6}px))`;
+  return `<i class="ringline" style="left:${cx - dia / 2}px;top:${cy - dia / 2}px;width:${dia}px;height:${dia}px;border:0;background:conic-gradient(from 200deg, ${hi}, ${mid} 18%, ${lo} 32%, ${mid} 46%, ${hi} 58%, ${mid} 72%, ${lo} 86%, ${hi});-webkit-mask:${m};mask:${m}"></i>` +
+    `<i class="ringline" style="left:${cx - dia / 2 + t - 1}px;top:${cy - dia / 2 + t - 1}px;width:${dia - 2 * t + 2}px;height:${dia - 2 * t + 2}px;border:1px solid rgba(0,0,0,.7)"></i>`;
+}
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+const ring0 = K.ring;
+K.ring = (skin, cx, cy, dia, opts = {}) => {
+  if (skin !== 'blizzard') return ring0(skin, cx, cy, dia, opts);
+  const kind = same(opts.col, C.gold) ? 'elite' : opts.col && opts.col[0] > 0.7 && opts.col[2] > 0.7 ? 'rare' : (opts.kind || 'gold');
+  const t = opts.t || (dia >= 40 ? 5 : 3);
+  return { html: metal(cx, cy, dia, kind, t), width: t };
+};
+
+// Bars: the game's status bar texture (TargetingFrame\UI-StatusBar): a bright top band over the color.
+K.TEX.blizz = c => `linear-gradient(to bottom, ${css(sc(c, 1.5))} 0%, ${css(sc(c, 1.12))} 20%, ${css(c)} 48%, ${css(sc(c, 0.8))} 100%)`;
+const bar0 = K.bar;
+K.bar = (x, y, w, h, v, col, tex, extra) => bar0(x, y, w, h, v, col, CUR === 'blizzard' ? 'blizz' : tex, extra);
+
+// Numbers in Arial Narrow (ARIALN.TTF) on the Blizzard skin.
+const text0 = K.text;
+K.text = (x, y, str, o = {}) => {
+  const plain = String(str).replace(/<[^>]+>/g, '');
+  if (CUR === 'blizzard' && /^[\d.,%/ KkMm?:·()+-]+$/.test(plain)) {
+    return text0(x, y, str, o).replace('class="txt"', 'class="txt num"');
+  }
+  return text0(x, y, str, o);
+};
+const as = fn => s => { CUR = s; return fn(s); };
+
+// --- unit frames (as mockup 8) -----------------------------------------------
+const player = { w: 200, h: 60, powerH: 15, layout: 'overhang', name: 'Arthelis', level: 60, hp: 0.72,
+  hpText: '4.3K / 6K', pp: 0.55, ppText: '55%', hpColor: K.CLASS.paladin, ppColor: K.POWER.mana, hue: 28 };
+const target = { w: 200, h: 60, powerH: 15, layout: 'overhang', mirror: true, name: 'Hogger', level: 62, hp: 0.46,
+  hpText: '46%', pp: 0.8, ppText: '', hpColor: K.REACT.hostile, ppColor: K.POWER.rage, hue: 90 };
+function units(s) {
+  const cast = U.cast(s, { x: 18, y: 14 + 74, w: 200, h: 18, v: 0.62, spell: 'Flash of Light', time: '0.9' });
+  const t = U.frame(s, Object.assign({}, target, { x: 262, y: 14, ringCol: C.gold, badgeCol: C.gold }));
+  const tcast = U.cast(s, { x: 262, y: 88, w: 200, h: 18, v: 0.3, spell: 'Rending Claw', time: '1.4', state: 'shield' });
+  const debuffs = U.auras(s, 262, 112, 22, 2, [
+    { kind: 'magic', hue: 210, time: '12' }, { kind: 'curse', hue: 280, time: '4' }, { kind: 'none', hue: 10, time: '8', count: 3 }]);
+  const buffs = U.auras(s, 18, 112, 22, 2, [{ kind: 'buff', hue: 50, time: '9m' }, { kind: 'buff', hue: 120, time: '28m' }]);
+  const tot = U.frame(s, { x: 342, y: 146, w: 120, h: 26, powerH: 0, layout: 'overhang', mirror: true, name: 'Arthelis',
+    hp: 0.72, hpColor: K.CLASS.paladin, hue: 28, fs: 10 });
+  return U.frame(s, Object.assign({}, player, { x: 18, y: 14 })) + cast + buffs + t + tcast + debuffs + tot;
+}
+// Role badge: the game's round button with its role icon (UI-LFG-ICON-PORTRAITROLES), crown for the leader.
+function role(s, cx, cy, r) {
+  const col = { tank: '#3d7fe0', heal: '#38b54a', dps: '#c8c8d0' }[r];
+  const glyph = { tank: '⛨', heal: '✚', dps: '⚔' }[r];
+  return `<i class="portrait" style="left:${cx - 7.5}px;top:${cy - 7.5}px;width:15px;height:15px;background:radial-gradient(circle at 40% 35%, #2a2420, #0b0907)"></i>` +
+    K.ring(s, cx, cy, 15, { t: 2 }).html + text0(cx, cy - 6, glyph, { size: 9, align: 'center', color: hex(col.slice(1)) });
+}
+function party(s) {
+  const m = [
+    { name: 'Arthelis', hp: 0.9, hpText: '90%', hpColor: K.CLASS.paladin, ppColor: K.POWER.mana, hue: 28, r: 'heal', lead: true },
+    { name: 'Brannoc', hp: 0.55, hpText: '55%', hpColor: K.CLASS.warrior, ppColor: K.POWER.rage, hue: 200, r: 'tank' },
+    { name: 'Ysolde', hp: 0.3, hpText: '30%', hpColor: K.CLASS.mage, ppColor: K.POWER.mana, hue: 300, r: 'dps' },
+  ];
+  return m.map((p, i) => {
+    const y = 12 + i * 48, dia = Math.round(40 * 1.25 * 0.92), cx = 30 + Math.round(dia * 0.32);
+    return U.frame(s, Object.assign({ x: 30, y, w: 160, h: 40, powerH: 5, layout: 'overhang', ps: 0.92, pp: 0.6, fs: 10 }, p)) +
+      role(s, cx - dia * 0.33, y + 20 + dia * 0.36, p.r) +
+      (p.lead ? text0(cx, y + 20 - dia / 2 - 12, '♛', { size: 12, align: 'center', color: [1, 0.82, 0] }) : '');
+  }).join('') +
+    U.frame(s, { x: 240, y: 12, w: 200, h: 46, powerH: 8, layout: 'none', name: 'Lord Kazzak', level: '??', hp: 0.64,
+      hpText: '64%', pp: 0.4, hpColor: K.REACT.hostile, ppColor: K.POWER.mana, fs: 11 }) +
+    U.cast(s, { x: 240, y: 62, w: 200, h: 16, v: 0.5, spell: 'Shadow Bolt Volley', time: '1.2' });
+}
+
+// --- class resource bar and XP / Reputation -----------------------------------
+function resource(s, x, y, w, h, n, lit, col) {
+  const e = K.edgeWidth(K.SKINS[s].border);
+  let html = K.panel(s, { w, h, x: 0, y: 0 });
+  const iw = w - 2 * e - 2, ih = h - 2 * e - 2, sw = (iw - (n - 1)) / n;
+  for (let i = 0; i < n; i++) {
+    const sx = e + 1 + i * (sw + 1);
+    html += K.bar(sx, e + 1, sw, ih, i < lit ? 1 : 0, col);
+    if (i > 0) html += K.rule(s, sx - 1, e + 1, ih, true);
+  }
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`;
+}
+function tracking(s, x, y, w) {
+  const e = K.edgeWidth(K.SKINS[s].border), h = 10;
+  const H = 2 * h + 1 + 2 * e + 2;
+  let html = K.panel(s, { w, h: H, x: 0, y: 0 });
+  const bw = w - 2 * e - 2;
+  // Blizzard: the XP bar's pips (UI-HUD-ExperienceBar-Frame-Pip), 20 segments.
+  const pips = s !== 'blizzard' ? '' : Array.from({ length: 19 }, (_, i) =>
+    `<i style="position:absolute;left:${Math.round(bw * (i + 1) / 20)}px;top:0;bottom:0;width:1px;background:rgba(0,0,0,.55)"></i>`).join('');
+  html += K.bar(e + 1, e + 1, bw, h, 0.62, [0.58, 0, 0.55], 'smooth',
+    `<i style="position:absolute;left:${Math.round(bw * 0.62)}px;top:0;bottom:0;width:${Math.round(bw * 0.12)}px;background:rgba(0,100,224,.4)"></i>${pips}`);
+  html += K.rule(s, e + 1, e + 1 + h, bw);
+  html += K.bar(e + 1, e + 2 + h, bw, h, 0.35, [0, 0.6, 0.1], 'smooth', pips);
+  html += K.text(w / 2, e - 1, 'Level 53 · 62% · 12% rested', { size: 9, align: 'center' });
+  html += K.text(w / 2, e + h, 'Orgrimmar · Honored 3500 / 12000', { size: 9, align: 'center' });
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${w}px;height:${H}px">${html}</div>`;
+}
+function bars(s) {
+  return U.frame(s, Object.assign({}, player, { x: 18, y: 14 })) +
+    resource(s, 18 + 51, 14 + 60 + 4, 149, 18, 5, 3, [0.95, 0.35, 0.2]) +
+    resource(s, 260, 20, 200, 20, 5, 4, [0.95, 0.35, 0.2]) +
+    tracking(s, 18, 118, 444);
+}
+
+// --- minimap -------------------------------------------------------------------
+const MAP = 160;
+function terrain(w, h, round) {
+  const clip = round ? 'border-radius:50%;' : '';
+  return `<i class="abs" style="left:0;top:0;width:${w}px;height:${h}px;${clip}overflow:hidden;background:
+    radial-gradient(ellipse 30% 22% at 28% 30%, #a08a55 0 60%, transparent 62%),
+    radial-gradient(ellipse 26% 30% at 72% 64%, #3f6a8a 0 55%, transparent 57%),
+    linear-gradient(115deg, transparent 47%, #6b5a3a 47% 50%, transparent 50%),
+    linear-gradient(#b9a06a, #8f7a4c)"></i>
+    <i class="abs" style="left:${w / 2 - 6}px;top:${h / 2 - 7}px;width:12px;height:14px;background:#ffd94a;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)"></i>`;
+}
+// Corner buttons. Modern: our badge. Blizzard: the game's round button (gold ring) with a game icon.
+const ICON = { mail: 'radial-gradient(circle at 45% 40%, #f4e6c0, #c9a86a 55%, #6a4a22)', eye: 'radial-gradient(circle at 50% 50%, #fff 0 10%, #7a4ad0 22%, #2a1450 60%, #0c0618)',
+  bag: 'radial-gradient(circle at 45% 35%, #c89a5a, #7a4f22 60%, #2e1c0a)', track: 'radial-gradient(circle at 45% 40%, #b8e090, #4f8a2e 55%, #1c3410)',
+  cal: 'radial-gradient(circle at 45% 40%, #f2f2f2, #b8b8b8 55%, #4a4a4a)' };
+const SYM = { mail: '✉', eye: '◉', bag: '▦', track: '⌖', cal: '▤' };
+function badge(s, cx, cy, key, o = {}) {
+  const d = o.d || 20;
+  if (s === 'blizzard') {
+    return `<i class="portrait" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;background:${ICON[key]}"></i>` +
+      K.ring(s, cx, cy, d + 2, { t: 3 }).html;
+  }
+  return `<i class="portrait" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;background:${css(C.panel, 0.95)}"></i>` +
+    K.ring(s, cx, cy, d).html + text0(cx, cy - 7, SYM[key], { size: key === 'track' ? 12 : 10, align: 'center', color: key === 'eye' ? [0.45, 0.85, 1] : C.gold });
+}
+function map(s, x, y, round) {
+  const e = K.edgeWidth(K.SKINS[s].border);
+  const bz = s === 'blizzard';
+  let html = '';
+  if (round) {
+    const t = bz ? 8 : e;
+    html += `<div class="abs" style="left:${t - 1}px;top:${t - 1}px;width:${MAP - 2 * t + 2}px;height:${MAP - 2 * t + 2}px">${terrain(MAP - 2 * t + 2, MAP - 2 * t + 2, true)}</div>`;
+    html += bz ? K.ring(s, MAP / 2, MAP / 2, MAP, { kind: 'map', t }).html : K.ring(s, MAP / 2, MAP / 2, MAP).html;
+  } else {
+    html += K.panel(s, { w: MAP, h: MAP, x: 0, y: 0 });
+    html += `<div class="abs" style="left:${e}px;top:${e}px;width:${MAP - 2 * e}px;height:${MAP - 2 * e}px">${terrain(MAP - 2 * e, MAP - 2 * e, false)}</div>`;
+  }
+  const inset = round ? 20 : 15;
+  html += badge(s, inset, inset, 'mail') + badge(s, MAP - inset, inset, 'eye') +
+    badge(s, inset, MAP - inset, 'bag') + badge(s, MAP - inset, MAP - inset, 'track');
+  html += text0(MAP / 2, -18, 'Tanaris', { size: 12, align: 'center', color: [1, 0.7, 0] });
+  html += K.text(MAP / 2 - 16, MAP + 4, '20:44', { size: 11, align: 'center' });
+  html += badge(s, MAP / 2 + 20, MAP + 11, 'cal', { d: 18 });
+  return `<div class="unit" style="left:${x}px;top:${y}px;width:${MAP}px;height:${MAP}px">${html}</div>`;
+}
+
+// --- tooltip (Blizzard's own GameTooltip, the same in every skin) ---------------
+function tooltip() {
+  const rows = [['Hogger', '#ff2020', 13], ['Level 11 (Elite)', '#ffffff', 11], ['Humanoid', '#ffffff', 11], ['Elwynn Forest', '#ffffff', 11],
+    ['Targeting: Arthelis', '#e6c35c', 11]];
+  return `<div class="unit" style="left:20px;top:16px;width:170px;height:96px;border-radius:5px;background:rgba(8,10,20,.9);box-shadow:inset 0 0 0 1px #000, inset 0 0 0 2px #a8a8a8, inset 0 0 0 3px #5a5a5a, 0 0 0 1px rgba(0,0,0,.7)">` +
+    rows.map((r, i) => text0(10, 8 + i * 16, r[0], { size: r[2], color: hex(r[1].slice(1)), style: 'text-shadow:1px 1px 0 #000' })).join('') + '</div>';
+}
+
+K.page({ zoom: 1.5, skins: ['modern', 'blizzard'], variants: [
+  { title: 'Player, Target (elite), Target of Target, cast bars, auras', note: 'Gold metal ring around portraits and the level badge, brighter gold for elite; gold-trimmed edge on dark stone; the game\'s bar texture and spark; numbers in Arial Narrow.',
+    w: 480, h: 186, render: as(units) },
+  { title: 'Party and Boss', note: 'Role icons on the game\'s small round button, leader crown above the ring; a boss frame with its cast bar.',
+    w: 470, h: 160, render: as(party) },
+  { title: 'Class resource bar and XP / Reputation', note: 'The game has no segmented class bar: our segments in the Blizzard edge and bar texture. The XP bar gets the game\'s 20 pips.',
+    w: 480, h: 160, render: as(bars) },
+  { title: 'Minimap, square and round', note: 'Round: the game\'s thick bronze minimap ring. Square: the gold-trimmed edge (the game has no square minimap border). Corners are the game\'s round buttons with game icons (letter, eye, bag, tracking); zone name and clock as plain text, like the game.',
+    w: 420, h: 226, render: as(s => map(s, 20, 30, false) + map(s, 230, 30, true)) },
+  { title: 'Tooltip', note: 'The movable tooltip is the game\'s own tooltip in every skin; the skin does not change it.',
+    w: 210, h: 128, render: as(() => tooltip()) },
+]});
+
+// --- asset table ---------------------------------------------------------------
+const A = [
+  ['Frame body', 'Interface\\FrameGeneral\\UI-Background-Rock (tiled, tinted #1a1612)', 'ev', 'Stone look as in the character / friends windows.'],
+  ['Frame edge (all panels)', 'Interface\\Tooltips\\UI-Tooltip-Border tinted gold / bronze', 'ev', 'Already used by every skin; Blizzard\'s window metal (UI-Frame-Metal atlases) is 16+ px thick, too heavy for a 60 px unit frame.'],
+  ['Portrait ring, level / role / corner badges, container buttons', 'Interface\\Minimap\\MiniMap-TrackingBorder + UI-Minimap-Background', 'ev', 'The game\'s round button. Its ring sits off-center in the file: needs texture coords, check the look.'],
+  ['Portrait mask', 'Interface\\CharacterFrame\\TempPortraitAlphaMask', 'ev', 'Same round cut as the game\'s portraits.'],
+  ['Elite / rare ring', 'MiniMap-TrackingBorder tinted gold / silver', 'unv', 'The classic elite dragon (TargetingFrame\\UI-TargetingFrame-Elite) could not be confirmed and is shaped for the old fixed frame.'],
+  ['Health / power / cast / segment fill', 'Interface\\TargetingFrame\\UI-StatusBar', 'unv', 'Registered as "Blizzard" bar by shared libraries on your client; added as a 4th bar texture choice.'],
+  ['Cast bar spark', 'Interface\\CastingBar\\UI-CastingBar-Spark', 'ev', ''],
+  ['Cast bar border', 'our gold edge (Interface\\CastingBar\\UI-CastingBar-Border exists)', 'ev', 'The game\'s border is fixed art for one bar size and the icon outside it; the gold edge stretches to any size.'],
+  ['Uninterruptible shield', 'no Blizzard art confirmed: our shield', 'none', 'CastingBar\\UI-CastingBar-Small-Shield not found.'],
+  ['Aura borders', 'Interface\\Buttons\\UI-Debuff-Overlays', 'unv', 'Fallback: today\'s colored edge in the game\'s debuff colors.'],
+  ['Role icons', 'Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES', 'ev', 'Replaces our three role glyphs.'],
+  ['Leader crown', 'Interface\\GroupFrame\\UI-Group-LeaderIcon', 'unv', 'Fallback: our crown tinted gold.'],
+  ['Class resource bar', 'no Blizzard art: our segments', 'none', 'The game shows combo points as dots on the target frame; there is no bar piece.'],
+  ['XP / Reputation / honor', 'atlas UI-HUD-ExperienceBar-Fill-Experience; pips UI-HUD-ExperienceBar-Frame-Pip', 'ev', 'Reputation / honor fills: UI-StatusBar in our colors (no confirmed fill atlas).'],
+  ['Round minimap ring', 'Interface\\Minimap\\UI-Minimap-Border', 'ev', 'Ring sits in a larger file with the old zone plate; needs texture coords.'],
+  ['Square minimap', 'no Blizzard art: gold edge', 'none', 'The game\'s minimap is round only.'],
+  ['Zone name / clock', 'plain text (FRIZQT__ / ARIALN), as the game shows them', 'ev', 'Decided: no plates.'],
+  ['Mail / group finder / tracking / container / calendar icons', 'Interface\\Icons\\INV_Letter_15, INV_Misc_Eye_01, Ability_Tracking, INV_Misc_Bag_08, INV_Misc_PocketWatch_01', 'ev', 'In the Forever icon list. Retail minimap atlases (ui-hud-minimap-mail-up, ...) not confirmed.'],
+  ['Tooltip', 'the game\'s GameTooltip (Tooltip-NineSlice atlases)', 'ev', 'Untouched in every skin.'],
+  ['Options page, Edit Mode panels', 'the game\'s Settings panel and Edit Mode dialog (DialogBorderTranslucentTemplate)', 'ev', 'Already Blizzard\'s in every skin: nothing to change.'],
+  ['Fonts', 'Fonts\\FRIZQT__.TTF (names, labels), Fonts\\ARIALN.TTF (numbers)', 'ev', 'Same as the game\'s GameFontNormal and number font. MORPHEUS / SKURRI not used.'],
+];
+const TAG = { ev: 'Seen on Forever', unv: 'Unverified', none: 'No Blizzard art' };
+document.getElementById('assets').innerHTML = '<tr><th>Part</th><th>Blizzard asset</th><th>Status</th><th>Note</th></tr>' +
+  A.map(r => `<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="${r[2]}">${TAG[r[2]]}</td><td>${r[3]}</td></tr>`).join('');
+}
+</script>
+</body></html>

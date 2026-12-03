@@ -44,9 +44,10 @@ function Panel:layout(opts)
   local skin = (opts and opts.skin) or T.skins.classic
   local border = skin.border
   local frame = self.frame
-  frame:SetBackdrop(T.backdropSpec(border))
+  frame:SetBackdrop(T.backdropSpec(border, skin))
   local colors = T.colorsOf(skin)
-  local bg, edge = colors.panelTint, colors.panelBorder
+  -- a skin with panel art (Blizzard's stone) tints the art, not a flat tile
+  local bg, edge = (skin.panelArt and colors.panelArtTint) or colors.panelTint, colors.panelBorder
   frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1)
   frame:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1)
 

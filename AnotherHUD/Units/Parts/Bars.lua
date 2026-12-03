@@ -159,7 +159,7 @@ function Bars:layout(L, opts)
     nearSide, farSide = "RIGHT", "LEFT"
   end
   setFont(self.name, size, font)
-  setFont(self.healthText, size, font)
+  setFont(self.healthText, size, ns.Fonts.number(font))
   anchorText(self.name, frame, nearSide, near, midH)
   anchorText(self.healthText, frame, farSide, far, midH)
   -- The name takes nameShare of the bar, the value the rest (4 px insets).
@@ -170,7 +170,7 @@ function Bars:layout(L, opts)
   self:drawName()
 
   if p and L.powerText then
-    setFont(self.powerText, L.powerText.size, font)
+    setFont(self.powerText, L.powerText.size, ns.Fonts.number(font))
     anchorText(self.powerText, frame, farSide, far, p.top + (p.bottom - p.top) / 2)
     self.powerText:Show()
   else

@@ -513,3 +513,23 @@ h.test("bar texts follow the text options", function()
     h.eq(xp.text._font[1], "Fonts\\skurri.ttf")
   end)
 end)
+
+h.test("Blizzard skin: 20 pips on every row, none on other skins", function()
+  withBar({}, function(ns)
+    local spec = parts(ns)
+    local function shown()
+      local n = 0
+      for _, p in ipairs(spec.pips or {}) do if p:IsShown() then n = n + 1 end end
+      return n
+    end
+    h.eq(shown(), 0, "Modern: no pips")
+    ns.Options.set("tracking", "skin", "Blizzard")
+    h.eq(shown(), 2 * 19, "two rows, 19 pips each")
+    local e = ns.UnitLayout.edgeWidth(ns.Theme.skins.blizzard.border)
+    local first = lastPoint(spec.pips[1])
+    h.eq(first[5], e + ns.Theme.pipOffsets(500 - 2 * e, 20)[1])
+    h.eq(spec.pips[1]._height, 10)
+    ns.Options.set("tracking", "skin", "Slate")
+    h.eq(shown(), 0, "back to Slate: hidden")
+  end)
+end)

@@ -63,6 +63,48 @@ function Ring.create(parent)
   return self
 end
 
+-- The game's art ring (skins with ringArt): one texture `art` on `frame`
+-- (made on demand) centered on (x, y) at `dia`, the part of the file the
+-- ring takes; returns the diameter left inside it. Hidden (and dia
+-- returned) for a skin without art.
+local function artRing(holder, key, frame, layer, x, y, dia, skin, kind)
+  local art = ns.Theme.ringArtOf(skin, kind)
+  local tex = holder[key]
+  if not art then
+    if tex then tex:Hide() end
+    return nil
+  end
+  if not tex then
+    tex = frame:CreateTexture(nil, layer, nil, 7)
+    holder[key] = tex
+  end
+  tex:SetTexture(art.file)
+  local c = art.coords
+  tex:SetTexCoord(c[1], c[2], c[3], c[4])
+  place(tex, frame, x, y, dia)
+  tex:Show()
+  return dia * art.inner, art
+end
+
+-- The tint of an art ring for a ring color: the art's own gold (white) for
+-- the palette's gold (elite), desaturated silver for the rare silver, else
+-- a slightly dimmed gold.
+local function artTint(tex, color, colors)
+  local T = ns.Theme
+  local rare = T.unitColors.rare
+  local same = function(a, b) return a and b and a[1] == b[1] and a[2] == b[2] and a[3] == b[3] end
+  if same(color, rare) then
+    tex:SetDesaturated(true)
+    tex:SetVertexColor(1, 1, 1, 1)
+  elseif same(color, colors.gold) then
+    tex:SetDesaturated(false)
+    tex:SetVertexColor(1, 1, 1, 1)
+  else
+    tex:SetDesaturated(false)
+    tex:SetVertexColor(0.82, 0.74, 0.62, 1)
+  end
+end
+
 -- Shows `n` discs of `list` (made on demand on `frame`), hides the rest.
 local function stack(list, frame, n)
   for i = 1, n do
@@ -83,8 +125,11 @@ function Ring:paint()
     tint(self.lines[i], T.scaleColor(ringColor, k))
     tint(self.badgeLines[i], T.scaleColor(badgeColor, k))
   end
+  if self.art then artTint(self.art, ringColor, colors) end
+  if self.badgeArt then artTint(self.badgeArt, badgeColor, colors) end
   tint(self.shadow, T.unitColors.ringShadow)
-  tint(self.badgeFill, colors.panelTint)
+  -- the art's own fill disc is drawn untinted
+  if self.badgeArtFill then self.badgeFill:SetVertexColor(1, 1, 1, 1) else tint(self.badgeFill, colors.panelTint) end
   local g = colors.gold
   self.level:SetTextColor(g[1], g[2], g[3], g[4] or 1)
 end
@@ -100,23 +145,29 @@ function Ring:layout(L, opts)
   end
   frame:Show()
   local skin = (opts and opts.skin) or T.skins.classic
-  local list = shades(skin)
+  -- opts.art: the art ring kind ("map" for the round minimap)
+  local inner, art = artRing(self, "art", frame, "BORDER", r.cx, r.cy, r.dia, skin, opts and opts.art)
+  -- an art ring replaces the line discs
+  local list = art and {} or shades(skin)
   local n = #list
   self.skin, self.shades = skin, list
   ns.Fonts.apply(self.level, opts and opts.text or ns.Fonts.style(skin), T.sizes.unit.badgeFont)
 
-  place(self.shadow, frame, r.cx, r.cy, r.dia + 2)
+  place(self.shadow, frame, r.cx, r.cy, (inner or r.dia) + 2)
   stack(self.lines, frame, n)
   for i = 1, n do place(self.lines[i], frame, r.cx, r.cy, r.dia - 2 * (i - 1)) end
-  -- The portrait fills the innermost disc's inside; its soft edge blends
-  -- into the innermost line.
-  place(self.portrait, frame, r.cx, r.cy, r.dia - 2 * n)
+  -- The portrait fills the innermost disc's inside (or the art ring's);
+  -- its soft edge blends into the innermost line.
+  place(self.portrait, frame, r.cx, r.cy, inner or (r.dia - 2 * n))
 
   stack(self.badgeLines, self.badge, n)
   local b = L.badge
   if b then
     for i = 1, n do place(self.badgeLines[i], self.badge, b.cx, b.cy, b.size - 2 * (i - 1)) end
-    place(self.badgeFill, self.badge, b.cx, b.cy, b.size - 2 * n)
+    local bInner, bArt = artRing(self, "badgeArt", self.badge, "BORDER", b.cx, b.cy, b.size, skin)
+    place(self.badgeFill, self.badge, b.cx, b.cy, bInner or (b.size - 2 * n))
+    self.badgeFill:SetTexture((bArt and bArt.fill) or T.textures.disc)
+    self.badgeArtFill = bArt and bArt.fill and true or nil
     self.level:ClearAllPoints()
     self.level:SetPoint("CENTER", self.badge, "TOPLEFT", b.cx, -b.cy)
     self.badge:Show()
@@ -153,6 +204,9 @@ end
 
 -- The line shades of a skin, shared with Role, Badge (its badge uses the same lines).
 Ring.shadesOf = shades
+-- The art ring helpers, shared with Role and Badge.
+Ring.artRing = artRing
+Ring.artTint = artTint
 Ring.disc = disc
 Ring.place = place
 

@@ -51,6 +51,48 @@ Theme.textures = {
   line = "Interface\\Buttons\\WHITE8X8",
   -- The placeholder icon of Edit Mode samples (cast bar, auras).
   sampleIcon = "Interface\\Icons\\INV_Misc_QuestionMark",
+  -- Blizzard skin (approved mockup 10): the game's own art. UNVERIFIED
+  -- (check in client): each path loads on Forever (other addons on the
+  -- client use them; how they look in our frames is not checked).
+  -- The dark stone of the game's windows (tiled under the panel fill).
+  rock = "Interface\\FrameGeneral\\UI-Background-Rock",
+  -- The cast bar spark (blend mode ADD).
+  castSpark = "Interface\\CastingBar\\UI-CastingBar-Spark",
+  -- Role icons (Theme.roleCoords) and the leader crown.
+  roleIcons = "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES",
+  leaderIcon = "Interface\\GroupFrame\\UI-Group-LeaderIcon",
+}
+
+-- The game's round art rings (Blizzard skin): `file`, the part of it the
+-- ring takes (`coords`: left, right, top, bottom), the share of the ring's
+-- diameter left inside it (`inner`: portrait, map, icon) and an optional
+-- disc `fill` under that inside. UNVERIFIED (check in client): the coords and
+-- inner shares are estimates from the files' known layout; tune them here.
+Theme.ringArts = {
+  -- The gold ring of the game's round minimap buttons (portrait, level /
+  -- role / corner badges, container buttons).
+  button = { file = "Interface\\Minimap\\MiniMap-TrackingBorder", coords = { 0, 0.59, 0, 0.59 }, inner = 0.64,
+    fill = "Interface\\Minimap\\UI-Minimap-Background" },
+  -- The thick bronze ring of the game's round minimap.
+  map = { file = "Interface\\Minimap\\UI-Minimap-Border", coords = { 0.359, 0.957, 0.117, 0.715 }, inner = 0.88 },
+}
+
+-- UI-LFG-ICON-PORTRAITROLES cells (left, right, top, bottom) per role.
+Theme.roleCoords = {
+  TANK = { 0, 19 / 64, 22 / 64, 41 / 64 },
+  HEALER = { 20 / 64, 39 / 64, 1 / 64, 20 / 64 },
+  DAMAGER = { 20 / 64, 39 / 64, 22 / 64, 41 / 64 },
+}
+
+-- Game icons of the minimap badges on skins with `gameIcons` (Blizzard),
+-- by the badge's Theme.textures key. In the Forever icon list (build
+-- 1.60.1.70425).
+Theme.gameIcons = {
+  mail = "Interface\\Icons\\INV_Letter_15",
+  queue = "Interface\\Icons\\INV_Misc_Eye_01",
+  tracking = "Interface\\Icons\\Ability_Tracking",
+  container = "Interface\\Icons\\INV_Misc_Bag_08",
+  calendar = "Interface\\Icons\\INV_Misc_PocketWatch_01",
 }
 
 -- Bar fill textures. The files are grey-scale vertical gradients normalized to
@@ -60,12 +102,18 @@ Theme.barTextures = {
   Smooth = { file = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\BarSmooth", tint = 1.25 },
   Flat = { file = "Interface\\Buttons\\WHITE8X8", tint = 1 },
   Gloss = { file = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\BarGloss", tint = 1.45 },
+  -- The game's own bar (approved mockup 10). UNVERIFIED (check in client).
+  Blizzard = { file = "Interface\\TargetingFrame\\UI-StatusBar", tint = 1 },
 }
+-- The Bar texture dropdown values, in order.
+Theme.barTextureChoices = { "Smooth", "Flat", "Gloss", "Blizzard" }
 
 -- Font files a skin can pick (Media/Fonts; Inter is the Modern skin's font,
 -- copied from AnotherLedger with its license).
 Theme.fontFiles = {
   game = "Fonts\\FRIZQT__.TTF",
+  -- The game's number font (Blizzard skin numbers).
+  number = "Fonts\\ARIALN.TTF",
   inter = "Interface\\AddOns\\AnotherHUD\\Media\\Fonts\\Inter-Regular.ttf",
   interSemiBold = "Interface\\AddOns\\AnotherHUD\\Media\\Fonts\\Inter-SemiBold.ttf",
 }
@@ -200,7 +248,8 @@ Theme.sizes = {
     partialShade = 0.55, timerFont = 9, maxSegments = 10, tick = 0.1 },
   -- XP / Reputation bar: width and height of one bar, the gap between the two,
   -- the alpha of the rested XP band and the text font size.
-  tracking = { width = 500, height = 10, gap = 1, restedAlpha = 0.4, textFont = 10 },
+  -- pipAlpha: the dark pips of the Blizzard skin (Theme.pipOffsets).
+  tracking = { width = 500, height = 10, gap = 1, restedAlpha = 0.4, textFont = 10, pipAlpha = 0.55 },
   -- Minimap (approved mockup 7): the default map size; the zone, clock and
   -- coordinate fonts; the gap of the zone / clock to the map; the clock's
   -- shift left of the middle; the calendar badge, its shift right and its
@@ -337,7 +386,27 @@ local function polaris()
   end
   return out
 end
-Theme.palettes = { leather = Theme.colors, polaris = polaris() }
+-- Blizzard (approved mockup 10, shared with AnotherBars and AnotherLedger):
+-- the game windows' dark body, bronze edge, gold trim and labels.
+-- panelArtTint: the tint of the stone texture under a Blizzard panel.
+local BLIZZARD = {
+  panelTint = "1a1612", panelBorder = "8c6b3e", gold = "e6c35c", goldLine = "c9a24a",
+  divider = "c9a24a", hint = "9a948a", buttonFill = "8a2b12", buttonEdge = "c9a24a",
+  buttonEdgeHover = "ffd100", inputFill = "0e0c0a", tipTitle = "ffd100", tipLabel = "ccbd9e",
+}
+local function palette(overrides, extra)
+  local out = {}
+  for k, c in pairs(Theme.colors) do
+    local copy = { c[1], c[2], c[3], c[4] }
+    local hex = overrides[k]
+    if hex then copy[1], copy[2], copy[3] = Theme.hexToRGB(hex) end
+    out[k] = copy
+  end
+  for k, c in pairs(extra or {}) do out[k] = c end
+  return out
+end
+Theme.palettes = { leather = Theme.colors, polaris = polaris(),
+  blizzard = palette(BLIZZARD, { panelArtTint = { 0.42, 0.38, 0.34, 0.94 } }) }
 
 -- Skins by id; Theme.skinOrder is the order of the choice list and
 -- Theme.skinChoices the Skin dropdown values (in the same order). Modern is
@@ -352,9 +421,40 @@ Theme.skins = {
     lines = "groove", listBox = true, palette = "leather", font = Theme.fontFiles.game },
   slate = { id = "slate", label = "Slate", border = "thin", buttons = "flat",
     lines = "plain", listBox = false, palette = "leather", font = Theme.fontFiles.game },
+  -- Blizzard (approved mockup 10): the game's art. panelArt: the stone
+  -- under the panel fill; ringArt: the game's button ring (Theme.ringArts)
+  -- for rings and badges; numberFont: the font of numbers; gameIcons: game
+  -- icons on the minimap badges; barTexture: set on every frame when the
+  -- options page picks the skin; castSpark: the game's cast spark.
+  blizzard = { id = "blizzard", label = "Blizzard", border = "round", buttons = "bronze", lines = "gold",
+    listBox = false, palette = "blizzard", font = Theme.fontFiles.game, numberFont = Theme.fontFiles.number,
+    panelArt = Theme.textures.rock, ringArt = "button", gameIcons = true, barTexture = "Blizzard",
+    castSpark = Theme.textures.castSpark, xpPips = 20 },
 }
-Theme.skinOrder = { "modern", "classic", "forge", "slate" }
-Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate" }
+Theme.skinOrder = { "modern", "classic", "forge", "slate", "blizzard" }
+Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate", "Blizzard" }
+
+-- The art ring of a skin (a Theme.ringArts entry), nil for line rings.
+-- kind: "map" for the round minimap, else the button ring.
+function Theme.ringArtOf(skin, kind)
+  if not (skin and skin.ringArt) then return nil end
+  return Theme.ringArts[kind or skin.ringArt] or Theme.ringArts.button
+end
+
+-- Pure. The x offsets (px from the row's left) of the pips that split a
+-- bar of width `w` into `count` equal parts (the game's XP bar look): count
+-- - 1 offsets, rounded; none for a count below 2 or nil.
+function Theme.pipOffsets(w, count)
+  local out = {}
+  if type(count) ~= "number" or count < 2 then return out end
+  for i = 1, count - 1 do out[i] = math.floor(w * i / count + 0.5) end
+  return out
+end
+
+-- The font of numbers of a skin: its numberFont, else its font.
+function Theme.numberFontOf(skin)
+  return (skin and skin.numberFont) or Theme.fontOf(skin)
+end
 
 -- The palette of a skin (a Theme.skins entry); leather for nil or unknown.
 function Theme.colorsOf(skin)
@@ -399,12 +499,13 @@ function Theme.setStyle(part, value)
   return false
 end
 
--- The SetBackdrop table of a window: Round keeps the tooltip edge; the
+-- The SetBackdrop table of a window (the fill: skin.panelArt when the skin
+-- has one, else a flat tile): Round keeps the tooltip edge; the
 -- other borders are drawn as lines (Theme.edgeRects), so the fill reaches
 -- the frame's edge.
-function Theme.backdropSpec(border)
+function Theme.backdropSpec(border, skin)
   local S = Theme.sizes
-  local bg, tileSize = Theme.textures.parchment, S.backdropTile
+  local bg, tileSize = (skin and skin.panelArt) or Theme.textures.parchment, S.backdropTile
   if border == "round" then
     local inset = S.backdropInset
     return { bgFile = bg, edgeFile = Theme.textures.frameBorder, tile = true, tileSize = tileSize,

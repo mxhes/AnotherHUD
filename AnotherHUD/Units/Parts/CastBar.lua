@@ -138,6 +138,8 @@ end
 -- opts = { width, height, icon (false: no icon), skin, texture }.
 function CastBar:layout(opts)
   local T = ns.Theme
+  -- the skin's spark (Blizzard: the game's), else ours
+  self.spark:SetTexture((opts.skin and opts.skin.castSpark) or T.textures.spark)
   local U = T.sizes.unit
   local w, hgt = opts.width or 200, opts.height or 18
   local skin = opts.skin or T.skins.classic
@@ -204,7 +206,7 @@ function CastBar:layout(opts)
   local inset = U.castTextInset
   local style = opts.text or ns.Fonts.style(skin)
   ns.Fonts.apply(self.name, style, size)
-  ns.Fonts.apply(self.time, style, size)
+  ns.Fonts.apply(self.time, ns.Fonts.number(style), size)
   self.name:ClearAllPoints()
   self.name:SetPoint("LEFT", bar, "LEFT", inset, 0)
   self.name:SetWidth(math.max(1, bw * U.castNameShare - inset))

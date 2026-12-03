@@ -25,7 +25,7 @@ Move every frame in Edit Mode: with Edit Mode open each one shows sample data, s
 - **Text**: what the name, health and power texts show, Show level (Player, Target, Focus, Boss), Show role icon and Show leader crown (Party), and the text size.
 - **Look**: skin, class colors and bar texture.
 
-The skins: **Modern** (flat and navy with amber accents and a clean modern font, the look of AnotherLedger's Modern skin), **Classic** (dark leather with a soft round bronze edge), **Forge** (a heavier bevelled edge) and **Slate** (a thin plain edge). Each frame has its own pick, so frames in different skins can sit side by side. New profiles start with Modern; profiles you had before keep the skins they had.
+The skins: **Modern** (flat and navy with amber accents and a clean modern font, the look of AnotherLedger's Modern skin), **Classic** (dark leather with a soft round bronze edge), **Forge** (a heavier bevelled edge), **Slate** (a thin plain edge) and **Blizzard** (the game's own look: a gold-trimmed edge on dark stone, the game's gold ring around portraits and badges, the game's bar texture, role icons and leader crown, game icons on the minimap buttons, the game's bronze ring around a round minimap, and numbers in the game's narrow number font). Each frame has its own pick, so frames in different skins can sit side by side. New profiles start with Modern; profiles you had before keep the skins they had.
 - **Behaviour**: whether the frame also shows in a vehicle.
 - **Cast Bar**: show it, its size, the spell icon, and (Player only) Detach cast bar.
 - **Resource Bar** (Player only): show it, Detach resource bar, its size when detached, and the recharge timers.
@@ -60,7 +60,7 @@ Round maps sit in the skin's ring, like the portraits. Around the map: the zone 
 
 ## Options
 
-The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once. Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
+The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once; picking Blizzard there also gives every frame the Blizzard bar texture (each frame can still pick another one in Edit Mode). Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
 
 The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
 

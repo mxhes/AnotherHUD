@@ -253,6 +253,30 @@ local function apply(spec)
     spec.shownRows[k] = true
   end
 
+  -- the game's XP bar pips (skins with xpPips, Blizzard): dark 1 px lines
+  -- splitting every shown row into equal parts
+  spec.pips = spec.pips or {}
+  local used = 0
+  local offsets = T.pipOffsets(iw, skin.xpPips)
+  for i = 1, #rows do
+    local y = -(e + (i - 1) * (hgt + gap))
+    for _, x in ipairs(offsets) do
+      used = used + 1
+      local p = spec.pips[used]
+      if not p then
+        p = spec.top:CreateTexture(nil, "ARTWORK")
+        p:SetTexture(T.textures.line)
+        spec.pips[used] = p
+      end
+      p:SetVertexColor(0, 0, 0, T.sizes.tracking.pipAlpha)
+      p:ClearAllPoints()
+      p:SetPoint("TOPLEFT", frame, "TOPLEFT", e + x, y)
+      p:SetSize(1, hgt)
+      p:Show()
+    end
+  end
+  for i = used + 1, #spec.pips do spec.pips[i]:Hide() end
+
   -- one divider under every row but the last
   local dividers = { { spec.divider, spec.groove }, { spec.divider2, spec.groove2 } }
   for j, pair in ipairs(dividers) do
@@ -395,7 +419,7 @@ ns.Modules.define({
     } },
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the bars.", ns.Theme.skinChoices),
-      dropdown("barTexture", "Bar texture", "Look of the bar fill.", { "Smooth", "Flat", "Gloss" }),
+      dropdown("barTexture", "Bar texture", "Look of the bar fill.", ns.Theme.barTextureChoices),
     } },
     { section = "Behaviour", controls = {
       checkbox("showXP", "Show XP", "Show the experience bar while you can gain XP."),

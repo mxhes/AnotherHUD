@@ -192,3 +192,35 @@ Shared rules (all mockups):
   crown on the frame's top edge above the name.
 - Show / hide checkboxes per frame for the level (Show level) and on Party
   the role icon and leader crown, with or without the portrait.
+
+## 10. Blizzard skin (`10-blizzard.html`)
+
+- Approved 2026-12-02: **as shown**, with the decisions below. A new skin
+  "Blizzard" (same name, palette and fonts in AnotherBars and AnotherLedger).
+- Palette: body `#1a1612` (over the game's stone texture, tinted), bronze
+  edge `#8c6b3e`, gold lines `#c9a24a`, labels and level numbers `#e6c35c`,
+  highlight `#ffd100`. Health, power, class, reaction, cast, debuff, resource
+  and XP / reputation colors unchanged.
+- Fonts: Friz Quadrata (`FRIZQT__`) for names and labels, Arial Narrow
+  (`ARIALN`) for numbers (health / power values, timers, counts).
+- Layout: ours (sizes, mirroring, every setting), drawn with the game's
+  parts, not the game's fixed classic frame art.
+- Panels: the gold-trimmed tooltip edge on dark stone. Cast bars: the same
+  gold edge, with the game's spark.
+- Rings (portrait, level / role / corner badges, container buttons): the
+  game's gold round button ring; elite a brighter gold, rare silver; no
+  elite dragon. Role icons: the game's role icons.
+- Bar texture: "Blizzard" (the game's status bar) is a fourth choice;
+  picking the Blizzard skin on the options page sets it on every frame
+  (still changeable per frame).
+- Class resource bar: our segments in the gold edge (the game has none).
+  XP / Reputation: the game's XP fill and 20 pips.
+- Minimap: Round in the game's thick bronze minimap ring; Square in the gold
+  edge (the game has none). Zone name and clock as plain text, no plates.
+  Corner buttons: game icons (letter, eye, tracking, bag, pocket watch) in
+  the gold ring.
+- Our own art stays as the fallback where a game file turns out missing in
+  the client: aura borders (colored edge), leader crown, uninterruptible
+  shield.
+- Unchanged: the tooltip, the options page and the Edit Mode panels are the
+  game's own in every skin. Modern stays the default of new profiles.

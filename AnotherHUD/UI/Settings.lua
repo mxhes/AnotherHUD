@@ -34,6 +34,7 @@ local function choicesOf(key)
   if key == "fontFace" then return ns.Fonts.names end
   if key == "fontOutline" then return ns.Fonts.outlineChoices end
   if key == "fontShadow" then return "boolean" end
+  if key == "barTexture" then return ns.Theme.barTextureChoices end
 end
 
 -- What the page shows for option `key`: the value every frame has; when they
@@ -72,6 +73,13 @@ function Settings.setAll(key, value)
   if not ok then return false end
   ns.DB.profile()[key] = value
   for _, id in ipairs(holders(key)) do ns.Options.set(id, key, value) end
+  -- A skin with its own bar texture (Blizzard) sets it on every frame too
+  -- (approved mockup 10); still changeable per frame afterwards.
+  if key == "skin" then
+    for _, skin in pairs(ns.Theme.skins) do
+      if skin.label == value and skin.barTexture then Settings.setAll("barTexture", skin.barTexture) end
+    end
+  end
   return true
 end
 

@@ -111,7 +111,9 @@ Mode layout by `EditMode/Glue.lua` under the child id, and the child's `settings
 - **B, Screen elements (our box: move + hide):** Durability figure, Vehicle seat indicator, Zone and subzone
   text (incl. the big area text), Error and info messages, Top-center widgets (capture bars, PvP scores,
   world-event bars), Alerts (achievement and loot toasts), Loss-of-control alert, Ready check / role poll
-  popups, Battle.net toasts, GM ticket button.
+  popups, Battle.net toasts, GM ticket button, **Raid / party manager** (`CompactRaidFrameManager`, the
+  "Party" panel with raid markers and Leave Party; added 2026-12-03 from the client, `/fstack`; it holds
+  secure buttons, so it is moved and hidden out of combat only).
 - **C, Windows (placeholder + drag):** Character, Spellbook, Talents, Professions, Collections, Group Finder,
   Achievements, Quest log / World map (windowed map only), Bags, Bank, Mail, Vendor, Trainer, Gossip / quest
   dialog, Auction House, Friends / Guild, Calendar, Game menu.
@@ -119,6 +121,11 @@ Mode layout by `EditMode/Glue.lua` under the child id, and the child's `settings
 If Forever already has a group B frame in Edit Mode (retail has Durability and the Vehicle seat indicator as
 Edit Mode systems), it moves to group A: a catalog change only. The Ready check and role poll tips warn that
 a hidden popup can't be answered.
+
+Seen in the client's Edit Mode list (2026-12-03): Equipment Durability and Loot Window are Edit Mode systems
+on Forever (group A, as built); Vehicle seat is not in the list, so it moves to group B in Plan 2. Edit Mode
+also lists Loss of Control, Raid Warnings, Group Finder, Damage Meter, Duration Bars, Swing Timer and Status
+Bar 2: candidates for a group A catalog line each (Loss of control then leaves group B).
 
 ### Group A engine (`QoL/Systems.lua`): Hide on Blizzard's panels
 

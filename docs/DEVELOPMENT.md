@@ -97,7 +97,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
 | `QoL/Systems.lua` | Quality of life group A engine: parks a catalog entry's frames (and its `also` frames) under our hidden `AnotherHUDQoLHidden` while its Hide is on, outside Edit Mode, and gives back only what it parked; one `SetParent` hooksecurefunc per parked frame re-parks after Blizzard re-parents; entries protected by the catalog or by `IsProtected()` at that moment wait for combat's end; Chat also parks the docked chat windows; frame level given back; refreshes on the first `PLAYER_ENTERING_WORLD` and `Blizzard_*` `ADDON_LOADED` while the group is on (`refresh`, `refreshAll`, `setEditMode`, `isParked`, `hooked`) |
-| `QoL/QoL.lua` | `qolsystems` (Edit Mode frames, off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`); one `qol:<id>` per catalog entry, plus live rows for every discovered Blizzard frame (`QoL.discover`) and AnotherHUD's own frames (`QoL.refreshOwn`); no `/reload` to turn the group on or off |
+| `QoL/QoL.lua` | `qolsystems` (Edit Mode frames, off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`), plus live rows for every discovered Blizzard frame (`QoL.discover`) and AnotherHUD's own frames (`QoL.refreshOwn`); no `/reload` to turn the group on or off |
 | `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
@@ -579,8 +579,9 @@ The group module uses two registry hooks (`Core/Modules.lua`):
 `defaultEnabled = false` (off until the profile turns it on) and `onToggle`
 (replaces the checklist's apply / show: on discovers, attaches the panels and
 refreshes, off refreshes, which gives every frame back at once). There is no
-`needsReload` for the group any more: the Hide rows stay on Blizzard's panels
-until `/reload` but do nothing while the switch is off. Children follow the
+`needsReload` for the group any more: the Hide rows hide themselves
+(`groupOff`) while the switch is off; only the AnotherHUD heading and
+Settings button stay on Blizzard's panels until `/reload`. Children follow the
 group and are not listed in the Edit Mode toggle box; `qol = true` lists the
 group on the options page (`UI/Settings.lua`, "Quality of life" section).
 Limits: hiding the Player frame does not hide a detached cast bar or resource

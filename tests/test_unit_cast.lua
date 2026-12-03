@@ -151,8 +151,8 @@ h.test("cast sample is a static bar", function()
     h.eq(cast.frame:IsShown(), true)
     h.eq(cleared, true, "timer cleared")
     h.eq(cast.sampleFill:IsShown(), true, "static sample fill")
-    -- Bar 200 - icon 18 - 2 gap - 2 x (Round edge 4 + 1) = 170 wide.
-    h.near(cast.sampleFill._width, 170 * 0.62, 1e-9)
+    -- Bar 200 - icon 18 - 2 gap - 2 x Round edge 4 = 172 wide (flush with the border).
+    h.near(cast.sampleFill._width, 172 * 0.62, 1e-9)
     h.eq(fill:GetAlpha(), 0, "timed fill hidden under the sample")
     h.eq(cast.name:GetText(), "Sample Spell")
     h.eq(cast.time:GetText(), "0.9")

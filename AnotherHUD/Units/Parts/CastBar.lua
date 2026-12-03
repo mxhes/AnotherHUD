@@ -178,7 +178,7 @@ function CastBar:layout(opts)
   host:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
   self.panel:layout({ skin = skin })
 
-  local e = ns.UnitLayout.edgeWidth(skin.border) + 1
+  local e = ns.UnitLayout.edgeWidth(skin.border) -- the bar flush against the border
   local bw, bh = w - ox - 2 * e, hgt - 2 * e
   local file = (T.barTextures[self.texture] or T.barTextures.Smooth).file
   local bar = self.bar

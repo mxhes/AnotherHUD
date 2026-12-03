@@ -18,6 +18,7 @@ end
 --   fontSize, role (role badge / glyph), crown (leader crown), portrait (false:
 --   no ring; the bars fill the frame and the level / role move before the name) }
 -- L.w, L.h repeat the frame size (parts anchor right-side points to it).
+-- The bars sit flush against the border (no fill strip between them).
 -- Without the portrait: no L.ring / L.badge / L.role; L.inlineLevel and
 -- L.roleGlyph say the name carries the level / role glyph; the crown sits on
 -- the top edge above the start of the name.
@@ -29,27 +30,27 @@ function UnitLayout.frame(o)
   local L = { w = w, h = h }
   local dia = 0
 
-  local bottom = h - edge - 1
+  local bottom = h - edge
   if portrait then
     local ps = (o.portraitScale or 100) / 100
     dia = round(h * 1.25 * ps)
     local cx = round(dia * 0.32)
     if o.mirror then
-      L.bars = { left = edge + 1, right = w - cx - dia / 2 - 2 }
+      L.bars = { left = edge, right = w - cx - dia / 2 - 2 }
       L.ring = { dia = dia, cx = w - cx, cy = h / 2 }
     else
-      L.bars = { left = cx + dia / 2 + 2, right = w - edge - 1 }
+      L.bars = { left = cx + dia / 2 + 2, right = w - edge }
       L.ring = { dia = dia, cx = cx, cy = h / 2 }
     end
   else
-    L.bars = { left = edge + 1, right = w - edge - 1 }
+    L.bars = { left = edge, right = w - edge }
   end
 
   if powerH > 0 then
     L.power = { top = bottom - powerH, bottom = bottom }
-    L.health = { top = edge + 1, bottom = L.power.top - 1 }
+    L.health = { top = edge, bottom = L.power.top - 1 }
   else
-    L.health = { top = edge + 1, bottom = bottom }
+    L.health = { top = edge, bottom = bottom }
   end
 
   if portrait then

@@ -242,4 +242,5 @@ ns.Locale.register("deDE", {
   ["Hides the loot window; use auto loot"] = "Blendet das Beutefenster aus; nutze automatisches Plündern",
   ["Durability"] = "Haltbarkeit",
   ["Hides the durability figure"] = "Blendet die Haltbarkeitsanzeige aus",
+  ["Hides this frame outside Edit Mode"] = "Blendet diesen Rahmen außerhalb des Bearbeitungsmodus aus",
 })

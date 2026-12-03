@@ -68,6 +68,7 @@ PowerShell; nothing here is done by the build.
 | `Core/MinimapRules.lua` | pure minimap rules: the mask texture of a Shape (`mask`), the `GetMinimapShape` answer (`shapeName`), the mouse wheel zoom step within the zoom levels (`zoom`), the clock text in 24 h / 12 h (`clockText`), the coordinate text (`coordText`), the zone name color of a PvP type (`zoneColor`, a copy of `Theme.minimapZoneColors`) |
 | `Core/TooltipRules.lua` | pure tooltip rules: where the default-anchored tooltip goes (`anchor`: the cursor with offsets, or the anchor frame's point) and the Scale factor (`scale`, clamped to 0.5..1.5) |
 | `Core/QoLCatalog.lua` | pure catalog of the Blizzard frames the Quality of life part hides (`entries`, `validate`, `byGroup`); frame names and Enum keys are retail's, unverified on Forever |
+| `Core/QoLDiscover.lua` | pure: turns Blizzard's registered Edit Mode frames into catalog-shaped entries (`entries(frames, enum, catalog, isExcluded)`) plus the `EXCLUDE` rule list; everything comes in as arguments |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration, settings on Blizzard's panels (`System.attachAll`) and the QoL frames (`Systems.refreshAll`) |
 | `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |

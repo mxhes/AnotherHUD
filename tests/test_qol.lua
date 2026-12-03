@@ -217,6 +217,208 @@ h.test("turning the group off unparks and asks for reload once attached", functi
   end)
 end)
 
+h.test("a frame protected at run time waits for combat's end", function()
+  with(nil, function(ns, client, frames)
+    groupOn(ns)
+    -- the entry is not protected, the frame says it is (a tracked quest item)
+    frames.BuffFrame.IsProtected = function() return true end
+    client.setCombat(true)
+    ns.DB.profile().modules["qol:buffs"] = { hide = true }
+    ns.QoL.Systems.refresh(entry(ns, "buffs"))
+    h.eq(frames.BuffFrame:GetParent(), UIParent)
+    h.eq(ns.QoL.Systems.isParked(frames.BuffFrame), false)
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(frames.BuffFrame:GetParent(), _G.AnotherHUDQoLHidden)
+  end)
+end)
+
+h.test("Blizzard re-parenting a protected parked frame in combat waits", function()
+  with(nil, function(ns, client, frames)
+    groupOn(ns)
+    ns.Options.set("qol:buffs", "hide", true)
+    h.eq(frames.BuffFrame:GetParent(), _G.AnotherHUDQoLHidden)
+    frames.BuffFrame.IsProtected = function() return true end
+    client.setCombat(true)
+    local other = fakes.frame("Other")
+    frames.BuffFrame:SetParent(other)
+    h.eq(frames.BuffFrame:GetParent(), other)
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(frames.BuffFrame:GetParent(), _G.AnotherHUDQoLHidden)
+    ns.Options.set("qol:buffs", "hide", false)
+    h.eq(frames.BuffFrame:GetParent(), other)
+  end)
+end)
+
+-- Wraps CreateFrame so a test sees every frame made after it (and the
+-- events those frames registered).
+local function recordFrames()
+  local made = {}
+  local create = _G.CreateFrame
+  _G.CreateFrame = function(...)
+    local f = create(...)
+    made[#made + 1] = f
+    return f
+  end
+  return made
+end
+
+local function registered(made, event)
+  for _, f in ipairs(made) do
+    if f._events[event] then return true end
+  end
+  return false
+end
+
+h.test("with the group on, a frame loaded later is parked on the next load event", function()
+  with(nil, function(ns, client)
+    local made = recordFrames()
+    groupOn(ns)
+    ns.DB.profile().modules["qol:talkinghead"] = { hide = true }
+    ns.DB.profile().modules["qol:loot"] = { hide = true }
+    ns.QoL.Systems.refreshAll()
+    local head = fakes.frame("TalkingHeadFrame")
+    head._parent = UIParent
+    _G.TalkingHeadFrame = head
+    client.fire("ADDON_LOADED", "SomeoneElse")
+    h.eq(head:GetParent(), UIParent, "another addon's load is ignored")
+    client.fire("ADDON_LOADED", "Blizzard_TalkingHeadUI")
+    h.eq(head:GetParent(), _G.AnotherHUDQoLHidden)
+    -- the first entering-world pass, then no more
+    local loot = fakes.frame("LootFrame")
+    loot._parent = UIParent
+    _G.LootFrame = loot
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), true)
+    client.fire("PLAYER_ENTERING_WORLD")
+    h.eq(loot:GetParent(), _G.AnotherHUDQoLHidden)
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), false)
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), false, "not again after the first")
+  end)
+end)
+
+h.test("a group that is off registers no load events", function()
+  with(nil, function(ns, client)
+    local made = recordFrames()
+    ns.DB.profile().modules["qol:talkinghead"] = { hide = true }
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), false)
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), false)
+    -- on, then off again: the events go
+    groupOn(ns)
+    h.eq(registered(made, "ADDON_LOADED"), true)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(registered(made, "ADDON_LOADED"), false)
+    local head = fakes.frame("TalkingHeadFrame")
+    head._parent = UIParent
+    _G.TalkingHeadFrame = head
+    client.fire("ADDON_LOADED", "Blizzard_TalkingHeadUI")
+    h.eq(head:GetParent(), UIParent)
+  end)
+end)
+
+h.test("hiding Chat parks the docked chat windows, not the floating ones", function()
+  local docked, floating, flagged = fakes.frame("ChatFrame2"), fakes.frame("ChatFrame3"), fakes.frame("ChatFrame4")
+  with({ ChatFrame2 = docked, ChatFrame3 = floating, ChatFrame4 = flagged, NUM_CHAT_WINDOWS = 4 },
+    function(ns, _, frames)
+      docked._parent, floating._parent, flagged._parent = UIParent, UIParent, UIParent
+      frames.GeneralDockManager.DOCKED_CHAT_FRAMES = { frames.ChatFrame1, docked }
+      groupOn(ns)
+      ns.Options.set("qol:chat", "hide", true)
+      local hidden = _G.AnotherHUDQoLHidden
+      h.eq(docked:GetParent(), hidden)
+      h.eq(floating:GetParent(), UIParent)
+      h.eq(flagged:GetParent(), UIParent, "the dock list decides when it exists")
+      h.eq(rawget(docked, "isDocked"), nil)
+      ns.Options.set("qol:chat", "hide", false)
+      h.eq(docked:GetParent(), UIParent)
+    end)
+end)
+
+h.test("without a dock list the docked flag decides", function()
+  local docked, floating = fakes.frame("ChatFrame2"), fakes.frame("ChatFrame3")
+  docked.isDocked = 1
+  with({ ChatFrame2 = docked, ChatFrame3 = floating, NUM_CHAT_WINDOWS = 3 }, function(ns)
+    docked._parent, floating._parent = UIParent, UIParent
+    groupOn(ns)
+    ns.Options.set("qol:chat", "hide", true)
+    h.eq(docked:GetParent(), _G.AnotherHUDQoLHidden)
+    h.eq(floating:GetParent(), UIParent)
+  end)
+end)
+
+h.test("turning the group on again needs no reload", function()
+  local lem = { SettingType = TYPES }
+  function lem:AddSystemSettings() end
+  function lem:AddSystemSettingsButtons() end
+  function lem:RegisterCallback() end
+  local enum = { EditModeSystem = { AuraFrame = 3 }, EditModeAuraFrameSystemIndices = { BuffFrame = 1 } }
+  with({ LibStub = fakes.libstub({ LibEditMode = lem }), Enum = enum }, function(ns)
+    local said = {}
+    ns.Util.say = function(msg) said[#said + 1] = msg end
+    groupOn(ns)
+    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), true)
+    said = {}
+    h.eq(ns.EditMode.Checklist.toggle("qolsystems", true), false)
+    h.eq(said, {})
+  end)
+end)
+
+-- Makes f:SetParent throw while f._fail is set (after any hook of ours).
+local function failing(f)
+  local orig = f.SetParent
+  f.SetParent = function(self, p)
+    if self._fail then error("SetParent failed") end
+    return orig(self, p)
+  end
+end
+
+h.test("one failing entry does not stop refreshAll", function()
+  local errors = {}
+  with({ geterrorhandler = function() return function(e) errors[#errors + 1] = e end end }, function(ns, _, frames)
+    groupOn(ns)
+    failing(frames.BuffFrame)
+    frames.BuffFrame._fail = true
+    ns.DB.profile().modules["qol:buffs"] = { hide = true }
+    ns.DB.profile().modules["qol:chat"] = { hide = true }
+    ns.QoL.Systems.refreshAll()
+    h.eq(frames.ChatFrame1:GetParent(), _G.AnotherHUDQoLHidden)
+    h.eq(#errors, 1)
+  end)
+end)
+
+h.test("a failed give-back keeps that frame parked", function()
+  with({ geterrorhandler = function() return function() end end }, function(ns, _, frames)
+    groupOn(ns)
+    ns.DB.profile().modules["qol:chat"] = { hide = true }
+    ns.QoL.Systems.refreshAll()
+    failing(frames.GeneralDockManager)
+    frames.GeneralDockManager._fail = true
+    ns.DB.profile().modules["qol:chat"].hide = false
+    ns.QoL.Systems.refreshAll()
+    h.eq(frames.ChatFrame1:GetParent(), UIParent)
+    h.eq(ns.QoL.Systems.isParked(frames.ChatFrame1), false)
+    h.eq(ns.QoL.Systems.isParked(frames.GeneralDockManager), true)
+    frames.GeneralDockManager._fail = nil
+    ns.QoL.Systems.refreshAll()
+    h.eq(frames.GeneralDockManager:GetParent(), UIParent)
+    h.eq(ns.QoL.Systems.isParked(frames.GeneralDockManager), false)
+  end)
+end)
+
+h.test("the frame level is given back with the parent", function()
+  with(nil, function(ns, _, frames)
+    frames.BuffFrame._level = 7
+    groupOn(ns)
+    ns.Options.set("qol:buffs", "hide", true)
+    frames.BuffFrame._level = 2 -- the client re-levels it under our frame
+    ns.Options.set("qol:buffs", "hide", false)
+    h.eq(frames.BuffFrame:GetParent(), UIParent)
+    h.eq(frames.BuffFrame:GetFrameLevel(), 7)
+  end)
+end)
+
 h.test("the group off without anything attached needs no reload", function()
   with(nil, function(ns)
     groupOn(ns)
@@ -238,6 +440,6 @@ h.test("German QoL texts are translated and fit 24 glyphs", function()
   for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
     h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
   end
-  h.eq(ns.L["Edit Mode frames"], "Edit-Mode-Rahmen")
+  h.eq(ns.L["Edit Mode frames"], "Bearbeitungsmodus-Rahmen")
   h.eq(ns.L["Hide"], "Ausblenden")
 end)

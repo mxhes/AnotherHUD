@@ -18,6 +18,10 @@ back. Entry: frame / system key.
 - [ ] Debuffs: `DebuffFrame` / `AuraFrame` index `DebuffFrame`.
 - [ ] Objective tracker: `ObjectiveTrackerFrame` / `ObjectiveTracker`.
 - [ ] Chat: `ChatFrame1` plus `GeneralDockManager`, `ChatFrameMenuButton`, `ChatFrameChannelButton`, `QuickJoinToastButton` / `ChatFrame`; chat still arrives.
+- [ ] Chat, docked windows (`GeneralDockManager.DOCKED_CHAT_FRAMES`, else the chat frame's `isDocked` flag, `NUM_CHAT_WINDOWS`; `QoL/Systems.lua`): hide Chat with the Combat Log tab selected: chat area empty; a floating chat window stays.
+- [ ] Objective tracker with a quest item tracked (the frame is protected then), hidden, enter combat, open / close Edit Mode: no "blocked" message (`QoL/Systems.lua`, run-time `IsProtected`).
+- [ ] A load-on-demand frame (e.g. the talking head) hidden after login is parked once its `Blizzard_*` addon loads (`QoL/Systems.lua`, `ADDON_LOADED` / first `PLAYER_ENTERING_WORLD`).
+- [ ] Turning the group on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
 - [ ] Talking head: `TalkingHeadFrame` / `TalkingHeadFrame`.
 - [ ] Encounter bar: `EncounterBar` / `EncounterBar`.
 - [ ] Extra action button: `ExtraAbilityContainer` / `ExtraAbilities` (protected: hides after combat).

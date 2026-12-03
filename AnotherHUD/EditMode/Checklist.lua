@@ -26,11 +26,12 @@ function Checklist.entries()
   return out
 end
 
--- Turns a module on or off: stores the flag, re-applies the module (its
--- apply reads the flag) or else shows / hides its frame (out of combat),
--- creates and registers it when it was off at login. Says
--- when a /reload is needed (the module hides Blizzard frames). Returns
--- whether a reload is needed.
+-- Turns a module on or off: stores the flag, then calls the module's
+-- onToggle(spec, on) when it has one (the module owns its toggle), or else
+-- re-applies the module (its apply reads the flag), or else shows / hides
+-- its frame (out of combat), or creates and registers it when it was off at
+-- login. Says when a /reload is needed (spec.needsReload, or the module
+-- hides Blizzard frames). Returns whether a reload is needed.
 function Checklist.toggle(id, on)
   local needsReload = ns.Modules.setEnabled(id, on)
   local spec = ns.Modules.get(id)

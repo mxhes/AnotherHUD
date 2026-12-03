@@ -95,7 +95,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Container.lua` | `ns.Map.Container`: the addon container (a badge on the map's bottom left corner, a skinned panel beside the map with the addons' minimap buttons on rings, 4 per row, alphabetical, a full-screen click catcher); `Container.new(def)`, `place(x, y, skin)`, `hide()`, `scan()`, `releaseAll()`, `layout()`, `open()` / `close()` / `toggle()`; each button collected once per frame and given back with its parent, anchors, size, art and drag scripts |
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
-| `QoL/Systems.lua` | Quality of life group A engine: parks a catalog entry's frames (and its `also` frames) under our hidden `AnotherHUDQoLHidden` while its Hide is on, outside Edit Mode, and gives back only what it parked; one `SetParent` hooksecurefunc per parked frame re-parks after Blizzard re-parents; protected entries wait for combat's end (`refresh`, `refreshAll`, `setEditMode`, `isParked`, `hooked`) |
+| `QoL/Systems.lua` | Quality of life group A engine: parks a catalog entry's frames (and its `also` frames) under our hidden `AnotherHUDQoLHidden` while its Hide is on, outside Edit Mode, and gives back only what it parked; one `SetParent` hooksecurefunc per parked frame re-parks after Blizzard re-parents; entries protected by the catalog or by `IsProtected()` at that moment wait for combat's end; Chat also parks the docked chat windows; frame level given back; refreshes on the first `PLAYER_ENTERING_WORLD` and `Blizzard_*` `ADDON_LOADED` while the group is on (`refresh`, `refreshAll`, `setEditMode`, `isParked`, `hooked`) |
 | `QoL/QoL.lua` | `qolsystems` (Edit Mode frames, off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`); turning the group off asks for `/reload` once anything was attached |
 | `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
@@ -523,29 +523,42 @@ Blizzard action buttons.
 
 The Quality of life part hides Blizzard frames from their own Edit Mode
 panels. Flow: `Core/QoLCatalog.lua` (pure data: one entry per frame with
-`id`, `group`, `label`, `frames`, `also`, `system`, `index` / `indexEnum`,
-`protected`, `tip`; `validate`, `byGroup`) -> child modules in `QoL/QoL.lua`
-(group `qolsystems` plus one `qol:<id>` per "systems" entry, `parent` = the
-group, `spec.system` naming the Blizzard panel, one `hide` checkbox) -> two
-engines: `EditMode/System.lua` puts each enabled child's settings on
-Blizzard's own panel (`attachAll`, idempotent; enter / exit reach
-`onEditMode`), and `QoL/Systems.lua` hides.
+`id`, `group`, `label`, `frames`, `also`, `dockedChat`, `system`, `index` /
+`indexEnum`, `protected`, `tip`; `validate`, `byGroup`) -> child modules in
+`QoL/QoL.lua` (group `qolsystems` plus one `qol:<id>` per "systems" entry,
+`parent` = the group, `spec.system` naming the Blizzard panel, one `hide`
+checkbox) -> two engines: `EditMode/System.lua` puts each enabled child's
+settings on Blizzard's own panel (`attachAll`, idempotent, one `pcall` per
+module: a module counts as attached only once `AddSystemSettings` went
+through; enter / exit reach `onEditMode` of every system module, also
+disabled ones, and the engine checks the enabled state), and
+`QoL/Systems.lua` hides.
 
 Hiding parks the entry's frames (the first existing of `frames`, plus every
-`also` frame) under our own hidden `AnotherHUDQoLHidden` parent, never with
-`Hide()` on a Blizzard frame, so they stay gone when Blizzard shows or
-re-parents them: one `SetParent` hooksecurefunc per parked frame parks it
-again. The engine remembers what it parked and gives back only that.
-`protected = true` entries (extra action button, vehicle leave button) are
-secure: they change only out of combat and wait in `Combat.after`. In Edit
-Mode every frame is given back so it can be selected and un-hidden; on exit
-the ones with Hide on are parked again. Un-hiding is live (`apply` ->
-`Systems.refresh`).
+`also` frame, plus with `dockedChat` the docked chat windows `ChatFrame2` ..
+`ChatFrame<NUM_CHAT_WINDOWS>`, read from the dock manager's docked list or
+the frame's docked flag; floating ones stay) under our own hidden
+`AnotherHUDQoLHidden` parent, never with `Hide()` on a Blizzard frame, so
+they stay gone when Blizzard shows or re-parents them: one `SetParent`
+hooksecurefunc per parked frame parks it again. The engine remembers what it
+parked (parent and frame level, in its own tables) and gives back only that;
+a give-back that fails keeps that frame parked. An entry is protected when
+the catalog says `protected = true` (extra action button, vehicle leave
+button) or one of its frames answers `IsProtected()` right now (the
+objective tracker with a tracked quest item): then it changes only out of
+combat and waits in `Combat.after`. `refreshAll` runs each entry in a
+`pcall`. In Edit Mode every frame is given back so it can be selected and
+un-hidden; on exit the ones with Hide on are parked again. Un-hiding is live
+(`apply` -> `Systems.refresh`). Login safety net: while the group is on, our
+own event frame runs `refreshAll` on the first `PLAYER_ENTERING_WORLD` and on
+every `Blizzard_*` `ADDON_LOADED` (load-on-demand frames); its events are
+registered by `refreshAll` while the group is on and dropped when it is off.
 
 The group module uses three registry hooks (`Core/Modules.lua`):
 `defaultEnabled = false` (off until the profile turns it on),
-`needsReload` (true once any child was attached, since settings put on
-Blizzard's panels cannot be taken off again) and `onToggle` (replaces the
+`needsReload` (true when the group is turned off once any child was
+attached, since settings put on Blizzard's panels cannot be taken off
+again; turning it on never needs one) and `onToggle` (replaces the
 checklist's apply / show: on attaches the panels and refreshes, off
 refreshes, which gives every frame back at once). Children follow the group
 and are not listed in the Edit Mode toggle box; `qol = true` lists the group

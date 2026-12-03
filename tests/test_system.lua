@@ -12,7 +12,11 @@ local function fakeLem()
   function lem:AddSystemSettingsButtons(system, buttons, index)
     self.buttons[#self.buttons + 1] = { system = system, buttons = buttons, index = index }
   end
-  function lem:RegisterCallback(name, fn) self.cbs[name] = fn end
+  lem.registered = 0
+  function lem:RegisterCallback(name, fn)
+    self.registered = self.registered + 1
+    self.cbs[name] = fn
+  end
   return lem
 end
 
@@ -124,14 +128,35 @@ h.test("enter / exit call onEditMode of system modules", function()
   local lem = fakeLem()
   local ns, g = load(lem)
   local seen = {}
+  local own = 0
   mod(ns, "chat", { name = "ChatFrame" }, { onEditMode = function(_, active) seen[#seen + 1] = active end })
   ns.Modules.define{ id = "own", label = "own", kind = "bar", defaultPosition = { point = "CENTER", x = 0, y = 0 },
-    onEditMode = function() error("own frames are Glue's") end }
+    onEditMode = function() own = own + 1 end }
   attach(ns, g)
   attach(ns, g)
+  h.eq(lem.registered, 2, "enter and exit registered once each")
   lem.cbs.enter()
   lem.cbs.exit()
   h.eq(seen, { true, false })
+  h.eq(own, 0, "own frames are Glue's")
+end)
+
+h.test("one failing module does not stop attachAll and is not marked attached", function()
+  local lem = fakeLem()
+  local add = lem.AddSystemSettings
+  function lem:AddSystemSettings(system, settings, index)
+    if system == 3 then error("AddSystemSettings failed") end
+    return add(self, system, settings, index)
+  end
+  local ns, g = load(lem)
+  mod(ns, "buffs", { name = "AuraFrame", index = "BuffFrame", indexEnum = "EditModeAuraFrameSystemIndices" })
+  mod(ns, "chat", { name = "ChatFrame" })
+  local errors = {}
+  g.geterrorhandler = function() return function(e) errors[#errors + 1] = e end end
+  h.eq(attach(ns, g), 1)
+  h.eq(ns.EditMode.System.attached("buffs"), false)
+  h.eq(ns.EditMode.System.attached("chat"), true)
+  h.eq(#errors, 1)
 end)
 
 h.test("without LibEditMode attachAll returns 0", function()

@@ -22,6 +22,7 @@ QoLCatalog.entries = {
     tip = "Hides the quest and objective list outside Edit Mode" },
   { id = "chat", group = "systems", label = "Chat", frames = { "ChatFrame1" },
     also = { "GeneralDockManager", "ChatFrameMenuButton", "ChatFrameChannelButton", "QuickJoinToastButton" },
+    dockedChat = true, -- the docked chat windows (Combat Log, ...) go with it; floating ones stay
     system = "ChatFrame", protected = false,
     tip = "Hides the chat window and its buttons outside Edit Mode; chat still arrives" },
   { id = "talkinghead", group = "systems", label = "Talking head", frames = { "TalkingHeadFrame" },

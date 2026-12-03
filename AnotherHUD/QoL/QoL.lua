@@ -14,8 +14,10 @@ local GROUP = "qolsystems"
 ns.Modules.define({
   id = GROUP, label = "Edit Mode frames", kind = "misc", qol = true, defaultEnabled = false,
   tooltip = "Adds a Hide checkbox to Blizzard's own Edit Mode panels",
-  -- Settings put on Blizzard's panels cannot be taken off again.
+  -- Settings put on Blizzard's panels cannot be taken off again: only
+  -- turning the group off after they were attached needs a reload.
   needsReload = function()
+    if ns.Modules.isEnabled(GROUP) then return false end
     for _, entry in ipairs(ns.QoLCatalog.byGroup("systems")) do
       if ns.EditMode.System.attached("qol:" .. entry.id) then return true end
     end

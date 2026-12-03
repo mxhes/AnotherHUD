@@ -211,7 +211,6 @@ h.test("register adds one checkbox per QoL group that toggles the module", funct
   local made, headers = {}, {}
   local api = {
     VarType = { String = "string", Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
     RegisterProxySetting = function(_, var, vartype, label, default, get, set)
       made[var] = { type = vartype, label = label, default = default, get = get, set = set }
       return var

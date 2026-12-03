@@ -27,7 +27,8 @@ end
 
 -- Every module on a Blizzard panel (spec.system) gets onEditMode(spec,
 -- active); own frames get theirs from EditMode/Glue.lua. A bad module must
--- not stop the others.
+-- not stop the others. This also reaches disabled system modules: the QoL
+-- engine (QoL/Systems.lua) checks the enabled state itself.
 -- UNVERIFIED (check in client): LibEditMode's enter / exit callbacks fire on Forever.
 local function watchEditMode(lem)
   if callbacksSet or type(lem.RegisterCallback) ~= "function" then return end
@@ -44,7 +45,20 @@ local function watchEditMode(lem)
   lem:RegisterCallback("exit", function() set(false) end)
 end
 
+-- Puts one module's settings (and the Settings button) on its panel. It
+-- counts as attached once AddSystemSettings went through.
+local function attachOne(lem, spec, system, index)
+  lem:AddSystemSettings(system, ns.EditMode.Panel.build(spec, lem.SettingType), index)
+  attachedIds[spec.id] = true
+  if type(lem.AddSystemSettingsButtons) == "function" then
+    lem:AddSystemSettingsButtons(system, { { text = ns.L["Settings"], click = function()
+      if ns.UI and ns.UI.Settings then ns.UI.Settings.open() end
+    end } }, index)
+  end
+end
+
 -- Attaches every enabled, not yet attached module; returns how many it did.
+-- A module that fails is reported and does not stop the others.
 -- UNVERIFIED (check in client): the Enum.EditModeSystem keys and the index
 -- Enum tables named by the modules exist on Forever.
 function System.attachAll()
@@ -65,14 +79,9 @@ function System.attachAll()
         ok = index ~= nil
       end
       if ok then
-        attachedIds[spec.id] = true
-        count = count + 1
-        lem:AddSystemSettings(system, ns.EditMode.Panel.build(spec, lem.SettingType), index)
-        if type(lem.AddSystemSettingsButtons) == "function" then
-          lem:AddSystemSettingsButtons(system, { { text = ns.L["Settings"], click = function()
-            if ns.UI and ns.UI.Settings then ns.UI.Settings.open() end
-          end } }, index)
-        end
+        local done, err = pcall(attachOne, lem, spec, system, index)
+        if not done and geterrorhandler then geterrorhandler()(err) end
+        if attachedIds[spec.id] then count = count + 1 end
       end
     end
   end

@@ -96,13 +96,22 @@ end)
 
 h.test("toggle calls onToggle instead of the frame path", function()
   withClient(function(ns)
-    local seen = {}
+    local seen, applied, registered, said = {}, 0, 0, {}
+    local reload = false
     define(ns, "q", { create = false, defaultEnabled = false,
+      apply = function() applied = applied + 1 end,
+      needsReload = function() return reload end,
       onToggle = function(_, on) seen[#seen + 1] = on end })
-    ns.EditMode.Checklist.toggle("q", true)
-    ns.EditMode.Checklist.toggle("q", false)
+    ns.EditMode.Glue.registerAll = function() registered = registered + 1 end
+    ns.Util.say = function(msg) said[#said + 1] = msg end
+    h.eq(ns.EditMode.Checklist.toggle("q", true), false)
+    reload = true
+    h.eq(ns.EditMode.Checklist.toggle("q", false), true)
     h.eq(seen, { true, false })
     h.eq(ns.Modules.isEnabled("q"), false)
+    h.eq(applied, 0, "no apply path")
+    h.eq(registered, 0, "no registerAll path")
+    h.eq(said, { "Type /reload to apply" })
   end)
 end)
 

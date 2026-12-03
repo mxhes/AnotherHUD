@@ -50,7 +50,8 @@ function Modules.get(id)
   return byId[id]
 end
 
--- Enabled unless the profile says otherwise.
+-- Off when its parent is off; else the profile's saved flag; else on,
+-- unless the spec has defaultEnabled = false.
 function Modules.isEnabled(id)
   local spec = byId[id]
   -- A child follows its parent. An unknown parent id counts as enabled: only

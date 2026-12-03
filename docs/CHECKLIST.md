@@ -720,8 +720,8 @@ Results:
 6. Tag `main` with the version as a maintainer (`git tag -a v0.1.0 -m ...`,
    then `git push origin v0.1.0`). The tag's workflow run gets the repository secret `CF_API_KEY` (the CurseForge API token, set under Settings > Secrets and variables > Actions). The `package` job builds
    the zip (the `.toc` version comes from the tag), uploads it to CurseForge
-   (`## X-Curse-Project-ID` in the `.toc`, once the project exists) and keeps it as the run's artifact for 30 days.
-7. Check the `package` job log: `CurseForge ID: <project id> [token set]` near the
+   (project 1821061, `## X-Curse-Project-ID` in the `.toc`) and keeps it as the run's artifact for 30 days.
+7. Check the `package` job log: `CurseForge ID: 1821061 [token set]` near the
    top and `Uploading ... Success!` before `Packaging complete.`; then the file
    on CurseForge shows the changelog and the game version (the packager maps
    `## Interface: 16001` to `1.60.1`). Without `[token set]` the upload is

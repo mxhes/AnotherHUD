@@ -519,6 +519,39 @@ profile switch) relies on this; the test "every module's `apply` honors
 *(Filled in as built.)* Planned topics: secret values and how texts are formatted, member frames, sample data in Edit Mode, skinning
 Blizzard action buttons.
 
+## QoL
+
+The Quality of life part hides Blizzard frames from their own Edit Mode
+panels. Flow: `Core/QoLCatalog.lua` (pure data: one entry per frame with
+`id`, `group`, `label`, `frames`, `also`, `system`, `index` / `indexEnum`,
+`protected`, `tip`; `validate`, `byGroup`) -> child modules in `QoL/QoL.lua`
+(group `qolsystems` plus one `qol:<id>` per "systems" entry, `parent` = the
+group, `spec.system` naming the Blizzard panel, one `hide` checkbox) -> two
+engines: `EditMode/System.lua` puts each enabled child's settings on
+Blizzard's own panel (`attachAll`, idempotent; enter / exit reach
+`onEditMode`), and `QoL/Systems.lua` hides.
+
+Hiding parks the entry's frames (the first existing of `frames`, plus every
+`also` frame) under our own hidden `AnotherHUDQoLHidden` parent, never with
+`Hide()` on a Blizzard frame, so they stay gone when Blizzard shows or
+re-parents them: one `SetParent` hooksecurefunc per parked frame parks it
+again. The engine remembers what it parked and gives back only that.
+`protected = true` entries (extra action button, vehicle leave button) are
+secure: they change only out of combat and wait in `Combat.after`. In Edit
+Mode every frame is given back so it can be selected and un-hidden; on exit
+the ones with Hide on are parked again. Un-hiding is live (`apply` ->
+`Systems.refresh`).
+
+The group module uses three registry hooks (`Core/Modules.lua`):
+`defaultEnabled = false` (off until the profile turns it on),
+`needsReload` (true once any child was attached, since settings put on
+Blizzard's panels cannot be taken off again) and `onToggle` (replaces the
+checklist's apply / show: on attaches the panels and refreshes, off
+refreshes, which gives every frame back at once). Children follow the group
+and are not listed in the Edit Mode toggle box; `qol = true` lists the group
+on the options page (`UI/Settings.lua`, "Quality of life" section). Spec:
+`docs/superpowers/specs/2026-12-03-qol-frames-design.md`.
+
 ## Secret values and taint
 
 - Health, power and cast values may be secret in combat: no arithmetic,

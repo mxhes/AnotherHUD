@@ -66,6 +66,10 @@ The page also has the text options for all frames: Font, Outline (None, Thin or 
 
 The game tooltip that pops up at its usual spot (over units in the world, unit frames, bags, buffs and most buttons) can be moved: in Edit Mode drag the "Tooltip" frame where you want it. The tooltip grows away from the nearest screen edge, so near the top left it opens downwards and to the right. Turn on "Pin to cursor" and it follows the mouse instead; "Cursor offset X" and "Cursor offset Y" set how far right of and above the pointer it sits. "Scale" makes it smaller or bigger. Tooltips that an addon or Blizzard place somewhere on purpose (next to a talent, for example) stay where they are. Turned off in the AnotherHUD box, the tooltip goes back to Blizzard's spot and size at once.
 
+## Quality of life
+
+The "Edit Mode frames" switch in the AnotherHUD box to the right of the Edit Mode window (and on the options page, under "Quality of life") is off by default. Turned on, Blizzard's own Edit Mode panels for the buffs, debuffs, objective tracker, chat, talking head, encounter bar, extra action button, vehicle leave button, loot window, durability figure and vehicle seat display get a Hide checkbox in an AnotherHUD section. A hidden frame is gone for good: in combat too, and also when the game moves it. Edit Mode shows it again so you can select it and untick Hide; unticking brings it back at once. Turning the switch off gives every frame back at once, but the Hide checkboxes stay on Blizzard's panels until a /reload.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use AnotherBars: it has a totem bar of its own.

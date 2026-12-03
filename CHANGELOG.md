@@ -1,5 +1,9 @@
 # AnotherHUD
 
+## Unreleased
+
+- Quality of life: hide Blizzard frames from their own Edit Mode panels (buffs, debuffs, objective tracker, chat and more); off by default, switch on under "Edit Mode frames".
+
 ## v0.1.0
 
 First release.

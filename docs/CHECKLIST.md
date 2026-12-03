@@ -8,7 +8,27 @@ and remove both once it is confirmed.
 
 ## Open checks
 
-None: everything is confirmed in the client (checklist cleared 2026-12-03).
+Quality of life (Edit Mode frames), nothing run in the client yet. Turn on
+"Edit Mode frames", then per entry: the frame name exists, the Edit Mode
+system key opens a panel with the Hide row, Hide works, it survives combat and
+a re-parent by Blizzard, Edit Mode still selects it and unticking brings it
+back. Entry: frame / system key.
+
+- [ ] Buffs: `BuffFrame` / `AuraFrame` index `BuffFrame` (`EditModeAuraFrameSystemIndices`).
+- [ ] Debuffs: `DebuffFrame` / `AuraFrame` index `DebuffFrame`.
+- [ ] Objective tracker: `ObjectiveTrackerFrame` / `ObjectiveTracker`.
+- [ ] Chat: `ChatFrame1` plus `GeneralDockManager`, `ChatFrameMenuButton`, `ChatFrameChannelButton`, `QuickJoinToastButton` / `ChatFrame`; chat still arrives.
+- [ ] Talking head: `TalkingHeadFrame` / `TalkingHeadFrame`.
+- [ ] Encounter bar: `EncounterBar` / `EncounterBar`.
+- [ ] Extra action button: `ExtraAbilityContainer` / `ExtraAbilities` (protected: hides after combat).
+- [ ] Vehicle leave button: `MainMenuBarVehicleLeaveButton` / `VehicleLeaveButton` (protected).
+- [ ] Loot window: `LootFrame` / `LootFrame`.
+- [ ] Durability: `DurabilityFrame` / `DurabilityFrame`.
+- [ ] Vehicle seat: `VehicleSeatIndicator` / `VehicleSeatIndicator`.
+- [ ] LibEditMode's `enter` / `exit` callbacks fire on Forever (`EditMode/System.lua`).
+- [ ] A frame given back on Edit Mode enter can be selected, and parking it again on exit does not confuse Edit Mode (`QoL/Systems.lua`).
+- [ ] The options page has a section header API for "Quality of life" (`UI/Settings.lua`); without it the checkbox still shows, no header.
+- [ ] No taint: `/console taintLog 1`, switch the group on, hide and un-hide entries in and out of combat, open Edit Mode; the log names no AnotherHUD line.
 
 ## Release steps
 

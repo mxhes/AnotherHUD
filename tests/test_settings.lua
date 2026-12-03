@@ -29,7 +29,7 @@ end
 
 h.test("skin choices are the Skin dropdown values", function()
   local ns = load()
-  h.eq(ns.UI.Settings.skinChoices(), { "Modern", "Classic", "Forge", "Slate" })
+  h.eq(ns.UI.Settings.skinChoices(), { "Modern", "Classic", "Forge", "Slate", "Blizzard" })
 end)
 
 h.test("picking a skin sets every frame's skin", function()
@@ -167,4 +167,28 @@ h.test("current shows the shared value, else the last page pick, else the Player
   S.setAll("fontFace", "Inter")
   ns.Options.set("minimap", "fontFace", "Skurri")
   h.eq(S.current("fontFace"), "Inter")
+end)
+
+h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame", function()
+  local ns = load()
+  ns.Modules.define{
+    id = "bars", label = "bars", kind = "unit",
+    defaults = { skin = "Modern", barTexture = "Smooth" },
+    settings = { { section = "Look", controls = {
+      { key = "skin", type = "dropdown", label = "Skin", tooltip = "t", values = ns.Theme.skinChoices },
+      { key = "barTexture", type = "dropdown", label = "Bar texture", tooltip = "t",
+        values = ns.Theme.barTextureChoices },
+    } } },
+    apply = function() end,
+  }
+  h.eq(ns.UI.Settings.setSkin("Slate"), true)
+  h.eq(ns.Options.get("bars", "barTexture"), "Smooth", "a skin without its own texture leaves it")
+  h.eq(ns.UI.Settings.setSkin("Blizzard"), true)
+  h.eq(ns.Options.get("bars", "skin"), "Blizzard")
+  h.eq(ns.Options.get("bars", "barTexture"), "Blizzard")
+  h.eq(ns.UI.Settings.current("barTexture"), "Blizzard")
+  -- still changeable per frame, and other skins keep it
+  ns.Options.set("bars", "barTexture", "Flat")
+  h.eq(ns.Options.get("bars", "barTexture"), "Flat")
+  h.eq(ns.UI.Settings.setAll("barTexture", "Nope"), false)
 end)

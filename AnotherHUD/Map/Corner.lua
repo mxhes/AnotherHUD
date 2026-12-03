@@ -97,7 +97,7 @@ function Corner:take(parent, relTo, x, y, skin)
     self.badge = ns.Map.Badge.create(f)
     self.badge.button:EnableMouse(false)
     self.badge.button:SetAllPoints(f)
-    self.badge:setIcon(self.def.icon)
+    self.badge:setIcon(self.def.icon, self.def.gameIcon)
     if self.def.color then self.badge:setIconColor(self.def.color) end
   end
   self.badge:layout(d, skin)

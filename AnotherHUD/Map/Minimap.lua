@@ -240,10 +240,10 @@ local function layoutElements(spec, skin)
   ns.Fonts.apply(spec.zone, font, S.zoneFont)
   spec.clock:ClearAllPoints()
   spec.clock:SetPoint("TOP", frame, "BOTTOM", -S.clockShift, -S.textGap)
-  ns.Fonts.apply(spec.clock, font, S.clockFont)
+  ns.Fonts.apply(spec.clock, ns.Fonts.number(font), S.clockFont)
   spec.coords:ClearAllPoints()
   spec.coords:SetPoint("TOP", frame, "BOTTOM", 0, -S.coordDrop)
-  ns.Fonts.apply(spec.coords, font, S.coordFont)
+  ns.Fonts.apply(spec.coords, ns.Fonts.number(font), S.coordFont)
   spec.calendar:layout(S.calendarBadge, skin)
   spec.calendar.button:ClearAllPoints()
   spec.calendar.button:SetPoint("CENTER", frame, "BOTTOM", S.calendarShift, -S.calendarDrop)
@@ -301,7 +301,7 @@ local function createElements(spec)
   spec.zoneButton = clickArea(spec.zone, function() call("ToggleWorldMap") end)
   spec.clockButton = clickArea(spec.clock, openClock)
   spec.calendar = ns.Map.Badge.create(el)
-  spec.calendar:setIcon(T.textures.calendar)
+  spec.calendar:setIcon(T.textures.calendar, T.gameIcons.calendar)
   spec.calendar.button:SetScript("OnClick", onClick(function() call("ToggleCalendar") end))
 end
 
@@ -383,7 +383,7 @@ local function createCorners(spec)
   spec.corners = {}
   for _, def in ipairs(CORNERS) do
     spec.corners[def.slot] = ns.Map.Corner.new({
-      get = def.get, art = def.art, icon = T.textures[def.icon],
+      get = def.get, art = def.art, icon = T.textures[def.icon], gameIcon = T.gameIcons[def.icon],
       color = def.color and T.colors[def.color] or nil,
       onMoved = function() placeCorners(spec) end,
     })
@@ -484,10 +484,12 @@ local function apply(spec)
   if opt("shape") == "Square" then
     spec.edge = ns.UnitLayout.edgeWidth(skin.border)
   else
-    spec.edge = #ns.Theme.ringShades(skin)
+    -- the game's minimap ring (Blizzard) leaves (1 - inner) of the size
+    local art = ns.Theme.ringArtOf(skin, "map")
+    spec.edge = art and size * (1 - art.inner) / 2 or #ns.Theme.ringShades(skin)
   end
   spec.panel:layout({ skin = skin })
-  spec.ring:layout({ ring = { cx = size / 2, cy = size / 2, dia = size } }, { skin = skin })
+  spec.ring:layout({ ring = { cx = size / 2, cy = size / 2, dia = size } }, { skin = skin, art = "map" })
   if opt("shape") == "Square" then
     spec.panel.frame:Show()
     spec.ring.frame:Hide()

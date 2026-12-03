@@ -42,11 +42,15 @@ function Role:layout(L, opts)
   local Ring = ns.Units.Parts.Ring
   local skin = (opts and opts.skin) or T.skins.classic
   local colors = T.colorsOf(skin)
-  local list = Ring.shadesOf(skin)
-  local n = #list
-  self.shades = list
+  self.skin = skin
   self.L = L
   local b = L.role
+  -- the game's button ring (Blizzard) replaces the line discs
+  local inner, art
+  if b then inner, art = Ring.artRing(self, "art", self.badge, "BORDER", b.cx, b.cy, b.size, skin) end
+  local list = art and {} or Ring.shadesOf(skin)
+  local n = #list
+  self.shades = list
   if b then
     for i = 1, n do
       self.lines[i] = self.lines[i] or Ring.disc(self.badge, "BORDER", math.min(7, i - 1))
@@ -55,13 +59,22 @@ function Role:layout(L, opts)
       tint(self.lines[i], T.scaleColor(colors.panelBorder, list[i]))
     end
     for i = n + 1, #self.lines do self.lines[i]:Hide() end
-    Ring.place(self.fill, self.badge, b.cx, b.cy, b.size - 2 * n)
-    tint(self.fill, colors.panelTint)
-    local g = b.size * GLYPH_SHARE
+    Ring.place(self.fill, self.badge, b.cx, b.cy, inner or (b.size - 2 * n))
+    if art then
+      Ring.artTint(self.art, colors.gold, colors)
+      self.fill:SetTexture(art.fill or T.textures.disc)
+      self.fill:SetVertexColor(1, 1, 1, 1)
+    else
+      self.fill:SetTexture(T.textures.disc)
+      tint(self.fill, colors.panelTint)
+    end
+    local g = art and inner or b.size * GLYPH_SHARE
     self.glyph:ClearAllPoints()
     self.glyph:SetPoint("CENTER", self.badge, "TOPLEFT", b.cx, -b.cy)
     self.glyph:SetSize(g, g)
   end
+  -- the leader crown: the game's (Blizzard skin), else ours
+  self.crown:SetTexture(skin.gameIcons and T.textures.leaderIcon or T.textures.crown)
   local c = L.crown
   if c then
     self.crown:ClearAllPoints()
@@ -75,7 +88,15 @@ end
 function Role:refresh()
   local L = self.L
   if L and L.role and self.glyphFile then
-    self.glyph:SetTexture(self.glyphFile)
+    -- the game's role icons (Blizzard skin), else our glyphs
+    local coords = self.skin and self.skin.gameIcons and ns.Theme.roleCoords[self.roleKey]
+    if coords then
+      self.glyph:SetTexture(ns.Theme.textures.roleIcons)
+      self.glyph:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+    else
+      self.glyph:SetTexture(self.glyphFile)
+      self.glyph:SetTexCoord(0, 1, 0, 1)
+    end
     self.badge:Show()
   else
     self.badge:Hide()
@@ -86,9 +107,10 @@ end
 -- "TANK" | "HEALER" | "DAMAGER" shows that glyph; anything else (NONE, nil,
 -- a secret value) hides the badge.
 function Role:setRole(r)
-  self.glyphFile = nil
+  self.glyphFile, self.roleKey = nil, nil
   if not ns.Util.isSecret(r) and type(r) == "string" then
     self.glyphFile = ns.Theme.textures.role[r]
+    if self.glyphFile then self.roleKey = r end
   end
   self:refresh()
 end

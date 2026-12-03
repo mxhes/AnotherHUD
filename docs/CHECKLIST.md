@@ -72,6 +72,20 @@ Results:
 
 - 2026-12-02, **pass** (run by the player): works.
 
+## Blizzard skin
+
+`UNVERIFIED (check in client)` in `Core/Theme.lua` (paths, coords, inner
+shares are tuned there). Pick Blizzard on the options page, then look at:
+
+- [ ] The game files load (no green / missing squares): `FrameGeneral\UI-Background-Rock`, `Minimap\MiniMap-TrackingBorder`, `Minimap\UI-Minimap-Background`, `Minimap\UI-Minimap-Border`, `TargetingFrame\UI-StatusBar`, `CastingBar\UI-CastingBar-Spark`, `LFGFrame\UI-LFG-ICON-PORTRAITROLES`, `GroupFrame\UI-Group-LeaderIcon`, the icons `INV_Letter_15`, `INV_Misc_Eye_01`, `Ability_Tracking`, `INV_Misc_Bag_08`, `INV_Misc_PocketWatch_01`. If the leader icon is missing, set `Theme.textures.leaderIcon` back to our crown.
+- [ ] The stone under panels is dark enough (`panelArtTint` in the Blizzard palette) and the edge reads bronze / gold.
+- [ ] The button ring sits round and centred on portraits, level, role and corner badges and container buttons, the portrait fills its inside (`Theme.ringArts.button` coords `0, 0.59, 0, 0.59`, inner `0.64` are estimates); elite gold, rare silver, normal dimmed gold.
+- [ ] Round minimap: the bronze ring is round and centred and the map fills its inside (`Theme.ringArts.map` coords and inner `0.88` are estimates).
+- [ ] Role icons show the right cell per role (`Theme.roleCoords`); game icons on the minimap badges are round and fill the ring.
+- [ ] Numbers (health, power, cast time, aura timers, resource timers, clock, coordinates) in Arial Narrow; names in Friz Quadrata.
+- [ ] Picking Blizzard on the options page sets every frame's Bar texture to Blizzard; a frame changed in Edit Mode keeps its own; the XP / Reputation rows show 20 parts.
+- [ ] Other skins look exactly as before.
+
 ## Text options
 
 Checked in the client 2026-12-02.

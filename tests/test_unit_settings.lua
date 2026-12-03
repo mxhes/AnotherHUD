@@ -141,7 +141,7 @@ h.test("German labels fit 24 glyphs", function()
   local L, glyphs = ns.L, ns.Options.glyphs
   local settings = ns.Units.Settings.build(ALL, {})
   -- words spelled the same in German still need an entry
-  local SAME = { Modern = true }
+  local SAME = { Modern = true, Blizzard = true }
   local function check(x)
     h.eq(L[x] ~= x or (SAME[x] and rawget(L, x) ~= nil) == true, true, x .. " translated")
     h.eq(glyphs(L[x]) <= 24, true, L[x])

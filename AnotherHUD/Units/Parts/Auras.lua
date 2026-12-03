@@ -85,8 +85,8 @@ local function placeIcon(p, holder, size, edgeWidth, style)
   p.icon:SetPoint("TOPLEFT", holder, "TOPLEFT", edgeWidth, -edgeWidth)
   p.icon:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -edgeWidth, edgeWidth)
   local fs = textSize(size)
-  ns.Fonts.apply(p.time, style, fs)
-  ns.Fonts.apply(p.count, style, fs)
+  ns.Fonts.apply(p.time, ns.Fonts.number(style), fs)
+  ns.Fonts.apply(p.count, ns.Fonts.number(style), fs)
   -- Inside the icon's bottom edge: the kind's clip frame is exactly its rows
   -- high and cuts anything that hangs below them.
   p.time:ClearAllPoints()

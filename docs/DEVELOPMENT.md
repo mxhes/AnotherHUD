@@ -546,7 +546,35 @@ A skin (`Theme.skins`) names its border, ring shades, buttons and lines
 picks, a palette and a font. Classic, Forge and Slate use the leather
 palette (`Theme.colors`) and the game font; Modern (approved mockup 8) uses
 Polaris (AnotherLedger's preset of the same name), Inter, the Rounded edge
-(1 px) and a 2 px ring. Every skinned part keeps the skin from its last
+(1 px) and a 2 px ring. Blizzard (approved mockup 10, the same palette and
+fonts in AnotherBars and AnotherLedger) uses the `blizzard` palette, the
+game font with `numberFont` (Arial Narrow) for numbers, and these skin
+fields the parts read:
+
+- `panelArt`: the backdrop fill file (`Theme.backdropSpec(border, skin)`),
+  the game's stone, tinted with the palette's `panelArtTint` (Panel).
+- `ringArt`: rings and round badges use one game texture
+  (`Theme.ringArtOf(skin, kind)`, `Theme.ringArts.button` / `.map`: file,
+  coords, inner share, fill disc) instead of the line discs. `Ring.artRing`
+  places it and returns the inner diameter (portrait, badge fill, icon);
+  `Ring.artTint` keeps the art's gold for elite, desaturates it for rare,
+  dims it for the rest. Ring (portrait, level badge, round minimap with
+  `opts.art = "map"`), Role and Map/Badge (corners, calendar, container
+  rings) use them. The round minimap's inset is `size * (1 - inner) / 2`.
+- `gameIcons`: Badge shows the game icon given to `setIcon(file, gameIcon)`
+  (`Theme.gameIcons`, round-masked, untinted); Role shows the game's role
+  icons (`Theme.roleCoords`) and leader crown.
+- `castSpark`: the cast bar's spark file.
+- `barTexture`: `UI.Settings.setAll("skin", ...)` also sets every frame's
+  Bar texture to it (`Theme.barTextureChoices` adds Blizzard).
+- `xpPips`: the XP / Reputation rows get `count - 1` dark 1 px lines
+  (`Theme.pipOffsets`).
+
+Numbers (health / power values, cast time, aura time and stacks, resource
+timers, clock, coordinates) go through `Fonts.number(style)`: the picked
+font, else the skin's `Theme.numberFontOf(skin)`.
+
+Every skinned part keeps the skin from its last
 `layout` and paints from `Theme.colorsOf(skin)` / `Theme.fontOf(skin)`,
 never from `Theme.colors` or `Theme.fonts.file` directly, so frames in
 different skins sit side by side.

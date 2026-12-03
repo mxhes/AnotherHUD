@@ -158,7 +158,8 @@ h.test("theme carries the tracking colors and sizes", function()
   h.eq(T.trackingColors.xp, { 0.58, 0, 0.55 })
   h.eq(T.trackingColors.rested, { 0, 0.39, 0.88 })
   h.eq(T.trackingColors.reaction[3], { 0.75, 0.27, 0 })
-  h.eq(T.sizes.tracking, { width = 500, height = 10, gap = 1, restedAlpha = 0.4, textFont = 10 })
+  h.eq(T.sizes.tracking, { width = 500, height = 10, gap = 1, restedAlpha = 0.4, textFont = 10,
+    pipAlpha = 0.55 })
 end)
 
 h.test("honor text", function()

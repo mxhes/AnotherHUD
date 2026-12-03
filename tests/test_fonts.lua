@@ -11,10 +11,23 @@ end
 h.test("fonts: style defaults are today's look", function()
   local ns = load()
   local T, F = ns.Theme, ns.Fonts
-  h.eq(F.style(T.skins.modern), { file = INTER, fallback = INTER, flags = "OUTLINE", shadow = false })
+  h.eq(F.style(T.skins.modern), { file = INTER, fallback = INTER, numberFile = INTER, flags = "OUTLINE", shadow = false })
   h.eq(F.style(T.skins.forge).file, "Fonts\\FRIZQT__.TTF")
   h.eq(F.style(nil).file, "Fonts\\FRIZQT__.TTF")
   h.eq(F.style(T.skins.modern, "Skin font", "Thin", false).file, INTER)
+end)
+
+h.test("fonts: numbers in the skin's number font, else the picked font", function()
+  local ns = load()
+  local T, F = ns.Theme, ns.Fonts
+  local b = F.style(T.skins.blizzard)
+  h.eq(b.file, "Fonts\\FRIZQT__.TTF")
+  h.eq(F.number(b).file, "Fonts\\ARIALN.TTF")
+  h.eq(F.number(b).flags, b.flags)
+  h.eq(b.file, "Fonts\\FRIZQT__.TTF") -- the style itself is not changed
+  h.eq(F.number(F.style(T.skins.modern)).file, INTER)
+  h.eq(F.number(F.style(T.skins.blizzard, "Inter")).file, INTER)
+  h.eq(F.number(nil).file, "Fonts\\FRIZQT__.TTF")
 end)
 
 h.test("fonts: style picks font, outline and shadow", function()

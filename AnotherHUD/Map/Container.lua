@@ -29,7 +29,7 @@ function Container.new(def)
     Container.hidden:Hide()
   end
   self.badge = ns.Map.Badge.create(def.parent)
-  self.badge:setIcon(T.textures.container)
+  self.badge:setIcon(T.textures.container, T.gameIcons.container)
   self.badge.button:SetScript("OnClick", function() self:toggle() end)
   self.badge.button:Hide()
   -- UNVERIFIED (check in client): a full-screen button on UIParent in the

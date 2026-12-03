@@ -21,6 +21,23 @@ and remove both once it is confirmed.
 - Edit Mode layouts: rename a layout with a moved frame, the frame stays
   put under the new name; delete a layout, no Lua error.
 
+## Other addons (pre-release)
+
+One session with all of these on, next to AnotherBars and AnotherLedger: Polestar, Mastercraft, OpenMap, TradeSkillMaster, Details!, Plater, Spoken, Deadly Boss Mods, BetterBags, Questie. Then each line.
+
+- [ ] Minimap pins of Questie, Polestar and OpenMap on the Round and on the Square minimap: they sit at the right spot, stay put while zooming with the wheel, and move with the map while walking and riding.
+- [ ] The minimap shape stays ours with all addons loaded: Round and Square each draw as picked, and `/dump GetMinimapShape()` answers `ROUND` / `SQUARE` to match (other addons define it too; ours is set only when nobody else did).
+- [ ] Every listed addon that has a minimap button (DBM, Details!, Plater, Spoken, TradeSkillMaster, Questie, Polestar, Mastercraft, OpenMap) is reachable in the addon container; clicking it opens that addon.
+- [ ] Polestar's quest-XP marks: expected missing on our XP bar (they belong to Blizzard's bar, which AnotherHUD hides). Note what you see; it is a known gap, not a failure of this check.
+- [ ] Mastercraft fishing mode: when it hides the UI, our unit frames, bars and minimap hide with it or stay usable; leaving it brings everything back; no Lua error.
+- [ ] A Deadly Boss Mods boss fight (or a dungeon boss): Boss frames, Target cast bar and DBM's timer bars all show; DBM's default spots don't cover our frames.
+- [ ] Plater's personal bar and our Player frame together: no doubled cast bar or resource bar unless both are turned on; Plater nameplates unaffected by our Target / Focus frames.
+- [ ] The movable tooltip with lines from Questie, TradeSkillMaster and Polestar: it grows to fit, keeps its Edit Mode spot, and Pin to cursor still follows the mouse.
+- [ ] Spoken's window and a Details! window next to our frames: dragging them over our frames works, no frame steals clicks from the other.
+- [ ] After the session: BugSack empty, and no `AnotherHUD` lines in `Logs\taint.log` (written on logout / `/reload`).
+
+Results:
+
 ## Modern skin
 
 Checked in the client 2026-11-29.

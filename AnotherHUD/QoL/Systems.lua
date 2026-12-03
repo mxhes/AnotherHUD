@@ -85,8 +85,8 @@ end
 -- The entry's frames that exist now: the first of `frames` that exists,
 -- then every `also` frame that exists, then (entry.dockedChat) the docked
 -- chat windows.
--- UNVERIFIED (check in client): the catalog's frame names exist on Forever
--- when Core.init runs; a missing one is skipped.
+-- Checked in the client (2026-12-03): the catalog's frame names exist on
+-- Forever; a missing one is skipped.
 local function framesOf(entry)
   local out = {}
   for _, name in ipairs(entry.frames or {}) do
@@ -233,8 +233,8 @@ end
 
 -- Called once per child module on Edit Mode enter / exit: cheap when the
 -- state did not change.
--- UNVERIFIED (check in client): a frame given back to its parent on enter
--- can be selected in Edit Mode, and parking it again on exit does not
+-- Checked in the client (2026-12-03): a frame given back to its parent on
+-- enter can be selected in Edit Mode, and parking it again on exit does not
 -- confuse Edit Mode.
 function Systems.setEditMode(active)
   active = active and true or false

@@ -29,7 +29,7 @@ end
 -- active); own frames get theirs from EditMode/Glue.lua. A bad module must
 -- not stop the others. This also reaches disabled system modules: the QoL
 -- engine (QoL/Systems.lua) checks the enabled state itself.
--- UNVERIFIED (check in client): LibEditMode's enter / exit callbacks fire on Forever.
+-- Checked in the client (2026-12-03): LibEditMode's enter / exit callbacks fire on Forever.
 local function watchEditMode(lem)
   if callbacksSet or type(lem.RegisterCallback) ~= "function" then return end
   callbacksSet = true
@@ -59,8 +59,8 @@ end
 
 -- Attaches every enabled, not yet attached module; returns how many it did.
 -- A module that fails is reported and does not stop the others.
--- UNVERIFIED (check in client): the Enum.EditModeSystem keys and the index
--- Enum tables named by the modules exist on Forever.
+-- Checked in the client (2026-12-03): the Enum.EditModeSystem keys and the
+-- index Enum tables named by the catalog exist on Forever.
 function System.attachAll()
   local lem = System.lib()
   if not lem then return 0 end

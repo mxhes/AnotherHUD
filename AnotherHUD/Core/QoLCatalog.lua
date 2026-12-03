@@ -8,8 +8,9 @@ local GROUPS = { systems = true, screen = true, windows = true }
 local MAX_LABEL = 24
 local AURA_ENUM = "EditModeAuraFrameSystemIndices"
 
--- UNVERIFIED (check in client): every frame name and Enum key below is
--- retail's and has not been checked on Forever.
+-- Checked in the client (2026-12-03): every frame name and Edit Mode system
+-- key below exists on Forever and Hide works. (Vehicle seat is not an Edit
+-- Mode system on Forever: it goes to the screen elements in Plan 2.)
 QoLCatalog.entries = {
   { id = "buffs", group = "systems", label = "Buffs", frames = { "BuffFrame" },
     system = "AuraFrame", index = "BuffFrame", indexEnum = AURA_ENUM, protected = false,
@@ -43,9 +44,6 @@ QoLCatalog.entries = {
   { id = "durability", group = "systems", label = "Durability", frames = { "DurabilityFrame" },
     system = "DurabilityFrame", protected = false,
     tip = "Hides the durability figure" },
-  { id = "vehicleseat", group = "systems", label = "Vehicle seat", frames = { "VehicleSeatIndicator" },
-    system = "VehicleSeatIndicator", protected = false,
-    tip = "Hides the vehicle seat display" },
 }
 
 local function isString(v)

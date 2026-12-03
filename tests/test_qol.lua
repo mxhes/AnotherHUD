@@ -12,7 +12,7 @@ local TYPES = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divide
 local NAMES = { "BuffFrame", "ChatFrame1", "GeneralDockManager", "ExtraAbilityContainer" }
 local MISSING = { "DebuffFrame", "ObjectiveTrackerFrame", "ChatFrameMenuButton", "ChatFrameChannelButton",
   "QuickJoinToastButton", "TalkingHeadFrame", "EncounterBar", "MainMenuBarVehicleLeaveButton", "LootFrame",
-  "DurabilityFrame", "VehicleSeatIndicator" }
+  "DurabilityFrame" }
 
 -- Runs fn(ns, client, frames) with a fake client and the frames above
 -- (parented to UIParent); `extra` adds globals (LibStub, Enum).

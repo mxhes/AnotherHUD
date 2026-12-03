@@ -242,6 +242,4 @@ ns.Locale.register("deDE", {
   ["Hides the loot window; use auto loot"] = "Blendet das Beutefenster aus; nutze automatisches Plündern",
   ["Durability"] = "Haltbarkeit",
   ["Hides the durability figure"] = "Blendet die Haltbarkeitsanzeige aus",
-  ["Vehicle seat"] = "Fahrzeugsitze",
-  ["Hides the vehicle seat display"] = "Blendet die Anzeige der Fahrzeugsitze aus",
 })

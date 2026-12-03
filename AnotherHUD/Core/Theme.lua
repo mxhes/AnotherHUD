@@ -51,9 +51,8 @@ Theme.textures = {
   line = "Interface\\Buttons\\WHITE8X8",
   -- The placeholder icon of Edit Mode samples (cast bar, auras).
   sampleIcon = "Interface\\Icons\\INV_Misc_QuestionMark",
-  -- Blizzard skin (approved mockup 10): the game's own art. UNVERIFIED
-  -- (check in client): each path loads on Forever (other addons on the
-  -- client use them; how they look in our frames is not checked).
+  -- Blizzard skin (approved mockup 10): the game's own art (checked in the
+  -- client 2026-12-03).
   -- The dark stone of the game's windows (tiled under the panel fill).
   rock = "Interface\\FrameGeneral\\UI-Background-Rock",
   -- The cast bar spark (blend mode ADD).
@@ -66,8 +65,8 @@ Theme.textures = {
 -- The game's round art rings (Blizzard skin): `file`, the part of it the
 -- ring takes (`coords`: left, right, top, bottom), the share of the ring's
 -- diameter left inside it (`inner`: portrait, map, icon) and an optional
--- disc `fill` under that inside. UNVERIFIED (check in client): the coords and
--- inner shares are estimates from the files' known layout; tune them here.
+-- disc `fill` under that inside. Coords and inner shares checked in the
+-- client (2026-12-03); tune them here.
 Theme.ringArts = {
   -- The gold ring of the game's round minimap buttons (portrait, level /
   -- role / corner badges, container buttons).
@@ -102,7 +101,7 @@ Theme.barTextures = {
   Smooth = { file = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\BarSmooth", tint = 1.25 },
   Flat = { file = "Interface\\Buttons\\WHITE8X8", tint = 1 },
   Gloss = { file = "Interface\\AddOns\\AnotherHUD\\Media\\Units\\BarGloss", tint = 1.45 },
-  -- The game's own bar (approved mockup 10). UNVERIFIED (check in client).
+  -- The game's own bar (approved mockup 10).
   Blizzard = { file = "Interface\\TargetingFrame\\UI-StatusBar", tint = 1 },
 }
 -- The Bar texture dropdown values, in order.

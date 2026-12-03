@@ -29,7 +29,7 @@ end
 
 -- Remembers the frame's first parent, anchors and size, and its art's
 -- parents; hooks Blizzard's moves (once per frame).
--- UNVERIFIED (check in client): GetNumPoints / GetPoint answer the frame's
+-- Checked in the client: GetNumPoints / GetPoint answer the frame's
 -- anchors; hooksecurefunc on a Blizzard frame's SetParent / SetPoint.
 local function remember(self, f)
   if self.frame == f then return end

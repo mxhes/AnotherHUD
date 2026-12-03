@@ -40,10 +40,10 @@ PowerShell; nothing here is done by the build.
    must print `true` (else the files are not where `embeds.xml` looks; fix
    step 2 before going on). Then `/console taintLog 1` and `/reload` once
    so logging starts clean.
-4. Run the "Edit Mode spike" checks in `docs/CHECKLIST.md`. The taint log is
+4. Run the open checks in `docs/CHECKLIST.md`. The taint log is
    `C:\Program Files (x86)\World of Warcraft\_forever_\Logs\taint.log` (written on logout / `/reload`): search it
    for `AnotherHUD`.
-5. Write the results under "Results" in `docs/CHECKLIST.md`. If the checklist
+5. Write the results under the check in `docs/CHECKLIST.md`. If the checklist
    taints, the fallback from the design applies: module toggles live only
    in the Settings window; note it here.
 6. `/console taintLog 0` when done.
@@ -169,7 +169,7 @@ when that layout has none saved; on `rename` the layout's positions (and
 `db.lastLayout`) move to the new name, on `delete` they are dropped. The
 move callback snaps our own frames (`EditMode/Snap.lua`,
 `Theme.sizes.snapDistance` px, to the screen edges and centre lines and to
-the other AnotherHUD frames; no grid snap yet, see `docs/CHECKLIST.md`) and
+the other AnotherHUD frames; no grid snap yet, see `docs/BACKLOG.md`) and
 saves; the default position (the library's own Reset Position) and an
 arrow-key nudge (at most 10 px on one axis, none on the other, against the
 saved position) are saved unsnapped, so a nudge can leave a snap line.
@@ -178,8 +178,8 @@ anchors to the frame's parent (as the library does).
 Without LibEditMode the frames go to their positions in the last layout
 seen (`db.lastLayout`) or their defaults, and nothing else happens.
 
-With LibEditMode, `Core.init` then attaches the checklist toggles (taint
-test results in `docs/CHECKLIST.md`). `EditMode/Checklist.lua` hooks
+With LibEditMode, `Core.init` then attaches the checklist toggles (no taint,
+checked in the client). `EditMode/Checklist.lua` hooks
 `EditModeManagerFrame` with `HookScript("OnShow")` and `HookScript("OnHide")`
 (no writes into Blizzard tables or frames); on the first show it builds a
 small box on `UIParent` (strata DIALOG), anchored to the right of the window, with one checkbox per
@@ -193,7 +193,7 @@ library makes it selectable from the next open); a module that hides
 Blizzard frames prints a `/reload` hint.
 AnotherHUD adds no settings to Blizzard's own Edit Mode systems (the Action
 Bar 1 spike setting was removed when action bars moved to their own addon;
-its client result, `AddSystemSettings` works, is in `docs/CHECKLIST.md`).
+`AddSystemSettings` works in the client).
 Old saved data may still hold `profile.spike`; nothing reads it.
 
 **Unit frames.** A unit module's `create` calls `Units/Base.create(spec, o)`

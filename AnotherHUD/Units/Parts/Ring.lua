@@ -45,7 +45,7 @@ function Ring.create(parent)
 
   self.shadow = disc(frame, "BACKGROUND", 0)
   self.portrait = frame:CreateTexture(nil, "ARTWORK")
-  -- UNVERIFIED (check in client): a MaskTexture with the disc file clips the
+  -- Checked in the client: a MaskTexture with the disc file clips the
   -- square portrait to a circle.
   self.mask = frame:CreateMaskTexture()
   self.mask:SetTexture(T.textures.disc, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
@@ -185,7 +185,7 @@ function Ring:setColors(ringColor, badgeColor)
   self:paint()
 end
 
--- UNVERIFIED (check in client): SetPortraitTexture(tex, unit, true) for a
+-- Checked in the client: SetPortraitTexture(tex, unit, true) for a
 -- unit whose identity is secret (instances) draws without a Lua error.
 function Ring:setUnit(unit)
   self.unit = unit
@@ -193,7 +193,7 @@ function Ring:setUnit(unit)
 end
 
 -- fmt, args from UnitText.level; the level may be secret and only travels on.
--- UNVERIFIED (check in client): SetFormattedText with a secret "%d" argument.
+-- Checked in the client: SetFormattedText with a secret "%d" argument.
 function Ring:setLevel(fmt, args)
   if not fmt or fmt == "" then
     self.level:SetText("")

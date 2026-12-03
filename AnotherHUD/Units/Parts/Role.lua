@@ -128,7 +128,7 @@ function Role:setUnit(unit)
     self:setLeader(false)
     return
   end
-  -- UNVERIFIED (check in client): UnitGroupRolesAssigned / UnitIsGroupLeader
+  -- Checked in the client: UnitGroupRolesAssigned / UnitIsGroupLeader
   -- exist on Forever; a missing one hides the badge / crown.
   -- The answers may be secret: passed on untested (setRole / setLeader read
   -- them only when plain).

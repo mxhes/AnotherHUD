@@ -10,7 +10,7 @@ local Util = ns.Util
 -- with, so the map circle meets the ring. Blizzard's own atlas (the one
 -- Forever's minimap sets itself) gave a smaller, off-centre circle in the
 -- ring (2026-11-28); it is only put back when the module turns off.
--- UNVERIFIED (check in client): Minimap:SetMaskTexture with an addon
+-- Checked in the client: Minimap:SetMaskTexture with an addon
 -- texture file gives a round map that fills the frame.
 local MASKS = { Square = "Interface\\Buttons\\WHITE8x8" }
 MinimapRules.BLIZZARD_MASK = "ui-hud-minimap-frame-generic-mask"
@@ -76,7 +76,7 @@ end
 
 -- The usual minimap button border and background (file IDs and paths),
 -- hidden while a button sits in the container.
--- UNVERIFIED (check in client): GetTexture() answers these file IDs (or
+-- Checked in the client: GetTexture() answers these file IDs (or
 -- paths) for MiniMap-TrackingBorder and UI-Minimap-Background.
 local BUTTON_ART = {
   [136430] = true, [136467] = true,

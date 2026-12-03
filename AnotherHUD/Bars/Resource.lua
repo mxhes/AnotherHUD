@@ -28,7 +28,7 @@ local function editing(spec)
 end
 
 -- The player's resource now (nil: none for this class / spec).
--- UNVERIFIED (check in client): GetSpecialization() answers the 1-based spec
+-- Checked in the client: GetSpecialization() answers the 1-based spec
 -- index on Forever.
 local function currentDef()
   local spec = type(_G.GetSpecialization) == "function" and _G.GetSpecialization() or nil
@@ -59,7 +59,7 @@ end
 
 -- The bar's own show: on and the resource active now (Druids: Cat Form), or
 -- Edit Mode open. Not secure: also in combat.
--- UNVERIFIED (check in client): Show / Hide of the plain bar parented to the
+-- Checked in the client: Show / Hide of the plain bar parented to the
 -- secure Player frame is allowed in combat.
 local function refreshShown(spec)
   local bar = spec.bar
@@ -91,7 +91,7 @@ local function setTicker(spec, busy)
   end)
 end
 
--- UNVERIFIED (check in client): GetRuneCooldown(i) answers start, duration,
+-- Checked in the client: GetRuneCooldown(i) answers start, duration,
 -- ready (GetTime seconds), any of them secret in restricted contexts.
 local function runes(spec, seg, timers)
   local list = {}
@@ -113,7 +113,7 @@ local function runes(spec, seg, timers)
     return false
   end
   local busy = false
-  -- UNVERIFIED (check in client): GetTime() answers plain seconds on the same
+  -- Checked in the client: GetTime() answers plain seconds on the same
   -- clock as GetRuneCooldown's start.
   for i, r in ipairs(Resource.runes(list, GetTime())) do
     seg:setSlot(i, r.fill, timers and r.left)
@@ -122,7 +122,7 @@ local function runes(spec, seg, timers)
   return busy
 end
 
--- UNVERIFIED (check in client): UnitPartialPower("player", Essence) answers
+-- Checked in the client: UnitPartialPower("player", Essence) answers
 -- the next point's progress 0..1000 and GetPowerRegenForPowerType(Essence)
 -- the points regenerated per second (first return).
 local function essence(seg, ptype, timers)
@@ -151,7 +151,7 @@ update = function(spec)
     seg:setPoints(UnitPower("player", ptype))
   elseif def.mode == "fragments" then
     seg:setPoints(UnitPower("player", ptype))
-    -- UNVERIFIED (check in client): UnitPower("player", SoulShards, true)
+    -- Checked in the client: UnitPower("player", SoulShards, true)
     -- answers the unmodified fragments and UnitPowerDisplayMod(SoulShards)
     -- the fragments per shard (10).
     local mod = UnitPowerDisplayMod(ptype)
@@ -205,7 +205,7 @@ local function apply(spec)
       bar:ClearAllPoints()
       bar:SetPoint("TOPLEFT", pframe, "BOTTOMLEFT", box.x, -ns.Theme.sizes.resource.gap)
       bar:SetSize(w, h)
-      -- UNVERIFIED (check in client): LibEditMode does not show or select a
+      -- Checked in the client: LibEditMode does not show or select a
       -- registered frame while it is hidden.
       ns.Units.Base.followPlayer(holder, false)
     elseif on and not attached then
@@ -267,7 +267,7 @@ end
 
 local UNIT_EVENTS = { "UNIT_POWER_FREQUENT", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
   "PLAYER_SPECIALIZATION_CHANGED" }
--- UNVERIFIED (check in client): RUNE_POWER_UPDATE fires on Forever when a
+-- Checked in the client: RUNE_POWER_UPDATE fires on Forever when a
 -- rune starts or ends recharging.
 local EVENTS = { "UPDATE_SHAPESHIFT_FORM", "RUNE_POWER_UPDATE", "PLAYER_ENTERING_WORLD" }
 

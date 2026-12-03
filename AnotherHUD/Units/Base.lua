@@ -62,7 +62,7 @@ end
 
 local function abbr(v)
   local f = _G.AbbreviateNumbers
-  -- UNVERIFIED (check in client): AbbreviateNumbers accepts secret health /
+  -- Checked in the client: AbbreviateNumbers accepts secret health /
   -- power values.
   if type(f) == "function" then return f(v) end
   return v
@@ -136,7 +136,7 @@ function Base.fade(frame)
   elseif frame.unit == "player" or type(_G.UnitInRange) ~= "function" then
     frame:SetAlpha(a)
   else
-    -- UNVERIFIED (check in client): UnitInRange(unit) answers inRange,
+    -- Checked in the client: UnitInRange(unit) answers inRange,
     -- checked (inRange secret in restricted contexts) and
     -- SetAlphaFromBoolean takes that secret boolean.
     local inRange, checked = UnitInRange(frame.unit)
@@ -186,7 +186,7 @@ function Base.update(frame, valuesOnly)
   local offline = plainBool(UnitIsConnected(unit)) == false
 
   local hp, hpMax = UnitHealth(unit), UnitHealthMax(unit)
-  -- UNVERIFIED (check in client): UnitHealthPercent(unit, true,
+  -- Checked in the client: UnitHealthPercent(unit, true,
   -- CurveConstants.ScaleTo100) / UnitPowerPercent(unit, type, false, ...)
   -- answer 0..100 (secret in combat).
   local hpPct = maybe(_G.UnitHealthPercent, unit, true, scale)
@@ -408,7 +408,7 @@ local function registerEvents(frame, unit, o)
     frame:RegisterEvent("PARTY_LEADER_CHANGED")
   end
   if isBoss(unit) then
-    -- UNVERIFIED (check in client): INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when
+    -- Checked in the client: INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when
     -- boss1-5 change, UNIT_TARGETABLE_CHANGED as a unit event for a boss.
     frame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
     frame:RegisterUnitEvent("UNIT_TARGETABLE_CHANGED", unit)
@@ -424,7 +424,7 @@ end
 -- hidden frame costs nothing. Not protected: runs at once, in combat too.
 -- Checked in the client 2026-11-29: off and on again, the frame still
 -- updates (SecureUnitButtonTemplate has no events of its own to lose).
--- UNVERIFIED (check in client): UnregisterAllEvents / RegisterUnitEvent on
+-- Checked in the client: UnregisterAllEvents / RegisterUnitEvent on
 -- it in combat.
 local function listen(frame)
   if frame.listening then return end
@@ -449,7 +449,7 @@ end
 function Base.create(spec, o)
   local unit = o.unit
   local key = o.key or spec.id
-  -- UNVERIFIED (check in client): "*type2" = "togglemenu" opens the unit
+  -- Checked in the client: "*type2" = "togglemenu" opens the unit
   -- menu on Forever.
   local frame = CreateFrame("Button", o.name, o.parent or UIParent, "SecureUnitButtonTemplate")
   frame.id, frame.spec, frame.unit, frame.key = spec.id, spec, unit, key
@@ -614,7 +614,7 @@ function Base.applyFrame(frame)
     if frame.sampling then
       sample(frame, true)
     else
-      -- UNVERIFIED (check in client): the [petbattle] / [vehicleui] state
+      -- Checked in the client: the [petbattle] / [vehicleui] state
       -- driver conditions on a SecureUnitButtonTemplate frame.
       RegisterStateDriver(frame, "visibility", visibility(frame))
       Base.update(frame)
@@ -627,7 +627,7 @@ end
 -- Player frame: the Player's visibility condition as its state driver while
 -- on and Edit Mode is closed; in Edit Mode simply shown (to be moved); off,
 -- hidden without a driver. Callers run it inside their Combat.after.
--- UNVERIFIED (check in client): a state driver on a plain holder frame.
+-- Checked in the client: a state driver on a plain holder frame.
 function Base.followPlayer(holder, on)
   UnregisterStateDriver(holder, "visibility")
   local glue = ns.EditMode and ns.EditMode.Glue
@@ -704,7 +704,7 @@ end
 -- whenever they show and parked again whenever something reparents them
 -- (Edit Mode layout switches, "lock to player frame"). A frame that does
 -- not exist yet is tried again by a later call.
--- UNVERIFIED (check in client): hiding PlayerFrame / TargetFrame / FocusFrame
+-- Checked in the client: hiding PlayerFrame / TargetFrame / FocusFrame
 -- / PetFrame / PlayerCastingBarFrame this way causes no taint.
 function Base.hideBlizzard(names)
   for _, name in ipairs(names) do

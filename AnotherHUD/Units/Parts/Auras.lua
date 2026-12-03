@@ -19,7 +19,7 @@ Auras.__index = Auras
 local TEMPLATE = "CustomAuraContainerTemplate"
 local MAX_AURAS = 40
 
--- UNVERIFIED (check in client): the "!PLAYER" filter token (auras other
+-- Checked in the client: the "!PLAYER" filter token (auras other
 -- players / NPCs applied).
 local G = {
   debuffMine = { key = "debuffMine", filter = "HARMFUL|PLAYER", debuff = true, mine = true },
@@ -125,10 +125,10 @@ local function initButton(self, button, g)
   tint(p.edge, c)
   button:SetSize(self.size, self.size)
   placeIcon(p, button, self.size, w, self.text)
-  -- UNVERIFIED (check in client): desaturating an aura group's icons (the
+  -- Checked in the client: desaturating an aura group's icons (the
   -- button may reset the icon texture's desaturation).
   p.icon:SetDesaturated(not g.mine)
-  -- UNVERIFIED (check in client): the CustomAuraButton setters.
+  -- Checked in the client: the CustomAuraButton setters.
   pcall(button.SetIcon, button, p.icon)
   pcall(button.SetDurationCooldown, button, p.cd)
   pcall(button.SetApplicationCount, button, p.count, {})
@@ -137,7 +137,7 @@ local function initButton(self, button, g)
   local E = _G.Enum
   local style = E and E.CustomAuraButtonDispelTypeTextureStyle
   if g.debuff and style then
-    -- UNVERIFIED (check in client): AddDispelTypeTexture (Border style)
+    -- Checked in the client: AddDispelTypeTexture (Border style)
     -- colors the edge by debuff type; the colors are the client's, ours
     -- (Theme.unitColors.debuff) are the target. Our edge under it shows
     -- debuff.none when it is missing.
@@ -159,7 +159,7 @@ local function loadAuraContainer()
   end
 end
 
--- UNVERIFIED (check in client): Blizzard_AuraContainer loads on demand and
+-- Checked in the client: Blizzard_AuraContainer loads on demand and
 -- CreateFrame("AuraContainer", ..., CustomAuraContainerTemplate) works at
 -- login (created later the client refuses it).
 -- `method` is the add function the caller needs (AddAuraGroup by default).
@@ -190,7 +190,7 @@ function Auras.create(parent, unit, mode)
   loadAuraContainer()
   local any = false
   for _, k in ipairs(self.kindList) do
-    -- UNVERIFIED (check in client): SetClipsChildren on the clip frame cuts
+    -- Checked in the client: SetClipsChildren on the clip frame cuts
     -- the container's buttons past its rows.
     local clip = CreateFrame("Frame", nil, frame)
     if type(clip.SetClipsChildren) == "function" then pcall(clip.SetClipsChildren, clip, true) end
@@ -232,7 +232,7 @@ local function call(container, method, ...)
   if type(fn) == "function" then pcall(fn, container, ...) end
 end
 
--- UNVERIFIED (check in client): the container's flow layout setters and
+-- Checked in the client: the container's flow layout setters and
 -- AnchorUtil.FlowLayoutAxis / FlowDirection.
 local function flow(container, anchor, mirror, width)
   local A = _G.AnchorUtil

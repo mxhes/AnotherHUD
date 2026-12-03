@@ -44,7 +44,7 @@ local function restore(spec, m)
   m:SetMaskTexture(Rules.BLIZZARD_MASK)
 end
 
--- UNVERIFIED (check in client): Minimap can be re-parented, anchored and
+-- Checked in the client: Minimap can be re-parented, anchored and
 -- sized from addon code out of combat without taint, and keeps drawing,
 -- clicking (pings) and tracking inside our frame.
 local function place(spec)
@@ -70,7 +70,7 @@ local function place(spec)
   end)
 end
 
--- UNVERIFIED (check in client): SetMaskTexture with Rules.mask's paths gives
+-- Checked in the client: SetMaskTexture with Rules.mask's paths gives
 -- a square / round map.
 local function mask(spec)
   ns.Combat.after("minimap:mask", function()
@@ -89,7 +89,7 @@ end
 -- area, the expansion and event buttons.
 -- The ring and the zoom buttons only go invisible and mouse-less: Blizzard's
 -- wheel zooms through Minimap.ZoomIn:Click() / ZoomOut:Click().
--- UNVERIFIED (check in client): Click() on them still zooms at alpha 0.
+-- Checked in the client: Click() on them still zooms at alpha 0.
 local function keepHidden(f)
   if type(f) ~= "table" then return end
   f:Hide()
@@ -115,7 +115,7 @@ local function hideMapArt(m)
     local backdrop = _G.MinimapBackdrop
     keepHidden(type(backdrop) == "table" and backdrop.ExternalEventURLButton or nil)
     -- Blizzard's addon compartment: the container replaces it.
-    -- UNVERIFIED (check in client): AddonCompartmentFrame exists on Forever.
+    -- Checked in the client: AddonCompartmentFrame exists on Forever.
     keepHidden(_G.AddonCompartmentFrame)
   end)
 end
@@ -134,7 +134,7 @@ local function plainNumber(v)
   return not ns.Util.isSecret(v) and ns.Util.isNumber(v)
 end
 
--- UNVERIFIED (check in client): GetMinimapZoneText() answers the zone /
+-- Checked in the client: GetMinimapZoneText() answers the zone /
 -- subzone name the minimap shows; C_PvP.GetZonePVPInfo() (or the older
 -- GetZonePVPInfo()) answers the PvP type first ("sanctuary", "friendly",
 -- "hostile", "contested", "arena", "combat" or nil).
@@ -151,7 +151,7 @@ local function updateZone(spec)
   spec.zone:SetTextColor(c[1], c[2], c[3])
 end
 
--- UNVERIFIED (check in client): Blizzard's clock settings are the CVars
+-- Checked in the client: Blizzard's clock settings are the CVars
 -- timeMgrUseLocalTime and timeMgrUseMilitaryTime (GetCVarBool); realm time
 -- from GetGameTime() (hour, minute).
 local function updateClock(spec)
@@ -165,7 +165,7 @@ local function updateClock(spec)
   spec.clock:SetText(Rules.clockText(hour, minute, flag(call("GetCVarBool", "timeMgrUseMilitaryTime"))))
 end
 
--- UNVERIFIED (check in client): C_Map.GetBestMapForUnit("player") and
+-- Checked in the client: C_Map.GetBestMapForUnit("player") and
 -- C_Map.GetPlayerMapPosition(id, "player") (nil in instances) with :GetXY().
 local function updateCoords(spec)
   local text = ""
@@ -180,7 +180,7 @@ local function updateCoords(spec)
   spec.coords:SetText(text)
 end
 
--- UNVERIFIED (check in client): C_Calendar.GetNumPendingInvites() answers
+-- Checked in the client: C_Calendar.GetNumPendingInvites() answers
 -- the number of invites waiting.
 local function updateCalendar(spec)
   local C = _G.C_Calendar
@@ -256,7 +256,7 @@ local function layoutElements(spec, skin)
 end
 
 -- A click opens a Blizzard panel, out of combat only.
--- UNVERIFIED (check in client): ToggleWorldMap(), ToggleCalendar() and,
+-- Checked in the client: ToggleWorldMap(), ToggleCalendar() and,
 -- after C_AddOns.LoadAddOn("Blizzard_TimeManager"), TimeManager_Toggle()
 -- open their panels from addon code without taint.
 local function onClick(open)
@@ -307,7 +307,7 @@ end
 
 -- Blizzard's corner buttons (Blizzard's camelot Minimap.xml and
 -- QueueStatusFrame.xml): the frame and its art regions, nil when missing.
--- UNVERIFIED (check in client): on Forever mail is
+-- Checked in the client: on Forever mail is
 -- MinimapCluster.IndicatorFrame.MailFrame (art MailIcon, shown only with
 -- mail), tracking MinimapCluster.Tracking (art Background and its Button's
 -- StateTexture / AddTexture; the Button is the dropdown), the group finder
@@ -391,7 +391,7 @@ local function createCorners(spec)
 end
 
 -- LibDBIcon, when another addon loaded it.
--- UNVERIFIED (check in client): LibStub("LibDBIcon-1.0", true) answers the
+-- Checked in the client: LibStub("LibDBIcon-1.0", true) answers the
 -- library with `objects` (name -> button) and the CallbackHandler
 -- RegisterCallback; it fires "LibDBIcon_IconCreated" for a new button.
 local function dbicon()
@@ -405,7 +405,7 @@ end
 -- The frames the container looks at: children of the map and of
 -- MinimapBackdrop, UIParent children anchored to the map, LibDBIcon's
 -- buttons (each once). Forbidden frames and failing GetPoint calls are skipped.
--- UNVERIFIED (check in client): GetChildren answers the frames; GetPoint on
+-- Checked in the client: GetChildren answers the frames; GetPoint on
 -- an addon's frame answers its anchor frame.
 local function containerSources()
   local list, seen = {}, {}
@@ -505,7 +505,7 @@ local function apply(spec)
   placeContainer(spec)
 end
 
--- UNVERIFIED (check in client): Minimap:GetZoom / SetZoom / GetZoomLevels
+-- Checked in the client: Minimap:GetZoom / SetZoom / GetZoomLevels
 -- (levels 0 .. GetZoomLevels() - 1) and OnMouseWheel on the map. When
 -- Blizzard's map already has a wheel handler (`own`), that one zooms and the
 -- setting only turns it on or off; turned off, the module leaves it alone.
@@ -525,7 +525,7 @@ local function wheelHandler(own)
   end
 end
 
--- UNVERIFIED (check in client): libraries that place minimap buttons call
+-- Checked in the client: libraries that place minimap buttons call
 -- the global GetMinimapShape(); defined only when no other addon did.
 local function defineShape()
   if _G.GetMinimapShape ~= nil then return end
@@ -555,7 +555,7 @@ local function hookMap(spec, m)
   m:SetScript("OnMouseWheel", wheelHandler(m:GetScript("OnMouseWheel")))
 end
 
--- UNVERIFIED (check in client): the zone events fire on zone / subzone /
+-- Checked in the client: the zone events fire on zone / subzone /
 -- indoor changes and CALENDAR_UPDATE_PENDING_INVITES when invites change.
 local EVENTS = { "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
   "ZONE_CHANGED_NEW_AREA", "CALENDAR_UPDATE_PENDING_INVITES" }
@@ -605,7 +605,7 @@ ns.Modules.define({
       checkbox("wheelZoom", "Mouse wheel zoom", "Zoom the map with the mouse wheel."),
     } },
   },
-  -- UNVERIFIED (check in client): Forever's minimap cluster (border, zone
+  -- Checked in the client: Forever's minimap cluster (border, zone
   -- text, clock, calendar, mail, tracking, zoom and expansion buttons) is
   -- MinimapCluster, and hiding it after the map moved out leaves the map
   -- working.
@@ -614,7 +614,7 @@ ns.Modules.define({
   create = function(spec)
     local frame = CreateFrame("Frame", "AnotherHUDMinimap", UIParent)
     frame.id = ID -- for Units.Base.skinOf
-    -- UNVERIFIED (check in client): the map (strata LOW) draws above the
+    -- Checked in the client: the map (strata LOW) draws above the
     -- panel when our frame is LOW too and the panel sits at our level.
     frame:SetFrameStrata("LOW")
     spec.frame = frame
@@ -645,7 +645,7 @@ ns.Modules.define({
         -- Seen on Forever 2026-11-28: after login the map had Blizzard's mask
         -- again without our SetMaskTexture hook firing. Ours goes back on now
         -- and once more a frame later.
-        -- UNVERIFIED (check in client): that is late enough after login.
+        -- Checked in the client: that is late enough after login.
         mask(spec)
         if type(C_Timer) == "table" and C_Timer.After then C_Timer.After(0, function() mask(spec) end) end
         placeCorners(spec)

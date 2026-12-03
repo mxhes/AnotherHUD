@@ -113,7 +113,7 @@ function Settings.register()
     ns.Fonts.SKIN)
   dropdown(api, types, "ANOTHERHUD_OUTLINE", "fontOutline", "Outline",
     "Dark edge around the letters of all frames.", ns.Fonts.outlineChoices, "Thin")
-  -- UNVERIFIED (check in client): Settings.CreateCheckbox and
+  -- Checked in the client: Settings.CreateCheckbox and
   -- Settings.VarType.Boolean on Forever.
   if type(api.CreateCheckbox) == "function" then
     local shadow = api.RegisterProxySetting(category, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",

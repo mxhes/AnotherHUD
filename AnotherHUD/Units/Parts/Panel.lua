@@ -30,7 +30,7 @@ local function placeRect(frame, r, inset)
 end
 
 function Panel.create(parent)
-  -- UNVERIFIED (check in client): BackdropTemplate on a plain child frame of
+  -- Checked in the client: BackdropTemplate on a plain child frame of
   -- a secure unit button.
   local frame = CreateFrame("Frame", nil, parent, "BackdropTemplate")
   frame:SetAllPoints(parent)

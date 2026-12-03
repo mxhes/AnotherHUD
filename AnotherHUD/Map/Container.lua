@@ -32,7 +32,7 @@ function Container.new(def)
   self.badge:setIcon(T.textures.container, T.gameIcons.container)
   self.badge.button:SetScript("OnClick", function() self:toggle() end)
   self.badge.button:Hide()
-  -- UNVERIFIED (check in client): a full-screen button on UIParent in the
+  -- Checked in the client: a full-screen button on UIParent in the
   -- DIALOG strata, one level below the panel, catches a click elsewhere.
   self.catcher = CreateFrame("Button", nil, UIParent)
   self.catcher:SetAllPoints(UIParent)
@@ -113,7 +113,7 @@ end
 
 -- The button's minimap border and background: LibDBIcon's fields and every
 -- texture region with the usual minimap button art.
--- UNVERIFIED (check in client): LibDBIcon buttons keep their art in
+-- Checked in the client: LibDBIcon buttons keep their art in
 -- `border` / `background`; GetRegions / GetTexture answer the regions and
 -- their file IDs.
 local function artOf(f)
@@ -142,7 +142,7 @@ end
 -- Strata and level, also when the addon pinned them: LibDBIcon creates its
 -- buttons MEDIUM, level 8, with SetFixedFrameStrata / SetFixedFrameLevel, so
 -- SetParent and SetFrameLevel alone leave them under our DIALOG panel.
--- UNVERIFIED (check in client): IsFixedFrameStrata / IsFixedFrameLevel and
+-- Checked in the client: IsFixedFrameStrata / IsFixedFrameLevel and
 -- the Set* pair; LibDBIcon pins its buttons.
 local function setLayer(f, strata, level, fixedStrata, fixedLevel)
   try(f, "SetFixedFrameStrata", false)
@@ -167,7 +167,7 @@ end
 -- Hooks once per frame: the addon's moves and show / hide re-lay out the
 -- grid, its fades are undone, a click closes the panel; all inert while the
 -- button is not collected.
--- UNVERIFIED (check in client): hooksecurefunc and HookScript on other
+-- Checked in the client: hooksecurefunc and HookScript on other
 -- addons' buttons.
 local function hook(self, rec)
   local f = rec.button
@@ -189,7 +189,7 @@ local function hook(self, rec)
   end)
   -- LibDBIcon's "show on mouseover" fades with an animation group
   -- (fadeOut), not SetAlpha: stopped while collected.
-  -- UNVERIFIED (check in client): LibDBIcon buttons keep it in `fadeOut`
+  -- Checked in the client: LibDBIcon buttons keep it in `fadeOut`
   -- and HookScript("OnPlay") works on it.
   local fade = f.fadeOut
   if type(fade) == "table" and type(fade.HookScript) == "function" then
@@ -243,7 +243,7 @@ end
 
 -- Collects every addon button among def.sources() (each frame once), then
 -- lays out the grid.
--- UNVERIFIED (check in client): GetObjectType / GetName answer plain
+-- Checked in the client: GetObjectType / GetName answer plain
 -- strings for addon buttons.
 function Container:scan()
   for _, f in ipairs(self.def.sources() or {}) do

@@ -62,7 +62,7 @@ then they use AnotherLedger's look.
 **Interfaces:**
 - Produces: `h.load(files)` loading paths under `AnotherHUD/` (copy of AnotherLedger's harness with the folder renamed); `h.toc()` returning the `.toc` file list in order.
 
-- [ ] **Step 1:** Copy `tests/harness.lua` and `tests/run.lua` from `D:\GitRepos\LootLedger`, replace `AnotherLedger` with `AnotherHUD`; add `h.toc()` (reads `AnotherHUD/AnotherHUD.toc`, skips `##` lines, blanks and `.xml`, returns paths with `/`).
+- [ ] **Step 1:** Copy `tests/harness.lua` and `tests/run.lua` from `D:\GitRepos\AnotherLedger`, replace `AnotherLedger` with `AnotherHUD`; add `h.toc()` (reads `AnotherHUD/AnotherHUD.toc`, skips `##` lines, blanks and `.xml`, returns paths with `/`).
 - [ ] **Step 2: Write the failing test** `tests/test_toc.lua`: `"every .toc file exists"` (each `h.toc()` path opens) and `"Boot.lua is last"`.
 - [ ] **Step 3:** Run `lua tests/run.lua` — expected FAIL (no `.toc`).
 - [ ] **Step 4:** Create the `.toc` (`## Interface: 16001`, `## Title: AnotherHUD`, `## Version: @project-version@`, `## Author: Maximilian Henjes`, `## X-Website: https://gitlab.com/mhhenjes/anotherhud`, `## SavedVariables: AnotherHUDDB`, `## SavedVariablesPerCharacter: AnotherHUDCharDB`, `## OptionalDeps: LibStub, CallbackHandler-1.0, LibEditMode`, then `embeds.xml`, `Boot.lua`), `embeds.xml` (loads `Libs\LibStub\LibStub.lua`, `Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml`, `Libs\LibEditMode\embed.xml`; missing files are skipped by the client), `Boot.lua` (`local ADDON, ns = ...` only for now).

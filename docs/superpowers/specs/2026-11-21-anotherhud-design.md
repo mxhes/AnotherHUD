@@ -5,7 +5,7 @@ Date: 2026-11-21. Status: draft for approval.
 ## Intent
 
 The player wants to run their own UI suite:
-**AnotherLedger** (exists, `D:\GitRepos\LootLedger`), **AnotherHUD** (this
+**AnotherLedger** (exists, `D:\GitRepos\AnotherLedger`), **AnotherHUD** (this
 addon) and a minimap addon (later). AnotherHUD is the frames part of that
 suite. The Edit Mode integration should feel like this:
 

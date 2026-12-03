@@ -35,7 +35,7 @@
 
 **Files:**
 - Modify: `AnotherHUD/Core/Theme.lua`, `AnotherHUD/Core/UnitLayout.lua:9-13`
-- Create: `AnotherHUD/Media/Skins/Rounded.tga`, `AnotherHUD/Media/Fonts/Inter-Regular.ttf`, `AnotherHUD/Media/Fonts/Inter-SemiBold.ttf`, `AnotherHUD/Media/Fonts/Inter-LICENSE.txt` (copied from `D:\GitRepos\LootLedger\AnotherLedger\Media\Skins` and `...\Media\Fonts`)
+- Create: `AnotherHUD/Media/Skins/Rounded.tga`, `AnotherHUD/Media/Fonts/Inter-Regular.ttf`, `AnotherHUD/Media/Fonts/Inter-SemiBold.ttf`, `AnotherHUD/Media/Fonts/Inter-LICENSE.txt` (copied from `D:\GitRepos\AnotherLedger\AnotherLedger\Media\Skins` and `...\Media\Fonts`)
 - Test: `tests/test_theme.lua`, `tests/test_unit_layout.lua`
 - Also: commit the approved spec, mockup page and kit changes (`docs/superpowers/specs/2026-11-29-modern-skin-design.md`, this plan, `docs/mockups/*`) in this task's commit.
 

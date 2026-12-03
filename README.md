@@ -1,8 +1,6 @@
 # AnotherHUD
 
-AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It is part of a small suite of addons together with AnotherLedger; action bars will come in a separate addon of the suite.
-
-**Status: in development.** There is nothing to install yet.
+AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It is part of a small suite of addons together with AnotherLedger and AnotherBars (the action bars).
 
 ## Unit frames
 
@@ -70,4 +68,4 @@ The game tooltip that pops up at its usual spot (over units in the world, unit f
 
 ## Known gaps
 
-- Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. Totems come back with the suite's action bar addon.
+- Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use AnotherBars: it has a totem bar of its own.

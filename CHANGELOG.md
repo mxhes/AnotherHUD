@@ -10,7 +10,7 @@ First release.
 - XP / Reputation bar with rested XP, an optional honor bar, and a click to open the reputation or PvP pane.
 - Minimap in its own frame, square or round, with wheel zoom, zone name, clock, calendar, coordinates, and mail, group finder and tracking on the corners.
 - Minimap buttons of other addons gather behind one button in the map's corner.
-- Three skins: Modern (default for new profiles), Blizzard (the game's own look) and Classic; the options page (/ahud) gives every frame the same skin.
+- Five skins: Modern (default for new profiles), Blizzard (the game's own look), Classic, Forge and Slate; the options page (/ahud) gives every frame the same skin.
 - Per frame: show or hide the portrait, level, role icon and leader crown; Font, Outline and Text shadow for all frames or per frame.
 - Edit Mode panels with foldable sections.
 - Movable game tooltip: its own Edit Mode spot, pin to cursor, scale.

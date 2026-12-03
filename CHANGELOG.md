@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Quality of life: hide Blizzard frames from their own Edit Mode panels (buffs, debuffs, objective tracker, chat and more); off by default, switch on under "Edit Mode frames".
+- Quality of life: a "Hide in Edit Mode" switch (off by default) adds a Hide checkbox to every frame in Edit Mode, Blizzard's and AnotherHUD's own. Turning it off needs no reload.
 
 ## v0.1.0
 

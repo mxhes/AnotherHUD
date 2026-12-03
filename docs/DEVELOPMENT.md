@@ -97,7 +97,7 @@ PowerShell; nothing here is done by the build.
 | `Map/Minimap.lua` | `minimap`: the minimap frame (`AnotherHUDMinimap` on `UIParent`) holding Blizzard's `Minimap` (re-parented, masked by Shape, wheel zoom), the skin panel for Square, the skin ring for Round, the zone name, clock, calendar badge and coordinates, the mail / queue / tracking corners, the addon container, `GetMinimapShape`; hides `MinimapCluster` |
 | `Misc/Tooltip.lua` | `tooltip`: the tooltip anchor frame (`AnotherHUDTooltipAnchor` on `UIParent`, draws nothing), the `GameTooltip_SetDefaultAnchor` hook (anchor frame or cursor) and the tooltip's scale; hides nothing |
 | `QoL/Systems.lua` | Quality of life group A engine: parks a catalog entry's frames (and its `also` frames) under our hidden `AnotherHUDQoLHidden` while its Hide is on, outside Edit Mode, and gives back only what it parked; one `SetParent` hooksecurefunc per parked frame re-parks after Blizzard re-parents; entries protected by the catalog or by `IsProtected()` at that moment wait for combat's end; Chat also parks the docked chat windows; frame level given back; refreshes on the first `PLAYER_ENTERING_WORLD` and `Blizzard_*` `ADDON_LOADED` while the group is on (`refresh`, `refreshAll`, `setEditMode`, `isParked`, `hooked`) |
-| `QoL/QoL.lua` | `qolsystems` (Edit Mode frames, off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`); turning the group off asks for `/reload` once anything was attached |
+| `QoL/QoL.lua` | `qolsystems` (Edit Mode frames, off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`); one `qol:<id>` per catalog entry, plus live rows for every discovered Blizzard frame (`QoL.discover`) and AnotherHUD's own frames (`QoL.refreshOwn`); no `/reload` to turn the group on or off |
 | `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
@@ -555,16 +555,37 @@ own event frame runs `refreshAll` on the first `PLAYER_ENTERING_WORLD` and on
 every `Blizzard_*` `ADDON_LOADED` (load-on-demand frames); its events are
 registered by `refreshAll` while the group is on and dropped when it is off.
 
-The group module uses three registry hooks (`Core/Modules.lua`):
-`defaultEnabled = false` (off until the profile turns it on),
-`needsReload` (true when the group is turned off once any child was
-attached, since settings put on Blizzard's panels cannot be taken off
-again; turning it on never needs one) and `onToggle` (replaces the
-checklist's apply / show: on attaches the panels and refreshes, off
-refreshes, which gives every frame back at once). Children follow the group
-and are not listed in the Edit Mode toggle box; `qol = true` lists the group
-on the options page (`UI/Settings.lua`, "Quality of life" section). Spec:
-`docs/superpowers/specs/2026-12-03-qol-frames-design.md`.
+Discovery: `QoL.discover` reads Blizzard's registered Edit Mode frames
+(login, and when the switch is turned on) and `Core/QoLDiscover.lua`
+turns them into catalog-shaped entries, one live `qol:<id>` row each. The
+`EXCLUDE` list drops frames AnotherHUD replaces. Always: ActionBar,
+MicroMenu, Bags, HudTooltip. Only while the matching AnotherHUD module is on:
+the Player, Target, Focus, Pet, Party and Boss unit frames, the cast bar,
+minimap and status tracking bar (those get Hide on our own frame instead).
+Exclusions are decided when the list is read, so turning an AnotherHUD
+module on later needs `/reload` to hand its Blizzard frame over; frames of
+Blizzard parts that load after login are found after a `/reload`.
+
+Our own frames: a module spec with `canHide` gets a Hide checkbox on its
+Edit Mode panel (`EditMode/Panel.lua`), shown only while the switch is on.
+`Modules.isShown(id)` is "enabled and not hidden by the QoL switch"; our
+modules use it where they used `isEnabled` to decide what shows, and
+`Modules.canHide(spec)` says whether a spec takes part. `QoL.refreshOwn`
+re-applies those modules out of combat when the switch or a Hide changes.
+Windows (not Edit Mode frames) get no Hide. Hidden frames of ours are
+still shown in Edit Mode so they can be selected.
+
+The group module uses two registry hooks (`Core/Modules.lua`):
+`defaultEnabled = false` (off until the profile turns it on) and `onToggle`
+(replaces the checklist's apply / show: on discovers, attaches the panels and
+refreshes, off refreshes, which gives every frame back at once). There is no
+`needsReload` for the group any more: the Hide rows stay on Blizzard's panels
+until `/reload` but do nothing while the switch is off. Children follow the
+group and are not listed in the Edit Mode toggle box; `qol = true` lists the
+group on the options page (`UI/Settings.lua`, "Quality of life" section).
+Limits: hiding the Player frame does not hide a detached cast bar or resource
+bar (each has its own Hide); the resource bar's Hide counts only while it is
+detached. Spec: `docs/superpowers/specs/2026-12-03-qol-frames-design.md`.
 
 ## Secret values and taint
 

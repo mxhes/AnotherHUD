@@ -8,12 +8,16 @@ and remove both once it is confirmed.
 
 ## Open checks
 
-Quality of life (Edit Mode frames): every entry's frame name, Edit Mode
-system key, Hide row and Hide checked in the client (2026-12-03); docked chat tabs, the objective tracker with a quest item in combat and load-on-demand frames after login left unchecked by the player's choice. Still open:
+Quality of life ("Hide in Edit Mode"): the Blizzard frames from the first version were checked in the client (2026-12-03). Hide on every Edit Mode frame is not checked yet:
 
-- [ ] Turning the group on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
-- [ ] The options page shows the "Quality of life" header (`UI/Settings.lua`, global `CreateSettingsListSectionHeaderInitializer`; the first try looked it up on the Settings table and showed none).
-- [ ] No taint: `/console taintLog 1`, switch the group on, hide and un-hide entries in and out of combat, open Edit Mode; the log names no AnotherHUD line.
+- [ ] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).
+- [ ] The exclusion keys match the client: no Hide on action bars, micro menu, bags or HUD tooltip; none on Player/Target/Focus/Pet/Party/Boss, cast bar, minimap or status tracking bar while the matching AnotherHUD module is on (`QoLDiscover.EXCLUDE`).
+- [ ] Hide on a party and a raid unit frame works in and out of combat, and untick brings it back.
+- [ ] Hiding AnotherHUD's minimap works, and it is still selectable in Edit Mode.
+- [ ] The "Quality of life" header shows on our own Edit Mode panels with the switch on and goes away with it off.
+- [ ] Turning the switch on and off gives every frame back with no `/reload`; Edit Mode shows hidden frames so they can be selected and un-hidden.
+- [ ] No taint: `/console taintLog 1`, switch on, hide and un-hide frames in and out of combat, open Edit Mode; the log names no AnotherHUD line.
+- [ ] Turning the switch on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
 
 ## Release steps
 

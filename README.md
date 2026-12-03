@@ -68,7 +68,16 @@ The game tooltip that pops up at its usual spot (over units in the world, unit f
 
 ## Quality of life
 
-The "Edit Mode frames" switch in the AnotherHUD box to the right of the Edit Mode window (and on the options page, under "Quality of life") is off by default. Turned on, Blizzard's own Edit Mode panels for the buffs, debuffs, objective tracker, chat, talking head, encounter bar, extra action button, vehicle leave button, loot window and durability figure get a Hide checkbox in an AnotherHUD section. A hidden frame is gone for good: in combat too, and also when the game moves it. Only a few frames the game guards in a fight (the extra action button, the vehicle leave button, the objective tracker while it shows a quest item) wait for the fight's end when you change them, or when the game moves them mid-fight. Hiding the chat also hides the chat tabs docked with it (such as the combat log); a chat window you pulled out on its own stays. Edit Mode shows it again so you can select it and untick Hide; unticking brings it back at once. Turning the switch off gives every frame back at once, but the Hide checkboxes stay on Blizzard's panels until a /reload.
+The "Hide in Edit Mode" switch in the AnotherHUD box to the right of the Edit Mode window (and on the options page, under "Quality of life") is off by default. Turned on, every frame in Edit Mode gets a Hide checkbox in an AnotherHUD section. That covers Blizzard's frames (buffs, debuffs, objective tracker, chat, damage meter, cooldown manager, raid frames, status bars and more) and AnotherHUD's own frames, such as the minimap, the resource bar and the tooltip. Frames that AnotherHUD or AnotherBars replace are left out of Blizzard's list, because their replacement has its own Hide. The action bars, micro menu and bags are never touched. Windows get no Hide.
+
+A hidden frame is gone for good: in combat too, and also when the game moves it. Frames the game guards in a fight wait for the fight's end when you change them. Hiding the chat also hides the chat tabs docked with it (such as the combat log); a chat window you pulled out on its own stays. Edit Mode shows a hidden frame again so you can select it and untick Hide; unticking brings it back at once. Turning the switch off gives every frame back at once, with no /reload.
+
+Good to know:
+
+- Whether a Blizzard frame is handed over to an AnotherHUD module is decided at login and when you turn the switch on. If you turn an AnotherHUD module on later, use /reload to hand that Blizzard frame over.
+- Frames from Blizzard parts that load after login get their Hide checkbox after a /reload.
+- After you turn the switch off, the "AnotherHUD" heading and Settings button stay on Blizzard's panels until a /reload.
+- Hiding the Player frame does not hide a detached cast bar or resource bar. Each has its own Hide. The resource bar's Hide works only while it is detached.
 
 ## Known gaps
 

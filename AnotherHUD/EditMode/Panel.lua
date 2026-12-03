@@ -129,8 +129,15 @@ function Panel.build(spec, types)
     for _, control in ipairs(section.controls or {}) do
       local s = setting(spec, control, types)
       if s then
+        -- control.hidden (a function): the row also hides while it says so
+        local own = type(control.hidden) == "function" and control.hidden or nil
         if folds then
-          s.hidden = function() return not isOpen(spec.id, name, i == 1) end
+          s.hidden = function()
+            if own and own() then return true end
+            return not isOpen(spec.id, name, i == 1)
+          end
+        elseif own then
+          s.hidden = function() return own() and true or false end
         end
         out[#out + 1] = s
       end

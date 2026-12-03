@@ -217,10 +217,10 @@ ns.Locale.register("deDE", {
   ["Font of the texts of all frames."] = "Schriftart der Texte aller Rahmen.",
   ["Dark edge around the letters of all frames."] = "Dunkler Rand um die Buchstaben aller Rahmen.",
   ["A soft shadow under the texts of all frames."] = "Ein weicher Schatten unter den Texten aller Rahmen.",
-  -- Quality of life, Edit Mode frames (QoL/QoL.lua, Core/QoLCatalog.lua)
+  -- Quality of life, Hide in Edit Mode (QoL/QoL.lua, Core/QoLCatalog.lua, Core/QoLDiscover.lua)
   ["Quality of life"] = "Komfort",
-  ["Edit Mode frames"] = "Bearbeitungsmodus-Rahmen",
-  ["Adds a Hide checkbox to Blizzard's own Edit Mode panels"] = "Fügt Blizzards eigenen Bearbeitungsmodus-Fenstern ein Kästchen „Ausblenden“ hinzu",
+  ["Hide in Edit Mode"] = "Rahmen ausblenden",
+  ["Adds a Hide checkbox to the frames in Edit Mode"] = "Fügt den Rahmen im Bearbeitungsmodus ein Kästchen „Ausblenden“ hinzu",
   ["Hide"] = "Ausblenden",
   ["Buffs"] = "Stärkungszauber",
   ["Hides your buffs outside Edit Mode"] = "Blendet deine Stärkungszauber außerhalb des Bearbeitungsmodus aus",

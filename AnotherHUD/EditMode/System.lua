@@ -2,8 +2,9 @@ local ADDON, ns = ...
 
 -- Our settings on Blizzard's own panels in Edit Mode (Buffs, Chat, ...): one
 -- LibEditMode:AddSystemSettings call per enabled module that carries
--- spec.system = { name = <Enum.EditModeSystem key>, index = <key>|nil,
--- indexEnum = <Enum table name>|nil }, plus a Settings button that opens our
+-- spec.system = { name = <Enum.EditModeSystem key>, index = <key>|<number>|nil,
+-- indexEnum = <Enum table name>|nil } (a number index without indexEnum is
+-- passed as is), plus a Settings button that opens our
 -- Settings window. Settings are per profile, so the layout name LibEditMode
 -- passes is ignored (EditMode/Panel.lua). Client calls only inside functions.
 ns.EditMode = ns.EditMode or {}
@@ -77,6 +78,11 @@ function System.attachAll()
         local tbl = Enum[s.indexEnum]
         index = type(tbl) == "table" and tbl[s.index] or nil
         ok = index ~= nil
+      elseif ok and type(s.index) == "number" then
+        -- A discovered system without an index Enum: its raw systemIndex is
+        -- LibEditMode's numeric subSystemID.
+        -- UNVERIFIED (check in client): such raw indices match the panel.
+        index = s.index
       end
       if ok then
         local done, err = pcall(attachOne, lem, spec, system, index)

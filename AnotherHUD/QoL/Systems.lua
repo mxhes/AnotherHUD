@@ -1,7 +1,9 @@
 local ADDON, ns = ...
 
 -- Quality of life, group A: Blizzard frames that are Edit Mode systems
--- (Buffs, Chat, ...) hidden through a Hide checkbox on Blizzard's own panel.
+-- (Buffs, Chat, and every discovered one) hidden through a Hide checkbox on
+-- Blizzard's own panel. The entries are those of the `qolsystems` child
+-- modules (QoL/QoL.lua); a discovered entry carries its frame table.
 -- Hidden = parked under one hidden frame of ours (AnotherHUDQoLHidden), so
 -- whatever Blizzard shows later, also in combat, stays invisible. In Edit
 -- Mode the frames go back to their own parent (and frame level) so they can
@@ -82,16 +84,21 @@ local function dockedChatFrames()
   return out
 end
 
--- The entry's frames that exist now: the first of `frames` that exists,
--- then every `also` frame that exists, then (entry.dockedChat) the docked
--- chat windows.
+-- The entry's frames that exist now: the discovered frame (entry.frame, the
+-- table from Blizzard's Edit Mode list) or else the first of `frames` that
+-- exists, then every `also` frame that exists, then (entry.dockedChat) the
+-- docked chat windows.
 -- Checked in the client (2026-12-03): the catalog's frame names exist on
 -- Forever; a missing one is skipped.
 local function framesOf(entry)
   local out = {}
-  for _, name in ipairs(entry.frames or {}) do
-    local f = _G[name]
-    if f then out[1] = f; break end
+  if type(entry.frame) == "table" then
+    out[1] = entry.frame
+  else
+    for _, name in ipairs(entry.frames or {}) do
+      local f = _G[name]
+      if f then out[1] = f; break end
+    end
   end
   for _, name in ipairs(entry.also or {}) do
     local f = _G[name]
@@ -186,10 +193,16 @@ function Systems.refresh(entry)
   end
 end
 
+-- The first PLAYER_ENTERING_WORLD also discovers Edit Mode frames that
+-- registered after Core.init (ns.QoL.discover, QoL/QoL.lua; it refreshes).
 local function onEvent(_, event, name)
   if event == "PLAYER_ENTERING_WORLD" then
     enteredWorld = true
     if watcher then watcher:UnregisterEvent("PLAYER_ENTERING_WORLD") end
+    if ns.Modules.isEnabled(GROUP) and type(ns.QoL.discover) == "function" then
+      ns.QoL.discover()
+      return
+    end
   elseif event ~= "ADDON_LOADED" or type(name) ~= "string" or name:sub(1, 9) ~= "Blizzard_" then
     return
   end
@@ -213,13 +226,15 @@ local function watch(on)
   end
 end
 
--- Every entry of the group; one that fails is reported and does not stop
--- the others.
+-- Every entry of the group's child modules (catalog and discovered); one
+-- that fails is reported and does not stop the others.
 function Systems.refreshAll()
   watch(ns.Modules.isEnabled(GROUP))
-  for _, entry in ipairs(ns.QoLCatalog.byGroup("systems")) do
-    local ok, err = pcall(Systems.refresh, entry)
-    if not ok then report(err) end
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.parent == GROUP and type(spec.entry) == "table" then
+      local ok, err = pcall(Systems.refresh, spec.entry)
+      if not ok then report(err) end
+    end
   end
 end
 

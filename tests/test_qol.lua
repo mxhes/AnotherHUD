@@ -2,8 +2,8 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local FILES = { "Core/Util.lua", "Core/Locale.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
-  "Core/Options.lua", "Core/QoLCatalog.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua",
-  "EditMode/Checklist.lua", "EditMode/System.lua", "QoL/Systems.lua", "QoL/QoL.lua" }
+  "Core/Options.lua", "Core/QoLCatalog.lua", "Core/QoLDiscover.lua", "EditMode/Panel.lua", "EditMode/Snap.lua",
+  "EditMode/Glue.lua", "EditMode/Checklist.lua", "EditMode/System.lua", "QoL/Systems.lua", "QoL/QoL.lua" }
 
 local TYPES = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divider = "divider" }
 
@@ -60,7 +60,7 @@ end)
 h.test("the group and its children are defined as specified", function()
   with(nil, function(ns)
     local group = ns.Modules.get("qolsystems")
-    h.eq(group.label, "Edit Mode frames")
+    h.eq(group.label, "Hide in Edit Mode")
     h.eq(group.kind, "misc")
     h.eq(group.qol, true)
     h.eq(group.defaultEnabled, false)
@@ -199,7 +199,7 @@ h.test("a missing frame is skipped", function()
   end)
 end)
 
-h.test("turning the group off unparks and asks for reload once attached", function()
+h.test("turning the group off unparks and needs no reload once attached", function()
   local lem = { SettingType = TYPES }
   function lem:AddSystemSettings() end
   function lem:AddSystemSettingsButtons() end
@@ -211,7 +211,7 @@ h.test("turning the group off unparks and asks for reload once attached", functi
     h.eq(ns.EditMode.System.attached("qol:buffs"), true)
     ns.Options.set("qol:buffs", "hide", true)
     h.eq(frames.BuffFrame:GetParent(), _G.AnotherHUDQoLHidden)
-    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), true)
+    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), false)
     h.eq(frames.BuffFrame:GetParent(), UIParent)
     h.eq(ns.QoL.Systems.isParked(frames.BuffFrame), false)
   end)
@@ -358,7 +358,7 @@ h.test("turning the group on again needs no reload", function()
     local said = {}
     ns.Util.say = function(msg) said[#said + 1] = msg end
     groupOn(ns)
-    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), true)
+    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), false)
     said = {}
     h.eq(ns.EditMode.Checklist.toggle("qolsystems", true), false)
     h.eq(said, {})
@@ -429,7 +429,8 @@ end)
 h.test("German QoL texts are translated and fit 24 glyphs", function()
   local ns
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
-  local texts = { "Edit Mode frames", "Hide", "Adds a Hide checkbox to Blizzard's own Edit Mode panels" }
+  local texts = { "Hide in Edit Mode", "Hide", "Adds a Hide checkbox to the frames in Edit Mode",
+    "Hides this frame outside Edit Mode" }
   for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
     texts[#texts + 1] = e.label
     texts[#texts + 1] = e.tip
@@ -440,6 +441,221 @@ h.test("German QoL texts are translated and fit 24 glyphs", function()
   for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
     h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
   end
-  h.eq(ns.L["Edit Mode frames"], "Bearbeitungsmodus-Rahmen")
+  h.eq(ns.L["Hide in Edit Mode"], "Rahmen ausblenden")
+  h.eq(ns.Options.glyphs(ns.L["Hide in Edit Mode"]) <= 24, true)
   h.eq(ns.L["Hide"], "Ausblenden")
+end)
+
+-- Discovery (QoL.discover): Blizzard's registered Edit Mode frames.
+
+local DENUM = {
+  EditModeSystem = { ActionBar = 1, AuraFrame = 3, UnitFrame = 5, ChatFrame = 7, CastBar = 9, DamageMeter = 20 },
+  EditModeAuraFrameSystemIndices = { BuffFrame = 1 },
+  EditModeUnitFrameSystemIndices = { Player = 1 },
+}
+
+-- A fake LibEditMode that records AddSystemSettings calls.
+local function recLem()
+  local lem = { SettingType = TYPES, calls = {} }
+  function lem:AddSystemSettings(system, settings, index)
+    self.calls[#self.calls + 1] = { system = system, settings = settings, index = index }
+  end
+  function lem:AddSystemSettingsButtons() end
+  function lem:RegisterCallback() end
+  return lem
+end
+
+-- A registered Edit Mode frame that is no global; fields it lacks read nil
+-- as on a client frame.
+local function sysFrame(name, system, index, label)
+  local f = fakes.frame(name)
+  f._parent = UIParent
+  local idx = getmetatable(f).__index
+  setmetatable(f, { __index = function(t, k)
+    if k == "systemIndex" or k == "frame" then return nil end
+    return idx(t, k)
+  end })
+  f.system, f.systemIndex = system, index
+  if label then f.GetSystemName = function() return label end end
+  return f
+end
+
+local function children(ns)
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.parent == "qolsystems" then out[#out + 1] = spec.id end
+  end
+  return out
+end
+
+local function has(list, id)
+  for _, v in ipairs(list) do
+    if v == id then return true end
+  end
+  return false
+end
+
+-- Runs fn(ns, frames, mgr, lem, client) with LibEditMode, Enum and the Edit Mode
+-- manager whose list fn fills.
+local function withManager(fn)
+  local lem, mgr = recLem(), {}
+  with({ LibStub = fakes.libstub({ LibEditMode = lem }), Enum = DENUM, EditModeManagerFrame = mgr },
+    function(ns, client, frames)
+      ns.Util.say = function() end
+      frames.BuffFrame.system, frames.BuffFrame.systemIndex = 3, 1
+      fn(ns, frames, mgr, lem, client)
+    end)
+end
+
+h.test("discover defines a child per registered frame and attaches it", function()
+  withManager(function(ns, frames, mgr)
+    local meter = sysFrame("DamageMeter", 20, nil, "Damage Meter")
+    local bar = sysFrame("MainMenuBar", 1, 1)
+    mgr.registeredSystemFrames = { frames.BuffFrame, meter, bar }
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 1)
+    local meterSpec = ns.Modules.get("qol:sys_damagemeter")
+    h.eq(meterSpec ~= nil, true)
+    h.eq(meterSpec.parent, "qolsystems")
+    h.eq(meterSpec.system, { name = "DamageMeter" })
+    h.eq(meterSpec.label, "Damage Meter")
+    h.eq(meterSpec.settings[1].controls[1].tooltip, "Hides this frame outside Edit Mode")
+    h.eq(ns.EditMode.System.attached("qol:buffs"), true)
+    h.eq(ns.EditMode.System.attached("qol:sys_damagemeter"), true)
+    for _, id in ipairs(children(ns)) do
+      h.eq(id:find("actionbar") == nil, true, id)
+    end
+    h.eq(rawget(meter, "ahudParked"), nil)
+  end)
+end)
+
+h.test("discover falls back to the catalog without the list", function()
+  with(nil, function(ns)
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 0)
+    h.eq(#children(ns), 10)
+    h.eq(#children(ns), #ns.QoLCatalog.byGroup("systems"))
+  end)
+  withManager(function(ns, _, mgr)
+    mgr.registeredSystemFrames = "not a list"
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 0)
+    h.eq(#children(ns), 10)
+  end)
+end)
+
+h.test("discover twice defines nothing new", function()
+  withManager(function(ns, frames, mgr)
+    mgr.registeredSystemFrames = { frames.BuffFrame, sysFrame("DamageMeter", 20, nil, "Damage Meter") }
+    groupOn(ns)
+    h.eq(ns.Modules.get("qol:sys_damagemeter") ~= nil, true)
+    h.eq(ns.QoL.discover(), 0)
+  end)
+end)
+
+h.test("a discovered frame hides like a catalog one", function()
+  withManager(function(ns, frames, mgr)
+    local meter = sysFrame("DamageMeter", 20, nil, "Damage Meter")
+    mgr.registeredSystemFrames = { frames.BuffFrame, meter }
+    groupOn(ns)
+    ns.Options.set("qol:sys_damagemeter", "hide", true)
+    h.eq(meter:GetParent(), _G.AnotherHUDQoLHidden)
+    h.eq(ns.QoL.Systems.isParked(meter), true)
+    ns.QoL.Systems.setEditMode(true)
+    h.eq(meter:GetParent(), UIParent)
+    ns.QoL.Systems.setEditMode(false)
+    h.eq(meter:GetParent(), _G.AnotherHUDQoLHidden)
+    ns.Options.set("qol:sys_damagemeter", "hide", false)
+    h.eq(meter:GetParent(), UIParent)
+  end)
+end)
+
+h.test("Hide rows hide when the switch is off", function()
+  withManager(function(ns, frames, mgr, lem)
+    mgr.registeredSystemFrames = { frames.BuffFrame }
+    groupOn(ns)
+    local control = ns.Modules.get("qol:buffs").settings[1].controls[1]
+    local row
+    for _, call in ipairs(lem.calls) do
+      if call.system == 3 then
+        for _, s in ipairs(call.settings) do
+          if s.name == "Hide" then row = s end
+        end
+      end
+    end
+    h.eq(row ~= nil, true)
+    h.eq(control.hidden(), false)
+    h.eq(row.hidden("Modern"), false)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(control.hidden(), true)
+    h.eq(row.hidden("Modern"), true)
+  end)
+end)
+
+h.test("turning the switch off needs no reload", function()
+  withManager(function(ns, frames, mgr)
+    mgr.registeredSystemFrames = { frames.BuffFrame }
+    groupOn(ns)
+    h.eq(ns.EditMode.System.attached("qol:buffs"), true)
+    h.eq(ns.Modules.get("qolsystems").needsReload, nil)
+    h.eq(ns.EditMode.Checklist.toggle("qolsystems", false), false)
+  end)
+end)
+
+h.test("the switch is labelled Hide in Edit Mode", function()
+  with(nil, function(ns)
+    local group = ns.Modules.get("qolsystems")
+    h.eq(group.label, "Hide in Edit Mode")
+    h.eq(group.tooltip, "Adds a Hide checkbox to the frames in Edit Mode")
+    h.eq(#group.label <= 24, true)
+  end)
+end)
+
+h.test("the Player UnitFrame is skipped while AnotherHUD's player module is on, kept when off", function()
+  withManager(function(ns, _, mgr)
+    ns.Modules.define{ id = "player", label = "Player", kind = "unit", defaults = { castBar = true } }
+    mgr.registeredSystemFrames = { sysFrame("PlayerFrame", 5, 1, "Player Frame") }
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 0)
+    h.eq(ns.Modules.get("qol:sys_unitframe_player"), nil)
+    ns.Modules.setEnabled("player", false)
+    h.eq(ns.QoL.discover(), 1)
+    h.eq(ns.Modules.get("qol:sys_unitframe_player").system,
+      { name = "UnitFrame", index = "Player", indexEnum = "EditModeUnitFrameSystemIndices" })
+  end)
+end)
+
+h.test("the Cast Bar is skipped only while the player module shows its cast bar", function()
+  withManager(function(ns, _, mgr)
+    ns.Modules.define{ id = "player", label = "Player", kind = "unit", defaults = { castBar = true } }
+    mgr.registeredSystemFrames = { sysFrame("PlayerCastingBarFrame", 9, nil, "Cast Bar") }
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 0)
+    ns.Options.set("player", "castBar", false)
+    h.eq(ns.QoL.discover(), 1)
+    h.eq(ns.Modules.get("qol:sys_castbar") ~= nil, true)
+  end)
+end)
+
+h.test("a rule for an AnotherHUD module that does not exist excludes nothing", function()
+  withManager(function(ns, _, mgr)
+    mgr.registeredSystemFrames = { sysFrame("PlayerFrame", 5, 1, "Player Frame") }
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    h.eq(ns.QoL.discover(), 1)
+  end)
+end)
+
+h.test("the first entering-world pass discovers frames registered after init", function()
+  withManager(function(ns, frames, mgr, _, client)
+    mgr.registeredSystemFrames = { frames.BuffFrame }
+    groupOn(ns)
+    h.eq(ns.Modules.get("qol:sys_damagemeter"), nil)
+    local meter = sysFrame("DamageMeter", 20, nil, "Damage Meter")
+    mgr.registeredSystemFrames[2] = meter
+    ns.DB.profile().modules["qol:sys_damagemeter"] = { hide = true }
+    client.fire("PLAYER_ENTERING_WORLD")
+    h.eq(ns.Modules.get("qol:sys_damagemeter") ~= nil, true)
+    h.eq(ns.EditMode.System.attached("qol:sys_damagemeter"), true)
+    h.eq(meter:GetParent(), _G.AnotherHUDQoLHidden)
+  end)
 end)

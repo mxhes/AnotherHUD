@@ -179,3 +179,22 @@ h.test("without the Expander type nothing folds", function()
     for _, s in ipairs(ns.EditMode.Panel.build(spec, types)) do h.eq(s.hidden, nil, s.name) end
   end
 end)
+
+h.test("a control's own hidden reaches its row, with and without folding", function()
+  local ns = load()
+  local gone = false
+  local spec = ns.Modules.define{ id = "h", label = "H", kind = "misc", defaults = { hide = false },
+    settings = { { section = "AnotherHUD", controls = {
+      { key = "hide", type = "checkbox", label = "Hide", hidden = function() return gone end },
+    } } } }
+  local plain = find(ns.EditMode.Panel.build(spec, TYPES), "Hide")
+  local folded = find(ns.EditMode.Panel.build(spec, FOLD), "Hide")
+  h.eq(plain.hidden("Modern"), false)
+  h.eq(folded.hidden("Modern"), false, "first section is open")
+  gone = true
+  h.eq(plain.hidden("Modern"), true)
+  h.eq(folded.hidden("Modern"), true)
+  gone = false
+  ns.db.panelOpen.h = { AnotherHUD = false }
+  h.eq(folded.hidden("Modern"), true, "folded still hides")
+end)

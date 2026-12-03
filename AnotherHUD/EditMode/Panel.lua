@@ -143,9 +143,10 @@ function Panel.build(spec, types)
   local out = {}
   for i, section in ipairs(sectionsOf(spec)) do
     local name = section.section
+    local first = i == 1 or section == QOL_SECTION
     local title, folds
     if type(name) == "string" then
-      title, folds = header(L[name], types, spec.id, name, i == 1)
+      title, folds = header(L[name], types, spec.id, name, first)
     end
     if title then
       local gone = section.hidden
@@ -159,7 +160,7 @@ function Panel.build(spec, types)
         if folds then
           s.hidden = function()
             if own and own() then return true end
-            return not isOpen(spec.id, name, i == 1)
+            return not isOpen(spec.id, name, first)
           end
         elseif own then
           s.hidden = function() return own() and true or false end

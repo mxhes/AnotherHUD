@@ -18,9 +18,9 @@ local INDEX_ENUM = {
 
 -- Data only: frames AnotherHUD (or its sibling addons) already replace or
 -- manage, so no Hide checkbox is added. `when` is "always", the id of the
--- AnotherHUD module whose being enabled excludes the frame, or "castbar"
--- (the player module is enabled and its castBar option is on). The caller
--- builds the isExcluded callback from this list.
+-- AnotherHUD module whose being enabled excludes the frame (the cast bar
+-- follows "player": Units/Player hides Blizzard's whenever it is enabled).
+-- The caller builds the isExcluded callback from this list.
 -- UNVERIFIED (check in client): every system / index key below.
 QoLDiscover.EXCLUDE = {
   { system = "ActionBar", when = "always" },
@@ -33,7 +33,7 @@ QoLDiscover.EXCLUDE = {
   { system = "UnitFrame", index = "Pet", when = "pet" },
   { system = "UnitFrame", index = "Party", when = "party" },
   { system = "UnitFrame", index = "Boss", when = "boss" },
-  { system = "CastBar", when = "castbar" },
+  { system = "CastBar", when = "player" },
   { system = "Minimap", when = "minimap" },
   { system = "StatusTrackingBar", when = "tracking" },
 }

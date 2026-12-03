@@ -222,17 +222,28 @@ h.test("own panels get a Hide row hidden while the switch is off", function()
     h.eq(row.hidden(), true, "row hidden while the switch is off")
     ns.Modules.setEnabled("qolsystems", true)
     h.eq(title.hidden(), false, "header shown with the switch on")
-    if types == FOLD then
-      h.eq(row.hidden(), true, "folded section hides the row")
-      title.set("Modern", true)
-    end
-    h.eq(row.hidden(), false, "row shown with the switch on")
+    h.eq(row.hidden(), false, "row shown with the switch on, section open by default")
     h.eq(row.get("Modern") == true, false)
     row.set("Modern", true)
     h.eq(ns.Options.get("m", "hide"), true)
     row.set("Modern", false)
     ns.Modules.setEnabled("qolsystems", false)
   end
+end)
+
+h.test("the Quality of life section is open by default, other sections keep their fold", function()
+  local ns, spec = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc", defaultEnabled = false }
+  ns.Modules.setEnabled("qolsystems", true)
+  spec.frame = {}
+  local settings = ns.EditMode.Panel.build(spec, FOLD)
+  h.eq(find(settings, "Quality of life").get("Modern"), true)
+  h.eq(hideRow(settings).hidden(), false)
+  h.eq(find(settings, "Size").get("Modern"), true, "first section open")
+  h.eq(find(settings, "Look").get("Modern"), false, "second section folded")
+  h.eq(find(settings, "Show").hidden("Modern"), true)
+  find(settings, "Quality of life").set("Modern", false)
+  h.eq(hideRow(settings).hidden(), true, "a saved fold still wins")
 end)
 
 h.test("the tooltip and qol children get no Hide row", function()

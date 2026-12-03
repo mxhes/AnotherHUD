@@ -17,9 +17,10 @@ local ADDON, ns = ...
 -- says it is protected right now (the objective tracker is, while a quest
 -- item button is tracked); the others change at once, also in combat.
 -- Login safety net: while the group is on, our own event frame runs
--- refreshAll once on the first PLAYER_ENTERING_WORLD and on every
--- Blizzard_* ADDON_LOADED (load-on-demand frames such as the talking head
--- appear after Core.init). A group that is off registers nothing.
+-- QoL.discover (which refreshes all) once on the first PLAYER_ENTERING_WORLD
+-- and on every Blizzard_* ADDON_LOADED (load-on-demand frames such as the
+-- talking head appear after Core.init). A group that is off registers
+-- nothing.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Systems = {}
@@ -193,20 +194,23 @@ function Systems.refresh(entry)
   end
 end
 
--- The first PLAYER_ENTERING_WORLD also discovers Edit Mode frames that
--- registered after Core.init (ns.QoL.discover, QoL/QoL.lua; it refreshes).
+-- The first PLAYER_ENTERING_WORLD and every Blizzard_* ADDON_LOADED discover
+-- Edit Mode frames that registered after Core.init (ns.QoL.discover,
+-- QoL/QoL.lua, read at call time: QoL.lua loads after this file; discover is
+-- idempotent and refreshes).
 local function onEvent(_, event, name)
   if event == "PLAYER_ENTERING_WORLD" then
     enteredWorld = true
     if watcher then watcher:UnregisterEvent("PLAYER_ENTERING_WORLD") end
-    if ns.Modules.isEnabled(GROUP) and type(ns.QoL.discover) == "function" then
-      ns.QoL.discover()
-      return
-    end
   elseif event ~= "ADDON_LOADED" or type(name) ~= "string" or name:sub(1, 9) ~= "Blizzard_" then
     return
   end
-  if ns.Modules.isEnabled(GROUP) then Systems.refreshAll() end
+  if not ns.Modules.isEnabled(GROUP) then return end
+  if type(ns.QoL.discover) == "function" then
+    ns.QoL.discover()
+  else
+    Systems.refreshAll()
+  end
 end
 
 -- The login safety net's events: registered while the group is on, gone

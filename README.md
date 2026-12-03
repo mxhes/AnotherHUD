@@ -75,8 +75,7 @@ A hidden frame is gone for good: in combat too, and also when the game moves it.
 Good to know:
 
 - Whether a Blizzard frame is handed over to an AnotherHUD module is decided at login and when you turn the switch on. If you turn an AnotherHUD module on later, use /reload to hand that Blizzard frame over.
-- Frames from Blizzard parts that load after login get their Hide checkbox after a /reload.
-- After you turn the switch off, the "AnotherHUD" heading and Settings button stay on Blizzard's panels until a /reload.
+- After you turn the switch off, only the Settings button stays on Blizzard's panels until a /reload.
 - Hiding the Player frame does not hide a detached cast bar or resource bar. Each has its own Hide. The resource bar's Hide works only while it is detached.
 
 ## Known gaps

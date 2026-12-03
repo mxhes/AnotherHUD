@@ -52,7 +52,7 @@ local function defineChild(entry)
     entry = entry,
     defaults = { hide = false },
     settings = {
-      { section = "AnotherHUD", controls = {
+      { section = "AnotherHUD", hidden = groupOff, controls = {
         { key = "hide", type = "checkbox", label = "Hide", tooltip = entry.tip, hidden = groupOff },
       } },
     },
@@ -75,14 +75,7 @@ local function isExcluded(systemKey, indexKey)
     if rule.system == systemKey and (rule.index == nil or rule.index == indexKey) then
       local when = rule.when
       if when == "always" then return true end
-      if when == "castbar" then
-        if ns.Modules.get("player") and ns.Modules.isEnabled("player")
-          and ns.Options.get("player", "castBar") == true then
-          return true
-        end
-      elseif ns.Modules.get(when) and ns.Modules.isEnabled(when) then
-        return true
-      end
+      if ns.Modules.get(when) and ns.Modules.isEnabled(when) then return true end
     end
   end
   return false

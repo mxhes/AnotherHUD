@@ -625,15 +625,58 @@ h.test("the Player UnitFrame is skipped while AnotherHUD's player module is on, 
   end)
 end)
 
-h.test("the Cast Bar is skipped only while the player module shows its cast bar", function()
+h.test("the Cast Bar is skipped while the player module is on, castBar option or not", function()
   withManager(function(ns, _, mgr)
     ns.Modules.define{ id = "player", label = "Player", kind = "unit", defaults = { castBar = true } }
     mgr.registeredSystemFrames = { sysFrame("PlayerCastingBarFrame", 9, nil, "Cast Bar") }
     ns.DB.profile().modules.qolsystems = { enabled = true }
     h.eq(ns.QoL.discover(), 0)
     ns.Options.set("player", "castBar", false)
+    h.eq(ns.QoL.discover(), 0, "castBar off: Units/Player still hides Blizzard's cast bar")
+    h.eq(ns.Modules.get("qol:sys_castbar"), nil)
+    ns.Modules.setEnabled("player", false)
     h.eq(ns.QoL.discover(), 1)
     h.eq(ns.Modules.get("qol:sys_castbar") ~= nil, true)
+  end)
+end)
+
+h.test("the AnotherHUD header on a Blizzard panel hides with the switch off", function()
+  with(nil, function(ns)
+    local section = ns.Modules.get("qol:buffs").settings[1]
+    h.eq(type(section.hidden), "function")
+    h.eq(section.hidden(), true)
+    groupOn(ns)
+    h.eq(section.hidden(), false)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(section.hidden(), true)
+  end)
+end)
+
+h.test("a Blizzard_* load while the switch is on runs discover, other loads do not", function()
+  with(nil, function(ns, client)
+    groupOn(ns)
+    local calls = 0
+    local real = ns.QoL.discover
+    ns.QoL.discover = function() calls = calls + 1; return real() end
+    client.fire("ADDON_LOADED", "SomeoneElse")
+    h.eq(calls, 0)
+    client.fire("ADDON_LOADED", "Blizzard_TalkingHeadUI")
+    h.eq(calls, 1)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    client.fire("ADDON_LOADED", "Blizzard_TalkingHeadUI")
+    h.eq(calls, 1, "switch off: nothing runs")
+  end)
+end)
+
+h.test("a frame Blizzard registers late gets its child on the next Blizzard_* load", function()
+  withManager(function(ns, _, mgr, _, client)
+    mgr.registeredSystemFrames = {}
+    ns.DB.profile().modules.qolsystems = { enabled = true }
+    ns.QoL.discover()
+    h.eq(ns.Modules.get("qol:sys_damagemeter"), nil)
+    mgr.registeredSystemFrames = { sysFrame("DamageMeter", 20, nil, "Damage Meter") }
+    client.fire("ADDON_LOADED", "Blizzard_DamageMeter")
+    h.eq(ns.Modules.get("qol:sys_damagemeter") ~= nil, true)
   end)
 end)
 

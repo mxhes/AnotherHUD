@@ -74,14 +74,16 @@ Results:
 
 ## Bars flush with the border
 
-Unit frame and cast bar bars now start right at the border (no 1 px fill
+Checked in the client 2026-12-03. Unit frame and cast bar bars now start right at the border (no 1 px fill
 strip). In each skin (Modern, Classic, Forge, Slate, Blizzard), look at the
 Player, Target, Target of Target, a party frame and a cast bar:
 
-- [ ] No gap between border and bars on any side; the bars do not cover the border line.
-- [ ] With the portrait on, the gap between ring and bars is unchanged.
+- [x] No gap between border and bars on any side; the bars do not cover the border line.
+- [x] With the portrait on, the gap between ring and bars is unchanged.
 
 Results:
+
+- 2026-12-03, **pass** (run by the player): works.
 
 ## Blizzard skin
 

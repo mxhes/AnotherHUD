@@ -37,7 +37,7 @@ local function flag(v)
 end
 
 -- The XP rules' input from the client; nil without the XP API.
--- UNVERIFIED (check in client): UnitXP / UnitXPMax("player") answer the
+-- Checked in the client: UnitXP / UnitXPMax("player") answer the
 -- level's XP and its maximum, GetXPExhaustion() the rested XP (nil when not
 -- rested), IsPlayerAtEffectiveMaxLevel() true at max level (also for a
 -- trial / expansion cap) and IsXPUserDisabled() true when XP gain is off.
@@ -51,7 +51,7 @@ local function readXP()
 end
 
 -- The watched faction, or nil.
--- UNVERIFIED (check in client): C_Reputation.GetWatchedFactionData() answers
+-- Checked in the client: C_Reputation.GetWatchedFactionData() answers
 -- { name, reaction, currentReactionThreshold, nextReactionThreshold,
 -- currentStanding } (nil or no name when none is watched); without it the
 -- older GetWatchedFactionInfo() answers name, reaction, min, max, value.
@@ -66,7 +66,7 @@ local function readReputation()
 end
 
 -- The honor row from the client; nil without the honor API.
--- UNVERIFIED (check in client): UnitHonor / UnitHonorMax("player") answer
+-- Checked in the client: UnitHonor / UnitHonorMax("player") answer
 -- the honor toward the next honor level and its maximum, UnitHonorLevel the
 -- honor level.
 local function readHonor()
@@ -340,7 +340,7 @@ local function row(spec, withRested)
 end
 
 -- The pane a row opens (XP: none).
--- UNVERIFIED (check in client): ToggleCharacter("ReputationFrame") opens the
+-- Checked in the client: ToggleCharacter("ReputationFrame") opens the
 -- character window on the reputation tab and TogglePVPUI() the PvP window,
 -- both from addon code out of combat without taint.
 local PANES = {
@@ -350,7 +350,7 @@ local PANES = {
 
 -- A left click out of combat and outside Edit Mode opens the clicked row's
 -- pane. The row comes from the cursor's height in the frame.
--- UNVERIFIED (check in client): GetCursorPosition() answers screen pixels;
+-- Checked in the client: GetCursorPosition() answers screen pixels;
 -- divided by the frame's effective scale they match GetTop().
 local function onClick(spec, button)
   if button ~= "LeftButton" or editing(spec) or InCombatLockdown() then return end
@@ -374,10 +374,10 @@ local function onEvent(spec, event)
   update(spec)
 end
 
--- UNVERIFIED (check in client): these fire on Forever for XP, rested XP,
+-- Checked in the client: these fire on Forever for XP, rested XP,
 -- level, XP gain on / off and the watched faction (UPDATE_FACTION also
 -- when another faction is watched).
--- UNVERIFIED (check in client): HONOR_XP_UPDATE and HONOR_LEVEL_UPDATE fire
+-- Checked in the client: HONOR_XP_UPDATE and HONOR_LEVEL_UPDATE fire
 -- when the honor or the honor level changes.
 local EVENTS = { "PLAYER_ENTERING_WORLD", "UPDATE_EXHAUSTION", "PLAYER_LEVEL_UP", "ENABLE_XP_GAIN",
   "DISABLE_XP_GAIN", "UPDATE_FACTION", "HONOR_XP_UPDATE", "HONOR_LEVEL_UPDATE",
@@ -476,7 +476,7 @@ ns.Modules.define({
       refreshText(spec)
       fade(spec)
     end)
-    -- UNVERIFIED (check in client): PLAYER_XP_UPDATE carries the unit and
+    -- Checked in the client: PLAYER_XP_UPDATE carries the unit and
     -- RegisterUnitEvent("player") gets the player's.
     frame:RegisterUnitEvent("PLAYER_XP_UPDATE", "player")
     for _, ev in ipairs(EVENTS) do frame:RegisterEvent(ev) end

@@ -16,7 +16,7 @@ local function plain(v)
 end
 
 -- 12345 -> "12,345". Plain integers only. Uses the client's BreakUpLargeNumbers
--- when it exists (UNVERIFIED (check in client): its separator follows the
+-- when it exists (Checked in the client: its separator follows the
 -- client language), else its own comma grouping.
 function Tracking.number(n)
   local f = _G.BreakUpLargeNumbers
@@ -131,7 +131,7 @@ function Tracking.reputation(d)
 end
 
 -- The bar color {r, g, b} of a reaction: the client's FACTION_BAR_COLORS when
--- it has it (UNVERIFIED (check in client)), else the Theme copy, else neutral.
+-- it has it (checked in the client), else the Theme copy, else neutral.
 function Tracking.reactionColor(reaction)
   local colors = _G.FACTION_BAR_COLORS
   local c = type(colors) == "table" and plain(reaction) and colors[reaction] or nil

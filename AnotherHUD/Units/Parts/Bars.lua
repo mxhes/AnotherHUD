@@ -201,7 +201,7 @@ local function formatted(fs, fmt, args)
   if not fmt or fmt == "" then
     fs:SetText("")
   else
-    -- UNVERIFIED (check in client): SetFormattedText with secret arguments.
+    -- Checked in the client: SetFormattedText with secret arguments.
     fs:SetFormattedText(fmt, unpack(args or {}))
   end
 end

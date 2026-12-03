@@ -24,7 +24,7 @@ local function glowTexture(holder)
   tex:ClearAllPoints()
   tex:SetPoint("TOPLEFT", holder, "TOPLEFT", -U.glow, U.glow)
   tex:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", U.glow, -U.glow)
-  -- UNVERIFIED (check in client): SetTextureSliceMargins on a texture.
+  -- Checked in the client: SetTextureSliceMargins on a texture.
   pcall(tex.SetTextureSliceMargins, tex, U.glowSlice, U.glowSlice, U.glowSlice, U.glowSlice)
   return tex
 end
@@ -43,7 +43,7 @@ local function initButton(self, button)
     local E = _G.Enum
     local style = E and E.CustomAuraButtonDispelTypeTextureStyle
     if style then
-      -- UNVERIFIED (check in client): AddDispelTypeTexture with PreserveAsset
+      -- Checked in the client: AddDispelTypeTexture with PreserveAsset
       -- tints our white glow texture by the debuff type.
       pcall(button.AddDispelTypeTexture, button, entry.tex,
         { style = style.PreserveAsset, showWhenHarmful = true, showWhenHelpful = false })
@@ -62,7 +62,7 @@ function Dispel.create(parent, unit)
   self.sampleTex = glowTexture(frame)
   self.sampleTex:Hide()
   Auras.loadAuraContainer()
-  -- UNVERIFIED (check in client): AuraContainer:AddAuraSlot(key, filter,
+  -- Checked in the client: AuraContainer:AddAuraSlot(key, filter,
   -- { initializeFrame }) and the "HARMFUL|RAID" filter.
   local c = Auras.makeContainer(frame, unit, "AddAuraSlot")
   if c and pcall(c.AddAuraSlot, c, SLOT, FILTER, {

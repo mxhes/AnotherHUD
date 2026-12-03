@@ -116,7 +116,7 @@ function ns.Units.defineGroup(o)
     if o.roles then holder:RegisterEvent("PLAYER_ROLES_ASSIGNED") end
     -- Bosses fire neither roster event: orderEvents (Boss passes
     -- INSTANCE_ENCOUNTER_ENGAGE_UNIT) queue the same re-order.
-    -- UNVERIFIED (check in client): INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when boss units change.
+    -- Checked in the client: INSTANCE_ENCOUNTER_ENGAGE_UNIT fires when boss units change.
     for _, event in ipairs(o.orderEvents or {}) do holder:RegisterEvent(event) end
     holder.listening = true
   end
@@ -132,7 +132,7 @@ function ns.Units.defineGroup(o)
       elseif editing(spec) then
         holder:Show()
       else
-        -- UNVERIFIED (check in client): the [group:raid] / [@raid1,exists]
+        -- Checked in the client: the [group:raid] / [@raid1,exists]
         -- conditions in a state driver on a plain frame with secure children.
         RegisterStateDriver(holder, "visibility", o.visibility())
       end
@@ -200,7 +200,7 @@ function ns.Units.defineGroup(o)
     apply(spec)
     Base.hideBlizzard(blizzard)
     for _, name in ipairs(o.blizzardHooks or {}) do
-      -- UNVERIFIED (check in client): CompactPartyFrame_Generate builds
+      -- Checked in the client: CompactPartyFrame_Generate builds
       -- CompactPartyFrame (raid-style party frames) and may be hooked.
       if type(_G[name]) == "function" then
         hooksecurefunc(name, function() Base.hideBlizzard(blizzard) end)

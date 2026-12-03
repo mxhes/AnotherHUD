@@ -51,7 +51,7 @@ local function timeFormatter()
 end
 
 -- The time text: a client binding that counts the duration down by itself.
--- UNVERIFIED (check in client): C_DurationUtil.CreateDurationTextBinding with
+-- Checked in the client: C_DurationUtil.CreateDurationTextBinding with
 -- SetFontString / SetFormatter / SetZeroDurationText / SetUpdateInterval /
 -- Enable / SetDuration. Missing: no binding, the time text stays empty.
 local function timeBinding(fs)
@@ -271,7 +271,7 @@ end
 -- UnitCastingInfo: name, text, texture, startMs, endMs, isTradeSkill,
 -- castID, notInterruptible, spellId. UnitChannelInfo: name, text, texture,
 -- startMs, endMs, isTradeSkill, notInterruptible, spellId.
--- UNVERIFIED (check in client): both return no values at all when the unit
+-- Checked in the client: both return no values at all when the unit
 -- is idle (select("#", ...) == 0), not a row of nils.
 local function readCast(unit)
   local n = select("#", UnitCastingInfo(unit))
@@ -294,7 +294,7 @@ local function showInterruptible(self, channel, flag)
   local base = channel and C.channel or C.cast
   if ns.Util.isSecret(flag) then
     self:paint(base)
-    -- UNVERIFIED (check in client): SetAlphaFromBoolean with a secret flag.
+    -- Checked in the client: SetAlphaFromBoolean with a secret flag.
     if not pcall(self.shield.SetAlphaFromBoolean, self.shield, flag, 1, 0) then self.shield:SetAlpha(0) end
     if not pcall(self.grey.SetAlphaFromBoolean, self.grey, flag, 1, 0) then self.grey:SetAlpha(0) end
     return
@@ -316,7 +316,7 @@ function CastBar:update(event, ...)
   local kicked = event == "UNIT_SPELLCAST_INTERRUPTED"
     -- (a kicked channel only says so through CHANNEL_STOP's interruptedBy; a
     -- secret one is set, a plain one is compared only once known plain).
-    -- UNVERIFIED (check in client): INTERRUPTED (or CHANNEL_STOP with
+    -- Checked in the client: INTERRUPTED (or CHANNEL_STOP with
     -- interruptedBy) arrives before the cast's STOP, while the bar shows.
     or (event == "UNIT_SPELLCAST_CHANNEL_STOP" and self.channel and (ns.Util.isSecret(by) or by ~= nil))
   if kicked and self.frame:IsShown() and not self.holding then
@@ -338,7 +338,7 @@ function CastBar:update(event, ...)
   local E = _G.Enum
   local D, I = E and E.StatusBarTimerDirection, E and E.StatusBarInterpolation
   if D and I then
-    -- UNVERIFIED (check in client): StatusBar:SetTimerDuration with a secret
+    -- Checked in the client: StatusBar:SetTimerDuration with a secret
     -- duration object (UnitCastingDuration / UnitChannelDuration).
     pcall(self.bar.SetTimerDuration, self.bar, duration, I.Immediate,
       channel and D.RemainingTime or D.ElapsedTime)
@@ -358,7 +358,7 @@ function CastBar:sample(on)
   if on then
     self.sampling = true
     endHold(self)
-    -- UNVERIFIED (check in client): StatusBar:ClearTimerDuration (skipped
+    -- Checked in the client: StatusBar:ClearTimerDuration (skipped
     -- when missing); the binding's Disable stops it writing over the sample
     -- time (Enable again after).
     if type(bar.ClearTimerDuration) == "function" then pcall(bar.ClearTimerDuration, bar) end

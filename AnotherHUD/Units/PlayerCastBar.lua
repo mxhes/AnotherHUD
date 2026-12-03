@@ -23,7 +23,7 @@ local function apply(spec)
   ns.Combat.after("unit:playercast", function()
     local get = ns.Options.get
     holder:SetSize(get("player", "castWidth"), get("player", "castHeight"))
-    -- UNVERIFIED (check in client): LibEditMode does not show or select a
+    -- Checked in the client: LibEditMode does not show or select a
     -- registered frame while it is hidden.
     -- Detached: shown and hidden with the Player frame (vehicles).
     ns.Units.Base.followPlayer(holder, on)

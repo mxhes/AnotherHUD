@@ -75,7 +75,7 @@ end
 -- by refresh), so they see fonts found later.
 Fonts.names, Fonts.files = Fonts.build(nil, nil)
 
--- UNVERIFIED (check in client): the game font objects' GetFont and
+-- Checked in the client: the game font objects' GetFont and
 -- LibSharedMedia's HashTable("font") (when another addon loaded it) on
 -- Forever. Rebuilds the list in place; true when it changed.
 function Fonts.refresh()
@@ -142,7 +142,7 @@ end
 -- the shadow (1 px down right in black, or none).
 function Fonts.apply(fs, style, size)
   style = style or Fonts.style(nil)
-  -- UNVERIFIED (check in client): SetFont returns false for a file the
+  -- Checked in the client: SetFont returns false for a file the
   -- client can't load (on Forever it may return nothing; then no fallback).
   if fs:SetFont(style.file, size, style.flags) == false and style.fallback ~= style.file then
     fs:SetFont(style.fallback, size, style.flags)

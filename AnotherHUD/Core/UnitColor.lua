@@ -24,7 +24,7 @@ function UnitColor.health(info)
   if isPlayer == true then
     local class = plain(info.class)
     if info.classColor and type(class) == "string" then
-      -- UNVERIFIED (check in client): C_ClassColor.GetClassColor(classFile)
+      -- Checked in the client: C_ClassColor.GetClassColor(classFile)
       -- returns a ColorMixin on Forever.
       local cc = _G.C_ClassColor and _G.C_ClassColor.GetClassColor(class)
       if cc then
@@ -58,7 +58,7 @@ function UnitColor.ring(classification, colors)
 end
 
 -- Power token ("MANA", "RAGE", ...) -> r, g, b; mana blue when unknown.
--- UNVERIFIED (check in client): PowerBarColor[token] holds { r, g, b } on
+-- Checked in the client: PowerBarColor[token] holds { r, g, b } on
 -- Forever. A secret token counts as unknown.
 function UnitColor.power(token)
   token = plain(token)

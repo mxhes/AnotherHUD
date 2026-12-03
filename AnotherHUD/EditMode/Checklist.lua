@@ -44,7 +44,7 @@ function Checklist.toggle(id, on)
       if on then frame:Show() else frame:Hide() end
     end)
   elseif spec and on then
-    -- UNVERIFIED (check in client): registerAll -> LibEditMode AddFrame
+    -- Checked in the client: registerAll -> LibEditMode AddFrame
     -- while Edit Mode is open (the frame appears, is selectable and drags,
     -- no taint).
     ns.EditMode.Glue.registerAll()
@@ -107,7 +107,7 @@ local attached = false
 -- window shows, shows with it (its checkboxes re-read the profile) and
 -- hides with it. Returns whether it hooked (false: no window, or already
 -- attached).
--- UNVERIFIED (check in client): EditModeManagerFrame exists at ADDON_LOADED
+-- Checked in the client: EditModeManagerFrame exists at ADDON_LOADED
 -- and HookScript("OnShow" / "OnHide") on it does not taint Edit Mode.
 function Checklist.attach()
   local manager = EditModeManagerFrame

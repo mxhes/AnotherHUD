@@ -86,7 +86,7 @@ local function rectOf(frame)
 end
 
 -- Blizzard's "Snap" checkbox in the Edit Mode window; on when unknown.
--- UNVERIFIED (check in client): EditModeManagerFrame:IsSnapEnabled on Forever.
+-- Checked in the client: EditModeManagerFrame:IsSnapEnabled on Forever.
 local function snapEnabled()
   local manager = EditModeManagerFrame
   if not (manager and manager.IsSnapEnabled) then return true end
@@ -105,7 +105,7 @@ local function snapShift(spec)
       if r then targets[#targets + 1] = r end
     end
   end
-  -- UNVERIFIED (check in client): no readable API for Blizzard's Edit Mode
+  -- Checked in the client: no readable API for Blizzard's Edit Mode
   -- grid spacing is known, so there is no grid snap (opts.grid = nil).
   local threshold = ns.Theme.sizes.snapDistance
   local x, y = ns.EditMode.Snap.snap(rect, targets, { grid = nil, threshold = threshold })
@@ -224,7 +224,7 @@ local function register(spec)
     lem:AddFrameSettingsButtons(spec.frame, buttons(spec))
   end
   placeForLayout(spec, activeLayout())
-  -- UNVERIFIED (check in client): lem:IsInEditMode exists on Forever's copy.
+  -- Checked in the client: lem:IsInEditMode exists on Forever's copy.
   if lem and lem.IsInEditMode and lem:IsInEditMode() then
     editing = true
     notify(spec, true)

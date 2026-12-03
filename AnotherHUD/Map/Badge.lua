@@ -20,7 +20,7 @@ function Badge.create(parent)
   local self = setmetatable({ button = button, lines = {} }, Badge)
   self.glow = button:CreateTexture(nil, "BACKGROUND")
   self.glow:SetTexture(T.textures.glow)
-  -- UNVERIFIED (check in client): SetTextureSliceMargins on a texture.
+  -- Checked in the client: SetTextureSliceMargins on a texture.
   local s = T.sizes.unit.glowSlice
   pcall(self.glow.SetTextureSliceMargins, self.glow, s, s, s, s)
   self.glow:Hide()

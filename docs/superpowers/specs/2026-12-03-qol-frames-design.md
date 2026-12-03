@@ -203,12 +203,40 @@ AnotherBars), tests `tests/test_qol_catalog.lua`, `tests/test_qol.lua` (wiring a
 `.toc`, `UI/Settings.lua` (Quality of life section), `Locales/deDE.lua`, `README.md`, `docs/DEVELOPMENT.md`,
 `docs/CHECKLIST.md`, `docs/BACKLOG.md` (graphics options, fast loot), `.luacheckrc` (new read globals).
 
+### Hide on every Edit Mode frame (added 2026-12-03, after Plan 1's client check)
+
+The player asked for a **Hide** checkbox on **all** frames in Edit Mode, windows excepted ("No Hide on
+windows": a hidden window could not be used).
+
+- **Every Blizzard Edit Mode frame.** Instead of a catalog line per frame, the `qolsystems` group discovers
+  Blizzard's own registered Edit Mode frames (read-only: the Edit Mode manager's list of system frames with
+  their system and index; never written to) and attaches Hide to each, with the Plan 1 engine (hidden parent,
+  run-time protection, give-back in Edit Mode). New systems in later patches get Hide without an update.
+  - Skipped: systems AnotherHUD or AnotherBars replace or manage (unit frames AnotherHUD replaces, action
+    bars, stance / pet / possess bars, micro menu, bag bar) and the tooltip (AnotherHUD's own).
+  - The catalog stays for per-frame extras only (Chat's `also` buttons and docked tabs, `protected`, tips);
+    a discovered frame with no catalog line gets a generic tip ("Hides this frame outside Edit Mode").
+  - UNVERIFIED (check in client): the manager's list is readable on Forever. Fallback: catalog lines for the
+    frames the player names (the Edit Mode list seen in the client: Loss of Control, Raid Warnings, Group
+    Finder, Damage Meter, Duration Bars, Swing Timer, Status Bar 2, Cooldown Manager, External Defensives,
+    Party / Raid Frames, Cast Bar, Personal Resource Display, Totem Bar, HUD Tooltip ...).
+- **AnotherHUD's own frames** (unit frames, cast bar, resource bar, XP / Reputation, minimap; not the
+  tooltip anchor, which draws nothing): a **Hide** checkbox in their own Edit Mode panel. Hidden = our frame stays
+  ours and stays in Edit Mode (a dim, selectable box), invisible outside Edit Mode, Blizzard's frame stays
+  hidden. Different from unticking the module in the AnotherHUD box, which turns the frame off. Secure unit
+  frames hide through their visibility driver / parking out of combat only. Part of the `qolsystems` group
+  (my call: one switch for "Hide in Edit Mode"); renamed in the box and on the options page to
+  **Hide in Edit Mode** (label within 24 characters, German to match).
+- **Windows** (group C) get **no** Hide.
+- **Screen elements** (group B) keep their Hide as designed.
+
 ### Order of work (separate plans)
 
 1. **Group A** (smallest; proven AnotherBars pattern) together with the catalog, the three toggles and the
-   options section.
-2. **Group B.**
-3. **Group C**, starting with a client spike on two windows (Character and Bags): does re-anchoring after
+   options section. Built and checked in the client (2026-12-03).
+2. **Hide on every Edit Mode frame** (section above).
+3. **Group B.**
+4. **Group C**, starting with a client spike on two windows (Character and Bags): does re-anchoring after
    Blizzard's placement hold, does the drag handle work, no taint, no blocked actions in combat. If the spike
    fails, come back to the player before building the rest.
 

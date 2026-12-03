@@ -17,7 +17,11 @@ local function fakeLem()
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
   lem.callbacks = {}
-  function lem:RegisterCallback(name, fn) self.callbacks[name] = fn end
+  -- as the real library: every registered callback runs, in order
+  function lem:RegisterCallback(name, fn)
+    local prev = self.callbacks[name]
+    self.callbacks[name] = prev and function(...) prev(...); fn(...) end or fn
+  end
   function lem:GetActiveLayoutName() return "Modern" end
   return lem
 end
@@ -71,11 +75,12 @@ h.test("all twelve modules register with Edit Mode", function()
   end)
 end)
 
-h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap and the tooltip", function()
+h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap, the tooltip and the QoL group", function()
   withInit({}, function(ns)
     local ids = {}
     for _, entry in ipairs(ns.EditMode.Checklist.entries()) do ids[#ids + 1] = entry.id end
-    h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip" })
+    h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip",
+      "qolsystems" })
   end)
 end)
 

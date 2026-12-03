@@ -15,7 +15,11 @@ local function fakeLem()
   function lem:AddFrame(frame, _, _, name) self.frames[#self.frames + 1] = { frame = frame, name = name } end
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
-  function lem:RegisterCallback(name, fn) self.callbacks[name] = fn end
+  -- as the real library: every registered callback runs, in order
+  function lem:RegisterCallback(name, fn)
+    local prev = self.callbacks[name]
+    self.callbacks[name] = prev and function(...) prev(...); fn(...) end or fn
+  end
   function lem:GetActiveLayoutName() return "Modern" end
   return lem
 end

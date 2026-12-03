@@ -38,6 +38,9 @@ function Core.init()
   end
   local em = ns.EditMode
   em.Glue.registerAll()
+  if em.System then em.System.attachAll() end
+  -- Quality of life: park the frames whose Hide is on (nothing when off)
+  if ns.QoL and ns.QoL.Systems then ns.QoL.Systems.refreshAll() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

@@ -95,3 +95,35 @@ h.test("needsReload decides setEnabled's answer when present", function()
   hooked = true
   h.eq(ns.Modules.setEnabled("a", false), true)
 end)
+
+h.test("isShown follows enabled, hide, the switch and Edit Mode", function()
+  local ns = h.load({ "Core/Util.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua" })
+  ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.Modules.define(spec({ id = "a" }))
+  ns.Modules.define(spec({ id = "qolsystems", kind = "misc", defaultEnabled = false }))
+  local editing = false
+  local modules = ns.DB.profile().modules
+  -- no Glue at all: counts as outside Edit Mode
+  for _, enabled in ipairs({ true, false }) do
+    for _, hide in ipairs({ true, false }) do
+      for _, switch in ipairs({ true, false }) do
+        for _, edit in ipairs({ true, false }) do
+          ns.Modules.setEnabled("a", enabled)
+          ns.Modules.setEnabled("qolsystems", switch)
+          modules.a.hide = hide
+          editing = edit
+          ns.EditMode = { Glue = { inEditMode = function() return editing end } }
+          local want = enabled and not (hide and switch and not edit)
+          h.eq(ns.Modules.isShown("a"), want,
+            string.format("enabled=%s hide=%s switch=%s edit=%s", tostring(enabled), tostring(hide),
+              tostring(switch), tostring(edit)))
+        end
+      end
+    end
+  end
+  ns.EditMode = nil
+  ns.Modules.setEnabled("a", true)
+  ns.Modules.setEnabled("qolsystems", true)
+  modules.a.hide = true
+  h.eq(ns.Modules.isShown("a"), false, "no Glue: outside Edit Mode")
+end)

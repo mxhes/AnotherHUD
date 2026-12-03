@@ -466,6 +466,19 @@ local function watchDbicon(spec)
   spec.dbiconWatched = true
 end
 
+-- Our frame's show by its QoL Hide (outside Edit Mode). Hidden, the map
+-- stays ours (parent, hooks, mask, corners, GetMinimapShape): it only hides
+-- with our frame. Out of combat, as the map moves.
+-- UNVERIFIED (check in client): hiding our frame with Blizzard's Minimap
+-- inside it hides the map and its pins and leaves no taint.
+local function refreshShown(spec)
+  ns.Combat.after("minimap:shown", function()
+    local frame = spec.frame
+    if not frame or not ns.Modules.isEnabled(ID) then return end
+    if ns.Modules.isShown(ID) then frame:Show() else frame:Hide() end
+  end)
+end
+
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
@@ -498,7 +511,7 @@ local function apply(spec)
     spec.ring.frame:Show()
   end
   layoutElements(spec, skin)
-  frame:Show()
+  refreshShown(spec)
   place(spec)
   mask(spec)
   placeCorners(spec)
@@ -673,6 +686,7 @@ ns.Modules.define({
   -- Edit Mode open or closed, a layout switch: the map goes back in place.
   onEditMode = function(spec)
     if spec.frame then
+      refreshShown(spec)
       place(spec)
       mask(spec)
       placeCorners(spec)

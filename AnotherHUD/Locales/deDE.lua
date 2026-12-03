@@ -222,6 +222,7 @@ ns.Locale.register("deDE", {
   ["Hide in Edit Mode"] = "Rahmen ausblenden",
   ["Adds a Hide checkbox to the frames in Edit Mode"] = "Fügt den Rahmen im Bearbeitungsmodus ein Kästchen „Ausblenden“ hinzu",
   ["Hide"] = "Ausblenden",
+  ["Hides this frame outside Edit Mode; it stays here to select"] = "Blendet diesen Rahmen außerhalb des Bearbeitungsmodus aus; hier bleibt er auswählbar",
   ["Buffs"] = "Stärkungszauber",
   ["Hides your buffs outside Edit Mode"] = "Blendet deine Stärkungszauber außerhalb des Bearbeitungsmodus aus",
   ["Debuffs"] = "Schwächungszauber",

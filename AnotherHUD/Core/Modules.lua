@@ -63,6 +63,30 @@ function Modules.isEnabled(id)
   return not (spec and spec.defaultEnabled == false)
 end
 
+-- The QoL switch ("Hide in Edit Mode", QoL/QoL.lua) that turns Hide on.
+local QOL_SWITCH = "qolsystems"
+
+-- Whether a module's own frame shows: enabled, and not hidden by its QoL
+-- Hide (the switch on and Hide ticked) outside Edit Mode. In Edit Mode a
+-- hidden frame shows, so it can be selected and Hide unticked. Only for
+-- visibility: ownership (hooks, Blizzard frames, events that keep them
+-- hidden) stays with isEnabled.
+function Modules.isShown(id)
+  if not Modules.isEnabled(id) then return false end
+  local options = ns.Options
+  local switch = byId[QOL_SWITCH] ~= nil and Modules.isEnabled(QOL_SWITCH)
+  if not (switch and options and options.get(id, "hide") == true) then return true end
+  local glue = ns.EditMode and ns.EditMode.Glue
+  return glue ~= nil and type(glue.inEditMode) == "function" and glue.inEditMode() == true
+end
+
+-- A module whose own Edit Mode frame can take the QoL Hide: it has a frame,
+-- and is neither the tooltip (it shows on hover only) nor a QoL child.
+function Modules.canHide(spec)
+  return type(spec) == "table" and spec.frame ~= nil and spec.id ~= "tooltip"
+    and string.sub(spec.id, 1, 4) ~= "qol:" and not spec.qol
+end
+
 -- Stores the flag. Returns true when the change needs /reload: the module
 -- hides Blizzard frames and its own frame already exists this session.
 function Modules.setEnabled(id, on)

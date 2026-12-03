@@ -46,8 +46,10 @@ local function powerToken()
   return token
 end
 
+-- Shown: its QoL Hide (outside Edit Mode) counts as off here, so a hidden
+-- bar also frees the space under the Player frame.
 local function isOn(spec)
-  return spec.def ~= nil and ns.Modules.isEnabled("resource")
+  return spec.def ~= nil and ns.Modules.isShown("resource")
     and ns.Options.get("player", "showResource") == true
 end
 

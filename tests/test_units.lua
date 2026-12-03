@@ -388,3 +388,105 @@ h.test("the detached cast bar follows the Player's visibility", function()
     h.eq(holder:IsShown(), false)
   end)
 end)
+
+-- QoL Hide on our own frames (plan 2, task 3).
+
+local function hideable(spec)
+  return spec.frame ~= nil and spec.id ~= "tooltip" and spec.id:sub(1, 4) ~= "qol:"
+end
+
+h.test("every module's apply honors Hide while the switch is on", function()
+  withInit({}, function(ns, client)
+    ns.Options.set("player", "castDetach", true) -- the detached holder shows
+    local checked = 0
+    for _, spec in ipairs(ns.Modules.list()) do
+      if hideable(spec) and type(spec.apply) == "function" then
+        checked = checked + 1
+        ns.Modules.setEnabled("qolsystems", true)
+        ns.Options.set(spec.id, "hide", true)
+        spec.apply(spec)
+        h.eq(spec.frame:IsShown(), false, spec.id .. " hidden with Hide")
+        h.eq(client.drivers[spec.frame], nil, spec.id .. " no driver with Hide")
+        ns.Modules.setEnabled("qolsystems", false)
+        spec.apply(spec)
+        if spec.id ~= "resource" then -- a mage has no resource to show
+          local on = spec.frame:IsShown() or client.drivers[spec.frame] ~= nil
+          h.eq(on, true, spec.id .. " shown or driven with the switch off")
+        end
+        ns.Options.set(spec.id, "hide", false)
+      end
+    end
+    h.eq(checked >= 11, true, "all own modules checked")
+  end)
+end)
+
+h.test("a hidden own frame shows in Edit Mode and hides again on exit", function()
+  withInit({}, function(ns, client, lem)
+    local frame = ns.Modules.get("target").frame
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("target", "hide", true)
+    h.eq(frame:IsShown(), false)
+    lem.callbacks.enter()
+    h.eq(frame:IsShown(), true, "shown in Edit Mode to be selected")
+    h.eq(frame.sampling, true)
+    lem.callbacks.exit()
+    h.eq(frame:IsShown(), false, "hidden again")
+    h.eq(client.drivers[frame], nil)
+  end)
+end)
+
+h.test("a hidden unit frame in combat changes after combat", function()
+  withInit({}, function(ns, client)
+    local frame = ns.Modules.get("target").frame
+    ns.Modules.setEnabled("qolsystems", true)
+    h.eq(client.drivers[frame] ~= nil, true, "driven before")
+    client.setCombat(true)
+    ns.Options.set("target", "hide", true)
+    h.eq(client.drivers[frame] ~= nil, true, "unchanged in combat")
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(client.drivers[frame], nil, "no driver after combat")
+    h.eq(frame:IsShown(), false, "hidden after combat")
+  end)
+end)
+
+h.test("a hidden group keeps hiding Blizzard's late frames", function()
+  withInit({}, function(ns, client, _, blizzard)
+    local spec = ns.Modules.get("party")
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("party", "hide", true)
+    h.eq(spec.frame:IsShown(), false)
+    h.eq(client.drivers[spec.frame], nil)
+    h.eq(spec.frame._events.GROUP_ROSTER_UPDATE, true, "holder still listens")
+    h.eq(blizzard.CompactPartyFrame:IsShown(), false)
+  end)
+end)
+
+h.test("turning the switch off shows hidden own frames again", function()
+  withInit({}, function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsystems", true)
+    ns.Options.set("target", "hide", true)
+    ns.Options.set("tracking", "hide", true)
+    local target, tracking = ns.Modules.get("target").frame, ns.Modules.get("tracking").frame
+    h.eq(client.drivers[target], nil)
+    h.eq(tracking:IsShown(), false)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(client.drivers[target] ~= nil, true, "target driven again")
+    h.eq(tracking:IsShown(), true, "tracking shown again")
+    ns.EditMode.Checklist.toggle("qolsystems", true)
+    h.eq(client.drivers[target], nil, "hidden again with the switch on")
+    h.eq(tracking:IsShown(), false)
+  end)
+end)
+
+h.test("Hide on the detached cast bar keeps it detached", function()
+  withInit({}, function(ns, client)
+    local holder = ns.Modules.get("playercast").frame
+    ns.Options.set("player", "castDetach", true)
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("playercast", "hide", true)
+    h.eq(castParent(ns), holder, "still on the holder")
+    h.eq(client.drivers[holder], nil)
+    h.eq(holder:IsShown(), false)
+  end)
+end)

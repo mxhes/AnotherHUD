@@ -198,3 +198,49 @@ h.test("a control's own hidden reaches its row, with and without folding", funct
   ns.db.panelOpen.h = { AnotherHUD = false }
   h.eq(folded.hidden("Modern"), true, "folded still hides")
 end)
+
+local function hideRow(settings)
+  return find(settings, "Hide")
+end
+
+h.test("own panels get a Hide row hidden while the switch is off", function()
+  local ns, spec = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc", defaultEnabled = false }
+  h.eq(hideRow(ns.EditMode.Panel.build(spec, TYPES)), nil, "no frame: no Hide row")
+  spec.frame = {}
+  for _, types in ipairs({ TYPES, FOLD }) do
+    local settings = ns.EditMode.Panel.build(spec, types)
+    local title = find(settings, "Quality of life")
+    local row = hideRow(settings)
+    h.eq(title ~= nil, true, "Quality of life header")
+    h.eq(row.kind, types.Checkbox)
+    h.eq(row.desc, "Hides this frame outside Edit Mode; it stays here to select")
+    h.eq(row.default, false)
+    h.eq(settings[#settings], row, "last row")
+    h.eq(settings[#settings - 1], title, "header right before it")
+    h.eq(title.hidden(), true, "header hidden while the switch is off")
+    h.eq(row.hidden(), true, "row hidden while the switch is off")
+    ns.Modules.setEnabled("qolsystems", true)
+    h.eq(title.hidden(), false, "header shown with the switch on")
+    if types == FOLD then
+      h.eq(row.hidden(), true, "folded section hides the row")
+      title.set("Modern", true)
+    end
+    h.eq(row.hidden(), false, "row shown with the switch on")
+    h.eq(row.get("Modern") == true, false)
+    row.set("Modern", true)
+    h.eq(ns.Options.get("m", "hide"), true)
+    row.set("Modern", false)
+    ns.Modules.setEnabled("qolsystems", false)
+  end
+end)
+
+h.test("the tooltip and qol children get no Hide row", function()
+  local ns = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc" }
+  for _, id in ipairs({ "tooltip", "qol:buffs" }) do
+    local s = ns.Modules.define{ id = id, label = id, kind = "misc", defaults = {}, settings = {} }
+    s.frame = {}
+    h.eq(hideRow(ns.EditMode.Panel.build(s, TYPES)), nil, id)
+  end
+end)

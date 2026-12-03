@@ -25,8 +25,9 @@ local function apply(spec)
     holder:SetSize(get("player", "castWidth"), get("player", "castHeight"))
     -- Checked in the client: LibEditMode does not show or select a
     -- registered frame while it is hidden.
-    -- Detached: shown and hidden with the Player frame (vehicles).
-    ns.Units.Base.followPlayer(holder, on)
+    -- Detached: shown and hidden with the Player frame (vehicles). Its QoL
+    -- Hide hides the holder (and the bar on it) but keeps it detached.
+    ns.Units.Base.followPlayer(holder, on and ns.Modules.isShown("playercast"))
   end)
   local player = ns.Modules.get("player")
   if player and player.frame then ns.Units.Base.anchorCast(player.frame, on and holder or nil) end

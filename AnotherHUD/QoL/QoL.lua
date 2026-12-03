@@ -26,8 +26,20 @@ ns.Modules.define({
   tooltip = "Adds a Hide checkbox to the frames in Edit Mode",
   onToggle = function(_, on)
     if on then QoL.discover() else Systems.refreshAll() end
+    QoL.refreshOwn()
   end,
 })
+
+-- Re-applies AnotherHUD's own frames whose Hide is ticked, so they hide or
+-- show with the switch (Modules.isShown); out of combat.
+function QoL.refreshOwn()
+  for _, spec in ipairs(ns.Modules.list()) do
+    if ns.Modules.canHide(spec) and type(spec.apply) == "function"
+      and ns.Options.get(spec.id, "hide") == true then
+      ns.Combat.after("qolown:" .. spec.id, function() spec.apply(spec) end)
+    end
+  end
+end
 
 -- Defines the child module of one entry unless it exists; true when it was
 -- defined.

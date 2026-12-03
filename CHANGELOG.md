@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: unit frame and cast bar bars now sit flush against the frame border, with no thin gap between them.
 - New Blizzard skin: the game's own look (gold-trimmed edge on dark stone, the game's gold rings, bar texture, role icons, minimap icons and round minimap ring, narrow number font); picking it on the options page also sets the Blizzard bar texture.
 - New bar texture: Blizzard (the game's own bar).
 - Text options: Font, Outline and Text shadow for all frames on the options page, and per frame in Edit Mode.

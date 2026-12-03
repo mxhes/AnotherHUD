@@ -229,7 +229,8 @@ Show name off it shows the prefix alone. The level and classification of the
 last full update stay on the frame (`levelArg`, `classArg`, passed through
 untouched) for the redraw on a role event. `Base.apply(spec)` reads the options and, in one
 `Combat.after("unit:" .. id)`, sizes the frame, lays out the parts
-(`UnitLayout.frame`; Show portrait off passes `portrait = false`: no
+(`UnitLayout.frame`: the bars start at the skin's edge width, flush against
+the border like the cast, resource and XP bars; Show portrait off passes `portrait = false`: no
 `L.ring` / `L.badge` / `L.role`, bars from edge to edge, `L.inlineLevel` /
 `L.roleGlyph` and the crown on the top edge; Show level / Show role icon /
 Show leader crown drop `badge` / `role` / `crown`), places the cast bar `L.below` px under the frame

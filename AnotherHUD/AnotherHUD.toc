@@ -28,6 +28,7 @@ Core/Resource.lua
 Core/Tracking.lua
 Core/MinimapRules.lua
 Core/TooltipRules.lua
+Core/QoLCatalog.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua

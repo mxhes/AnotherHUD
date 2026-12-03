@@ -1,0 +1,82 @@
+local ADDON, ns = ...
+
+-- Our settings on Blizzard's own panels in Edit Mode (Buffs, Chat, ...): one
+-- LibEditMode:AddSystemSettings call per enabled module that carries
+-- spec.system = { name = <Enum.EditModeSystem key>, index = <key>|nil,
+-- indexEnum = <Enum table name>|nil }, plus a Settings button that opens our
+-- Settings window. Settings are per profile, so the layout name LibEditMode
+-- passes is ignored (EditMode/Panel.lua). Client calls only inside functions.
+ns.EditMode = ns.EditMode or {}
+local System = {}
+
+local attachedIds = {}
+local callbacksSet = false
+
+-- LibEditMode or nil. The real LibStub is a callable table: look the library
+-- up through GetLibrary (as EditMode/Glue.lua does).
+function System.lib()
+  local stub = LibStub
+  if type(stub) ~= "table" or type(stub.GetLibrary) ~= "function" then return nil end
+  return (stub:GetLibrary("LibEditMode", true))
+end
+
+-- True once the module's settings were put on its Blizzard panel.
+function System.attached(id)
+  return attachedIds[id] == true
+end
+
+-- Every module on a Blizzard panel (spec.system) gets onEditMode(spec,
+-- active); own frames get theirs from EditMode/Glue.lua. A bad module must
+-- not stop the others.
+-- UNVERIFIED (check in client): LibEditMode's enter / exit callbacks fire on Forever.
+local function watchEditMode(lem)
+  if callbacksSet or type(lem.RegisterCallback) ~= "function" then return end
+  callbacksSet = true
+  local function set(on)
+    for _, spec in ipairs(ns.Modules.list()) do
+      if spec.system and type(spec.onEditMode) == "function" then
+        local ok, err = pcall(spec.onEditMode, spec, on)
+        if not ok and geterrorhandler then geterrorhandler()(err) end
+      end
+    end
+  end
+  lem:RegisterCallback("enter", function() set(true) end)
+  lem:RegisterCallback("exit", function() set(false) end)
+end
+
+-- Attaches every enabled, not yet attached module; returns how many it did.
+-- UNVERIFIED (check in client): the Enum.EditModeSystem keys and the index
+-- Enum tables named by the modules exist on Forever.
+function System.attachAll()
+  local lem = System.lib()
+  if not lem then return 0 end
+  watchEditMode(lem)
+  local systems = Enum and Enum.EditModeSystem
+  if type(systems) ~= "table" then return 0 end
+  local count = 0
+  for _, spec in ipairs(ns.Modules.list()) do
+    local s = spec.system
+    if type(s) == "table" and s.name and not attachedIds[spec.id] and ns.Modules.isEnabled(spec.id) then
+      local system = systems[s.name]
+      local index, ok = nil, system ~= nil
+      if ok and s.index and s.indexEnum then
+        local tbl = Enum[s.indexEnum]
+        index = type(tbl) == "table" and tbl[s.index] or nil
+        ok = index ~= nil
+      end
+      if ok then
+        attachedIds[spec.id] = true
+        count = count + 1
+        lem:AddSystemSettings(system, ns.EditMode.Panel.build(spec, lem.SettingType), index)
+        if type(lem.AddSystemSettingsButtons) == "function" then
+          lem:AddSystemSettingsButtons(system, { { text = ns.L["Settings"], click = function()
+            if ns.UI and ns.UI.Settings then ns.UI.Settings.open() end
+          end } }, index)
+        end
+      end
+    end
+  end
+  return count
+end
+
+ns.EditMode.System = System

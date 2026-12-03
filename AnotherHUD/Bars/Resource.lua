@@ -46,11 +46,16 @@ local function powerToken()
   return token
 end
 
--- Shown: its QoL Hide (outside Edit Mode) counts as off here, so a hidden
--- bar also frees the space under the Player frame.
 local function isOn(spec)
-  return spec.def ~= nil and ns.Modules.isShown("resource")
+  return spec.def ~= nil and ns.Modules.isEnabled("resource")
     and ns.Options.get("player", "showResource") == true
+end
+
+-- The QoL Hide counts only while the bar is detached: its Hide row is on the
+-- holder's Edit Mode panel, which can be selected only then. Attached, the
+-- bar shows (and keeps its space) whatever Hide says.
+local function detachedHidden()
+  return ns.Options.get("player", "resourceDetach") == true and not ns.Modules.isShown("resource")
 end
 
 local function segmentCount(def)
@@ -65,7 +70,7 @@ end
 -- secure Player frame is allowed in combat.
 local function refreshShown(spec)
   local bar = spec.bar
-  if isOn(spec) and (editing(spec) or Resource.active(spec.def, powerToken())) then
+  if isOn(spec) and not detachedHidden() and (editing(spec) or Resource.active(spec.def, powerToken())) then
     bar:Show()
   else
     bar:Hide()
@@ -210,7 +215,7 @@ local function apply(spec)
       -- Checked in the client: LibEditMode does not show or select a
       -- registered frame while it is hidden.
       ns.Units.Base.followPlayer(holder, false)
-    elseif on and not attached then
+    elseif on and not attached and not detachedHidden() then
       w, h = get("player", "resourceWidth"), get("player", "resourceHeight")
       bar:SetParent(holder)
       bar:ClearAllPoints()

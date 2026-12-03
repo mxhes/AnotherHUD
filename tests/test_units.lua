@@ -402,6 +402,8 @@ h.test("every module's apply honors Hide while the switch is on", function()
     for _, spec in ipairs(ns.Modules.list()) do
       if hideable(spec) and type(spec.apply) == "function" then
         checked = checked + 1
+        -- the resource bar's Hide counts only while detached
+        ns.Options.set("player", "resourceDetach", spec.id == "resource")
         ns.Modules.setEnabled("qolsystems", true)
         ns.Options.set(spec.id, "hide", true)
         spec.apply(spec)

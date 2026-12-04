@@ -106,13 +106,17 @@ PowerShell; nothing here is done by the build.
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
+| `Media/Glow/Halo.tga` | the action buttons' proc glow (`Theme.textures.halo`), from AnotherBars; `tools/render_glow.py` |
+| `Media/Rings/*.tga` | radial menu band, line and aim wedges 1-12 (`Theme.textures.ringBand` / `ringLine`, `Theme.ringWedge(n)`), from AnotherBars; `tools/render_rings.py` |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
 `tools/render_units.py` (repo root, not packaged) draws the `Media/Units`
 textures: `python tools/render_units.py` (plain Python 3, no libraries)
 rewrites the TGA files; commit them. The bar gradients are grey and
 normalized to their brightest stop; `Theme.barColor` multiplies the bar color
-by `Theme.barTextures[name].tint` to compensate.
+by `Theme.barTextures[name].tint` to compensate. `tools/render_glow.py` and
+`tools/render_rings.py` (from AnotherBars) draw `Media/Glow` and
+`Media/Rings` the same way.
 
 ## Extending: modules
 
@@ -676,6 +680,15 @@ Every skinned part keeps the skin from its last
 `layout` and paints from `Theme.colorsOf(skin)` / `Theme.fontOf(skin)`,
 never from `Theme.colors` or `Theme.fonts.file` directly, so frames in
 different skins sit side by side.
+
+Action bars (merged in from AnotherBars, 2026-12-04): their parts are
+`Theme.button`, `Theme.atlas`, `Theme.rings`, `Theme.textures.halo` /
+`ringBand` / `ringLine` / `unknownIcon` and `Theme.ringWedge(n)`; every
+palette has `glow` and `hoverFill`. The bars draw the Blizzard skin
+differently from the unit frames (Blizzard's own button art, a bronze button
+edge): `Theme.barSkins` holds what differs, and `Theme.barSkin(id)` returns a
+new table, the unit skin with that laid over it (palette `blizzardBars`).
+`Theme.skins` itself stays the unit frames' and does not change.
 
 Texts: every font string goes through `Fonts.apply(fs, style, size)`. A
 module builds its style once per layout with `Fonts.style(skin, fontFace,

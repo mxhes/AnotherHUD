@@ -64,6 +64,7 @@ Map/Container.lua
 Map/Minimap.lua
 Misc/Tooltip.lua
 QoL/Systems.lua
+QoL/Screen.lua
 QoL/QoL.lua
 UI/Settings.lua
 Core/Core.lua

@@ -1,9 +1,12 @@
 local ADDON, ns = ...
 
--- Quality of life, group A: Blizzard frames that are Edit Mode systems
--- (Buffs, Chat, and every discovered one) hidden through a Hide checkbox on
--- Blizzard's own panel. The entries are those of the `qolsystems` child
--- modules (QoL/QoL.lua); a discovered entry carries its frame table.
+-- Quality of life, the parking engine of both groups (Systems.GROUPS).
+-- Group A (`qolsystems`): Blizzard frames that are Edit Mode systems (Buffs,
+-- Chat, and every discovered one) hidden through a Hide checkbox on
+-- Blizzard's own panel; a discovered entry carries its frame table. Group B
+-- (`qolscreen`, QoL/Screen.lua): frames Edit Mode leaves out, hidden through
+-- the Hide checkbox of our own Edit Mode box. The entries are those of the
+-- groups' child modules (QoL/QoL.lua).
 -- Hidden = parked under one hidden frame of ours (AnotherHUDQoLHidden), so
 -- whatever Blizzard shows later, also in combat, stays invisible. In Edit
 -- Mode the frames go back to their own parent (and frame level) so they can
@@ -16,16 +19,20 @@ local ADDON, ns = ...
 -- combat (ns.Combat.after) when it is marked protected or one of its frames
 -- says it is protected right now (the objective tracker is, while a quest
 -- item button is tracked); the others change at once, also in combat.
--- Login safety net: while the group is on, our own event frame runs
--- QoL.discover (which refreshes all) once on the first PLAYER_ENTERING_WORLD
--- and on every Blizzard_* ADDON_LOADED (load-on-demand frames such as the
--- talking head appear after Core.init). A group that is off registers
--- nothing.
+-- Login safety net: while either group is on, our own event frame runs, once
+-- on the first PLAYER_ENTERING_WORLD and on every Blizzard_* ADDON_LOADED
+-- (load-on-demand frames such as the talking head appear after Core.init),
+-- QoL.discover (which refreshes all) while `qolsystems` is on and
+-- QoL.Screen.refreshAll while `qolscreen` is on. With both off nothing is
+-- registered.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Systems = {}
 
-local GROUP = "qolsystems"
+-- The QoL switches whose children this engine parks; the first is group A
+-- (the one QoL.discover belongs to).
+Systems.GROUPS = { "qolsystems", "qolscreen" }
+local SYSTEMS, SCREEN = "qolsystems", "qolscreen"
 
 local hidden            -- our hidden parent, created on first park
 local origParent = {}   -- frame -> the parent to give back
@@ -197,7 +204,9 @@ end
 -- The first PLAYER_ENTERING_WORLD and every Blizzard_* ADDON_LOADED discover
 -- Edit Mode frames that registered after Core.init (ns.QoL.discover,
 -- QoL/QoL.lua, read at call time: QoL.lua loads after this file; discover is
--- idempotent and refreshes).
+-- idempotent and refreshes) while group A is on, and refresh the screen
+-- elements (ns.QoL.Screen.refreshAll, QoL/Screen.lua) while group B is on:
+-- a frame that appears late is hidden then.
 local function onEvent(_, event, name)
   if event == "PLAYER_ENTERING_WORLD" then
     enteredWorld = true
@@ -205,16 +214,21 @@ local function onEvent(_, event, name)
   elseif event ~= "ADDON_LOADED" or type(name) ~= "string" or name:sub(1, 9) ~= "Blizzard_" then
     return
   end
-  if not ns.Modules.isEnabled(GROUP) then return end
-  if type(ns.QoL.discover) == "function" then
-    ns.QoL.discover()
-  else
-    Systems.refreshAll()
+  if ns.Modules.isEnabled(SYSTEMS) then
+    if type(ns.QoL.discover) == "function" then
+      ns.QoL.discover()
+    else
+      Systems.refreshAll()
+    end
+  end
+  local screen = ns.QoL.Screen
+  if ns.Modules.isEnabled(SCREEN) and screen and type(screen.refreshAll) == "function" then
+    screen.refreshAll()
   end
 end
 
--- The login safety net's events: registered while the group is on, gone
--- when it is off.
+-- The login safety net's events: registered while either group is on, gone
+-- when both are off.
 -- UNVERIFIED (check in client): a load-on-demand frame (talking head)
 -- exists at its Blizzard_* ADDON_LOADED.
 local function watch(on)
@@ -230,12 +244,26 @@ local function watch(on)
   end
 end
 
--- Every entry of the group's child modules (catalog and discovered); one
+local function inGroups(id)
+  for _, group in ipairs(Systems.GROUPS) do
+    if id == group then return true end
+  end
+  return false
+end
+
+local function anyGroupOn()
+  for _, group in ipairs(Systems.GROUPS) do
+    if ns.Modules.get(group) and ns.Modules.isEnabled(group) then return true end
+  end
+  return false
+end
+
+-- Every entry of both groups' child modules (catalog and discovered); one
 -- that fails is reported and does not stop the others.
 function Systems.refreshAll()
-  watch(ns.Modules.isEnabled(GROUP))
+  watch(anyGroupOn())
   for _, spec in ipairs(ns.Modules.list()) do
-    if spec.parent == GROUP and type(spec.entry) == "table" then
+    if inGroups(spec.parent) and type(spec.entry) == "table" then
       local ok, err = pcall(Systems.refresh, spec.entry)
       if not ok then report(err) end
     end

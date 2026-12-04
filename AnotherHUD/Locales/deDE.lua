@@ -264,4 +264,10 @@ ns.Locale.register("deDE", {
   ["GM ticket"] = "GM-Ticket",
   ["Moves or hides the GM ticket status"] = "Verschiebt oder blendet den GM-Ticket-Status aus",
   ["Hides this frame outside Edit Mode"] = "Blendet diesen Rahmen außerhalb des Bearbeitungsmodus aus",
+  -- Quality of life, Screen elements (QoL/QoL.lua, QoL/Screen.lua)
+  ["Screen elements"] = "Bildschirmelemente",
+  ["Adds Edit Mode boxes to move and hide frames Edit Mode leaves out"] = "Fügt Rahmen, die der Bearbeitungsmodus auslässt, Kästen zum Verschieben und Ausblenden hinzu",
+  ["(hidden)"] = "(ausgeblendet)",
+  ["Frame"] = "Rahmen",
+  ["Size of the frame, in percent."] = "Größe des Rahmens in Prozent.",
 })

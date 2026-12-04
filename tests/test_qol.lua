@@ -71,7 +71,10 @@ h.test("the group and its children are defined as specified", function()
     h.eq(child.settings[1].controls[1].label, "Hide")
     h.eq(child.settings[1].controls[1].tooltip, "Hides your buffs outside Edit Mode")
     h.eq(ns.Modules.get("qol:chat").system, { name = "ChatFrame" })
-    h.eq(#ns.EditMode.Checklist.entries(), 1)
+    -- the two switches are listed, their children are not
+    local listed = {}
+    for _, e in ipairs(ns.EditMode.Checklist.entries()) do listed[#listed + 1] = e.id end
+    h.eq(listed, { "qolsystems", "qolscreen" })
   end)
 end)
 
@@ -315,6 +318,25 @@ h.test("a group that is off registers no load events", function()
     _G.TalkingHeadFrame = head
     client.fire("ADDON_LOADED", "Blizzard_TalkingHeadUI")
     h.eq(head:GetParent(), UIParent)
+  end)
+end)
+
+h.test("qolsystems off and qolscreen off: the watcher registers nothing", function()
+  with(nil, function(ns)
+    local made = recordFrames()
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), false)
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), false)
+    -- either switch on turns it on; both off turn it off again
+    ns.Modules.setEnabled("qolscreen", true)
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), true)
+    groupOn(ns)
+    ns.Modules.setEnabled("qolscreen", false)
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), true)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(registered(made, "ADDON_LOADED"), false)
   end)
 end)
 

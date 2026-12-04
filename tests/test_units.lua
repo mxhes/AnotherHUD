@@ -75,12 +75,12 @@ h.test("all twelve modules register with Edit Mode", function()
   end)
 end)
 
-h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap, the tooltip and the QoL group", function()
+h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap, the tooltip and the QoL groups", function()
   withInit({}, function(ns)
     local ids = {}
     for _, entry in ipairs(ns.EditMode.Checklist.entries()) do ids[#ids + 1] = entry.id end
     h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip",
-      "qolsystems" })
+      "qolsystems", "qolscreen" })
   end)
 end)
 

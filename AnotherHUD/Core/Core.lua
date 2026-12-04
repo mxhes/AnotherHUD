@@ -7,7 +7,8 @@ local Core = {}
 
 -- Addons loaded after us may register fonts (LibSharedMedia) until login:
 -- the list is read again then, and the frames with text options re-apply
--- when it changed (a saved font that was missing reads right now).
+-- when it changed (a saved font that was missing reads right now); the
+-- action bars (General font options, no own fontFace) restyle too.
 function Core.watchFonts()
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_LOGIN")
@@ -16,6 +17,7 @@ function Core.watchFonts()
     for _, spec in ipairs(ns.Modules.list()) do
       if spec.defaults and spec.defaults.fontFace ~= nil and spec.apply then spec.apply(spec) end
     end
+    if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed("fontFace") end
   end)
 end
 

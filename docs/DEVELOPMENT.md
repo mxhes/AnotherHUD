@@ -285,8 +285,12 @@ is said and `changed` returns true; otherwise the pin is cleared and
 everything is restyled (`Combat.after("bars:restyle")`: button, autocast,
 totem slot, ring button and ring setup relayouts, then
 `BarModules.Common.layoutAll()` for the padding-0 step). The three font keys
-refresh and restyle only. In the Blizzard skin the bar texts keep Blizzard's
-own fonts.
+refresh only the font options (`Look.refreshFonts()`: the cached skin stays,
+since the page's skin value may be a unit frame's own) and restyle;
+`Core.watchFonts` calls `changed("fontFace")` too when the font list grows at
+PLAYER_LOGIN. `Look.setFont` remembers a font string's own shadow (weak
+table) the first time it sets the Text shadow and gives it back when Text
+shadow is off. In the Blizzard skin the bar texts keep Blizzard's own fonts.
 
 Names changed in the move (AnotherBars -> AnotherHUD):
 

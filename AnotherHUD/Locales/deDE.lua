@@ -277,4 +277,9 @@ ns.Locale.register("deDE", {
   ["Bags"] = "Taschen",
   ["Moves the character window"] = "Verschiebt das Charakterfenster",
   ["Moves your bags"] = "Verschiebt deine Taschen",
+  -- Quality of life, Windows list on the options page (UI/Settings.lua)
+  ["Move in Edit Mode"] = "Im Bearbeitungsmodus bewegen",
+  ["Reset all windows"] = "Alle Fenster zurücksetzen",
+  ["Reset"] = "Zurücksetzen",
+  ["Puts every window back where Blizzard places it."] = "Setzt jedes Fenster dorthin zurück, wo Blizzard es platziert.",
 })

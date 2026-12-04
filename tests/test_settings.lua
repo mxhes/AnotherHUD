@@ -253,3 +253,88 @@ h.test("no section header when the header API is missing", function()
     h.eq(made.ANOTHERHUD_QOL_QOLSYSTEMS, true)
   end)
 end)
+
+h.test("the Windows list has one checkbox per window and a Reset all windows button; the checkbox ticks the child",
+  function()
+    local ns = qolNs()
+    ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+      tooltip = "Lets you move windows", onToggle = function() end }
+    for _, w in ipairs({ { "character", "Character" }, { "bags", "Bags" } }) do
+      ns.Modules.define{ id = "qol:" .. w[1], parent = "qolwindows", kind = "misc", label = w[2],
+        defaultEnabled = false, entry = { id = w[1] } }
+    end
+    local checked, resets = {}, 0
+    ns.QoL = { Windows = {
+      setChecked = function(id, on) checked[#checked + 1] = { id, on }; ns.Modules.setEnabled(id, on) end,
+      resetAll = function() resets = resets + 1 end,
+    } }
+    local made, order, inits = {}, {}, {}
+    local api = {
+      VarType = { String = "string", Boolean = "boolean" },
+      RegisterProxySetting = function(_, var, vartype, label, default, get, set)
+        made[var] = { type = vartype, label = label, default = default, get = get, set = set }
+        return var
+      end,
+      CreateDropdown = function() end,
+      CreateCheckbox = function(_, setting, tooltip)
+        made[setting].control, made[setting].tooltip = "checkbox", tooltip
+        order[#order + 1] = setting
+        inits[#inits + 1] = "box:" .. made[setting].label
+      end,
+      CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+      RegisterAddOnCategory = function() end,
+    }
+    local layout = { AddInitializer = function(_, init)
+      inits[#inits + 1] = init.name and ("button:" .. init.name) or ("header:" .. init.text)
+    end }
+    api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
+    local button
+    fakes.withGlobals({ Settings = api,
+      CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end,
+      CreateSettingsButtonInitializer = function(name, text, click, tooltip)
+        button = { name = name, text = text, click = click, tooltip = tooltip }
+        return button
+      end }, function()
+      ns.UI.Settings.register()
+    end)
+    h.eq(inits, { "box:Text shadow", "header:Quality of life", "box:Edit Mode frames", "box:Windows",
+      "header:Windows", "box:Character", "box:Bags", "button:Reset all windows" })
+    local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
+    h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
+      { "boolean", "Character", false, "checkbox", "Move in Edit Mode" })
+    h.eq(made.ANOTHERHUD_QOL_WINDOW_BAGS.label, "Bags")
+    h.eq(char.get(), false)
+    char.set(true)
+    h.eq(checked, { { "qol:character", true } })
+    -- the child's own flag: ticked even while the switch is off
+    h.eq(ns.Modules.isEnabled("qolwindows"), false)
+    h.eq(char.get(), true)
+    char.set(false)
+    h.eq(char.get(), false)
+    h.eq({ button.name, button.text, button.tooltip },
+      { "Reset all windows", "Reset", "Puts every window back where Blizzard places it." })
+    button.click()
+    h.eq(resets, 1)
+  end)
+
+h.test("no Reset all windows button without the button maker", function()
+  local ns = qolNs()
+  ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+    tooltip = "t", onToggle = function() end }
+  ns.Modules.define{ id = "qol:character", parent = "qolwindows", kind = "misc", label = "Character",
+    defaultEnabled = false, entry = { id = "character" } }
+  local made = {}
+  local api = {
+    VarType = {},
+    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end },
+      { AddInitializer = function() end } end,
+    RegisterProxySetting = function(_, var) made[var] = true return var end,
+    CreateDropdown = function() end, CreateCheckbox = function() end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+  }
+  fakes.withGlobals({ Settings = api, CreateSettingsButtonInitializer = fakes.NIL }, function()
+    ns.UI.Settings.register()
+    h.eq(made.ANOTHERHUD_QOL_WINDOW_CHARACTER, true)
+  end)
+end)

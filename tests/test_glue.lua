@@ -493,3 +493,39 @@ h.test("onPosition is called after a move and after a layout change; an error in
       h.eq(lastPoint(c.frame), { "SetPoint", "CENTER", UIParent, "CENTER", 0, -100 }, "placed before")
     end)
   end)
+
+h.test("setPosition saves for the active layout, places the frame and calls onPosition", function()
+  with({}, function(ns, lem)
+    local got = {}
+    local a = define(ns, "a", { onPosition = function(spec)
+      got[#got + 1] = spec.id .. ":" .. ns.db.positions["Layout 2"].a.x
+    end })
+    ns.EditMode.Glue.registerAll()
+    lem.active = "Layout 2"
+    ns.EditMode.Glue.setPosition(a, { point = "CENTER", x = 120, y = -40 })
+    h.eq(ns.db.positions["Layout 2"].a, { point = "CENTER", x = 120, y = -40 })
+    h.eq(ns.db.positions.Modern, nil, "other layouts untouched")
+    h.eq(lastPoint(a.frame), { "SetPoint", "CENTER", UIParent, "CENTER", 120, -40 })
+    h.eq(got, { "a:120" })
+    h.eq(ns.EditMode.Glue.isMoved(a), true)
+  end)
+end)
+
+h.test("forget deletes only the active layout's spot and calls onPosition", function()
+  with({}, function(ns, lem)
+    local calls = 0
+    local a = define(ns, "a", { onPosition = function() calls = calls + 1 end })
+    ns.EditMode.Glue.registerAll()
+    ns.db.positions.Modern = { a = { point = "CENTER", x = 5, y = 6 } }
+    ns.db.positions["Layout 2"] = { a = { point = "CENTER", x = 7, y = 8 } }
+    ns.EditMode.Glue.forget(a)
+    h.eq(ns.db.positions.Modern.a, nil)
+    h.eq(ns.db.positions["Layout 2"].a, { point = "CENTER", x = 7, y = 8 })
+    h.eq(lastPoint(a.frame), { "SetPoint", "CENTER", UIParent, "CENTER", 0, -100 }, "back at its default")
+    h.eq(calls, 1)
+    h.eq(ns.EditMode.Glue.isMoved(a), false)
+    -- nothing saved: still fine
+    ns.EditMode.Glue.forget(a)
+    h.eq(calls, 2)
+  end)
+end)

@@ -2,7 +2,8 @@ local ADDON, ns = ...
 
 -- The options page: an "AnotherHUD" page in Blizzard's own Settings panel
 -- (native controls, no art of ours) with the skin and the text options
--- (font, outline, shadow) for all frames. Opened by
+-- (font, outline, shadow) for all frames, the Quality of life switches and
+-- the QoL Windows list (a checkbox per window, Reset all windows). Opened by
 -- the Edit Mode panels' Settings button (EditMode/Glue.lua) and /ahud.
 -- Adapted from AnotherBars UI/Settings.lua. The pure parts (skinChoices,
 -- current, setAll) are tested; register / open touch the client.
@@ -111,26 +112,71 @@ function Settings.qolGroups()
   return out
 end
 
+-- A section header on the page.
+-- The header maker is a global in Blizzard's UI (not a field of the
+-- Settings table: looking it up there showed no header on Forever,
+-- 2026-12-03). UNVERIFIED (check in client): the global exists on Forever
+-- and draws the header; no header when it or the layout is missing.
+local function header(api, layout, text)
+  local makeHeader = rawget(_G, "CreateSettingsListSectionHeaderInitializer")
+    or api.CreateSettingsListSectionHeaderInitializer
+  if type(makeHeader) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    layout:AddInitializer(makeHeader(text))
+  end
+end
+
 -- The "Quality of life" section: a header (when the API has it) and one
 -- checkbox per QoL group that turns the module on or off.
 local function qolSection(api, types, layout)
   local groups = Settings.qolGroups()
   if #groups == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  -- The header maker is a global in Blizzard's UI (not a field of the
-  -- Settings table: looking it up there showed no header on Forever,
-  -- 2026-12-03). UNVERIFIED (check in client): the global exists on Forever
-  -- and draws the header; no header when it or the layout is missing.
-  local makeHeader = rawget(_G, "CreateSettingsListSectionHeaderInitializer")
-    or api.CreateSettingsListSectionHeaderInitializer
-  if type(makeHeader) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
-    layout:AddInitializer(makeHeader(L["Quality of life"]))
-  end
+  header(api, layout, L["Quality of life"])
   for _, group in ipairs(groups) do
     local id = group.id
     local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
       L[group.label], false, function() return ns.Modules.isEnabled(id) end,
       function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
     api.CreateCheckbox(category, setting, L[group.tooltip])
+  end
+end
+
+-- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
+function Settings.qolWindows()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.parent == "qolwindows" and type(spec.entry) == "table" then
+      out[#out + 1] = { id = spec.id, entryId = spec.entry.id, label = spec.label }
+    end
+  end
+  return out
+end
+
+-- A window's own tick (its saved flag): ticked even while the switch is off.
+local function windowTicked(id)
+  local saved = ns.DB.profile().modules[id]
+  return type(saved) == "table" and saved.enabled == true
+end
+
+-- The "Windows" list under Quality of life: a header, one checkbox per
+-- window (QoL/Windows.lua setChecked), then Reset all windows.
+local function windowsSection(api, types, layout)
+  local windows = Settings.qolWindows()
+  if #windows == 0 or type(api.CreateCheckbox) ~= "function" then return end
+  header(api, layout, L["Windows"])
+  for _, w in ipairs(windows) do
+    local id = w.id
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
+      types.Boolean or "boolean", L[w.label], false, function() return windowTicked(id) end,
+      function(v) ns.QoL.Windows.setChecked(id, v and true or false) end)
+    api.CreateCheckbox(category, setting, L["Move in Edit Mode"])
+  end
+  -- UNVERIFIED (check in client): the global CreateSettingsButtonInitializer
+  -- exists on Forever with (name, buttonText, onClick, tooltip); no button
+  -- when it or the layout is missing.
+  local makeButton = rawget(_G, "CreateSettingsButtonInitializer")
+  if type(makeButton) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    layout:AddInitializer(makeButton(L["Reset all windows"], L["Reset"],
+      function() ns.QoL.Windows.resetAll() end, L["Puts every window back where Blizzard places it."]))
   end
 end
 
@@ -155,6 +201,7 @@ function Settings.register()
     api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames."])
   end
   qolSection(api, types, layout)
+  windowsSection(api, types, layout)
   api.RegisterAddOnCategory(category)
 end
 

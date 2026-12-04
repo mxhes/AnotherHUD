@@ -99,6 +99,9 @@ local function rectOf(f)
   return { left = left * s, bottom = bottom * s, width = w * s, height = hgt * s }
 end
 
+-- The same rect, for QoL/Windows.lua (where a dragged window was dropped).
+Screen.rectOf = rectOf
+
 -- The placeholder's label font string (tests).
 function Screen.labelOf(spec)
   return labels[spec.id]

@@ -13,6 +13,15 @@ local ADDON, ns = ...
 -- window on each Blizzard_* ADDON_LOADED, so a window whose addon loads
 -- late (or that does not exist yet) is anchored to its moved box when it
 -- appears. With the switch off nothing is registered.
+-- Dragging: while the switch is on, every window frame that exists (each
+-- bag frame) gets a drag handle, a frame of ours with the window as parent,
+-- over its title bar (created on refresh and on the watcher's
+-- ADDON_LOADED). Out of combat it moves the window; the drop ticks the
+-- window and saves its spot (Glue.setPosition), and the window is anchored
+-- to its box there. With the switch off the handles are hidden and ignore
+-- the mouse. Nothing is written onto Blizzard's windows: our state lives in
+-- our own tables; the only calls on a window are SetMovable, StartMoving,
+-- StopMovingOrSizing and SetUserPlaced (and reading its rect).
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Windows = {}
@@ -20,6 +29,14 @@ local Windows = {}
 local GROUP = "qolwindows"
 
 local watcher -- our event frame, created the first time the switch is on
+
+-- The drag handle's height and the room it leaves for the close button.
+local HANDLE_HEIGHT = 24
+local CLOSE_ROOM = 30
+
+local handles = {}  -- window frame -> our drag handle
+local ownerOf = {}  -- handle -> the window child it moves (bags: every bag frame -> qol:bags)
+local dragging = {} -- handle -> true between a drag's start and its drop
 
 local function report(err)
   if geterrorhandler then geterrorhandler()(err) end
@@ -50,18 +67,114 @@ local function watch(on)
   end
 end
 
+-- The window children (`qol:<id>` with a catalog entry), in define order.
+local function children()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.parent == GROUP and type(spec.entry) == "table" then out[#out + 1] = spec end
+  end
+  return out
+end
+
+-- The drop: where the window now is becomes its box's spot in the active
+-- layout. setChecked ticks it (and makes and registers its box when new),
+-- setPosition saves the spot and places the box, and its onPosition
+-- (Screen.apply) anchors the window to the box there: no jump.
+local function drop(spec, window)
+  local rect = ns.QoL.Screen.rectOf(window)
+  local spot = ns.QoLWindowRules.dropPosition(rect, UIParent:GetWidth(), UIParent:GetHeight())
+  if not spot then return end
+  Windows.setChecked(spec.id, true)
+  ns.EditMode.Glue.setPosition(spec, spot)
+end
+
+-- UNVERIFIED (check in client): SetMovable / StartMoving on the window work
+-- out of combat without taint, and SetUserPlaced(false) keeps the client's
+-- layout cache out of it.
+local function onMouseDown(handle, button)
+  if button ~= "LeftButton" or InCombatLockdown() then return end
+  local window = handle:GetParent()
+  dragging[handle] = true
+  window:SetMovable(true)
+  window:StartMoving()
+end
+
+local function onMouseUp(handle)
+  if not dragging[handle] then return end
+  dragging[handle] = nil
+  local window = handle:GetParent()
+  window:StopMovingOrSizing()
+  window:SetUserPlaced(false)
+  drop(ownerOf[handle], window)
+end
+
+-- The window's drag handle, made the first time: our frame, the window its
+-- parent, over the title bar (the close button left free).
+local function handleFor(window, spec)
+  local handle = handles[window]
+  if handle then return handle end
+  handle = CreateFrame("Frame", nil, window)
+  handle:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
+  handle:SetPoint("TOPRIGHT", window, "TOPRIGHT", -CLOSE_ROOM, 0)
+  handle:SetHeight(HANDLE_HEIGHT)
+  handle:SetScript("OnMouseDown", onMouseDown)
+  handle:SetScript("OnMouseUp", onMouseUp)
+  handles[window] = handle
+  ownerOf[handle] = spec
+  return handle
+end
+
+-- Switch on: every window frame that exists has a shown handle taking the
+-- mouse. Off: the handles made so far are hidden and ignore the mouse.
+local function refreshHandles(on)
+  if on then
+    for _, spec in ipairs(children()) do
+      for _, name in ipairs(spec.entry.frames or {}) do
+        local window = _G[name]
+        if window then
+          local handle = handleFor(window, spec)
+          handle:EnableMouse(true)
+          handle:Show()
+        end
+      end
+    end
+  else
+    for _, handle in pairs(handles) do
+      dragging[handle] = nil
+      handle:EnableMouse(false)
+      handle:Hide()
+    end
+  end
+end
+
+-- The drag handle of a window frame, or nil (tests).
+function Windows.handleOf(window)
+  return handles[window]
+end
+
 -- Every window child that has a box: its box, move and scale follow the
 -- switch and its own tick. One that fails is reported and does not stop the
--- others. Also starts or stops the watcher with the switch.
+-- others. Also starts or stops the watcher and the drag handles with the
+-- switch.
 function Windows.refreshAll()
-  watch(ns.Modules.get(GROUP) ~= nil and ns.Modules.isEnabled(GROUP))
+  local on = ns.Modules.get(GROUP) ~= nil and ns.Modules.isEnabled(GROUP)
+  watch(on)
+  local ok, err = pcall(refreshHandles, on)
+  if not ok then report(err) end
   local screen = ns.QoL.Screen
-  for _, spec in ipairs(ns.Modules.list()) do
-    if spec.parent == GROUP and spec.frame and type(spec.entry) == "table" then
-      local ok, err = pcall(screen.apply, spec)
+  for _, spec in ipairs(children()) do
+    if spec.frame then
+      ok, err = pcall(screen.apply, spec)
       if not ok then report(err) end
     end
   end
+end
+
+-- Reset all windows: every window's spot in the active layout goes (other
+-- layouts keep theirs); its box goes back to its cascade spot and the
+-- window to where Blizzard places it. Ticks stay.
+function Windows.resetAll()
+  for _, spec in ipairs(children()) do ns.EditMode.Glue.forget(spec) end
 end
 
 -- Ticks or unticks one window (`id`: the catalog id, "character", or the

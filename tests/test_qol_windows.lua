@@ -514,3 +514,210 @@ h.test("German window texts are translated", function()
   end
   h.eq(ns.L["Windows"], "Fenster")
 end)
+
+-- Records the moving calls on a Blizzard window (the only methods we may call
+-- on it besides reading its rect).
+local function recordMoves(f)
+  f.moves = {}
+  for _, m in ipairs({ "SetMovable", "StartMoving", "StopMovingOrSizing", "SetUserPlaced" }) do
+    f[m] = function(_, ...) f.moves[#f.moves + 1] = { m, ... } end
+  end
+end
+
+-- The window's own fields (not the fake's bookkeeping), to see none is added.
+local function fieldsOf(f)
+  local out = {}
+  for k in pairs(f) do
+    if type(k) == "string" and k:sub(1, 1) ~= "_" and k ~= "calls" then out[#out + 1] = k end
+  end
+  table.sort(out)
+  return out
+end
+
+local function hasPoint(f, ...)
+  local want = { "SetPoint", ... }
+  for _, c in ipairs(f.calls) do
+    local same = #c == #want
+    for i = 1, #want do
+      if c[i] ~= want[i] then same = false end
+    end
+    if same then return true end
+  end
+  return false
+end
+
+local function lastPoint(f)
+  for i = #f.calls, 1, -1 do
+    if f.calls[i][1] == "SetPoint" then return f.calls[i] end
+  end
+end
+
+local function drag(handle)
+  handle._scripts.OnMouseDown(handle, "LeftButton")
+  handle._scripts.OnMouseUp(handle, "LeftButton")
+end
+
+h.test("switch on: each existing window gets a drag handle (ours, a child of the window) over its title bar",
+  function()
+    with(nil, function(ns, _, frames)
+      local W = ns.QoL.Windows
+      for _, name in ipairs(NAMES) do h.eq(W.handleOf(frames[name]), nil, name) end
+      local before = {}
+      for _, name in ipairs(NAMES) do before[name] = fieldsOf(frames[name]) end
+      switchOn(ns)
+      for _, name in ipairs(NAMES) do
+        local win = frames[name]
+        local handle = W.handleOf(win)
+        h.eq(handle ~= nil, true, name)
+        h.eq(handle ~= win, true)
+        h.eq(handle:GetParent(), win, name)
+        h.eq(hasPoint(handle, "TOPLEFT", win, "TOPLEFT", 0, 0), true, name)
+        h.eq(hasPoint(handle, "TOPRIGHT", win, "TOPRIGHT", -30, 0), true, name)
+        h.eq(handle._height, 24)
+        h.eq(handle._mouse, true)
+        h.eq(handle:IsShown(), true)
+        h.eq(fieldsOf(win), before[name], "nothing set on Blizzard's window")
+      end
+      -- a refresh does not make a second handle
+      local first = W.handleOf(frames.CharacterFrame)
+      W.refreshAll()
+      h.eq(W.handleOf(frames.CharacterFrame), first)
+    end)
+  end)
+
+h.test("a window that appears later gets its handle on ADDON_LOADED", function()
+  with(nil, function(ns, client, frames)
+    _G.CharacterFrame = nil
+    switchOn(ns)
+    h.eq(ns.QoL.Windows.handleOf(frames.CharacterFrame), nil)
+    _G.CharacterFrame = frames.CharacterFrame
+    client.fire("ADDON_LOADED", "Blizzard_CharacterUI")
+    h.eq(ns.QoL.Windows.handleOf(frames.CharacterFrame):GetParent(), frames.CharacterFrame)
+  end)
+end)
+
+h.test("dragging the title bar moves the window (SetMovable, StartMoving, StopMovingOrSizing, SetUserPlaced(false))",
+  function()
+    with(nil, function(ns, _, frames)
+      local char = frames.CharacterFrame
+      recordMoves(char)
+      char._left, char._bottom, char._width, char._height = 860, 440, 400, 400
+      switchOn(ns)
+      local handle = ns.QoL.Windows.handleOf(char)
+      handle._scripts.OnMouseDown(handle, "RightButton")
+      h.eq(char.moves, {}, "only the left button drags")
+      handle._scripts.OnMouseDown(handle, "LeftButton")
+      h.eq(char.moves, { { "SetMovable", true }, { "StartMoving" } })
+      handle._scripts.OnMouseUp(handle, "LeftButton")
+      h.eq(char.moves, { { "SetMovable", true }, { "StartMoving" }, { "StopMovingOrSizing" },
+        { "SetUserPlaced", false } })
+    end)
+  end)
+
+h.test("the drop saves the window's spot for the active layout, ticks its checkbox and anchors it to its box",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local char = frames.CharacterFrame
+      recordMoves(char)
+      -- dropped with its centre at 1060, 640 on the 1920x1080 UIParent
+      char._left, char._bottom, char._width, char._height = 860, 440, 400, 400
+      switchOn(ns)
+      h.eq(ns.Modules.isEnabled("qol:character"), false)
+      drag(ns.QoL.Windows.handleOf(char))
+      h.eq(ns.Modules.isEnabled("qol:character"), true)
+      h.eq(ns.DB.profile().modules["qol:character"].enabled, true)
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = 100, y = 100 })
+      local box = _G.AnotherHUDQoLCharacter
+      h.eq(lem:has(box), true)
+      h.eq(lastPoint(box), { "SetPoint", "CENTER", UIParent, "CENTER", 100, 100 })
+      h.eq(char._points, onBox(box))
+      -- a second drag moves the spot, the box stays the same
+      char._left = 760
+      drag(ns.QoL.Windows.handleOf(char))
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = 0, y = 100 })
+      h.eq(_G.AnotherHUDQoLCharacter, box)
+      h.eq(lastPoint(box), { "SetPoint", "CENTER", UIParent, "CENTER", 0, 100 })
+    end)
+  end)
+
+h.test("bags: every bag frame gets a handle; a drop from any of them saves the one Bags spot", function()
+  with(nil, function(ns, _, frames)
+    local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
+    recordMoves(combined)
+    recordMoves(one)
+    combined._shown, one._shown = false, true
+    one._left, one._bottom, one._width, one._height = 1500, 100, 200, 300
+    switchOn(ns)
+    local W = ns.QoL.Windows
+    h.eq(W.handleOf(combined) ~= nil and W.handleOf(one) ~= nil, true)
+    h.eq(W.handleOf(combined) ~= W.handleOf(one), true)
+    drag(W.handleOf(one))
+    h.eq(one.moves[2], { "StartMoving" })
+    h.eq(combined.moves, {})
+    h.eq(ns.db.positions.Modern["qol:bags"], { point = "CENTER", x = 640, y = -290 })
+    local box = _G.AnotherHUDQoLBags
+    h.eq(one._points, onBox(box))
+    h.eq(combined._points, onBox(box))
+  end)
+end)
+
+h.test("in combat a drag does not start (no StartMoving) (Review Focus 3)", function()
+  with(nil, function(ns, client, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    char._left, char._bottom, char._width, char._height = 860, 440, 400, 400
+    switchOn(ns)
+    client.setCombat(true)
+    drag(ns.QoL.Windows.handleOf(char))
+    h.eq(char.moves, {})
+    h.eq(ns.db.positions.Modern, nil)
+    h.eq(ns.Modules.isEnabled("qol:character"), false)
+  end)
+end)
+
+h.test("switch off: the handles are hidden and ignore the mouse", function()
+  with(nil, function(ns, _, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    switchOn(ns)
+    local handle = ns.QoL.Windows.handleOf(char)
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(handle:IsShown(), false)
+    h.eq(handle._mouse, false)
+    switchOn(ns)
+    h.eq(handle:IsShown(), true)
+    h.eq(handle._mouse, true)
+  end)
+end)
+
+h.test("Reset all windows clears every window's spot in the active layout only; windows go back to Blizzard (Review Focus 5)",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      switchOn(ns)
+      tick(ns, "character", true)
+      tick(ns, "bags", true)
+      move(ns, lem, "character", -300, 100)
+      move(ns, lem, "bags", 500, -200)
+      ns.db.positions["Layout 2"] = { ["qol:character"] = { point = "CENTER", x = 1, y = 2 } }
+      ns.QoL.Windows.resetAll()
+      h.eq(ns.db.positions.Modern["qol:character"], nil)
+      h.eq(ns.db.positions.Modern["qol:bags"], nil)
+      h.eq(ns.db.positions["Layout 2"]["qol:character"], { point = "CENTER", x = 1, y = 2 })
+      for _, name in ipairs(NAMES) do h.eq(frames[name]._points, own(name), name) end
+      -- the boxes are back at their cascade spots, the windows stay ticked
+      h.eq(lastPoint(_G.AnotherHUDQoLCharacter), { "SetPoint", "CENTER", UIParent, "CENTER", 0, 0 })
+      h.eq(lastPoint(_G.AnotherHUDQoLBags), { "SetPoint", "CENTER", UIParent, "CENTER", 24, -24 })
+      h.eq(ns.Modules.isEnabled("qol:character"), true)
+    end)
+  end)
+
+h.test("German drag and reset texts are translated", function()
+  local ns
+  fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
+  for _, text in ipairs({ "Move in Edit Mode", "Reset all windows", "Reset",
+    "Puts every window back where Blizzard places it." }) do
+    h.eq(ns.L[text] ~= text, true, text .. " translated")
+  end
+  h.eq(ns.L["Move in Edit Mode"], "Im Bearbeitungsmodus bewegen")
+  h.eq(ns.L["Reset all windows"], "Alle Fenster zurücksetzen")
+end)

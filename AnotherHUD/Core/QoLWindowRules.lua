@@ -16,4 +16,18 @@ function QoLWindowRules.cascade(i)
   return { point = "CENTER", x = n * STEP, y = -n * STEP }
 end
 
+local function round(v)
+  return math.floor(v + 0.5)
+end
+
+-- Where a window dropped by its title bar puts its box: the window's centre
+-- relative to the parent's centre, in whole pixels. `rect` is
+-- { left, bottom, width, height } in the parent's units; nil gives nil.
+function QoLWindowRules.dropPosition(rect, parentW, parentH)
+  if type(rect) ~= "table" then return nil end
+  local cx = rect.left + rect.width / 2
+  local cy = rect.bottom + rect.height / 2
+  return { point = "CENTER", x = round(cx - parentW / 2), y = round(cy - parentH / 2) }
+end
+
 ns.QoLWindowRules = QoLWindowRules

@@ -407,9 +407,9 @@ h.test("inEditMode is false without the library", function()
   end)
 end)
 
-h.test("isMoved: false with no saved spot, true after a move, false after Reset Position (default saved)", function()
+h.test("isMoved (onPosition spec): false with no saved spot, true after a move, false after Reset Position", function()
   with({}, function(ns, lem)
-    local a = define(ns, "a")
+    local a = define(ns, "a", { onPosition = function() end })
     ns.EditMode.Glue.registerAll()
     h.eq(ns.EditMode.Glue.isMoved(a), false)
     a.frame._left, a.frame._bottom, a.frame._width, a.frame._height = 500, 500, 100, 50
@@ -419,9 +419,47 @@ h.test("isMoved: false with no saved spot, true after a move, false after Reset 
     lem.active = "Layout 2"
     h.eq(ns.EditMode.Glue.isMoved(a), false)
     lem.active = "Modern"
-    -- the library's Reset Position saves the default
+    -- the library's Reset Position passes the default: the saved spot goes
     lem.callbacks[a.frame](a.frame, "Modern", "CENTER", 0, -100)
+    h.eq(ns.db.positions.Modern.a, nil)
     h.eq(ns.EditMode.Glue.isMoved(a), false)
+  end)
+end)
+
+h.test("isMoved (onPosition spec): after Reset, a changed default next session is not moved; a move is", function()
+  with({}, function(ns, lem)
+    local a = define(ns, "a", { onPosition = function() end })
+    ns.EditMode.Glue.registerAll()
+    a.frame._left, a.frame._bottom, a.frame._width, a.frame._height = 500, 500, 100, 50
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", -410, -15)
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", 0, -100)
+    -- next session: Blizzard's spot (the default) shifted a little
+    a.defaultPosition = { point = "CENTER", x = 1, y = -98 }
+    h.eq(ns.EditMode.Glue.isMoved(a), false)
+    h.eq(ns.EditMode.Glue.position(a, "Modern"), { point = "CENTER", x = 1, y = -98 })
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", -300, 40)
+    h.eq(ns.EditMode.Glue.isMoved(a), true)
+  end)
+end)
+
+h.test("isMoved (onPosition spec): a saved spot that equals the default still counts as moved", function()
+  with({}, function(ns, lem)
+    local a = define(ns, "a", { onPosition = function() end })
+    ns.EditMode.Glue.registerAll()
+    -- saved by an older version, or a default that changed since
+    ns.db.positions.Modern = { a = { point = "CENTER", x = 0, y = -100 } }
+    h.eq(ns.EditMode.Glue.isMoved(a), true)
+  end)
+end)
+
+h.test("Reset Position for a spec without onPosition still saves the default", function()
+  with({}, function(ns, lem)
+    local a = define(ns, "a")
+    ns.EditMode.Glue.registerAll()
+    a.frame._left, a.frame._bottom, a.frame._width, a.frame._height = 500, 500, 100, 50
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", -410, -15)
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", 0, -100)
+    h.eq(ns.db.positions.Modern.a, { point = "CENTER", x = 0, y = -100 })
   end)
 end)
 

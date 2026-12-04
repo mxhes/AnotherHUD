@@ -31,6 +31,8 @@ Quality of life ("Screen elements"), open:
 - [ ] The raid manager moved in and out of combat; its buttons still work.
 - [ ] Scale (50 to 150) works on each frame.
 - [ ] Reset Position gives the frame back to Blizzard's spot.
+- [ ] The raid manager collapses and expands correctly while moved; there's no empty panel left on its box.
+- [ ] Reset or switch-off right after Blizzard repositioned a moved frame puts it back where Blizzard draws it now. Known limit: we restore the points recorded before the first move.
 - [ ] Hide works, with "Hide in Edit Mode" off too, and hidden frames still show in Edit Mode.
 - [ ] LibEditMode leaves a disabled placeholder hidden on Edit Mode enter.
 - [ ] Turning the switch off gives every frame back, with no reload.

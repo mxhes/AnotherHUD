@@ -9,7 +9,8 @@ local ADDON, ns = ...
 -- happens. Every reposition goes through Combat.after("pos:" .. id).
 -- A module may have onPosition(spec): called (errors to the error handler)
 -- after onMove saved its position and after a layout change placed the
--- frames; Glue.isMoved tells whether the active layout has it moved.
+-- frames; Glue.isMoved tells whether the active layout has a saved spot for
+-- it. Its Reset Position deletes the saved spot instead of saving the default.
 ns.EditMode = ns.EditMode or {}
 local Glue = {}
 
@@ -120,16 +121,14 @@ local function isDefault(spec, point, x, y)
   return point == d.point and x == d.x and y == d.y
 end
 
--- True when the active layout has a saved position for spec.id that is not
--- its default (the library's Reset Position saves the default).
+-- True when the active layout has a saved position for spec.id. Meant for
+-- specs with onPosition: their Reset Position deletes the saved spot, so a
+-- default that shifts between sessions never counts as moved.
 function Glue.isMoved(spec)
   local layout = ns.db.positions[activeLayout()]
   local saved = type(layout) == "table" and layout[spec.id]
-  if type(saved) ~= "table" or type(saved.point) ~= "string"
-      or not ns.Util.isNumber(saved.x) or not ns.Util.isNumber(saved.y) then
-    return false
-  end
-  return not isDefault(spec, saved.point, saved.x, saved.y)
+  return type(saved) == "table" and type(saved.point) == "string"
+      and ns.Util.isNumber(saved.x) and ns.Util.isNumber(saved.y)
 end
 
 -- Tells one module its position changed; a bad module must not stop the
@@ -152,13 +151,15 @@ end
 -- LibEditMode's move callback: the library has already placed the frame at
 -- (point, x, y). Snap it (unless it is the default position, as the
 -- library's own Reset Position passes, or an arrow-key nudge, which must be
--- able to leave a snap line), then save under the layout.
+-- able to leave a snap line), then save under the layout. For a spec with
+-- onPosition the default (Reset Position) deletes the saved spot instead.
 local function onMove(frame, layoutName, point, x, y)
   local spec = byFrame[frame]
   if not spec or type(point) ~= "string" or not ns.Util.isNumber(x) or not ns.Util.isNumber(y) then return end
   if type(layoutName) ~= "string" or layoutName == "" then layoutName = activeLayout() end
   local pos = { point = point, x = x, y = y }
-  if not isDefault(spec, point, x, y) and not isNudge(spec, layoutName, point, x, y) then
+  local reset = isDefault(spec, point, x, y)
+  if not reset and not isNudge(spec, layoutName, point, x, y) then
     local dx, dy = snapShift(spec)
     if dx ~= 0 or dy ~= 0 then
       local s = frame:GetScale() or 1
@@ -167,8 +168,12 @@ local function onMove(frame, layoutName, point, x, y)
     end
   end
   local positions = ns.db.positions
-  if type(positions[layoutName]) ~= "table" then positions[layoutName] = {} end
-  positions[layoutName][spec.id] = pos
+  if reset and type(spec.onPosition) == "function" then
+    if type(positions[layoutName]) == "table" then positions[layoutName][spec.id] = nil end
+  else
+    if type(positions[layoutName]) ~= "table" then positions[layoutName] = {} end
+    positions[layoutName][spec.id] = pos
+  end
   ns.db.lastLayout = layoutName
   positioned(spec)
 end

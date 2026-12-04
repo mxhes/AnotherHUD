@@ -54,3 +54,8 @@ h.test("scale clamps to 50..150 percent", function()
   h.eq(R.scale(200), 1.5)
   h.eq(R.scale("x"), 1)
 end)
+
+h.test("scale treats NaN as not a number", function()
+  local R = load()
+  h.eq(R.scale(0 / 0), 1)
+end)

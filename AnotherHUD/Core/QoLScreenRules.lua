@@ -16,8 +16,8 @@ local function round(v)
 end
 
 -- rect = { left, bottom, width, height } in screen units, or nil. Returns an
--- offset from the parent's centre in whole pixels (stable across sessions,
--- so Glue.isMoved can compare it to a saved Reset Position exactly), or the
+-- offset from the parent's centre in whole pixels (so the library's Reset
+-- Position in the same session matches it exactly), or the
 -- fallback (CENTER 0, 0 by default).
 function QoLScreenRules.defaultPosition(rect, parentW, parentH, fallback)
   if type(rect) ~= "table" or not positive(rect.width) or not positive(rect.height)
@@ -38,7 +38,7 @@ function QoLScreenRules.size(frameW, frameH, entrySize)
 end
 
 function QoLScreenRules.scale(percent)
-  if type(percent) ~= "number" then percent = 100 end
+  if type(percent) ~= "number" or percent ~= percent then percent = 100 end
   if percent < MIN_PERCENT then percent = MIN_PERCENT end
   if percent > MAX_PERCENT then percent = MAX_PERCENT end
   return percent / 100

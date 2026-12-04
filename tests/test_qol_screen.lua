@@ -433,6 +433,28 @@ h.test("Reset Position gives back exactly the points the frame had before the fi
   end)
 end)
 
+h.test("Reset Position deletes the saved spot; a changed default next session keeps Blizzard's frame; a move anchors it", function()
+  with(nil, function(ns, _, frames, lem)
+    local own = { { "TOP", UIParent, "TOP", 0, -122 } }
+    local errors = geometry(frames.UIErrorsFrame, { own[1] })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    reset(ns, lem, "errors")
+    local spec = ns.Modules.get("qol:errors")
+    h.eq(ns.db.positions.Modern["qol:errors"], nil)
+    h.eq(ns.EditMode.Glue.isMoved(spec), false)
+    h.eq(errors._points, own)
+    -- next session: Blizzard's spot (the default) shifted a little
+    spec.defaultPosition = { point = "CENTER", x = spec.defaultPosition.x + 1, y = spec.defaultPosition.y - 2 }
+    lem:fire("layout", "Modern", 1)
+    h.eq(ns.EditMode.Glue.isMoved(spec), false)
+    h.eq(errors._points, own)
+    move(ns, lem, "errors", 300, 200)
+    h.eq(ns.EditMode.Glue.isMoved(spec), true)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+  end)
+end)
+
 h.test("a layout without a saved spot gives the frame back; switching back anchors it again", function()
   with(nil, function(ns, _, frames, lem)
     local own = { { "TOP", UIParent, "TOP", 0, -122 } }

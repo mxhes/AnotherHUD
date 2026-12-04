@@ -11,8 +11,14 @@ local function positive(v)
   return type(v) == "number" and v > 0
 end
 
+local function round(v)
+  return math.floor(v + 0.5)
+end
+
 -- rect = { left, bottom, width, height } in screen units, or nil. Returns an
--- offset from the parent's centre, or the fallback (CENTER 0, 0 by default).
+-- offset from the parent's centre in whole pixels (stable across sessions,
+-- so Glue.isMoved can compare it to a saved Reset Position exactly), or the
+-- fallback (CENTER 0, 0 by default).
 function QoLScreenRules.defaultPosition(rect, parentW, parentH, fallback)
   if type(rect) ~= "table" or not positive(rect.width) or not positive(rect.height)
     or type(rect.left) ~= "number" or type(rect.bottom) ~= "number"
@@ -21,8 +27,8 @@ function QoLScreenRules.defaultPosition(rect, parentW, parentH, fallback)
   end
   return {
     point = "CENTER",
-    x = rect.left + rect.width / 2 - parentW / 2,
-    y = rect.bottom + rect.height / 2 - parentH / 2,
+    x = round(rect.left + rect.width / 2 - parentW / 2),
+    y = round(rect.bottom + rect.height / 2 - parentH / 2),
   }
 end
 

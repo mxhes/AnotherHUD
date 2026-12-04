@@ -15,12 +15,15 @@ local ADDON, ns = ...
 -- first anchoring and given back on Reset Position, on a layout without a
 -- saved spot and with the switch off. One SetPoint hook per frame (first
 -- anchoring only) puts it back when Blizzard moves it. Scale: the frame's
--- scale is the Scale setting while not 100 (its own scale given back at 100
--- or off); the placeholder keeps scale 1 and grows with it.
+-- scale (and each `also` frame's) is the Scale setting while not 100 (its
+-- own scale given back at 100 or off); the placeholder keeps scale 1 and
+-- grows with it.
 -- Taint: nothing is written onto Blizzard's frames; per-frame state lives in
 -- our own tables keyed by frame; anchors and scale are method calls, the
 -- hook a hooksecurefunc. A protected entry (catalog, or the frame says so
 -- now) changes only out of combat (ns.Combat.after), the others at once.
+-- Its placeholder too: a frame a protected frame is anchored to becomes
+-- protected, so its size and Show / Hide wait for combat's end as well.
 -- A switch that is off creates no placeholder and installs no hook.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
@@ -187,34 +190,60 @@ local function rescale(spec, f)
   end
 end
 
--- Move and scale of the entry's frame, at once or (protected) after combat.
+local function isProtected(f)
+  return f ~= nil and type(f.IsProtected) == "function" and f:IsProtected() and true or false
+end
+
+-- The entry's `also` frames that exist now.
+local function alsoOf(entry)
+  local out = {}
+  for _, name in ipairs(entry.also or {}) do
+    local f = _G[name]
+    if f then out[#out + 1] = f end
+  end
+  return out
+end
+
+-- The entry changes only out of combat: the catalog says so, or its frame,
+-- an `also` frame or its placeholder is protected now.
+local function entryProtected(spec)
+  local entry = spec.entry
+  if entry.protected or isProtected(Screen.frameOf(entry)) or isProtected(spec.frame) then return true end
+  for _, f in ipairs(alsoOf(entry)) do
+    if isProtected(f) then return true end
+  end
+  return false
+end
+
+-- The placeholder's size: its size at 100 times the scale.
+local function resize(spec)
+  local box, b = spec.frame, base[spec.id]
+  if not (box and b) then return end
+  local s = wantScale(spec) or 1
+  box:SetSize(b.w * s, b.h * s)
+end
+
+-- Placeholder size, then move and scale of the entry's frame (scale of its
+-- `also` frames too), at once or (protected) after combat.
 -- UNVERIFIED (check in client): the raid manager (and any frame that says
 -- IsProtected) can be anchored to our placeholder and scaled out of combat
 -- without taint.
 local function place(spec)
-  local box = spec.frame
-  if box then
-    local b = base[spec.id]
-    if b then
-      local s = wantScale(spec) or 1
-      box:SetSize(b.w * s, b.h * s)
-    end
-  end
   local entry = spec.entry
-  local f = Screen.frameOf(entry)
-  if not f then return end
   local function change()
+    resize(spec)
     local frame = Screen.frameOf(entry)
-    if not frame then return end
-    if wantMoved(spec) then
-      anchor(spec, frame)
-    elseif anchored[frame] then
-      release(frame)
+    if frame then
+      if wantMoved(spec) then
+        anchor(spec, frame)
+      elseif anchored[frame] then
+        release(frame)
+      end
+      rescale(spec, frame)
     end
-    rescale(spec, frame)
+    for _, f in ipairs(alsoOf(entry)) do rescale(spec, f) end
   end
-  local protected = entry.protected or (type(f.IsProtected) == "function" and f:IsProtected())
-  if protected then
+  if entryProtected(spec) then
     ns.Combat.after("qolscreen:" .. entry.id, change)
   else
     change()
@@ -241,7 +270,14 @@ function Screen.apply(spec)
       if ns.Options.get(spec.id, "hide") == true then text = text .. " " .. ns.L["(hidden)"] end
       label:SetText(text)
     end
-    if ns.EditMode.Glue.inEditMode() and ns.Modules.isEnabled(spec.id) then frame:Show() else frame:Hide() end
+    local show = function()
+      if ns.EditMode.Glue.inEditMode() and ns.Modules.isEnabled(spec.id) then frame:Show() else frame:Hide() end
+    end
+    if entryProtected(spec) then
+      ns.Combat.after("qolscreenbox:" .. spec.entry.id, show)
+    else
+      show()
+    end
   end
   place(spec)
   ns.QoL.Systems.refresh(spec.entry)

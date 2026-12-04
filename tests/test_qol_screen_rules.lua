@@ -12,6 +12,17 @@ h.test("defaultPosition centres the rect relative to the parent centre", functio
   h.eq(p.y, -50)
 end)
 
+h.test("defaultPosition rounds x and y to whole pixels", function()
+  local R = load()
+  local p = R.defaultPosition({ left = 600.3, bottom = 350.6, width = 200.1, height = 100 }, 1600, 900)
+  -- x = 600.3 + 100.05 - 800 = -99.65, y = 350.6 + 50 - 450 = -49.4
+  h.eq(p.x, -100)
+  h.eq(p.y, -49)
+  local q = R.defaultPosition({ left = 0, bottom = 0, width = 1, height = 1 }, 2, 2)
+  h.eq({ q.x, q.y }, { 0, 0 }, "-0.5 rounds up")
+  h.eq(R.defaultPosition({ left = 0.5, bottom = 0, width = 2, height = 2 }, 2, 2).x, 1, "0.5 rounds up")
+end)
+
 h.test("defaultPosition falls back without a usable rect", function()
   local R = load()
   local fb = { point = "TOP", x = 1, y = 2 }

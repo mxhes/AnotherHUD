@@ -424,10 +424,12 @@ h.test("Reset Position gives back exactly the points the frame had before the fi
     -- the hook stays but does nothing now
     errors:SetPoint("TOP", UIParent, "TOP", 0, -50)
     h.eq(errors._points[#errors._points], { "TOP", UIParent, "TOP", 0, -50 })
-    -- moved again: the points recorded anew
+    -- moved again: the points recorded anew, and given back on the next reset
+    local now = { own[1], own[2], { "TOP", UIParent, "TOP", 0, -50 } }
     move(ns, lem, "errors", 300, 200)
-    errors:ClearAllPoints()
-    h.eq(errors._points, {})
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+    reset(ns, lem, "errors")
+    h.eq(errors._points, now)
   end)
 end)
 
@@ -540,6 +542,71 @@ h.test("turned on while Edit Mode is open, the switch says to reopen Edit Mode",
     h.eq(said, { "Reopen Edit Mode to move it" })
     ns.EditMode.Checklist.toggle("qolscreen", false)
     h.eq(#said, 1, "not when turned off")
+  end)
+end)
+
+-- Counts the placeholder's SetSize / Show / Hide calls (SetSize still sizes).
+local function watchBox(box)
+  local seen = { SetSize = 0, Show = 0, Hide = 0 }
+  for name in pairs(seen) do
+    local orig = box[name]
+    box[name] = function(self, ...)
+      seen[name] = seen[name] + 1
+      return orig(self, ...)
+    end
+  end
+  return seen
+end
+
+h.test("in combat the moved raid manager's placeholder is not touched until combat ends; zone text's is", function()
+  with(nil, function(ns, client, frames, lem)
+    geometry(frames.CompactRaidFrameManager, { { "TOPLEFT", UIParent, "TOPLEFT", -7, -140 } })
+    geometry(frames.ZoneTextFrame)
+    switchOn(ns)
+    move(ns, lem, "raidmanager", 300, 200)
+    local raidBox, zoneBox = _G.AnotherHUDQoLRaidmanager, _G.AnotherHUDQoLZonetext
+    h.eq(frames.CompactRaidFrameManager._points, onBox(raidBox))
+    local raidSeen, zoneSeen = watchBox(raidBox), watchBox(zoneBox)
+    client.setCombat(true)
+    -- a Blizzard_* addon loads: every placeholder is refreshed
+    client.fire("ADDON_LOADED", "Blizzard_SomethingUI")
+    h.eq(raidSeen, { SetSize = 0, Show = 0, Hide = 0 })
+    h.eq(zoneSeen.Hide >= 1, true, "zone text's placeholder at once")
+    -- a scale change in combat
+    ns.DB.profile().modules["qol:raidmanager"] = { scale = 150 }
+    ns.DB.profile().modules["qol:zonetext"] = { scale = 150 }
+    ns.QoL.Screen.apply(ns.Modules.get("qol:raidmanager"))
+    ns.QoL.Screen.apply(ns.Modules.get("qol:zonetext"))
+    h.eq(raidSeen, { SetSize = 0, Show = 0, Hide = 0 })
+    h.eq({ raidBox._width, raidBox._height }, { 200, 140 })
+    h.eq({ zoneBox._width, zoneBox._height }, { 750, 150 }, "zone text grows at once")
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq({ raidBox._width, raidBox._height }, { 300, 210 })
+    h.eq(raidSeen.Hide >= 1, true)
+    h.eq(raidBox:IsShown(), false)
+    h.eq(frames.CompactRaidFrameManager._scale, 1.5)
+  end)
+end)
+
+h.test("scale also applies to the entry's also-frames (restored to their own); they are not moved", function()
+  with(nil, function(ns, _, frames, lem)
+    local zone = geometry(frames.ZoneTextFrame, { { "CENTER", UIParent, "CENTER", 0, 300 } })
+    local sub = geometry(frames.SubZoneTextFrame, { { "TOP", zone, "BOTTOM", 0, 0 } })
+    sub._scale = 0.95
+    switchOn(ns)
+    ns.Options.set("qol:zonetext", "scale", 120)
+    h.eq(zone._scale, 1.2)
+    h.eq(sub._scale, 1.2)
+    move(ns, lem, "zonetext", 100, 100)
+    h.eq(zone._points, onBox(_G.AnotherHUDQoLZonetext))
+    h.eq(sub._points, { { "TOP", zone, "BOTTOM", 0, 0 } }, "not moved")
+    ns.Options.set("qol:zonetext", "scale", 100)
+    h.eq(zone._scale, 1)
+    h.eq(sub._scale, 0.95)
+    ns.Options.set("qol:zonetext", "scale", 70)
+    ns.EditMode.Checklist.toggle("qolscreen", false)
+    h.eq(sub._scale, 0.95)
   end)
 end)
 

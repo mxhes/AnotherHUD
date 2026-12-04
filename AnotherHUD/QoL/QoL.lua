@@ -83,9 +83,14 @@ ns.Modules.define({
   tooltip = "Adds Edit Mode boxes to move and hide frames Edit Mode leaves out",
   -- On: creates and registers the placeholders (Glue skips those that
   -- exist); then every placeholder and frame follows the switch, and the
-  -- engine's watcher follows both switches. No reload either way.
+  -- engine's watcher follows both switches. No reload either way. Turned
+  -- on in Edit Mode: the library makes the new boxes selectable only from
+  -- the next open (as EditMode/Checklist.lua says).
   onToggle = function(_, on)
-    if on then ns.EditMode.Glue.registerAll() end
+    if on then
+      ns.EditMode.Glue.registerAll()
+      if ns.EditMode.Glue.inEditMode() then ns.Util.say(ns.L["Reopen Edit Mode to move it"]) end
+    end
     if screen() then screen().refreshAll() end
     Systems.refreshAll()
   end,
@@ -105,6 +110,8 @@ for _, entry in ipairs(ns.QoLCatalog.byGroup("screen")) do
     },
     create = function(spec) screen().create(spec) end,
     apply = function(spec) screen().apply(spec) end,
+    -- Glue: after a move (or Reset Position) and a layout change
+    onPosition = function(spec) screen().apply(spec) end,
     onEditMode = function(spec, active)
       Systems.setEditMode(active)
       screen().apply(spec)

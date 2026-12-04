@@ -406,3 +406,52 @@ h.test("inEditMode is false without the library", function()
     h.eq(ns.EditMode.Glue.inEditMode(), false)
   end)
 end)
+
+h.test("isMoved: false with no saved spot, true after a move, false after Reset Position (default saved)", function()
+  with({}, function(ns, lem)
+    local a = define(ns, "a")
+    ns.EditMode.Glue.registerAll()
+    h.eq(ns.EditMode.Glue.isMoved(a), false)
+    a.frame._left, a.frame._bottom, a.frame._width, a.frame._height = 500, 500, 100, 50
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", -410, -15)
+    h.eq(ns.EditMode.Glue.isMoved(a), true)
+    -- another layout without a saved spot
+    lem.active = "Layout 2"
+    h.eq(ns.EditMode.Glue.isMoved(a), false)
+    lem.active = "Modern"
+    -- the library's Reset Position saves the default
+    lem.callbacks[a.frame](a.frame, "Modern", "CENTER", 0, -100)
+    h.eq(ns.EditMode.Glue.isMoved(a), false)
+  end)
+end)
+
+h.test("onPosition is called after a move and after a layout change; an error in it does not stop the others",
+  function()
+    with({}, function(ns, lem)
+      local got = {}
+      local a = define(ns, "a", { onPosition = function(spec)
+        got[#got + 1] = spec.id .. ":" .. ns.db.positions.Modern.a.x
+      end })
+      define(ns, "b", { onPosition = function() error("boom") end })
+      local c = define(ns, "c", { onPosition = function(spec)
+        got[#got + 1] = spec.id .. ":" .. tostring(ns.db.lastLayout)
+      end })
+      ns.EditMode.Glue.registerAll()
+      h.eq(got, {})
+      a.frame._left, a.frame._bottom, a.frame._width, a.frame._height = 500, 500, 100, 50
+      lem.callbacks[a.frame](a.frame, "Modern", "CENTER", -410, -15)
+      h.eq(got, { "a:-410" }, "only the moved module, after the save")
+      local errors = {}
+      local old = geterrorhandler
+      _G.geterrorhandler = function() return function(e) errors[#errors + 1] = e end end
+      local ok, err = pcall(function()
+        got = {}
+        lem:fire("layout", "Layout 2", 3)
+      end)
+      _G.geterrorhandler = old
+      if not ok then error(err, 0) end
+      h.eq(got, { "a:-410", "c:Layout 2" })
+      h.eq(#errors, 1)
+      h.eq(lastPoint(c.frame), { "SetPoint", "CENTER", UIParent, "CENTER", 0, -100 }, "placed before")
+    end)
+  end)

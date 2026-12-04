@@ -21,8 +21,10 @@ local MISSING = { "VehicleSeatIndicator", "UIWidgetTopCenterContainerFrame", "Al
 -- A fake LibEditMode that records the frames added and fires callbacks.
 local function fakeLem()
   local lem = { SettingType = TYPES, frames = {}, events = {} }
-  function lem:AddFrame(frame, _, default, name)
+  lem.callbacks, lem.active = {}, "Modern"
+  function lem:AddFrame(frame, callback, default, name)
     self.frames[#self.frames + 1] = { frame = frame, default = default, name = name }
+    self.callbacks[frame] = callback
   end
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
@@ -32,7 +34,7 @@ local function fakeLem()
     self.events[event] = self.events[event] or {}
     table.insert(self.events[event], fn)
   end
-  function lem:GetActiveLayoutName() return "Modern" end
+  function lem:GetActiveLayoutName() return self.active end
   function lem:fire(event, ...)
     for _, fn in ipairs(self.events[event] or {}) do fn(...) end
   end
@@ -299,6 +301,245 @@ h.test("one failing child does not stop Screen.refreshAll", function()
     h.eq(frames.UIErrorsFrame:GetParent(), _G.AnotherHUDQoLHidden)
     h.eq(#errors >= 1, true)
     frames.CompactRaidFrameManager.SetParent = orig
+  end)
+end)
+
+-- Move and scale (Task 3).
+
+local unpack = unpack or rawget(table, "unpack")
+
+-- Gives a fake frame real anchors and scale: SetPoint keeps one point per
+-- anchor point (and is still recorded in calls), ClearAllPoints drops them,
+-- GetNumPoints / GetPoint(i) read them, SetScale keeps _scale. `points` are
+-- the frame's own points to start with.
+local function geometry(f, points)
+  f._points = {}
+  local record = f.SetPoint
+  f.SetPoint = function(self, point, ...)
+    record(self, point, ...)
+    for i, p in ipairs(self._points) do
+      if p[1] == point then table.remove(self._points, i); break end
+    end
+    self._points[#self._points + 1] = { point, ... }
+  end
+  f.ClearAllPoints = function(self) self._points = {} end
+  f.GetNumPoints = function(self) return #self._points end
+  f.GetPoint = function(self, i) return unpack(self._points[i]) end
+  f.SetScale = function(self, v) self._scale = v end
+  for _, p in ipairs(points or {}) do f._points[#f._points + 1] = p end
+  return f
+end
+
+-- Counts the hooksecurefunc hooks per frame and method: hooks[frame][name].
+local function countHooks()
+  local hooks = {}
+  local orig = hooksecurefunc
+  _G.hooksecurefunc = function(a, b, c)
+    if type(a) == "table" then
+      hooks[a] = hooks[a] or {}
+      hooks[a][b] = (hooks[a][b] or 0) + 1
+    end
+    return orig(a, b, c)
+  end
+  return hooks
+end
+
+-- Moves the child's placeholder as the library does (no snap: the
+-- placeholder has no rect in the fake).
+local function move(ns, lem, id, x, y)
+  local spec = ns.Modules.get("qol:" .. id)
+  lem.callbacks[spec.frame](spec.frame, "Modern", "CENTER", x, y)
+  return spec
+end
+
+-- The library's Reset Position: our move callback with the default.
+local function reset(ns, lem, id)
+  local spec = ns.Modules.get("qol:" .. id)
+  local d = spec.defaultPosition
+  lem.callbacks[spec.frame](spec.frame, "Modern", d.point, d.x, d.y)
+end
+
+local function onBox(box)
+  return { { "CENTER", box, "CENTER", 0, 0 } }
+end
+
+local function countSetPoint(f)
+  local n = 0
+  for _, c in ipairs(f.calls) do
+    if c[1] == "SetPoint" then n = n + 1 end
+  end
+  return n
+end
+
+h.test("not moved: Blizzard's frame keeps its own points and no SetPoint hook goes in", function()
+  with(nil, function(ns, _, frames, lem)
+    local hooks = countHooks()
+    local errors = geometry(frames.UIErrorsFrame, { { "TOP", UIParent, "TOP", 0, -122 } })
+    switchOn(ns)
+    ns.EditMode.Glue.registerAll(lem)
+    ns.QoL.Screen.refreshAll()
+    h.eq(errors._points, { { "TOP", UIParent, "TOP", 0, -122 } })
+    h.eq(countSetPoint(errors), 0)
+    h.eq(hooks[errors], nil)
+  end)
+end)
+
+h.test("moved: the frame is anchored CENTER to CENTER on its placeholder", function()
+  with(nil, function(ns, _, frames, lem)
+    local hooks = countHooks()
+    local errors = geometry(frames.UIErrorsFrame, { { "TOP", UIParent, "TOP", 0, -122 } })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+    h.eq(hooks[errors], { SetPoint = 1 })
+    -- a second move: no second hook
+    move(ns, lem, "errors", 310, 200)
+    h.eq(hooks[errors], { SetPoint = 1 })
+    h.eq(rawget(errors, "ahudOrigPoints"), nil, "nothing written on Blizzard's frame")
+  end)
+end)
+
+h.test("Blizzard's own SetPoint on a moved frame puts it back on the placeholder (once, no recursion)", function()
+  with(nil, function(ns, _, frames, lem)
+    local errors = geometry(frames.UIErrorsFrame, { { "TOP", UIParent, "TOP", 0, -122 } })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    local before = countSetPoint(errors)
+    errors:SetPoint("TOP", UIParent, "TOP", 0, -50)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+    h.eq(countSetPoint(errors) - before, 2, "Blizzard's call and ours")
+  end)
+end)
+
+h.test("Reset Position gives back exactly the points the frame had before the first move", function()
+  with(nil, function(ns, _, frames, lem)
+    local own = { { "TOPLEFT", UIParent, "TOPLEFT", 10, -20 }, { "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -30, 40 } }
+    local errors = geometry(frames.UIErrorsFrame, { own[1], own[2] })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    move(ns, lem, "errors", 320, 210)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+    reset(ns, lem, "errors")
+    h.eq(errors._points, own)
+    -- the hook stays but does nothing now
+    errors:SetPoint("TOP", UIParent, "TOP", 0, -50)
+    h.eq(errors._points[#errors._points], { "TOP", UIParent, "TOP", 0, -50 })
+    -- moved again: the points recorded anew
+    move(ns, lem, "errors", 300, 200)
+    errors:ClearAllPoints()
+    h.eq(errors._points, {})
+  end)
+end)
+
+h.test("a layout without a saved spot gives the frame back; switching back anchors it again", function()
+  with(nil, function(ns, _, frames, lem)
+    local own = { { "TOP", UIParent, "TOP", 0, -122 } }
+    local errors = geometry(frames.UIErrorsFrame, { own[1] })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    lem.active = "Layout 2"
+    lem:fire("layout", "Layout 2", 3)
+    h.eq(errors._points, own)
+    lem.active = "Modern"
+    lem:fire("layout", "Modern", 1)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+  end)
+end)
+
+h.test("scale 150 sets the frame's scale to 1.5; back to 100 restores the scale it had", function()
+  with(nil, function(ns, _, frames)
+    local errors = geometry(frames.UIErrorsFrame)
+    errors._left, errors._bottom, errors._width, errors._height = 100, 200, 300, 50
+    errors._scale = 0.9
+    switchOn(ns)
+    local box = _G.AnotherHUDQoLErrors
+    h.eq({ box._width, box._height }, { 300, 50 })
+    ns.Options.set("qol:errors", "scale", 150)
+    h.eq(errors._scale, 1.5)
+    h.eq(box._scale, nil, "the placeholder's own scale stays 1")
+    h.eq({ box._width, box._height }, { 450, 75 })
+    ns.Options.set("qol:errors", "scale", 50)
+    h.eq(errors._scale, 0.5)
+    h.eq({ box._width, box._height }, { 150, 25 })
+    ns.Options.set("qol:errors", "scale", 100)
+    h.eq(errors._scale, 0.9)
+    h.eq({ box._width, box._height }, { 300, 50 })
+  end)
+end)
+
+h.test("the raid manager (protected) moves and scales only after combat; UIErrorsFrame moves at once in combat",
+  function()
+    with(nil, function(ns, client, frames, lem)
+      local raid = geometry(frames.CompactRaidFrameManager, { { "TOPLEFT", UIParent, "TOPLEFT", -7, -140 } })
+      local errors = geometry(frames.UIErrorsFrame, { { "TOP", UIParent, "TOP", 0, -122 } })
+      switchOn(ns)
+      client.setCombat(true)
+      move(ns, lem, "raidmanager", 300, 200)
+      ns.DB.profile().modules["qol:raidmanager"] = { scale = 120 }
+      ns.QoL.Screen.apply(ns.Modules.get("qol:raidmanager"))
+      h.eq(raid._points, { { "TOPLEFT", UIParent, "TOPLEFT", -7, -140 } })
+      h.eq(raid._scale, nil)
+      move(ns, lem, "errors", 300, 200)
+      h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+      client.setCombat(false)
+      client.fire("PLAYER_REGEN_ENABLED")
+      h.eq(raid._points, onBox(_G.AnotherHUDQoLRaidmanager))
+      h.eq(raid._scale, 1.2)
+    end)
+  end)
+
+h.test("a frame that appears later (ADDON_LOADED) is anchored to its moved placeholder", function()
+  with(nil, function(ns, client, _, lem)
+    switchOn(ns)
+    move(ns, lem, "vehicleseat", 300, 200)
+    local seat = geometry(fakes.frame("VehicleSeatIndicator"), { { "TOPRIGHT", UIParent, "TOPRIGHT", -100, -200 } })
+    seat._parent = UIParent
+    _G.VehicleSeatIndicator = seat
+    client.fire("ADDON_LOADED", "Blizzard_VehicleUI")
+    h.eq(seat._points, onBox(_G.AnotherHUDQoLVehicleseat))
+    reset(ns, lem, "vehicleseat")
+    h.eq(seat._points, { { "TOPRIGHT", UIParent, "TOPRIGHT", -100, -200 } })
+  end)
+end)
+
+h.test("switch off: moved and scaled frames get their points and scale back; hooks stay but do nothing", function()
+  with(nil, function(ns, _, frames, lem)
+    local hooks = countHooks()
+    local own = { { "TOP", UIParent, "TOP", 0, -122 } }
+    local errors = geometry(frames.UIErrorsFrame, { own[1] })
+    local zone = geometry(frames.ZoneTextFrame, { { "CENTER", UIParent, "CENTER", 0, 300 } })
+    switchOn(ns)
+    move(ns, lem, "errors", 300, 200)
+    ns.Options.set("qol:zonetext", "scale", 80)
+    h.eq(zone._scale, 0.8)
+    h.eq(ns.EditMode.Checklist.toggle("qolscreen", false), false)
+    h.eq(errors._points, own)
+    h.eq(zone._scale, 1)
+    h.eq(zone._points, { { "CENTER", UIParent, "CENTER", 0, 300 } }, "never moved, never touched")
+    errors:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 50)
+    h.eq(errors._points, { own[1], { "BOTTOM", UIParent, "BOTTOM", 0, 50 } })
+    h.eq(hooks[errors], { SetPoint = 1 })
+    h.eq(hooks[zone], nil)
+    -- on again: anchored and scaled again, no second hook
+    ns.EditMode.Checklist.toggle("qolscreen", true)
+    h.eq(errors._points, onBox(_G.AnotherHUDQoLErrors))
+    h.eq(zone._scale, 0.8)
+    h.eq(hooks[errors], { SetPoint = 1 })
+  end)
+end)
+
+h.test("turned on while Edit Mode is open, the switch says to reopen Edit Mode", function()
+  with(nil, function(ns, _, _, lem)
+    local said = {}
+    ns.Util.say = function(msg) said[#said + 1] = msg end
+    switchOn(ns)
+    h.eq(said, {})
+    ns.EditMode.Checklist.toggle("qolscreen", false)
+    lem:fire("enter")
+    switchOn(ns)
+    h.eq(said, { "Reopen Edit Mode to move it" })
+    ns.EditMode.Checklist.toggle("qolscreen", false)
+    h.eq(#said, 1, "not when turned off")
   end)
 end)
 

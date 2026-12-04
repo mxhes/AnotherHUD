@@ -7,6 +7,9 @@ local ADDON, ns = ...
 -- callback. Without LibEditMode the frames are placed
 -- at their saved (last layout seen) or default positions and nothing else
 -- happens. Every reposition goes through Combat.after("pos:" .. id).
+-- A module may have onPosition(spec): called (errors to the error handler)
+-- after onMove saved its position and after a layout change placed the
+-- frames; Glue.isMoved tells whether the active layout has it moved.
 ns.EditMode = ns.EditMode or {}
 local Glue = {}
 
@@ -117,6 +120,26 @@ local function isDefault(spec, point, x, y)
   return point == d.point and x == d.x and y == d.y
 end
 
+-- True when the active layout has a saved position for spec.id that is not
+-- its default (the library's Reset Position saves the default).
+function Glue.isMoved(spec)
+  local layout = ns.db.positions[activeLayout()]
+  local saved = type(layout) == "table" and layout[spec.id]
+  if type(saved) ~= "table" or type(saved.point) ~= "string"
+      or not ns.Util.isNumber(saved.x) or not ns.Util.isNumber(saved.y) then
+    return false
+  end
+  return not isDefault(spec, saved.point, saved.x, saved.y)
+end
+
+-- Tells one module its position changed; a bad module must not stop the
+-- others, so errors go to the error handler.
+local function positioned(spec)
+  if type(spec.onPosition) ~= "function" then return end
+  local ok, err = pcall(spec.onPosition, spec)
+  if not ok and geterrorhandler then geterrorhandler()(err) end
+end
+
 -- Whether (point, x, y) is an arrow-key step away from the saved position.
 local function isNudge(spec, layoutName, point, x, y)
   local saved = Glue.position(spec, layoutName)
@@ -147,12 +170,14 @@ local function onMove(frame, layoutName, point, x, y)
   if type(positions[layoutName]) ~= "table" then positions[layoutName] = {} end
   positions[layoutName][spec.id] = pos
   ns.db.lastLayout = layoutName
+  positioned(spec)
 end
 
 local function onLayout(layoutName)
   if type(layoutName) ~= "string" or layoutName == "" then return end
   ns.db.lastLayout = layoutName
   for _, spec in ipairs(order) do placeForLayout(spec, layoutName) end
+  for _, spec in ipairs(order) do positioned(spec) end
 end
 
 -- A renamed Edit Mode layout keeps its positions under the new name. (For

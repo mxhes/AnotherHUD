@@ -9,9 +9,19 @@ local ADDON, ns = ...
 -- takes the mouse outside the library's own selection, and starts where
 -- Blizzard draws the frame (read once, at create). Hide parks the frame (and
 -- its `also` frames) through the group A engine (QoL/Systems.lua).
--- Taint: nothing is written onto Blizzard's frames; they are only read
--- here (position, size, scale). A switch that is off creates no placeholder
--- and installs no hook.
+-- Move: once the placeholder is moved in the active layout (Glue.isMoved),
+-- Blizzard's frame (the entry's first frame, not its `also` frames) is
+-- anchored CENTER to CENTER on it; its own points are recorded before the
+-- first anchoring and given back on Reset Position, on a layout without a
+-- saved spot and with the switch off. One SetPoint hook per frame (first
+-- anchoring only) puts it back when Blizzard moves it. Scale: the frame's
+-- scale is the Scale setting while not 100 (its own scale given back at 100
+-- or off); the placeholder keeps scale 1 and grows with it.
+-- Taint: nothing is written onto Blizzard's frames; per-frame state lives in
+-- our own tables keyed by frame; anchors and scale are method calls, the
+-- hook a hooksecurefunc. A protected entry (catalog, or the frame says so
+-- now) changes only out of combat (ns.Combat.after), the others at once.
+-- A switch that is off creates no placeholder and installs no hook.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Screen = {}
@@ -21,6 +31,16 @@ local GROUP = "qolscreen"
 local DIM = 0.6
 
 local labels = {} -- module id -> the placeholder's label font string
+local base = {}   -- module id -> { w, h }: the placeholder's size at scale 100
+
+local origPoints = {} -- frame -> its own points, recorded before we first anchored it
+local anchored = {}   -- frame -> true while we keep it on its placeholder
+local specOf = {}     -- frame -> the child module that anchored it
+local origScale = {}  -- frame -> its own scale while we scale it
+local hooked = {}     -- frame -> true once its SetPoint hook is in
+local busy = {}       -- frame -> true while we anchor it
+
+local unpack = unpack or rawget(table, "unpack")
 
 local function report(err)
   if geterrorhandler then geterrorhandler()(err) end
@@ -81,7 +101,9 @@ function Screen.create(spec)
   frame:EnableMouse(false)
   local blizzard = Screen.frameOf(entry)
   local rect = blizzard and rectOf(blizzard) or nil
-  frame:SetSize(ns.QoLScreenRules.size(rect and rect.width, rect and rect.height, entry.size))
+  local w, hgt = ns.QoLScreenRules.size(rect and rect.width, rect and rect.height, entry.size)
+  base[spec.id] = { w = w, h = hgt }
+  frame:SetSize(w, hgt)
   local tile = frame:CreateTexture(nil, "BACKGROUND")
   tile:SetAllPoints(frame)
   tile:SetTexture(T.textures.line)
@@ -97,9 +119,119 @@ function Screen.create(spec)
   Screen.apply(spec)
 end
 
+local function wantMoved(spec)
+  return spec.frame ~= nil and ns.Modules.isEnabled(spec.id) and ns.EditMode.Glue.isMoved(spec)
+end
+
+-- The scale the frame should have while we scale it, or nil (100 or off).
+local function wantScale(spec)
+  if not ns.Modules.isEnabled(spec.id) then return nil end
+  local s = ns.QoLScreenRules.scale(ns.Options.get(spec.id, "scale"))
+  if s == 1 then return nil end
+  return s
+end
+
+-- Anchors run with the busy guard up: our own SetPoint is not Blizzard's.
+local function guarded(f, fn)
+  busy[f] = true
+  local ok, err = pcall(fn)
+  busy[f] = nil
+  if not ok then error(err, 0) end
+end
+
+-- The values with their count (a point's relative frame may be nil).
+local function pack(...)
+  return { n = select("#", ...), ... }
+end
+
+local onSetPoint
+
+local function anchor(spec, f)
+  if not anchored[f] then
+    local points = {}
+    local n = call(f, "GetNumPoints")
+    if isNumber(n) then
+      for i = 1, n do points[i] = pack(f:GetPoint(i)) end
+    end
+    origPoints[f], anchored[f], specOf[f] = points, true, spec
+  end
+  if not hooked[f] then
+    hooked[f] = true
+    hooksecurefunc(f, "SetPoint", onSetPoint)
+  end
+  local box = spec.frame
+  guarded(f, function()
+    f:ClearAllPoints()
+    f:SetPoint("CENTER", box, "CENTER", 0, 0)
+  end)
+end
+
+-- Gives back the points the frame had before we first anchored it.
+local function release(f)
+  local points = origPoints[f]
+  guarded(f, function()
+    f:ClearAllPoints()
+    for _, p in ipairs(points or {}) do f:SetPoint(unpack(p, 1, p.n)) end
+  end)
+  origPoints[f], anchored[f], specOf[f] = nil, nil, nil
+end
+
+local function rescale(spec, f)
+  local s = wantScale(spec)
+  if s then
+    if origScale[f] == nil then origScale[f] = call(f, "GetScale") or 1 end
+    f:SetScale(s)
+  elseif origScale[f] ~= nil then
+    f:SetScale(origScale[f])
+    origScale[f] = nil
+  end
+end
+
+-- Move and scale of the entry's frame, at once or (protected) after combat.
+-- UNVERIFIED (check in client): the raid manager (and any frame that says
+-- IsProtected) can be anchored to our placeholder and scaled out of combat
+-- without taint.
+local function place(spec)
+  local box = spec.frame
+  if box then
+    local b = base[spec.id]
+    if b then
+      local s = wantScale(spec) or 1
+      box:SetSize(b.w * s, b.h * s)
+    end
+  end
+  local entry = spec.entry
+  local f = Screen.frameOf(entry)
+  if not f then return end
+  local function change()
+    local frame = Screen.frameOf(entry)
+    if not frame then return end
+    if wantMoved(spec) then
+      anchor(spec, frame)
+    elseif anchored[frame] then
+      release(frame)
+    end
+    rescale(spec, frame)
+  end
+  local protected = entry.protected or (type(f.IsProtected) == "function" and f:IsProtected())
+  if protected then
+    ns.Combat.after("qolscreen:" .. entry.id, change)
+  else
+    change()
+  end
+end
+
+-- Blizzard anchored a frame we keep on its placeholder: back on it (our own
+-- anchors pass the busy guard; a frame given back is left alone).
+onSetPoint = function(f)
+  if busy[f] or not anchored[f] then return end
+  local spec = specOf[f]
+  if spec and wantMoved(spec) then place(spec) end
+end
+
 -- The child module's apply: the placeholder shows only in Edit Mode while
 -- the child is on, its label says when the frame is hidden; then the
--- frame's Hide (parked or given back).
+-- frame's move and scale; then its Hide (parked or given back).
 function Screen.apply(spec)
   local frame = spec.frame
   if frame then
@@ -111,6 +243,7 @@ function Screen.apply(spec)
     end
     if ns.EditMode.Glue.inEditMode() and ns.Modules.isEnabled(spec.id) then frame:Show() else frame:Hide() end
   end
+  place(spec)
   ns.QoL.Systems.refresh(spec.entry)
 end
 

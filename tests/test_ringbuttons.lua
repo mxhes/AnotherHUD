@@ -215,3 +215,42 @@ h.test("a skin change relayouts the buttons", function()
   t.cleanup()
   if not ok then error(err, 0) end
 end)
+
+-- The options page's values (Look reads UI.Settings.current), then the cache.
+local function page(ns, vals)
+  ns.UI.Settings = { current = function(key) return vals[key] end }
+  ns.Look.refresh()
+end
+
+h.test("ring button texts follow the page's Outline and Text shadow", function()
+  local t = setup({ { name = "Travel", n = 1, button = true } })
+  local ok, err = pcall(function()
+    page(t.ns, { skin = "classic", fontFace = "Inter", fontOutline = "None", fontShadow = true })
+    t.ns.UI.RingButtons.relayoutAll()
+    local st = t.state(1)
+    for _, fs in ipairs({ st.hotkey, st.name }) do
+      h.eq(fs._font[1], t.ns.Theme.fontFiles.inter)
+      h.eq(fs._font[3], "")
+      h.eq(fs._shadow, { 1, -1, 0, 0, 0, 1 })
+    end
+  end)
+  t.cleanup()
+  if not ok then error(err, 0) end
+end)
+
+h.test("a refused font file on a ring button falls back to the skin font", function()
+  local t = setup({ { name = "Travel", n = 1, button = true } })
+  local ok, err = pcall(function()
+    page(t.ns, { skin = "classic", fontFace = "Inter" })
+    local st = t.state(1)
+    st.hotkey._refuse = { [t.ns.Theme.fontFiles.inter] = true }
+    st.name._refuse = { [t.ns.Theme.fontFiles.inter] = true }
+    st.hotkey._font, st.name._font = nil, nil -- a refused file sets nothing
+    t.ns.UI.RingButtons.relayoutAll()
+    h.eq(st.hotkey._font[1], t.ns.Theme.fontFiles.game)
+    h.eq(st.hotkey._font[3], "OUTLINE")
+    h.eq(st.name._font[1], t.ns.Theme.fontFiles.game)
+  end)
+  t.cleanup()
+  if not ok then error(err, 0) end
+end)

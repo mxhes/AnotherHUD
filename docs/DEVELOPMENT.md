@@ -4,8 +4,11 @@ Status: Plan 1 is built: the core (saved state, options, module registry,
 combat queue, theme, texts), the Edit Mode glue (frames, settings panels,
 snapping, positions per layout, checklist toggles). Plan 3 adds the Player,
 Target, Target of Target, Focus and Pet frames, Plan 4 Party and Boss,
-Plan 5 the class resource bar, Plan 6 the XP / Reputation bar. Action bars, stance, pet and totem bars belong to the suite's
-action bar addon (scope change 2026-11-25); AnotherHUD does not touch them. The design and its reasons are in
+Plan 5 the class resource bar, Plan 6 the XP / Reputation bar. Since the bars
+merge (2026-12-04) the action bars are part of AnotherHUD too: Action Bars
+1-8, Stance, Pet Bar, totem bar, the radial menu rings and the micro menu /
+bag bar options, moved in from AnotherBars (`ActionBars/`, `Skin/`,
+`UI/Ring*.lua`). The design and its reasons are in
 `docs/superpowers/specs/2026-11-21-anotherhud-design.md`.
 
 ## Setup
@@ -241,9 +244,10 @@ with `Combat.after("show:" .. id)`) or, for a module that was off at login,
 `Glue.registerAll` creates it and prints "Reopen Edit Mode to move it" (the
 library makes it selectable from the next open); a module that hides
 Blizzard frames prints a `/reload` hint.
-AnotherHUD adds no settings to Blizzard's own Edit Mode systems (the Action
-Bar 1 spike setting was removed when action bars moved to their own addon;
-`AddSystemSettings` works in the client).
+Settings on Blizzard's own Edit Mode panels go through `spec.system` and
+`EditMode/System.lua` (`AddSystemSettings`, works in the client): the action
+bars on Blizzard's ActionBar panels, the micro menu and bag bar on the
+MicroMenu and Bags panels, and the QoL Hide rows.
 Old saved data may still hold `profile.spike`; nothing reads it.
 
 Modules on Blizzard's panels (bars merge): a spec with `system = { name, ... }`

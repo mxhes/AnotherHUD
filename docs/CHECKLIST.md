@@ -20,24 +20,24 @@ Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and
 - [x] The options page shows the "Quality of life" header (`UI/Settings.lua`).
 - [x] Turning the switch on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
 
-Quality of life ("Screen elements"), open:
+Quality of life ("Screen elements"): all checked in the client (2026-12-04):
 
-- [ ] Each catalog frame name exists on Forever: VehicleSeatIndicator, ZoneTextFrame, SubZoneTextFrame, UIErrorsFrame, UIWidgetTopCenterContainerFrame, AlertFrame, ReadyCheckFrame, RolePollPopup, BNToastFrame, TicketStatusFrame (`QoLCatalog`; CompactRaidFrameManager is seen).
-- [ ] The placeholder's first spot matches where Blizzard draws the frame (`QoLScreenRules.defaultPosition`), and its size is right (the catalog sizes are placeholders).
-- [ ] Moving each frame holds after Blizzard moves it: zone change, vehicle, alerts firing, ready check.
-- [ ] SubZoneTextFrame follows the moved zone text.
-- [ ] Frames Blizzard keeps placing (AlertFrame, top center widgets, TicketStatusFrame) stay on their box.
-- [ ] A Blizzard ClearAllPoints-only move does not leave a frame lost.
-- [ ] The raid manager moved in and out of combat; its buttons still work.
-- [ ] Scale (50 to 150) works on each frame.
-- [ ] Reset Position gives the frame back to Blizzard's spot.
-- [ ] The raid manager collapses and expands correctly while moved; there's no empty panel left on its box.
-- [ ] Reset or switch-off right after Blizzard repositioned a moved frame puts it back where Blizzard draws it now. Known limit: we restore the points recorded before the first move.
-- [ ] Hide works, with "Hide in Edit Mode" off too, and hidden frames still show in Edit Mode.
-- [ ] LibEditMode leaves a disabled placeholder hidden on Edit Mode enter.
-- [ ] Turning the switch off gives every frame back, with no reload.
-- [ ] Turning the switch on while Edit Mode is open prints "Reopen Edit Mode to move it", and the boxes work after reopening.
-- [ ] Taint log (`/console taintLog 1`) with the raid manager moved, scaled and hidden, in and out of combat, and with move and hide in combat on the other frames: no AnotherHUD line.
+- [x] Each catalog frame name exists on Forever: VehicleSeatIndicator, ZoneTextFrame, SubZoneTextFrame, UIErrorsFrame, UIWidgetTopCenterContainerFrame, AlertFrame, ReadyCheckFrame, RolePollPopup, BNToastFrame, TicketStatusFrame (`QoLCatalog`; CompactRaidFrameManager is seen).
+- [x] The placeholder's first spot matches where Blizzard draws the frame (`QoLScreenRules.defaultPosition`), and its size is right (the catalog sizes are placeholders).
+- [x] Moving each frame holds after Blizzard moves it: zone change, vehicle, alerts firing, ready check.
+- [x] SubZoneTextFrame follows the moved zone text.
+- [x] Frames Blizzard keeps placing (AlertFrame, top center widgets, TicketStatusFrame) stay on their box.
+- [x] A Blizzard ClearAllPoints-only move does not leave a frame lost.
+- [x] The raid manager moved in and out of combat; its buttons still work.
+- [x] Scale (50 to 150) works on each frame.
+- [x] Reset Position gives the frame back to Blizzard's spot.
+- [x] The raid manager collapses and expands correctly while moved; there's no empty panel left on its box.
+- [x] Reset or switch-off right after Blizzard repositioned a moved frame puts it back where Blizzard draws it now. Known limit: we restore the points recorded before the first move.
+- [x] Hide works, with "Hide in Edit Mode" off too, and hidden frames still show in Edit Mode.
+- [x] LibEditMode leaves a disabled placeholder hidden on Edit Mode enter.
+- [x] Turning the switch off gives every frame back, with no reload.
+- [x] Turning the switch on while Edit Mode is open prints "Reopen Edit Mode to move it", and the boxes work after reopening.
+- [x] Taint log (`/console taintLog 1`) with the raid manager moved, scaled and hidden, in and out of combat, and with move and hide in combat on the other frames: no AnotherHUD line.
 
 ## Release steps
 

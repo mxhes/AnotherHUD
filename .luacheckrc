@@ -28,7 +28,7 @@ globals = {
 
 -- WoW API the addon reads.
 read_globals = {
-  "InCombatLockdown", "CreateFrame", "geterrorhandler",
+  "InCombatLockdown", "CreateFrame", "CreateFont", "geterrorhandler",
   "LibStub", "UIParent", "CreateColor", "EditModeManagerFrame",
   "Enum", "C_ClassColor", "PowerBarColor", "SetPortraitTexture",
   "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",

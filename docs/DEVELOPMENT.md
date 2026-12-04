@@ -77,6 +77,19 @@ PowerShell; nothing here is done by the build.
 | `Core/Grid.lua` | pure padding math for Blizzard's bars (button offsets, gaps) |
 | `Core/Layout.lua` | our padding on Blizzard's bars: hooks their layout and re-anchors the buttons out of combat |
 | `Core/Fade.lua` | pure bar fading: the alpha a bar wants and how fast it gets there |
+| `Skin/Blizzard.lua` | every Blizzard name the button skin uses (regions, update functions to hook) in one place; a missing name does nothing |
+| `Skin/Draw.lua` | drawing helpers for our overlay frames (tinted lines, 1 px rectangles, gradient strips) and `cooldownFont(size)`: the gold countdown font object, named with `Look.fontKey()` so a font change makes a new one |
+| `Skin/Glow.lua` | the proc glow: one halo picture (`Theme.textures.halo`) cut into nine parts, breathing in brightness |
+| `Skin/ProcFlipbook.lua` | the Blizzard skin's proc glow: Blizzard's own loop flipbook on a frame of ours |
+| `Skin/Base.lua` | the shared base of the button look: panel fill, edge lines, shading (buttons and totem slots) |
+| `Skin/Button.lua` | the action button look on a Blizzard button: our own frames over it, the texts through `Look.setFont`, hooks in a weak table |
+| `Skin/Autocast.lua` | the pet autocast badge: ring lines, panel fill, breathing dot |
+| `Skin/TotemSlot.lua` | one totem slot: a secure button that destroys its totem on right-click, time left and drain bar |
+| `Skin/RingView.lua` | one radial menu ring on screen: slots on a circle, centre badge, aimed slot name and wedge |
+| `Skin/Art.lua` | Hide Blizzard art: the regions of `Core/Art.lua` go to alpha 0 out of combat and back |
+| `Skin/BarFrame.lua` | padding 0: one skin panel wraps the whole bar, 1 px dividers between the icons |
+| `Skin/Fade.lua` | fading: one driver frame per bar animates the bar frame's alpha (`Core/Fade.lua` decides) |
+| `Skin/Procs.lua` | which skinned buttons show the proc glow (reactive spells, proc buffs, the game's events) |
 | `Core/Reactive.lua` | pure list of reactive spells per class and when they glow |
 | `Core/Totems.lua` | pure totem bar rules: slot geometry, drain bar |
 | `Core/Rings.lua` | pure radial menu rules: slot geometry, aiming, keeping the ring on screen, editing a ring's slots |

@@ -115,7 +115,7 @@ h.test("toggle calls onToggle instead of the frame path", function()
   end)
 end)
 
--- A fake LibEditMode that records system settings (AnotherHUD adds none).
+-- A fake LibEditMode that records system settings.
 local function fakeLem()
   local lem = { SettingType = { Checkbox = 1 }, added = {} }
   function lem:AddSystemSettings(system, settings, sub)
@@ -167,7 +167,7 @@ h.test("checklist attach waits for Blizzard's Edit Mode window", function()
   end)
 end)
 
-h.test("Core.init attaches the checklist and adds no action bar setting", function()
+h.test("Core.init attaches the checklist and puts bar1's settings on the main bar panel", function()
   local client = fakes.client{}
   local lem = fakeLem()
   lem.frames = 0
@@ -190,10 +190,12 @@ h.test("Core.init attaches the checklist and adds no action bar setting", functi
     local ok2, err2 = pcall(function()
       local ns = h.load(h.toc())
       ns.Core.init()
-      h.eq(lem.frames, 12) -- the unit frames, the player cast bar and resource bar holders, Party, Boss, XP / Reputation,
-      -- the minimap and the tooltip
+      h.eq(lem.frames, 13) -- the unit frames, the player cast bar and resource bar holders, Party, Boss, XP / Reputation,
+      -- the minimap, the tooltip and the totem bar
       h.eq(ns.Modules.get("player").frame ~= nil, true)
-      h.eq(#lem.added, 0) -- action bars are another addon's
+      -- only bar1's panel is in this Enum (MainBar)
+      h.eq(#lem.added, 1)
+      h.eq({ lem.added[1].system, lem.added[1].sub }, { 0, 1 })
       h.eq(hooked, true)
     end)
     units.restore()

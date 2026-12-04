@@ -215,7 +215,7 @@ function fakes.withGlobals(tbl, fn)
 end
 
 local GLOBALS = { "CreateFrame", "UIParent", "InCombatLockdown", "hooksecurefunc",
-  "C_Timer", "issecretvalue", "RegisterStateDriver", "UnregisterStateDriver" }
+  "C_Timer", "issecretvalue", "RegisterStateDriver", "UnregisterStateDriver", "GetTotemInfo" }
 
 -- Installs the client globals into _G (UIParent is opts.width x opts.height,
 -- 1920 x 1080 by default). C_Timer.After runs its callback
@@ -245,6 +245,8 @@ function fakes.client(opts)
   _G.InCombatLockdown = function() return inCombat end
   _G.issecretvalue = fakes.isSecret
   _G.C_Timer = { After = function(_, fn) fn() end }
+  -- no totem down (the totem bar reads it on create; tests/test_totembar.lua sets its own)
+  _G.GetTotemInfo = function() return false, "", 0, 0, nil end
   -- handle.drivers[frame] = { attr, cond } while a state driver is registered.
   local drivers = {}
   _G.RegisterStateDriver = function(frame, attr, cond) drivers[frame] = { attr = attr, cond = cond } end

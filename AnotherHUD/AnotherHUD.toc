@@ -44,6 +44,13 @@ Skin/Art.lua
 Skin/BarFrame.lua
 Skin/Fade.lua
 Skin/Procs.lua
+ActionBars/Common.lua
+ActionBars/ActionBar.lua
+ActionBars/Stance.lua
+ActionBars/Pet.lua
+ActionBars/Totem.lua
+ActionBars/Blizzard.lua
+ActionBars/Rings.lua
 Core/UnitText.lua
 Core/UnitColor.lua
 Core/UnitState.lua
@@ -94,5 +101,8 @@ QoL/Screen.lua
 QoL/Windows.lua
 QoL/QoL.lua
 UI/Settings.lua
+UI/RingButtons.lua
+UI/RingSetup.lua
+UI/RingPicker.lua
 Core/Core.lua
 Boot.lua

@@ -600,3 +600,78 @@ h.test("Core.init creates enabled system modules once and skips disabled ones", 
     h.eq(#lem.frames, 0, "Blizzard's panel owns them")
   end)
 end)
+
+-- Frames that are not modules (the on-screen ring buttons, UI/RingButtons.lua).
+h.test("addFrame before registerAll waits for the library, then saves per layout", function()
+  with({}, function(ns, lem)
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    local G = ns.EditMode.Glue
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = -200, y = -150 })
+    h.eq(#lem.frames, 0)
+    G.registerAll()
+    h.eq(#lem.frames, 1)
+    h.eq(lem.frames[1].frame, f)
+    h.eq(lem.frames[1].name, "Ring: Travel")
+    h.eq(lem.frames[1].default, { point = "CENTER", x = -200, y = -150 })
+    -- no settings panel and no Settings button for a frame that is not a module
+    h.eq(lem.settings[f], nil)
+    h.eq(lem.buttons[f], nil)
+    h.eq(lastPoint(f), { "SetPoint", "CENTER", UIParent, "CENTER", -200, -150 })
+    f._left, f._bottom, f._width, f._height = 500, 300, 36, 36
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern["ring:1"], { point = "CENTER", x = -410, y = -15 })
+    lem:fire("layout", "Layout 2", 3)
+    h.eq(lastPoint(f), { "SetPoint", "CENTER", UIParent, "CENTER", -200, -150 })
+  end)
+end)
+
+h.test("addFrame after registerAll registers at once", function()
+  with({}, function(ns, lem)
+    local G = ns.EditMode.Glue
+    G.registerAll()
+    ns.db.positions.Modern = { ["ring:2"] = { point = "LEFT", x = 20, y = 30 } }
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:2", f, "Ring: Toys", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+    h.eq(lastPoint(f), { "SetPoint", "LEFT", UIParent, "LEFT", 20, 30 })
+    -- a second add of the same id registers nothing twice
+    G.addFrame("ring:2", f, "Ring: Toys", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+  end)
+end)
+
+h.test("removeFrame stops saving; adding it again does not register it twice", function()
+  with({}, function(ns, lem)
+    local G = ns.EditMode.Glue
+    G.registerAll()
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    G.removeFrame("ring:1")
+    f._left, f._bottom, f._width, f._height = 500, 300, 36, 36
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern, nil)
+    -- a layout change no longer moves it
+    local n = #f.calls
+    lem:fire("layout", "Layout 2", 3)
+    h.eq(#f.calls, n)
+    -- back again: the library already knows the frame
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern["ring:1"], { point = "CENTER", x = -410, y = -15 })
+    G.removeFrame("nothing") -- an unknown id is fine
+  end)
+end)
+
+h.test("addFrame without LibEditMode places the frame", function()
+  with({ noLem = true }, function(ns)
+    local G = ns.EditMode.Glue
+    ns.db.lastLayout = "Modern"
+    ns.db.positions.Modern = { ["ring:1"] = { point = "LEFT", x = 20, y = 30 } }
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    G.registerAll()
+    h.eq(lastPoint(f), { "SetPoint", "LEFT", UIParent, "LEFT", 20, 30 })
+    local g = CreateFrame("Frame", "AnotherHUDTest_ring2", UIParent)
+  end)
+end)

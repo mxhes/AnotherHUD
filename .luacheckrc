@@ -49,4 +49,7 @@ read_globals = {
   "Minimap", "MinimapCluster", "IsLoggedIn",
   -- WoW's global date(); the other minimap element APIs are read through _G
   "date",
+  -- the action bars: totem bar, rings and their setup window
+  "GetTotemInfo", "SetOverrideBindingClick", "ClearOverrideBindings", "ClearCursor", "GetCursorInfo",
+  "GetBindingAction", "GetBindingName", "StaticPopup_Show",
 }

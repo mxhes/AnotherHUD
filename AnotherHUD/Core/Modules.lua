@@ -86,10 +86,12 @@ function Modules.isShown(id)
 end
 
 -- A module whose own Edit Mode frame can take the QoL Hide: it has a frame,
--- and is neither the tooltip (it shows on hover only) nor a QoL child.
+-- and is neither the tooltip (it shows on hover only), a QoL child nor an
+-- action bars module (the totem bar fades instead; the bars turn off on
+-- the Action bars page).
 function Modules.canHide(spec)
   return type(spec) == "table" and spec.frame ~= nil and spec.id ~= "tooltip" and not spec.system
-    and string.sub(spec.id, 1, 4) ~= "qol:" and not spec.qol
+    and string.sub(spec.id, 1, 4) ~= "qol:" and not spec.qol and spec.group ~= "actionbars"
 end
 
 -- Stores the flag. Returns true when the change needs /reload: the module

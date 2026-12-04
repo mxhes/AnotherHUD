@@ -51,6 +51,23 @@ Quality of life ("Windows"): Character and Bags checked in the client (2026-12-0
 - [ ] The world map moves while windowed and is left alone while maximized (`WorldMapFrame:IsMaximized()` exists and is true then; no drag, no anchoring, the box takes it again when windowed).
 - [ ] Taint log with several windows ticked and moved, in and out of combat, including a protected window opened in combat: no AnotherHUD line.
 
+Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). AnotherBars v0.1.0 checked all of this in the client; UNVERIFIED again under the new names and core:
+
+- [ ] Every bar (Action Bars 1-8, Stance, Pet Bar, totem bar) is skinned in all five skins (General Skin on the options page; switching into or out of Blizzard needs a /reload), and looks as in AnotherBars v0.1.0.
+- [ ] Own padding, padding 0 (one bar frame; in Blizzard edge to edge without a frame) and Hide Blizzard art on each bar, also after Edit Mode and a zone change.
+- [ ] Fading: Opacity out of combat and Full on mouse-over on each bar and the totem bar; full in combat and in Edit Mode.
+- [ ] Proc glow (our halo in the drawn skins, Blizzard's flipbook in Blizzard) on reactive spells and proc buffs.
+- [ ] Pet autocast badge on the Pet Bar (`petbar`): on / off follows the pet's autocast.
+- [ ] Totem bar: its box shows and moves in Edit Mode with sample totems (`AnotherHUDTotemBar`), Blizzard's TotemFrame stays hidden, right-click destroys a totem, a totem dropped in combat shows at once.
+- [ ] Rings: a ring's key opens it (hold and tap), the aimed slot is used, a key in combat only prints the message; the setup window (`AnotherHUDRingSetup`: new ring, key capture, slots, copy from another character, the `ANOTHERHUD_RINGS_*` popups) and the picker (mounts, toys, items, spells) work; the on-screen ring buttons move in Edit Mode (`Glue.addFrame`). Until Plan 3 brings `/abars rings` and the Rings... button, the setup opens only from an empty ring's Open setup.
+- [ ] Micro menu and bag bar: Hide bar and Opacity on their Blizzard panels; shown fully in Edit Mode; key bindings still work while hidden.
+- [ ] The bars' Edit Mode panels (Blizzard's bar panels and the totem bar's) show no Quality of life Hide row, and the Edit Mode checklist box lists no bar rows.
+- [ ] Bar settings on Blizzard's panels (`System.attachAll`, ActionBar with `EditModeActionBarSystemIndices`, MicroMenu, Bags) show on each panel and their Settings button opens the options page.
+- [ ] The cooldown countdown font: Text shadow on the options page reaches it (`Look.setFont` calls `SetShadowOffset` on the `CreateFont` object made by `Skin/Draw.lua` `cooldownFont`).
+- [ ] In the Blizzard skin the bars keep Blizzard's own fonts (as AnotherBars v0.1.0): the General Font, Outline and Text shadow change nothing on the bar texts there (by design; other skins follow them).
+- [ ] German client: bar panels read "Design" for the Skin value and "Texte" for the Text section (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
+- [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

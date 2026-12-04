@@ -96,8 +96,13 @@ PowerShell; nothing here is done by the build.
 | `Core/RingSlot.lua` | what one radial menu slot (mount, toy, item, spell) does and shows; client calls nil-checked at call time |
 | `Core/RingStore.lua` | saved radial menu rings per character (`ns.db.rings`) |
 | `Core/RingCatalog.lua` | the radial menu picker's lists of the player's mounts, toys, items and spells |
+| `ActionBars/Common.lua` | `ns.BarModules.Common`: one module per Blizzard bar (`Common.define(id, extra, overrides)`, on Blizzard's ActionBar panel through `spec.system`): Look, Text and Fading settings, the button skin on each button, Hide Blizzard art, own padding (`Common.layout`, `layoutAll`) and fading |
+| `ActionBars/ActionBar.lua`, `ActionBars/Stance.lua`, `ActionBars/Pet.lua` | `bar1`..`bar8`, `stance` (own padding off by default, refresh after Blizzard's stance update), `petbar` (the Pet Bar; autocast badge on each button) |
+| `ActionBars/Totem.lua` | `totem`: the totem bar, our own Edit Mode frame (`AnotherHUDTotemBar`) with four secure slots; parks `TotemFrame` |
+| `ActionBars/Blizzard.lua` | `micromenu`, `bagbar`: Hide bar and Opacity on Blizzard's Micro Menu and Bags panels; Blizzard's frames, not restyled |
+| `ActionBars/Rings.lua` | `rings`: the radial menu rings: one hidden secure launcher per ring (`AnotherHUDRingLauncher<uid>`) on the ring's key, one ring view, hold / tap, out of combat only |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration, settings on Blizzard's panels (`System.attachAll`) and the QoL frames (with the switch on `QoL.discover`, which refreshes them; with it off nothing runs) |
-| `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout |
+| `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout; `addFrame(id, frame, label, defaultPosition)` / `removeFrame(id)` for frames that are not modules (the on-screen ring buttons: no settings panel) |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |
 | `EditMode/Snap.lua` | snapping to grid, screen and frames |
 | `EditMode/Checklist.lua` | module toggles in the Edit Mode window |
@@ -128,6 +133,9 @@ PowerShell; nothing here is done by the build.
 | `QoL/Windows.lua` | Quality of life group C engine (`qolwindows`): the watcher (`Blizzard_*` `ADDON_LOADED` while the switch is on), the title bar drag handles, `refreshAll`, `setChecked(id, on)`, `resetAll`, `isDragging(window)`, `handleOf(window)`; box, move and scale are `QoL/Screen.lua`'s |
 | `QoL/QoL.lua` | `qolsystems` ("Hide in Edit Mode", off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`), plus live rows for every discovered Blizzard frame (`QoL.discover`) and AnotherHUD's own frames (`QoL.refreshOwn`); no `/reload` to turn the group on or off |
 | `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
+| `UI/RingButtons.lua` | the optional on-screen ring buttons (`AnotherHUDRingButton<uid>`, plain buttons), placed in Edit Mode through `Glue.addFrame` |
+| `UI/RingSetup.lua` | the radial menu's setup window (`AnotherHUDRingSetup`): rings, name, key capture, slots, copy from another character; popups `ANOTHERHUD_RINGS_DELETE` / `_COPY` / `_KEY` |
+| `UI/RingPicker.lua` | the setup window's picker (`AnotherHUDRingPicker`): mounts, toys, items, spells |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
@@ -240,13 +248,38 @@ Old saved data may still hold `profile.spike`; nothing reads it.
 
 Modules on Blizzard's panels (bars merge): a spec with `system = { name, ... }`
 is owned by Blizzard's Edit Mode panel. `Glue.registerAll` skips it (no
-`AddFrame`, no own position), `Modules.canHide` is false for it (no QoL Hide),
+`AddFrame`, no own position), `Modules.canHide` is false for it and for every
+`group = "actionbars"` module (no QoL Hide, also not on the totem bar),
 and `Core.init`, after `System.attachAll()`, creates every enabled one that has
 a `create` through `Combat.after("create:<id>")`, then starts
 `ns.Skin.Procs` (when present) through `Combat.after("procs")`. A spec with
 `group = "actionbars"` is left out of `Checklist.entries()` (the Action bars
 page switches those). Saved state gains `db.rings[charName] = { list = { ring,
 ... } }` (Core/RingStore.lua); a non-table `rings` is replaced by `{}`.
+
+**Action bar modules** (`ActionBars/`, from AnotherBars v0.1.0): every spec
+has `group = "actionbars"`; `kind = "bar"` for Action Bars 1-8, Stance, Pet
+Bar and the totem bar (the on / off boxes of the Action bars page, Plan 3),
+`kind = "misc"` for `rings`, `micromenu`, `bagbar`. None has a `skin`
+default (the options page's Skin scans those): the bars read the General
+skin and fonts through `Core/Look.lua`. Bar 1-8, Stance and Pet Bar sit on
+Blizzard's panels, `system = { name = "ActionBar", index = <key>, indexEnum
+= "EditModeActionBarSystemIndices" }`; the micro menu and bag bar have
+`system = { name = "MicroMenu" }` / `{ name = "Bags" }`. The totem bar is
+our own Edit Mode frame (Glue); `rings` has no frame (Glue runs its
+`create`). The bars turn off with a /reload: their `apply` restyles only.
+Names changed in the move (AnotherBars -> AnotherHUD):
+
+| AnotherBars | AnotherHUD |
+| --- | --- |
+| `Bars/<X>.lua` | `ActionBars/<X>.lua` |
+| `Core/Bars.lua`, `ns.Bars` | `Core/BarList.lua`, `ns.BarList` |
+| module id `pet` (Pet Bar) | `petbar` (`pet` is the Pet unit frame) |
+| `system = { index = <key> }` | `system = { name = "ActionBar", index = <key>, indexEnum = "EditModeActionBarSystemIndices" }` |
+| global names `AnotherBars<Name>` (RingLauncher, TotemBar, Cooldown, RingSlot, TotemSlot, RingButton, RingPicker, RingSetup) | `AnotherHUD<Name>` |
+| popups `ANOTHERBARS_RINGS_*` | `ANOTHERHUD_RINGS_*` |
+| `Theme.textures.glow` | `Theme.textures.halo` |
+| L key `AnotherBars: Rings` | `AnotherHUD: Rings` |
 
 **Unit frames.** A unit module's `create` calls `Units/Base.create(spec, o)`
 (`o = { unit, name, mirror, castBar, auras, badge }`): a

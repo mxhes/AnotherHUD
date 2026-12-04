@@ -133,3 +133,8 @@ h.test("canHide is false for a module on a Blizzard panel (system)", function()
   h.eq(ns.Modules.canHide({ id = "bar1", frame = {}, system = { name = "ActionBar" } }), false)
   h.eq(ns.Modules.canHide({ id = "player", frame = {} }), true)
 end)
+
+h.test("canHide is false for an action bars module with its own frame (the totem bar)", function()
+  local ns = load()
+  h.eq(ns.Modules.canHide({ id = "totem", frame = {}, group = "actionbars" }), false)
+end)

@@ -55,9 +55,9 @@ local function withInit(opts, fn)
   if not ok then error(err, 0) end
 end
 
-h.test("all twelve modules register with Edit Mode", function()
+h.test("all twelve modules and the totem bar register with Edit Mode", function()
   withInit({}, function(ns, _, lem)
-    h.eq(lem.frames, 12)
+    h.eq(lem.frames, 13)
     for _, id in ipairs({ "player", "playercast", "resource", "tracking", "target", "targettarget", "focus", "pet",
       "party", "boss", "minimap", "tooltip" }) do
       h.eq(ns.Modules.get(id) ~= nil and ns.Modules.get(id).frame ~= nil, true, id .. " frame")
@@ -315,7 +315,8 @@ h.test("every module's apply honors isEnabled", function()
   withInit({}, function(ns, client)
     local checked = 0
     for _, spec in ipairs(ns.Modules.list()) do
-      if spec.frame and type(spec.apply) == "function" then
+      -- the action bars turn off with a /reload (their apply restyles only)
+      if spec.frame and type(spec.apply) == "function" and spec.group ~= "actionbars" then
         checked = checked + 1
         ns.Modules.setEnabled(spec.id, false)
         spec.apply(spec)
@@ -393,6 +394,7 @@ end)
 
 local function hideable(spec)
   return spec.frame ~= nil and spec.id ~= "tooltip" and spec.id:sub(1, 4) ~= "qol:"
+    and spec.group ~= "actionbars"
 end
 
 h.test("every module's apply honors Hide while the switch is on", function()

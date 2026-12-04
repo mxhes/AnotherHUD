@@ -325,3 +325,14 @@ h.test("barSkin: Blizzard native for the bars, others as the unit skins", functi
   h.eq(Theme.barSkin("gilded"), nil)
   h.eq(Theme.barSkin(nil), nil)
 end)
+
+h.test("barSkin: the bars' Blizzard skin has none of the unit frames' game art", function()
+  local Theme = load().Theme
+  local bz = Theme.barSkin("blizzard")
+  for _, k in ipairs({ "panelArt", "ringArt", "numberFont", "gameIcons", "castSpark", "barTexture", "xpPips" }) do
+    h.eq(bz[k], nil, k)
+    h.eq(Theme.skins.blizzard[k] ~= nil, true, "unit skin keeps " .. k)
+  end
+  h.eq(Theme.numberFontOf(bz), Theme.fontFiles.game)
+  h.eq(Theme.ringArtOf(bz), nil)
+end)

@@ -687,7 +687,9 @@ Action bars (merged in from AnotherBars, 2026-12-04): their parts are
 palette has `glow` and `hoverFill`. The bars draw the Blizzard skin
 differently from the unit frames (Blizzard's own button art, a bronze button
 edge): `Theme.barSkins` holds what differs, and `Theme.barSkin(id)` returns a
-new table, the unit skin with that laid over it (palette `blizzardBars`).
+new table, the unit skin with that laid over it (palette `blizzardBars`;
+a `false` there takes the unit frames' game art away: `panelArt`, `ringArt`,
+`numberFont`, ...).
 `Theme.skins` itself stays the unit frames' and does not change.
 
 Texts: every font string goes through `Fonts.apply(fs, style, size)`. A

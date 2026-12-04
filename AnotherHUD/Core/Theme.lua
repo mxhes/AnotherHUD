@@ -515,20 +515,26 @@ Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate", "Blizzard" }
 
 -- What the action bars draw differently from Theme.skins (AnotherBars
 -- v0.1.0): the Blizzard skin keeps Blizzard's own button art (native, the
--- bars' Look.native) and its own palette. Read with Theme.barSkin.
+-- bars' Look.native) and its own palette. Read with Theme.barSkin. A false
+-- value takes the key away: the unit frames' game art (stone panel, art
+-- rings, number font, ...) is not part of the bars' look.
 Theme.barSkins = {
   blizzard = { native = true, border = "native", buttons = "flat", lines = "plain",
-    ringShades = { 0.35, 1, 1 }, palette = "blizzardBars" },
+    ringShades = { 0.35, 1, 1 }, palette = "blizzardBars", panelArt = false, ringArt = false,
+    numberFont = false, gameIcons = false, castSpark = false, barTexture = false, xpPips = false },
 }
 
 -- The skin entry the action bars draw in for skin `id`: a new table, the
--- unit skin with Theme.barSkins[id] laid over it; nil for an unknown id.
+-- unit skin with Theme.barSkins[id] laid over it (false clears a key); nil
+-- for an unknown id.
 function Theme.barSkin(id)
   local base = id ~= nil and Theme.skins[id]
   if not base then return nil end
   local out = {}
   for k, v in pairs(base) do out[k] = v end
-  for k, v in pairs(Theme.barSkins[id] or {}) do out[k] = v end
+  for k, v in pairs(Theme.barSkins[id] or {}) do
+    if v == false then out[k] = nil else out[k] = v end
+  end
   return out
 end
 

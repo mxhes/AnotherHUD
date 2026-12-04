@@ -188,3 +188,25 @@ Not copied: AnotherBars' `Core/` files AnotherHUD already has (Combat, Core, DB,
 - A unit frame's own skin or font change in Edit Mode does not move the bars; only the options page does (or a /reload when the Player frame's skin was the one shown).
 - German "Skin" / "Text" on the bar panels become AnotherHUD's "Design" / "Texte".
 - After this plan, until Plan 3: the bars are on with no page to turn one off, and `/abars` does not exist. Plan 3 adds both; the branch ships as one release.
+
+---
+
+## Result (built 2026-12-04)
+
+All six tasks built, reviewed task by task, then one whole-branch review and one fix wave; 1014 tests, luacheck clean. Nothing was run in the client (checks are in `docs/CHECKLIST.md`).
+
+Rulings that shape later plans:
+- The bars in the native Blizzard skin keep Blizzard's own fonts (Button native path, ring number font, totem slot font): the General Font / Outline / Text shadow do not reach them there (AnotherBars v0.1.0 look kept).
+- `UI/RingSetup.lua` (a settings window) keeps its raw `SetFont(..., "")` calls.
+- `Glue.addFrame` / `removeFrame` were ported from AnotherBars (ring buttons need them); `Modules.canHide` is false for `group == "actionbars"`; `fakes.client` answers `GetTotemInfo`.
+- Font options reach the bars through `Look.refreshFonts()` (never re-reads the skin); a skin change uses `Look.refresh()` and the pin / reload rule in `ActionBars/Style.lua`.
+
+Carry-overs for Plan 3 (options page):
+- Re-add the test "/abars rings opens the setup" (AnotherBars `tests/test_ringsetup.lua` ~241-248).
+- The two totem toggle tests (`tests/test_totembar.lua` ~167-178) go through `Checklist.toggle`; switch them to the Action bars page's toggle.
+- Until the page exists a player cannot create a first ring (the setup opens only from an empty ring's hint) and cannot turn a bar off.
+- The Action bars page lists modules by `group == "actionbars"` with `kind == "bar"` for on / off boxes.
+
+Carry-overs for Plan 4: `CLAUDE.md` (lines 3, 5, 32) and `README.md` line 3 still call AnotherBars a separate addon; `docs/BACKLOG.md` gets AnotherBars' rings-in-combat idea.
+
+Deferred minors (none blocks): fakes `GetPoint()` after `ClearAllPoints`; no test for the `procs` queueing or a `spec.frame` guard in `Core.init`; `Look.setFont` repeats `Fonts.apply`'s fallback lines; `Look.pin` takes ids only; test cleanup leaks keyed cooldown font names between tests; `Style` tests miss the `layoutAll` deferral, the 5 relayout calls on the back-switch and `setAll("skin", "Blizzard")` ordering; the missing-getter fallback in `Look.setFont` is untested; `Look.refresh()` runs at once in combat (draw-time colour readers may mix palettes until combat ends).

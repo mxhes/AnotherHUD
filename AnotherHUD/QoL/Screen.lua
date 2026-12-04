@@ -25,6 +25,11 @@ local ADDON, ns = ...
 -- Its placeholder too: a frame a protected frame is anchored to becomes
 -- protected, so its size and Show / Hide wait for combat's end as well.
 -- A switch that is off creates no placeholder and installs no hook.
+-- Group C (`qolwindows`, QoL/Windows.lua) reuses create / apply for
+-- Blizzard windows: the box starts at the child's spec.cascade, and an
+-- entry with `pickShown` moves every one of its frames that exists (the pick
+-- only gives the box its size). An entry with `windowedOnly` (the world map)
+-- is left alone while its frame is maximized.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Screen = {}
@@ -64,13 +69,20 @@ local function isNumber(v)
   return type(v) == "number" and v == v
 end
 
--- The first of the entry's frames that exists, or nil.
+-- The first of the entry's frames that exists, or nil. With
+-- `entry.pickShown` (the bags: combined or separate) the first that exists
+-- and is shown, else the first that exists.
 function Screen.frameOf(entry)
+  local first
   for _, name in ipairs(entry.frames or {}) do
     local f = _G[name]
-    if f then return f end
+    if f then
+      if not entry.pickShown then return f end
+      if call(f, "IsShown") then return f end
+      first = first or f
+    end
   end
-  return nil
+  return first
 end
 
 -- The frame's rect in UIParent units ({ left, bottom, width, height }), or
@@ -89,14 +101,17 @@ local function rectOf(f)
   return { left = left * s, bottom = bottom * s, width = w * s, height = hgt * s }
 end
 
+-- The same rect, for QoL/Windows.lua (where a dragged window was dropped).
+Screen.rectOf = rectOf
+
 -- The placeholder's label font string (tests).
 function Screen.labelOf(spec)
   return labels[spec.id]
 end
 
 -- The child module's create: the placeholder, sized and placed from the
--- Blizzard frame (else the catalog's size and spot), before Glue registers
--- it.
+-- Blizzard frame (else the catalog's size and spot; a window's spec.cascade
+-- when it has one), before Glue registers it.
 function Screen.create(spec)
   local entry = spec.entry
   local T = ns.Theme
@@ -115,8 +130,14 @@ function Screen.create(spec)
   local label = frame:CreateFontString(nil, "OVERLAY", T.fonts.body)
   label:SetPoint("CENTER", frame, "CENTER", 0, 0)
   labels[spec.id] = label
-  spec.defaultPosition = ns.QoLScreenRules.defaultPosition(rect, UIParent:GetWidth(), UIParent:GetHeight(),
-    entry.pos)
+  if type(spec.cascade) == "table" then
+    -- a window (QoL/Windows.lua): its box starts at its cascade spot
+    local c = spec.cascade
+    spec.defaultPosition = { point = c.point, x = c.x, y = c.y }
+  else
+    spec.defaultPosition = ns.QoLScreenRules.defaultPosition(rect, UIParent:GetWidth(), UIParent:GetHeight(),
+      entry.pos)
+  end
   frame:Hide()
   spec.frame = frame
   Screen.apply(spec)
@@ -204,15 +225,43 @@ local function alsoOf(entry)
   return out
 end
 
+-- The frames the box moves and scales: the entry's frame (Screen.frameOf);
+-- with `pickShown` (the bags) every one of its frames that exists, shown or
+-- not, so whichever the player opens sits on the box. There `pickShown`
+-- only picks the frame that gives the box its size.
+local function movedOf(entry)
+  if not entry.pickShown then
+    local f = Screen.frameOf(entry)
+    return f and { f } or {}
+  end
+  local out = {}
+  for _, name in ipairs(entry.frames or {}) do
+    local f = _G[name]
+    if f then out[#out + 1] = f end
+  end
+  return out
+end
+
 -- The entry changes only out of combat: the catalog says so, or its frame,
 -- an `also` frame or its placeholder is protected now.
 local function entryProtected(spec)
   local entry = spec.entry
-  if entry.protected or isProtected(Screen.frameOf(entry)) or isProtected(spec.frame) then return true end
+  if entry.protected or isProtected(spec.frame) then return true end
+  for _, f in ipairs(movedOf(entry)) do
+    if isProtected(f) then return true end
+  end
   for _, f in ipairs(alsoOf(entry)) do
     if isProtected(f) then return true end
   end
   return false
+end
+
+-- True while a `windowedOnly` entry's frame is maximized: we neither anchor
+-- nor scale it then, and QoL/Windows.lua offers no drag. A method call, no
+-- taint. UNVERIFIED (check in client): IsMaximized on WorldMapFrame.
+function Screen.suspended(entry, f)
+  return entry ~= nil and entry.windowedOnly == true and f ~= nil
+    and type(f.IsMaximized) == "function" and f:IsMaximized() and true or false
 end
 
 -- The placeholder's size: its size at 100 times the scale.
@@ -223,8 +272,8 @@ local function resize(spec)
   box:SetSize(b.w * s, b.h * s)
 end
 
--- Placeholder size, then move and scale of the entry's frame (scale of its
--- `also` frames too), at once or (protected) after combat.
+-- Placeholder size, then move and scale of the entry's frame (every frame
+-- with `pickShown`; scale of its `also` frames too), at once or (protected) after combat.
 -- UNVERIFIED (check in client): the raid manager (and any frame that says
 -- IsProtected) can be anchored to our placeholder and scaled out of combat
 -- without taint.
@@ -232,14 +281,27 @@ local function place(spec)
   local entry = spec.entry
   local function change()
     resize(spec)
-    local frame = Screen.frameOf(entry)
-    if frame then
-      if wantMoved(spec) then
-        anchor(spec, frame)
-      elseif anchored[frame] then
-        release(frame)
+    local moved = wantMoved(spec)
+    for _, frame in ipairs(movedOf(entry)) do
+      -- maximized: Blizzard's own SetPoint re-runs this (hook) once it is
+      -- windowed again. A frame not anchored yet gets its spec and hook now,
+      -- so that SetPoint finds it; anchored / origPoints wait for anchor().
+      if Screen.suspended(entry, frame) then
+        if moved then
+          specOf[frame] = spec
+          if not hooked[frame] then
+            hooked[frame] = true
+            hooksecurefunc(frame, "SetPoint", onSetPoint)
+          end
+        end
+      else
+        if moved then
+          anchor(spec, frame)
+        elseif anchored[frame] then
+          release(frame)
+        end
+        rescale(spec, frame)
       end
-      rescale(spec, frame)
     end
     for _, f in ipairs(alsoOf(entry)) do rescale(spec, f) end
   end
@@ -253,7 +315,10 @@ end
 -- Blizzard anchored a frame we keep on its placeholder: back on it (our own
 -- anchors pass the busy guard; a frame given back is left alone).
 onSetPoint = function(f)
-  if busy[f] or not anchored[f] then return end
+  if busy[f] or not (anchored[f] or specOf[f]) then return end
+  -- a QoL window being dragged by its title bar (QoL/Windows.lua): the drop decides
+  local windows = ns.QoL.Windows
+  if windows and windows.isDragging and windows.isDragging(f) then return end
   local spec = specOf[f]
   if spec and wantMoved(spec) then place(spec) end
 end
@@ -280,6 +345,7 @@ function Screen.apply(spec)
     end
   end
   place(spec)
+  -- A window has no Hide: refresh finds nothing to park for it.
   ns.QoL.Systems.refresh(spec.entry)
 end
 

@@ -71,10 +71,10 @@ h.test("the group and its children are defined as specified", function()
     h.eq(child.settings[1].controls[1].label, "Hide")
     h.eq(child.settings[1].controls[1].tooltip, "Hides your buffs outside Edit Mode")
     h.eq(ns.Modules.get("qol:chat").system, { name = "ChatFrame" })
-    -- the two switches are listed, their children are not
+    -- the switches are listed, their children are not
     local listed = {}
     for _, e in ipairs(ns.EditMode.Checklist.entries()) do listed[#listed + 1] = e.id end
-    h.eq(listed, { "qolsystems", "qolscreen" })
+    h.eq(listed, { "qolsystems", "qolscreen", "qolwindows" })
   end)
 end)
 

@@ -33,7 +33,9 @@ function Core.init()
   Core.watchFonts()
   -- the options page (Blizzard's Settings panel) and /ahud
   if ns.UI and ns.UI.Settings then
-    ns.UI.Settings.register()
+    -- an options page failure must never stop init: reported, init goes on
+    local ok, err = pcall(ns.UI.Settings.register)
+    if not ok and geterrorhandler then geterrorhandler()(err) end
     ns.UI.Settings.registerSlash()
   end
   local em = ns.EditMode
@@ -47,6 +49,8 @@ function Core.init()
   elseif ns.QoL and ns.QoL.Systems then
     ns.QoL.Systems.refreshAll()
   end
+  -- the windows' boxes follow the switch; its watcher starts while it is on
+  if ns.QoL and ns.QoL.Windows then ns.QoL.Windows.refreshAll() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

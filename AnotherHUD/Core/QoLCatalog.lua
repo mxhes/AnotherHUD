@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
 -- Catalog of the Blizzard frames the Quality of life part hides outside Edit
--- Mode. Plain Lua, no client calls; later code resolves the names.
+-- Mode, moves through an Edit Mode box of ours (screen elements) or lets
+-- the player move (windows). Plain Lua, no client calls; later code resolves the names.
 local QoLCatalog = {}
 
 local GROUPS = { systems = true, screen = true, windows = true }
@@ -79,6 +80,89 @@ QoLCatalog.entries = {
   { id = "gmticket", group = "screen", label = "GM ticket",
     frames = { "TicketStatusFrame" }, protected = false, size = { w = 200, h = 40 },
     tip = "Moves or hides the GM ticket status" },
+  -- Windows: Blizzard windows we draw a box for, to move and scale them; never
+  -- hidden. `pickShown`: the first frame that exists and is shown is the one
+  -- moved, else the first that exists. `windowedOnly`: left alone while the frame
+  -- is maximized (the world map). UNVERIFIED (check in client): every
+  -- frame name below, and the sizes (placeholders until the window itself
+  -- reports one).
+  { id = "character", group = "windows", label = "Character",
+    frames = { "CharacterFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 425 },
+    tip = "Moves the character window" },
+  { id = "bags", group = "windows", label = "Bags",
+    frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, -- UNVERIFIED (check in client)
+    pickShown = true, protected = false, size = { w = 380, h = 420 },
+    tip = "Moves your bags" },
+  { id = "spellbook", group = "windows", label = "Spellbook",
+    frames = { "PlayerSpellsFrame", "SpellBookFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 580, h = 420 },
+    tip = "Moves the spellbook and talents window" },
+  { id = "professions", group = "windows", label = "Professions",
+    frames = { "ProfessionsFrame", "TradeSkillFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 540, h = 480 },
+    tip = "Moves the professions window" },
+  { id = "collections", group = "windows", label = "Collections",
+    frames = { "CollectionsJournal" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 700, h = 560 },
+    tip = "Moves the collections window" },
+  { id = "groupfinder", group = "windows", label = "Group finder",
+    frames = { "PVEFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 570, h = 430 },
+    tip = "Moves the group finder window" },
+  { id = "achievements", group = "windows", label = "Achievements",
+    frames = { "AchievementFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 770, h = 520 },
+    tip = "Moves the achievements window" },
+  { id = "worldmap", group = "windows", label = "World map",
+    frames = { "WorldMapFrame" }, -- UNVERIFIED (check in client)
+    windowedOnly = true, -- left alone while IsMaximized() (UNVERIFIED, check in client)
+    protected = false, size = { w = 700, h = 480 },
+    tip = "Moves the world map window while it is windowed" },
+  { id = "bank", group = "windows", label = "Bank",
+    frames = { "BankFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 380, h = 430 },
+    tip = "Moves the bank window" },
+  { id = "mail", group = "windows", label = "Mail",
+    frames = { "MailFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 380, h = 430 },
+    tip = "Moves the mail window" },
+  { id = "vendor", group = "windows", label = "Vendor",
+    frames = { "MerchantFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the vendor window" },
+  { id = "trainer", group = "windows", label = "Trainer",
+    frames = { "ClassTrainerFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the trainer window" },
+  { id = "gossip", group = "windows", label = "Gossip",
+    frames = { "GossipFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the gossip window" },
+  { id = "quest", group = "windows", label = "Quest",
+    frames = { "QuestFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the quest window" },
+  { id = "auction", group = "windows", label = "Auction house",
+    frames = { "AuctionHouseFrame", "AuctionFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 800, h = 540 },
+    tip = "Moves the auction house window" },
+  { id = "friends", group = "windows", label = "Friends",
+    frames = { "FriendsFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 350, h = 500 },
+    tip = "Moves the friends window" },
+  { id = "guild", group = "windows", label = "Guild",
+    frames = { "CommunitiesFrame", "GuildFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 800, h = 540 },
+    tip = "Moves the guild window" },
+  { id = "calendar", group = "windows", label = "Calendar",
+    frames = { "CalendarFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 540, h = 430 },
+    tip = "Moves the calendar window" },
+  { id = "gamemenu", group = "windows", label = "Game menu",
+    frames = { "GameMenuFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 200, h = 300 },
+    tip = "Moves the game menu" },
 }
 
 local function isString(v)
@@ -101,6 +185,8 @@ function QoLCatalog.validate(e)
   if not stringList(e.frames) or #e.frames == 0 then return false, "frames" end
   if e.also ~= nil and not stringList(e.also) then return false, "also" end
   if not isString(e.tip) then return false, "tip" end
+  if e.pickShown ~= nil and type(e.pickShown) ~= "boolean" then return false, "pickShown" end
+  if e.windowedOnly ~= nil and type(e.windowedOnly) ~= "boolean" then return false, "windowedOnly" end
   if e.group == "systems" then
     if not isString(e.system) then return false, "system" end
   else

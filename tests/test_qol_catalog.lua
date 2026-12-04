@@ -50,7 +50,52 @@ h.test("byGroup keeps order", function()
   local s = ns.QoLCatalog.byGroup("systems")
   h.eq(s[1].id, "buffs")
   h.eq(s[2].id, "debuffs")
-  h.eq(#ns.QoLCatalog.byGroup("windows"), 0)
+  h.eq(#ns.QoLCatalog.byGroup("windows"), 19)
+end)
+
+h.test("window entries: the agreed order, valid, no tip says hide", function()
+  local ns = load()
+  local ids = {}
+  for _, e in ipairs(ns.QoLCatalog.byGroup("windows")) do
+    assert(ns.QoLCatalog.validate(e))
+    ids[#ids + 1] = e.id
+    h.eq(e.protected, false, e.id)
+    h.eq(e.tip:lower():find("hide", 1, true), nil, e.id)
+  end
+  h.eq(table.concat(ids, ","), "character,bags,spellbook,professions,collections,groupfinder,achievements,worldmap,bank,mail,vendor,trainer,gossip,quest,auction,friends,guild,calendar,gamemenu")
+  local bags = ns.QoLCatalog.byGroup("windows")[2]
+  h.eq(bags.frames, { "ContainerFrameCombinedBags", "ContainerFrame1" })
+  h.eq(bags.pickShown, true)
+  h.eq(bags.size, { w = 380, h = 420 })
+  h.eq(ns.QoLCatalog.byGroup("windows")[1].size, { w = 340, h = 425 })
+end)
+
+h.test("validate accepts pickShown only as a boolean", function()
+  local V = load().QoLCatalog.validate
+  local function entry(pick)
+    return { id = "x", group = "windows", label = "X", frames = { "F" }, tip = "t",
+      size = { w = 1, h = 1 }, pickShown = pick }
+  end
+  h.eq((V(entry(true))), true)
+  h.eq((V(entry(false))), true)
+  h.eq((V(entry(nil))), true)
+  h.eq((V(entry("yes"))), false)
+  h.eq((V(entry(1))), false)
+end)
+
+h.test("validate accepts windowedOnly only as a boolean; the world map has it", function()
+  local ns = load()
+  local V = ns.QoLCatalog.validate
+  local function entry(v)
+    return { id = "x", group = "windows", label = "X", frames = { "F" }, tip = "t",
+      size = { w = 1, h = 1 }, windowedOnly = v }
+  end
+  h.eq((V(entry(true))), true)
+  h.eq((V(entry(nil))), true)
+  h.eq((V(entry("yes"))), false)
+  for _, e in ipairs(ns.QoLCatalog.byGroup("windows")) do
+    h.eq(e.windowedOnly, e.id == "worldmap" and true or nil, e.id)
+  end
 end)
 
 h.test("screen entries are valid and in the agreed order", function()

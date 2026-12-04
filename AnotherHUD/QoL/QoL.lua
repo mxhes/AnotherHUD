@@ -12,7 +12,8 @@ local ADDON, ns = ...
 -- `qol:<id>` per "screen" catalog entry, defined at load; its own frame is
 -- a placeholder of QoL/Screen.lua (create / apply), registered through
 -- EditMode/Glue.lua, with Hide and Scale in its "Frame" section. Hide runs
--- through QoL/Systems.lua as in group A. No client calls at load.
+-- through QoL/Systems.lua as in group A. Group C (`qolwindows`, "Windows"):
+-- see below and QoL/Windows.lua. No client calls at load.
 local Systems = ns.QoL.Systems
 local QoL = ns.QoL
 
@@ -116,6 +117,59 @@ for _, entry in ipairs(ns.QoLCatalog.byGroup("screen")) do
       Systems.setEditMode(active)
       screen().apply(spec)
     end,
+  })
+end
+
+-- Group C (`qolwindows`, "Windows", off by default): one child module
+-- `qol:<id>` per "windows" catalog entry, defined at load and off until its
+-- window is ticked (QoL/Windows.lua, setChecked). Its frame is a placeholder
+-- of QoL/Screen.lua starting at its cascade spot; Scale only, no Hide, never
+-- parked. QoL/Windows.lua is read at call time.
+local WINDOWS = "qolwindows"
+
+local function windows()
+  return ns.QoL.Windows
+end
+
+ns.Modules.define({
+  id = WINDOWS, label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+  tooltip = "Lets you move Blizzard's windows in Edit Mode and by dragging their title bar",
+  -- On: creates and registers the boxes of the ticked windows (Glue skips
+  -- those that exist); then every box and window follows the switch, and
+  -- the watcher follows it too. No reload either way.
+  onToggle = function(_, on)
+    if on then
+      ns.EditMode.Glue.registerAll()
+      if ns.EditMode.Glue.inEditMode() then ns.Util.say(ns.L["Reopen Edit Mode to move it"]) end
+    end
+    if windows() then windows().refreshAll() end
+  end,
+})
+
+-- Core/QoLWindowRules.lua loads before this file (.toc); a test that loads
+-- without it gets children without a cascade spot.
+local rules = ns.QoLWindowRules
+
+for i, entry in ipairs(ns.QoLCatalog.byGroup("windows")) do
+  ns.Modules.define({
+    id = "qol:" .. entry.id, parent = WINDOWS, kind = "misc", label = entry.label,
+    defaultEnabled = false,
+    entry = entry,
+    cascade = rules and rules.cascade(i),
+    defaults = { scale = 100 },
+    settings = {
+      { section = "Frame", controls = {
+        { key = "scale", type = "slider", label = "Scale", tooltip = "Size of the frame, in percent.",
+          min = 50, max = 150, step = 5 },
+      } },
+    },
+    create = function(spec) screen().create(spec) end,
+    apply = function(spec) screen().apply(spec) end,
+    -- Glue: after a move (or Reset Position) and a layout change
+    onPosition = function(spec) screen().apply(spec) end,
+    onEditMode = function(spec) screen().apply(spec) end,
+    -- on the box's Edit Mode panel, after Settings (EditMode/Glue.lua)
+    buttons = { { text = ns.L["Reset all windows"], click = function() windows().resetAll() end } },
   })
 end
 

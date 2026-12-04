@@ -115,6 +115,22 @@ h.test("register builds a page with the skin dropdown", function()
   end)
 end)
 
+h.test("a register that fails half way leaves open() without a category", function()
+  local ns = load()
+  local opened = 0
+  local api = {
+    VarType = { String = "string", Boolean = "boolean" },
+    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
+    RegisterProxySetting = function() error("boom") end,
+    OpenToCategory = function() opened = opened + 1 end,
+  }
+  fakes.withGlobals({ Settings = api }, function()
+    h.eq((pcall(ns.UI.Settings.register)), false)
+    ns.UI.Settings.open()
+    h.eq(opened, 0)
+  end)
+end)
+
 h.test("without Blizzard's Settings API nothing breaks", function()
   local ns = load()
   fakes.withGlobals({ Settings = fakes.NIL, SlashCmdList = fakes.NIL }, function()
@@ -253,3 +269,58 @@ h.test("no section header when the header API is missing", function()
     h.eq(made.ANOTHERHUD_QOL_QOLSYSTEMS, true)
   end)
 end)
+
+h.test("the Windows list has one checkbox per window and no button; the checkbox ticks the child",
+  function()
+    local ns = qolNs()
+    ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+      tooltip = "Lets you move windows", onToggle = function() end }
+    for _, w in ipairs({ { "character", "Character" }, { "bags", "Bags" } }) do
+      ns.Modules.define{ id = "qol:" .. w[1], parent = "qolwindows", kind = "misc", label = w[2],
+        defaultEnabled = false, entry = { id = w[1] } }
+    end
+    local checked = {}
+    ns.QoL = { Windows = {
+      setChecked = function(id, on) checked[#checked + 1] = { id, on }; ns.Modules.setEnabled(id, on) end,
+    } }
+    local made, order, inits = {}, {}, {}
+    local api = {
+      VarType = { String = "string", Boolean = "boolean" },
+      RegisterProxySetting = function(_, var, vartype, label, default, get, set)
+        made[var] = { type = vartype, label = label, default = default, get = get, set = set }
+        return var
+      end,
+      CreateDropdown = function() end,
+      CreateCheckbox = function(_, setting, tooltip)
+        made[setting].control, made[setting].tooltip = "checkbox", tooltip
+        order[#order + 1] = setting
+        inits[#inits + 1] = "box:" .. made[setting].label
+      end,
+      CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+      RegisterAddOnCategory = function() end,
+    }
+    local layout = { AddInitializer = function(_, init)
+      inits[#inits + 1] = init.name and ("button:" .. init.name) or ("header:" .. init.text)
+    end }
+    api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
+    -- Forever's button maker takes no click handler and asserts: never called
+    fakes.withGlobals({ Settings = api,
+      CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end,
+      CreateSettingsButtonInitializer = function() error("assertion failed!") end }, function()
+      ns.UI.Settings.register()
+    end)
+    h.eq(inits, { "box:Text shadow", "header:Quality of life", "box:Edit Mode frames", "box:Windows",
+      "header:Windows", "box:Character", "box:Bags" })
+    local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
+    h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
+      { "boolean", "Character", false, "checkbox", "Move in Edit Mode" })
+    h.eq(made.ANOTHERHUD_QOL_WINDOW_BAGS.label, "Bags")
+    h.eq(char.get(), false)
+    char.set(true)
+    h.eq(checked, { { "qol:character", true } })
+    -- the child's own flag: ticked even while the switch is off
+    h.eq(ns.Modules.isEnabled("qolwindows"), false)
+    h.eq(char.get(), true)
+    char.set(false)
+    h.eq(char.get(), false)
+  end)

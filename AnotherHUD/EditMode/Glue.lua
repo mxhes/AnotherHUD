@@ -178,6 +178,29 @@ local function onMove(frame, layoutName, point, x, y)
   positioned(spec)
 end
 
+-- Saves `pos` ({ point, x, y }) as spec's spot in the active layout, places
+-- its frame there (Combat.after "pos:" .. id; no frame yet: only saved) and
+-- calls its onPosition. For a move made outside Edit Mode (a QoL window
+-- dragged by its title bar, QoL/Windows.lua): no snap.
+function Glue.setPosition(spec, pos)
+  local layoutName = activeLayout()
+  local positions = ns.db.positions
+  if type(positions[layoutName]) ~= "table" then positions[layoutName] = {} end
+  local saved = { point = pos.point, x = pos.x, y = pos.y }
+  positions[layoutName][spec.id] = saved
+  if spec.frame then place(spec, saved) end
+  positioned(spec)
+end
+
+-- Deletes spec's saved spot in the active layout (other layouts keep
+-- theirs), places its frame at its default and calls its onPosition.
+function Glue.forget(spec)
+  local layout = ns.db.positions[activeLayout()]
+  if type(layout) == "table" then layout[spec.id] = nil end
+  if spec.frame then place(spec, defaultOf(spec)) end
+  positioned(spec)
+end
+
 local function onLayout(layoutName)
   if type(layoutName) ~= "string" or layoutName == "" then return end
   ns.db.lastLayout = layoutName
@@ -237,10 +260,20 @@ end
 -- Only Settings: the library's dialog has its own Reset Settings (calls each
 -- row's set with its default -> Options.set) and Reset Position (calls
 -- onMove with the default position, saved unsnapped).
+-- A module may add its own after Settings: spec.buttons, a list of
+-- { text, click } (text already translated).
 local function buttons(spec)
-  return {
+  local out = {
     { text = L["Settings"], click = function() openSettings(spec) end },
   }
+  if type(spec.buttons) == "table" then
+    for _, b in ipairs(spec.buttons) do
+      if type(b) == "table" and type(b.text) == "string" and type(b.click) == "function" then
+        out[#out + 1] = { text = b.text, click = b.click }
+      end
+    end
+  end
+  return out
 end
 
 local function register(spec)

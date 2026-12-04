@@ -80,7 +80,7 @@ h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap, t
     local ids = {}
     for _, entry in ipairs(ns.EditMode.Checklist.entries()) do ids[#ids + 1] = entry.id end
     h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip",
-      "qolsystems", "qolscreen" })
+      "qolsystems", "qolscreen", "qolwindows" })
   end)
 end)
 
@@ -128,7 +128,7 @@ h.test("labels and defaults fit", function()
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
   h.eq(ns.Options.longLabels(ns.Modules.list(), ns.L, 24), {})
   for _, spec in ipairs(ns.Modules.list()) do
-    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss" or spec.label == "Tooltip", true,
+    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss" or spec.label == "Tooltip" or spec.label == "Bank" or spec.label == "Quest", true,
       spec.label .. " translated") -- "Boss" and "Tooltip" are the same words in German
   end
 end)

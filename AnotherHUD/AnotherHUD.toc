@@ -31,6 +31,7 @@ Core/TooltipRules.lua
 Core/QoLCatalog.lua
 Core/QoLDiscover.lua
 Core/QoLScreenRules.lua
+Core/QoLWindowRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -65,6 +66,7 @@ Map/Minimap.lua
 Misc/Tooltip.lua
 QoL/Systems.lua
 QoL/Screen.lua
+QoL/Windows.lua
 QoL/QoL.lua
 UI/Settings.lua
 Core/Core.lua

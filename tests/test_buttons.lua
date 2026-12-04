@@ -474,8 +474,10 @@ end)
 h.test("Text shadow makes a new cooldown font object with the shadow set", function()
   local ns, _, cleanup = setup()
   local shadow = false
+  -- a page font: both objects take the keyed (non-plain) name
   ns.UI = { Settings = { current = function(key)
     if key == "fontShadow" then return shadow end
+    if key == "fontFace" then return "Inter" end
     return nil
   end } }
   ns.Look.refresh()

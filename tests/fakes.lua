@@ -135,6 +135,15 @@ function methods.SetShadowColor(self, r, g, b, a)
   self._shadow = self._shadow or { 0, 0, 0, 0, 0, 0 }
   self._shadow[3], self._shadow[4], self._shadow[5], self._shadow[6] = r, g, b, a
 end
+-- The getters answer what the setters stored: 0, 0 and 0, 0, 0, 0 unset.
+function methods.GetShadowOffset(self)
+  local s = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  return s[1], s[2]
+end
+function methods.GetShadowColor(self)
+  local s = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  return s[3], s[4], s[5], s[6]
+end
 -- SetBackdrop keeps the table; the backdrop colors keep { r, g, b, a }.
 function methods.SetBackdrop(self, b) self._backdrop = b end
 function methods.SetBackdropColor(self, r, g, b, a) self._bgColor = { r, g, b, a } end

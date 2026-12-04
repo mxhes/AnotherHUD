@@ -117,6 +117,40 @@ h.test("setFont: page font options", function()
   h.eq(ns.Look.font(), ns.Theme.fontFiles.inter)
 end)
 
+h.test("setFont: Text shadow off again takes our shadow away", function()
+  local ns = load("classic")
+  local vals = { skin = "classic", fontFace = "Inter", fontShadow = true }
+  page(ns, vals)
+  ns.Look.refresh()
+  local fs = fakes.frame()
+  ns.Look.setFont(fs, 10)
+  h.eq(fs._shadow, { 1, -1, 0, 0, 0, 1 })
+  vals.fontShadow = false
+  ns.Look.refreshFonts()
+  ns.Look.setFont(fs, 10)
+  h.eq({ fs:GetShadowOffset() }, { 0, 0 })
+  h.eq({ fs:GetShadowColor() }, { 0, 0, 0, 0 })
+end)
+
+h.test("setFont: Text shadow off again gives back Blizzard's own shadow", function()
+  local ns = load("classic")
+  local vals = { skin = "classic", fontFace = "Inter", fontShadow = false }
+  page(ns, vals)
+  ns.Look.refresh()
+  local fs = fakes.frame()
+  fs._shadow = { 1, -1, 0, 0, 0, 0.5 } -- the hotkey's own
+  ns.Look.setFont(fs, 10)
+  h.eq(fs._shadow, { 1, -1, 0, 0, 0, 0.5 }, "off: left alone")
+  vals.fontShadow = true
+  ns.Look.refreshFonts()
+  ns.Look.setFont(fs, 10)
+  h.eq(fs._shadow, { 1, -1, 0, 0, 0, 1 })
+  vals.fontShadow = false
+  ns.Look.refreshFonts()
+  ns.Look.setFont(fs, 10)
+  h.eq(fs._shadow, { 1, -1, 0, 0, 0, 0.5 }, "off again: Blizzard's back")
+end)
+
 h.test("setFont: a refused file falls back to the skin font", function()
   local ns = load("classic")
   page(ns, { skin = "classic", fontFace = "Inter" })

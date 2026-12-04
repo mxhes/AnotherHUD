@@ -105,10 +105,27 @@ function Look.font()
   return Look.style().file
 end
 
+-- A font string's own shadow { x, y, r, g, b, a } from before our Text
+-- shadow first touched it, and the font strings wearing ours (weak keys).
+local ownShadow = setmetatable({}, { __mode = "k" })
+local wearsOurs = setmetatable({}, { __mode = "k" })
+
+-- Remembers `fs`'s own shadow once. UNVERIFIED (check in client):
+-- FontString:GetShadowOffset / GetShadowColor exist and answer on Forever;
+-- without them nothing is remembered (Text shadow off then keeps ours until
+-- a /reload).
+local function rememberShadow(fs)
+  if ownShadow[fs] then return end
+  if type(fs.GetShadowOffset) ~= "function" or type(fs.GetShadowColor) ~= "function" then return end
+  local x, y = fs:GetShadowOffset()
+  local r, g, b, a = fs:GetShadowColor()
+  ownShadow[fs] = { x or 0, y or 0, r or 0, g or 0, b or 0, a or 0 }
+end
+
 -- Sets font string `fs` to the bars' style at `size`: the fallback (skin)
 -- font when the client refuses the file (as Fonts.apply). The shadow only
 -- when Text shadow is on; otherwise the font string keeps its own
--- (Blizzard's hotkey has one).
+-- (Blizzard's hotkey has one), given back when ours was on before.
 -- `flags` overrides the outline ("" for none); nil: the style's.
 function Look.setFont(fs, size, flags)
   local style = Look.style()
@@ -117,8 +134,17 @@ function Look.setFont(fs, size, flags)
     fs:SetFont(style.fallback, size, flags)
   end
   if style.shadow then
+    rememberShadow(fs)
     fs:SetShadowOffset(1, -1)
     fs:SetShadowColor(0, 0, 0, 1)
+    wearsOurs[fs] = true
+  elseif wearsOurs[fs] then
+    local own = ownShadow[fs]
+    if own then
+      fs:SetShadowOffset(own[1], own[2])
+      fs:SetShadowColor(own[3], own[4], own[5], own[6])
+    end
+    wearsOurs[fs] = nil
   end
 end
 

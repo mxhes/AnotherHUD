@@ -63,9 +63,10 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 - [ ] Micro menu and bag bar: Hide bar and Opacity on their Blizzard panels; shown fully in Edit Mode; key bindings still work while hidden.
 - [ ] The bars' Edit Mode panels (Blizzard's bar panels and the totem bar's) show no Quality of life Hide row, and the Edit Mode checklist box lists no bar rows.
 - [ ] Bar settings on Blizzard's panels (`System.attachAll`, ActionBar with `EditModeActionBarSystemIndices`, MicroMenu, Bags) show on each panel and their Settings button opens the options page.
+- [ ] UNVERIFIED (check in client): `FontString:GetShadowOffset` / `GetShadowColor` exist and answer on Forever (`Core/Look.lua` `rememberShadow`): Text shadow on, then off, takes the shadow off the ring counts, ring buttons, totem times and button texts at once, and Blizzard's hotkey keeps its own shadow.
 - [ ] The cooldown countdown font: Text shadow on the options page reaches it (`Look.setFont` calls `SetShadowOffset` on the `CreateFont` object made by `Skin/Draw.lua` `cooldownFont`).
 - [ ] In the Blizzard skin the bars keep Blizzard's own fonts (as AnotherBars v0.1.0): the General Font, Outline and Text shadow change nothing on the bar texts there (by design; other skins follow them).
-- [ ] German client: bar panels read "Design" for the Skin value and "Texte" for the Text section (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
+- [ ] German client: the bar panels' Button shading dropdown says "Design" for its Skin value and in its tooltip, and the Text section reads "Texte" (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
 - [ ] Switching Skin, Font, Outline and Text shadow on the options page restyles at once the bars, the ring buttons, the totem bar and the cooldown texts (also after a fight when changed in combat); no reload between Modern, Classic, Forge and Slate.
 - [ ] Switching into or out of Blizzard prints "Type /reload to apply" and leaves the bars as drawn until the /reload; switching back to the drawn skin before reloading needs no reload.
 - [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.

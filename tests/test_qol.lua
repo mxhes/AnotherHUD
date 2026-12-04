@@ -431,15 +431,19 @@ h.test("German QoL texts are translated and fit 24 glyphs", function()
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
   local texts = { "Hide in Edit Mode", "Hide", "Adds a Hide checkbox to the frames in Edit Mode",
     "Hides this frame outside Edit Mode" }
-  for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
-    texts[#texts + 1] = e.label
-    texts[#texts + 1] = e.tip
+  for _, g in ipairs({ "systems", "screen" }) do
+    for _, e in ipairs(ns.QoLCatalog.byGroup(g)) do
+      texts[#texts + 1] = e.label
+      texts[#texts + 1] = e.tip
+    end
   end
   for _, text in ipairs(texts) do
     h.eq(ns.L[text] ~= text, true, text .. " translated")
   end
-  for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
-    h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
+  for _, g in ipairs({ "systems", "screen" }) do
+    for _, e in ipairs(ns.QoLCatalog.byGroup(g)) do
+      h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
+    end
   end
   h.eq(ns.L["Hide in Edit Mode"], "Rahmen ausblenden")
   h.eq(ns.Options.glyphs(ns.L["Hide in Edit Mode"]) <= 24, true)

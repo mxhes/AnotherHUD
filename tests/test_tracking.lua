@@ -15,7 +15,11 @@ local function fakeLem()
   function lem:AddFrame(frame) self.frames[#self.frames + 1] = frame end
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
-  function lem:RegisterCallback(name, fn) self.callbacks[name] = fn end
+  -- as the real library: every registered callback runs, in order
+  function lem:RegisterCallback(name, fn)
+    local prev = self.callbacks[name]
+    self.callbacks[name] = prev and function(...) prev(...); fn(...) end or fn
+  end
   function lem:GetActiveLayoutName() return "Modern" end
   return lem
 end
@@ -531,5 +535,22 @@ h.test("Blizzard skin: 20 pips on every row, none on other skins", function()
     h.eq(spec.pips[1]._height, 10)
     ns.Options.set("tracking", "skin", "Slate")
     h.eq(shown(), 0, "back to Slate: hidden")
+  end)
+end)
+
+h.test("Hide hides the bar and keeps Blizzard's bars hidden", function()
+  withBar({}, function(ns, r, client, lem, blizzard)
+    local spec, frame = parts(ns)
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("tracking", "hide", true)
+    h.eq(frame:IsShown(), false)
+    h.eq(blizzard.StatusTrackingBarManager:IsShown(), false)
+    r.xp = 20000
+    client.fire("PLAYER_XP_UPDATE", "player")
+    h.eq(frame:IsShown(), false, "an update does not show it")
+    lem.callbacks.enter()
+    h.eq(frame:IsShown(), true, "shown in Edit Mode")
+    lem.callbacks.exit()
+    h.eq(frame:IsShown(), false, "hidden again")
   end)
 end)

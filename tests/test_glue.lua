@@ -72,7 +72,7 @@ h.test("registers every enabled module", function()
     h.eq(lem.frames[1].name, "Label a")
     h.eq(lem.frames[1].default, { point = "CENTER", x = 0, y = -100 })
     h.eq(lem.frames[2].frame, b.frame)
-    h.eq(#lem.settings[a.frame], 2) -- header + width
+    h.eq(#lem.settings[a.frame], 4) -- header + width, Quality of life header + Hide
     local texts = {}
     for _, button in ipairs(lem.buttons[a.frame]) do texts[#texts + 1] = button.text end
     -- only Settings: the library adds its own Reset Settings / Reset Position

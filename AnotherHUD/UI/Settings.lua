@@ -102,10 +102,43 @@ local function dropdown(api, types, var, key, label, tooltip, values, default)
   end, L[tooltip])
 end
 
+-- The QoL group modules (`qol = true`) in define order, for the page.
+function Settings.qolGroups()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.qol then out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip } end
+  end
+  return out
+end
+
+-- The "Quality of life" section: a header (when the API has it) and one
+-- checkbox per QoL group that turns the module on or off.
+local function qolSection(api, types, layout)
+  local groups = Settings.qolGroups()
+  if #groups == 0 or type(api.CreateCheckbox) ~= "function" then return end
+  -- The header maker is a global in Blizzard's UI (not a field of the
+  -- Settings table: looking it up there showed no header on Forever,
+  -- 2026-12-03). UNVERIFIED (check in client): the global exists on Forever
+  -- and draws the header; no header when it or the layout is missing.
+  local makeHeader = rawget(_G, "CreateSettingsListSectionHeaderInitializer")
+    or api.CreateSettingsListSectionHeaderInitializer
+  if type(makeHeader) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    layout:AddInitializer(makeHeader(L["Quality of life"]))
+  end
+  for _, group in ipairs(groups) do
+    local id = group.id
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
+      L[group.label], false, function() return ns.Modules.isEnabled(id) end,
+      function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
+    api.CreateCheckbox(category, setting, L[group.tooltip])
+  end
+end
+
 function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end
-  category = api.RegisterVerticalLayoutCategory("AnotherHUD")
+  local layout
+  category, layout = api.RegisterVerticalLayoutCategory("AnotherHUD")
   local types = api.VarType or {}
   dropdown(api, types, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames.",
     Settings.skinChoices(), ns.Theme.skinChoices[1])
@@ -121,6 +154,7 @@ function Settings.register()
       function(v) Settings.setAll("fontShadow", v) end)
     api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames."])
   end
+  qolSection(api, types, layout)
   api.RegisterAddOnCategory(category)
 end
 

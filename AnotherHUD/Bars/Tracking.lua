@@ -194,7 +194,8 @@ end
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
-  if not ns.Modules.isEnabled(ID) then
+  -- off or hidden by its QoL Hide (Blizzard's bars stay hidden either way)
+  if not ns.Modules.isShown(ID) then
     frame:Hide()
     return
   end
@@ -312,7 +313,7 @@ end
 -- New client values: the same rows get their values; a row coming or going
 -- lays the frame out again.
 local function update(spec)
-  if not spec.frame or not ns.Modules.isEnabled(ID) or editing(spec) then return end
+  if not spec.frame or not ns.Modules.isShown(ID) or editing(spec) then return end
   local d = current(spec)
   local _, key = rowsOf(d)
   if key ~= spec.layoutKey then

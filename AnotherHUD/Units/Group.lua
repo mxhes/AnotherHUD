@@ -123,8 +123,10 @@ function ns.Units.defineGroup(o)
 
   local function holderState(spec)
     local holder = spec.frame
-    local on = ns.Modules.isEnabled(id)
-    listen(holder, on)
+    -- Events follow the module (they also keep Blizzard's late frames
+    -- hidden); the holder's show also follows the QoL Hide.
+    listen(holder, ns.Modules.isEnabled(id))
+    local on = ns.Modules.isShown(id)
     Combat.after(holderKey, function()
       UnregisterStateDriver(holder, "visibility")
       if not on then

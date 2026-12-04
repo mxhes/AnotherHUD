@@ -79,9 +79,14 @@ local function textMode(mode, hasPercent)
   return mode
 end
 
--- The module is on and (for a group member) its slot is shown.
+-- The module is shown (on, and not hidden by its QoL Hide outside Edit
+-- Mode) and (for a group member) its slot is shown. A hidden frame is
+-- turned off like an off one: hidden, no driver, no events. The Blizzard
+-- frames it replaces stay hidden (hideBlizzard does not ask).
+-- UNVERIFIED (check in client): Hide on a secure unit button through the
+-- turn-off path (after combat) with the QoL switch on.
 local function enabled(frame)
-  return frame.slotOn ~= false and ns.Modules.isEnabled(frame.id)
+  return frame.slotOn ~= false and ns.Modules.isShown(frame.id)
 end
 
 local function plainBool(v)

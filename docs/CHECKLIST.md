@@ -8,7 +8,17 @@ and remove both once it is confirmed.
 
 ## Open checks
 
-None: everything is confirmed in the client (checklist cleared 2026-12-03).
+Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
+
+- [x] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).
+- [x] The exclusion keys match the client: no Hide on action bars, micro menu, bags or HUD tooltip; none on Player/Target/Focus/Pet/Party/Boss, cast bar, minimap or status tracking bar while the matching AnotherHUD module is on (`QoLDiscover.EXCLUDE`).
+- [x] Hide on a party and a raid unit frame works (for party, AnotherHUD's Party module must be off, since Blizzard's party frame is excluded while it is on; or use a raid frame) in and out of combat, and untick brings it back.
+- [x] Hiding AnotherHUD's minimap works, and it is still selectable in Edit Mode.
+- [x] The "Quality of life" header shows on our own Edit Mode panels with the switch on and goes away with it off.
+- [x] Turning the switch on and off gives every frame back with no `/reload`; Edit Mode shows hidden frames so they can be selected and un-hidden.
+- [x] No taint: `/console taintLog 1`, switch on, hide and un-hide frames in and out of combat, open Edit Mode; the log names no AnotherHUD line.
+- [x] The options page shows the "Quality of life" header (`UI/Settings.lua`).
+- [x] Turning the switch on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
 
 ## Release steps
 

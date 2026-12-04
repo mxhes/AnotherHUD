@@ -179,3 +179,79 @@ h.test("without the Expander type nothing folds", function()
     for _, s in ipairs(ns.EditMode.Panel.build(spec, types)) do h.eq(s.hidden, nil, s.name) end
   end
 end)
+
+h.test("a control's own hidden reaches its row, with and without folding", function()
+  local ns = load()
+  local gone = false
+  local spec = ns.Modules.define{ id = "h", label = "H", kind = "misc", defaults = { hide = false },
+    settings = { { section = "AnotherHUD", controls = {
+      { key = "hide", type = "checkbox", label = "Hide", hidden = function() return gone end },
+    } } } }
+  local plain = find(ns.EditMode.Panel.build(spec, TYPES), "Hide")
+  local folded = find(ns.EditMode.Panel.build(spec, FOLD), "Hide")
+  h.eq(plain.hidden("Modern"), false)
+  h.eq(folded.hidden("Modern"), false, "first section is open")
+  gone = true
+  h.eq(plain.hidden("Modern"), true)
+  h.eq(folded.hidden("Modern"), true)
+  gone = false
+  ns.db.panelOpen.h = { AnotherHUD = false }
+  h.eq(folded.hidden("Modern"), true, "folded still hides")
+end)
+
+local function hideRow(settings)
+  return find(settings, "Hide")
+end
+
+h.test("own panels get a Hide row hidden while the switch is off", function()
+  local ns, spec = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc", defaultEnabled = false }
+  h.eq(hideRow(ns.EditMode.Panel.build(spec, TYPES)), nil, "no frame: no Hide row")
+  spec.frame = {}
+  for _, types in ipairs({ TYPES, FOLD }) do
+    local settings = ns.EditMode.Panel.build(spec, types)
+    local title = find(settings, "Quality of life")
+    local row = hideRow(settings)
+    h.eq(title ~= nil, true, "Quality of life header")
+    h.eq(row.kind, types.Checkbox)
+    h.eq(row.desc, "Hides this frame outside Edit Mode; it stays here to select")
+    h.eq(row.default, false)
+    h.eq(settings[#settings], row, "last row")
+    h.eq(settings[#settings - 1], title, "header right before it")
+    h.eq(title.hidden(), true, "header hidden while the switch is off")
+    h.eq(row.hidden(), true, "row hidden while the switch is off")
+    ns.Modules.setEnabled("qolsystems", true)
+    h.eq(title.hidden(), false, "header shown with the switch on")
+    h.eq(row.hidden(), false, "row shown with the switch on, section open by default")
+    h.eq(row.get("Modern") == true, false)
+    row.set("Modern", true)
+    h.eq(ns.Options.get("m", "hide"), true)
+    row.set("Modern", false)
+    ns.Modules.setEnabled("qolsystems", false)
+  end
+end)
+
+h.test("the Quality of life section is open by default, other sections keep their fold", function()
+  local ns, spec = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc", defaultEnabled = false }
+  ns.Modules.setEnabled("qolsystems", true)
+  spec.frame = {}
+  local settings = ns.EditMode.Panel.build(spec, FOLD)
+  h.eq(find(settings, "Quality of life").get("Modern"), true)
+  h.eq(hideRow(settings).hidden(), false)
+  h.eq(find(settings, "Size").get("Modern"), true, "first section open")
+  h.eq(find(settings, "Look").get("Modern"), false, "second section folded")
+  h.eq(find(settings, "Show").hidden("Modern"), true)
+  find(settings, "Quality of life").set("Modern", false)
+  h.eq(hideRow(settings).hidden(), true, "a saved fold still wins")
+end)
+
+h.test("the tooltip and qol children get no Hide row", function()
+  local ns = load()
+  ns.Modules.define{ id = "qolsystems", label = "Q", kind = "misc" }
+  for _, id in ipairs({ "tooltip", "qol:buffs" }) do
+    local s = ns.Modules.define{ id = id, label = id, kind = "misc", defaults = {}, settings = {} }
+    s.frame = {}
+    h.eq(hideRow(ns.EditMode.Panel.build(s, TYPES)), nil, id)
+  end
+end)

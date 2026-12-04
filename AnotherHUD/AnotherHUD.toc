@@ -28,10 +28,13 @@ Core/Resource.lua
 Core/Tracking.lua
 Core/MinimapRules.lua
 Core/TooltipRules.lua
+Core/QoLCatalog.lua
+Core/QoLDiscover.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
 EditMode/Checklist.lua
+EditMode/System.lua
 Units/Settings.lua
 Units/Parts/Panel.lua
 Units/Parts/Ring.lua
@@ -59,6 +62,8 @@ Map/Corner.lua
 Map/Container.lua
 Map/Minimap.lua
 Misc/Tooltip.lua
+QoL/Systems.lua
+QoL/QoL.lua
 UI/Settings.lua
 Core/Core.lua
 Boot.lua

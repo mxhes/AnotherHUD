@@ -66,6 +66,18 @@ The page also has the text options for all frames: Font, Outline (None, Thin or 
 
 The game tooltip that pops up at its usual spot (over units in the world, unit frames, bags, buffs and most buttons) can be moved: in Edit Mode drag the "Tooltip" frame where you want it. The tooltip grows away from the nearest screen edge, so near the top left it opens downwards and to the right. Turn on "Pin to cursor" and it follows the mouse instead; "Cursor offset X" and "Cursor offset Y" set how far right of and above the pointer it sits. "Scale" makes it smaller or bigger. Tooltips that an addon or Blizzard place somewhere on purpose (next to a talent, for example) stay where they are. Turned off in the AnotherHUD box, the tooltip goes back to Blizzard's spot and size at once.
 
+## Quality of life
+
+The "Hide in Edit Mode" switch in the AnotherHUD box to the right of the Edit Mode window (and on the options page, under "Quality of life") is off by default. Turned on, every frame in Edit Mode gets a Hide checkbox in an AnotherHUD section. That covers Blizzard's frames (buffs, debuffs, objective tracker, chat, damage meter, cooldown manager, raid frames, status bars and more) and AnotherHUD's own frames, such as the minimap and the resource bar. Frames that AnotherHUD replaces are left out of Blizzard's list, because their replacement has its own Hide. The action bars, micro menu, bags and Blizzard's tooltip frame are never touched. Windows get no Hide.
+
+A hidden frame is gone for good: in combat too, and also when the game moves it. Frames the game guards in a fight wait for the fight's end when you change them. Hiding the chat also hides the chat tabs docked with it (such as the combat log); a chat window you pulled out on its own stays. Edit Mode shows a hidden frame again so you can select it and untick Hide; unticking brings it back at once. Turning the switch off gives every frame back at once, with no /reload.
+
+Good to know:
+
+- Whether a Blizzard frame is handed over to an AnotherHUD module is decided at login and when you turn the switch on. If you turn an AnotherHUD module on later, use /reload to hand that Blizzard frame over.
+- After you turn the switch off, only the Settings button stays on Blizzard's panels until a /reload.
+- Hiding the Player frame does not hide a detached cast bar or resource bar. Each has its own Hide. The resource bar's Hide works only while it is detached.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use AnotherBars: it has a totem bar of its own.

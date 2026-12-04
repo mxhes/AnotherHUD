@@ -40,6 +40,7 @@ local function setting(spec, control, types)
   local id, key = spec.id, control.key
   local isColor = control.type == "color"
   local default = spec.defaults and spec.defaults[key]
+  if default == nil then default = control.default end
   local s = {
     name = L[control.label or key],
     desc = control.tooltip and L[control.tooltip] or nil,
@@ -114,23 +115,55 @@ local function header(name, types, id, section, first)
   end
 end
 
+-- The QoL switch's Hide row on our own frames: a "Quality of life" section
+-- with one checkbox, both hidden while the switch ("Hide in Edit Mode") is
+-- off. Modules.isShown reads the value.
+local function switchOff()
+  return not ns.Modules.isEnabled("qolsystems")
+end
+
+local QOL_SECTION = { section = "Quality of life", hidden = switchOff, controls = {
+  { key = "hide", type = "checkbox", label = "Hide", default = false,
+    tooltip = "Hides this frame outside Edit Mode; it stays here to select", hidden = switchOff },
+} }
+
+-- The module's sections, plus the QoL section when its frame can take Hide.
+local function sectionsOf(spec)
+  local list = {}
+  for i, section in ipairs(spec.settings or {}) do list[i] = section end
+  if ns.Modules.canHide(spec) then list[#list + 1] = QOL_SECTION end
+  return list
+end
+
 -- `types` is the library's SettingType table. Controls whose type the
--- library lacks are left out.
+-- library lacks are left out. section.hidden / control.hidden (functions):
+-- the header / row also hides while they say so.
 function Panel.build(spec, types)
   types = types or {}
   local out = {}
-  for i, section in ipairs(spec.settings or {}) do
+  for i, section in ipairs(sectionsOf(spec)) do
     local name = section.section
+    local first = i == 1 or section == QOL_SECTION
     local title, folds
     if type(name) == "string" then
-      title, folds = header(L[name], types, spec.id, name, i == 1)
+      title, folds = header(L[name], types, spec.id, name, first)
     end
-    if title then out[#out + 1] = title end
+    if title then
+      local gone = section.hidden
+      if type(gone) == "function" then title.hidden = function() return gone() and true or false end end
+      out[#out + 1] = title
+    end
     for _, control in ipairs(section.controls or {}) do
       local s = setting(spec, control, types)
       if s then
+        local own = type(control.hidden) == "function" and control.hidden or nil
         if folds then
-          s.hidden = function() return not isOpen(spec.id, name, i == 1) end
+          s.hidden = function()
+            if own and own() then return true end
+            return not isOpen(spec.id, name, first)
+          end
+        elseif own then
+          s.hidden = function() return own() and true or false end
         end
         out[#out + 1] = s
       end

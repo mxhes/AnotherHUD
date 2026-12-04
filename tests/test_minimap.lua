@@ -14,7 +14,11 @@ local function fakeLem()
   function lem:AddFrame(frame) self.frames[#self.frames + 1] = frame end
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
-  function lem:RegisterCallback(name, fn) self.callbacks[name] = fn end
+  -- as the real library: every registered callback runs, in order
+  function lem:RegisterCallback(name, fn)
+    local prev = self.callbacks[name]
+    self.callbacks[name] = prev and function(...) prev(...); fn(...) end or fn
+  end
   function lem:GetActiveLayoutName() return "Modern" end
   return lem
 end
@@ -740,5 +744,30 @@ h.test("map texts follow the text options", function()
       h.eq(fs._font[1], "Fonts\\MORPHEUS.ttf", name)
       h.eq(fs._font[3], "THICKOUTLINE", name)
     end
+  end)
+end)
+
+h.test("the minimap hides and shows its frame; GetMinimapShape is unchanged while hidden", function()
+  withMap({}, function(ns, client, map, cluster, _, r)
+    client.fire("PLAYER_LOGIN")
+    local spec = ns.Modules.get("minimap")
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("minimap", "hide", true)
+    h.eq(spec.frame:IsShown(), false, "hidden")
+    h.eq(map:GetParent(), spec.frame, "the map stays ours")
+    h.eq(GetMinimapShape(), "SQUARE")
+    h.eq(cluster:IsShown(), false, "Blizzard's cluster stays hidden")
+    h.eq(r.mail:GetParent() ~= cluster.IndicatorFrame, true, "the mail corner stays ours")
+    map:SetParent(UIParent)
+    h.eq(map:GetParent(), spec.frame, "re-parenting still undone")
+    ns.EditMode.Glue.inEditMode = function() return true end
+    spec.onEditMode(spec, true)
+    h.eq(spec.frame:IsShown(), true, "shown in Edit Mode")
+    ns.EditMode.Glue.inEditMode = function() return false end
+    spec.onEditMode(spec, false)
+    h.eq(spec.frame:IsShown(), false, "hidden again on exit")
+    ns.Modules.setEnabled("qolsystems", false)
+    spec.apply(spec)
+    h.eq(spec.frame:IsShown(), true, "switch off: shown")
   end)
 end)

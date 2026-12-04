@@ -16,7 +16,11 @@ local function fakeLem()
   function lem:AddFrame() end
   function lem:AddFrameSettings() end
   function lem:AddFrameSettingsButtons() end
-  function lem:RegisterCallback(name, fn) self.callbacks[name] = fn end
+  -- as the real library: every registered callback runs, in order
+  function lem:RegisterCallback(name, fn)
+    local prev = self.callbacks[name]
+    self.callbacks[name] = prev and function(...) prev(...); fn(...) end or fn
+  end
   function lem:GetActiveLayoutName() return "Modern" end
   return lem
 end
@@ -406,5 +410,60 @@ h.test("resource timers follow the Player's text options", function()
     ns.Options.set("player", "fontShadow", true)
     h.eq(seg.slots[1].text._font[3], "")
     h.eq(seg.slots[1].text._shadow, { 1, -1, 0, 0, 0, 1 })
+  end)
+end)
+
+-- QoL Hide (plan 2, task 3): counts only while the bar is detached.
+
+h.test("Hide hides a detached resource bar and its holder, Edit Mode shows them", function()
+  withBar({ class = "PALADIN" }, function(ns, _, client, lem)
+    local spec, bar, holder = parts(ns)
+    ns.Options.set("player", "resourceDetach", true)
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("resource", "hide", true)
+    h.eq(holder:IsShown(), false, "holder hidden")
+    h.eq(client.drivers[holder], nil, "no holder driver")
+    h.eq(bar:IsShown(), false, "bar hidden")
+    h.eq(bar:GetParent(), holder, "still detached")
+    lem.callbacks.enter()
+    h.eq(holder:IsShown(), true, "holder shown in Edit Mode to be selected")
+    h.eq(bar:IsShown(), true, "sample shown")
+    lem.callbacks.exit()
+    h.eq(holder:IsShown(), false, "hidden again")
+    h.eq(bar:IsShown(), false)
+    ns.Modules.setEnabled("qolsystems", false)
+    spec.apply(spec)
+    h.eq(client.drivers[holder] ~= nil, true, "switch off: driven again")
+    h.eq(bar:IsShown(), true)
+  end)
+end)
+
+h.test("an attached resource bar with Hide stays visible and keeps its space", function()
+  withBar({ class = "PALADIN" }, function(ns, _, client)
+    local spec, bar, holder, _, player = parts(ns)
+    local before = castPoint(player)
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("resource", "hide", true)
+    spec.apply(spec)
+    h.eq(bar:IsShown(), true, "attached bar shown")
+    h.eq(bar:GetParent(), player)
+    h.eq(castPoint(player), before, "space kept")
+    h.eq(holder:IsShown(), false)
+    h.eq(client.drivers[holder], nil)
+  end)
+end)
+
+h.test("Hide ticked while detached, then attached again: the bar shows", function()
+  withBar({ class = "PALADIN" }, function(ns, _, _, _)
+    local _, bar, _, _, player = parts(ns)
+    local attachedPoint = castPoint(player)
+    ns.Options.set("player", "resourceDetach", true)
+    ns.Modules.setEnabled("qolsystems", true)
+    ns.Options.set("resource", "hide", true)
+    h.eq(bar:IsShown(), false)
+    ns.Options.set("player", "resourceDetach", false)
+    h.eq(bar:IsShown(), true, "attached bar shows")
+    h.eq(bar:GetParent(), player)
+    h.eq(castPoint(player), attachedPoint, "space reserved again")
   end)
 end)

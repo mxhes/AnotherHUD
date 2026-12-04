@@ -38,6 +38,15 @@ function Core.init()
   end
   local em = ns.EditMode
   em.Glue.registerAll()
+  if em.System then em.System.attachAll() end
+  -- Quality of life: park the frames whose Hide is on (nothing when off);
+  -- while the group is on, first give every Edit Mode frame its Hide
+  -- (discover attaches and refreshes itself)
+  if ns.QoL and ns.QoL.discover and ns.Modules.isEnabled("qolsystems") then
+    ns.QoL.discover()
+  elseif ns.QoL and ns.QoL.Systems then
+    ns.QoL.Systems.refreshAll()
+  end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

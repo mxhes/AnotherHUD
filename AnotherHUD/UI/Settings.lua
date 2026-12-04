@@ -82,6 +82,8 @@ function Settings.setAll(key, value)
       if skin.label == value and skin.barTexture then Settings.setAll("barTexture", skin.barTexture) end
     end
   end
+  -- the action bars restyle (prints the /reload line itself when needed)
+  if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
   return true
 end
 

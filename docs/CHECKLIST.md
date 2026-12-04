@@ -66,6 +66,9 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 - [ ] The cooldown countdown font: Text shadow on the options page reaches it (`Look.setFont` calls `SetShadowOffset` on the `CreateFont` object made by `Skin/Draw.lua` `cooldownFont`).
 - [ ] In the Blizzard skin the bars keep Blizzard's own fonts (as AnotherBars v0.1.0): the General Font, Outline and Text shadow change nothing on the bar texts there (by design; other skins follow them).
 - [ ] German client: bar panels read "Design" for the Skin value and "Texte" for the Text section (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
+- [ ] Switching Skin, Font, Outline and Text shadow on the options page restyles at once the bars, the ring buttons, the totem bar and the cooldown texts (also after a fight when changed in combat); no reload between Modern, Classic, Forge and Slate.
+- [ ] Switching into or out of Blizzard prints "Type /reload to apply" and leaves the bars as drawn until the /reload; switching back to the drawn skin before reloading needs no reload.
+- [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.
 - [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
 
 ## Release steps

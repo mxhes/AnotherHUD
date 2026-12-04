@@ -104,6 +104,7 @@ PowerShell; nothing here is done by the build.
 | `ActionBars/Totem.lua` | `totem`: the totem bar, our own Edit Mode frame (`AnotherHUDTotemBar`) with four secure slots; parks `TotemFrame` |
 | `ActionBars/Blizzard.lua` | `micromenu`, `bagbar`: Hide bar and Opacity on Blizzard's Micro Menu and Bags panels; Blizzard's frames, not restyled |
 | `ActionBars/Rings.lua` | `rings`: the radial menu rings: one hidden secure launcher per ring (`AnotherHUDRingLauncher<uid>`) on the ring's key, one ring view, hold / tap, out of combat only |
+| `ActionBars/Style.lua` | `ns.ActionBars.Style.changed(key)`: the bars follow the options page (Skin, Font, Outline, Text shadow) |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration, settings on Blizzard's panels (`System.attachAll`) and the QoL frames (with the switch on `QoL.discover`, which refreshes them; with it off nothing runs) |
 | `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout; `addFrame(id, frame, label, defaultPosition)` / `removeFrame(id)` for frames that are not modules (the on-screen ring buttons: no settings panel) |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |
@@ -272,6 +273,21 @@ Blizzard's panels, `system = { name = "ActionBar", index = <key>, indexEnum
 `system = { name = "MicroMenu" }` / `{ name = "Bags" }`. The totem bar is
 our own Edit Mode frame (Glue); `rings` has no frame (Glue runs its
 `create`). The bars turn off with a /reload: their `apply` restyles only.
+**How the bars follow the page.** `Core/Look.lua` caches the skin id and the
+font options (read on first use and by `Look.refresh()`), so a unit frame's
+own Skin setting never restyles half the bars. `UI.Settings.setAll(key,
+value)` calls `ns.ActionBars.Style.changed(key)` after storing the value and
+re-applying the modules. For `skin` it compares the skin the bars are drawn
+in (`Look.skin()`, taken before the refresh) with the page's
+(`Look.wantedId()` after it): into or out of a native skin (Blizzard) the
+bars stay as drawn (`Look.pin(drawn.id)`), the line "Type /reload to apply"
+is said and `changed` returns true; otherwise the pin is cleared and
+everything is restyled (`Combat.after("bars:restyle")`: button, autocast,
+totem slot, ring button and ring setup relayouts, then
+`BarModules.Common.layoutAll()` for the padding-0 step). The three font keys
+refresh and restyle only. In the Blizzard skin the bar texts keep Blizzard's
+own fonts.
+
 Names changed in the move (AnotherBars -> AnotherHUD):
 
 | AnotherBars | AnotherHUD |

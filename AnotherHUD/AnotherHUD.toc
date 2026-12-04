@@ -51,6 +51,7 @@ ActionBars/Pet.lua
 ActionBars/Totem.lua
 ActionBars/Blizzard.lua
 ActionBars/Rings.lua
+ActionBars/Style.lua
 Core/UnitText.lua
 Core/UnitColor.lua
 Core/UnitState.lua

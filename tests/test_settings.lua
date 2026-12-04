@@ -324,3 +324,15 @@ h.test("the Windows list has one checkbox per window and no button; the checkbox
     char.set(false)
     h.eq(char.get(), false)
   end)
+
+h.test("setAll tells the action bars' Style which option changed", function()
+  local ns = load()
+  local calls = {}
+  ns.ActionBars = { Style = { changed = function(key) calls[#calls + 1] = key end } }
+  h.eq(ns.UI.Settings.setAll("skin", "Classic"), true)
+  h.eq(calls, { "skin" })
+  h.eq(ns.UI.Settings.setAll("skin", "Gilded"), false)
+  h.eq(calls, { "skin" }, "a refused value tells nobody")
+  ns.ActionBars = nil
+  h.eq(ns.UI.Settings.setAll("skin", "Forge"), true, "no bars loaded: fine")
+end)

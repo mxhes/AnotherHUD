@@ -71,7 +71,10 @@ h.test("the group and its children are defined as specified", function()
     h.eq(child.settings[1].controls[1].label, "Hide")
     h.eq(child.settings[1].controls[1].tooltip, "Hides your buffs outside Edit Mode")
     h.eq(ns.Modules.get("qol:chat").system, { name = "ChatFrame" })
-    h.eq(#ns.EditMode.Checklist.entries(), 1)
+    -- the two switches are listed, their children are not
+    local listed = {}
+    for _, e in ipairs(ns.EditMode.Checklist.entries()) do listed[#listed + 1] = e.id end
+    h.eq(listed, { "qolsystems", "qolscreen" })
   end)
 end)
 
@@ -318,6 +321,25 @@ h.test("a group that is off registers no load events", function()
   end)
 end)
 
+h.test("qolsystems off and qolscreen off: the watcher registers nothing", function()
+  with(nil, function(ns)
+    local made = recordFrames()
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), false)
+    h.eq(registered(made, "PLAYER_ENTERING_WORLD"), false)
+    -- either switch on turns it on; both off turn it off again
+    ns.Modules.setEnabled("qolscreen", true)
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), true)
+    groupOn(ns)
+    ns.Modules.setEnabled("qolscreen", false)
+    ns.QoL.Systems.refreshAll()
+    h.eq(registered(made, "ADDON_LOADED"), true)
+    ns.EditMode.Checklist.toggle("qolsystems", false)
+    h.eq(registered(made, "ADDON_LOADED"), false)
+  end)
+end)
+
 h.test("hiding Chat parks the docked chat windows, not the floating ones", function()
   local docked, floating, flagged = fakes.frame("ChatFrame2"), fakes.frame("ChatFrame3"), fakes.frame("ChatFrame4")
   with({ ChatFrame2 = docked, ChatFrame3 = floating, ChatFrame4 = flagged, NUM_CHAT_WINDOWS = 4 },
@@ -431,15 +453,19 @@ h.test("German QoL texts are translated and fit 24 glyphs", function()
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
   local texts = { "Hide in Edit Mode", "Hide", "Adds a Hide checkbox to the frames in Edit Mode",
     "Hides this frame outside Edit Mode" }
-  for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
-    texts[#texts + 1] = e.label
-    texts[#texts + 1] = e.tip
+  for _, g in ipairs({ "systems", "screen" }) do
+    for _, e in ipairs(ns.QoLCatalog.byGroup(g)) do
+      texts[#texts + 1] = e.label
+      texts[#texts + 1] = e.tip
+    end
   end
   for _, text in ipairs(texts) do
     h.eq(ns.L[text] ~= text, true, text .. " translated")
   end
-  for _, e in ipairs(ns.QoLCatalog.byGroup("systems")) do
-    h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
+  for _, g in ipairs({ "systems", "screen" }) do
+    for _, e in ipairs(ns.QoLCatalog.byGroup(g)) do
+      h.eq(ns.Options.glyphs(ns.L[e.label]) <= 24, true, ns.L[e.label])
+    end
   end
   h.eq(ns.L["Hide in Edit Mode"], "Rahmen ausblenden")
   h.eq(ns.Options.glyphs(ns.L["Hide in Edit Mode"]) <= 24, true)

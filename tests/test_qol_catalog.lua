@@ -52,3 +52,41 @@ h.test("byGroup keeps order", function()
   h.eq(s[2].id, "debuffs")
   h.eq(#ns.QoLCatalog.byGroup("windows"), 0)
 end)
+
+h.test("screen entries are valid and in the agreed order", function()
+  local ns = load()
+  local ids = {}
+  for _, e in ipairs(ns.QoLCatalog.byGroup("screen")) do
+    assert(ns.QoLCatalog.validate(e))
+    ids[#ids + 1] = e.id
+  end
+  h.eq(table.concat(ids, ","),
+    "raidmanager,vehicleseat,zonetext,errors,topcenter,alerts,readycheck,rolepoll,bntoast,gmticket")
+end)
+
+h.test("only the raid manager is marked protected", function()
+  for _, e in ipairs(load().QoLCatalog.byGroup("screen")) do
+    h.eq(e.protected, e.id == "raidmanager", e.id)
+  end
+end)
+
+h.test("ready check and role poll tips warn that a hidden popup can't be answered", function()
+  for _, e in ipairs(load().QoLCatalog.byGroup("screen")) do
+    if e.id == "readycheck" or e.id == "rolepoll" then
+      h.eq(e.tip:find("can't answer", 1, true) ~= nil, true, e.id)
+    end
+  end
+end)
+
+h.test("validate rejects a screen entry whose pos has no point string", function()
+  local V = load().QoLCatalog.validate
+  local function entry(pos)
+    return { id = "x", group = "screen", label = "X", frames = { "F" }, tip = "t",
+      size = { w = 1, h = 1 }, pos = pos }
+  end
+  h.eq((V(entry({ x = 0, y = 0 }))), false)
+  h.eq((V(entry({ point = "CENTER", x = "a", y = 0 }))), false)
+  h.eq((V(entry("CENTER"))), false)
+  h.eq((V(entry({ point = "CENTER", x = 0, y = 0 }))), true)
+  h.eq((V(entry(nil))), true)
+end)

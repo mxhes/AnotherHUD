@@ -72,6 +72,15 @@ The "Hide in Edit Mode" switch in the AnotherHUD box to the right of the Edit Mo
 
 A hidden frame is gone for good: in combat too, and also when the game moves it. Frames the game guards in a fight wait for the fight's end when you change them. Hiding the chat also hides the chat tabs docked with it (such as the combat log); a chat window you pulled out on its own stays. Edit Mode shows a hidden frame again so you can select it and untick Hide; unticking brings it back at once. Turning the switch off gives every frame back at once, with no /reload.
 
+The **Screen elements** switch (off by default, same two places, no reload) gives ten more Blizzard frames an Edit Mode box of ours, because Edit Mode leaves them out: Raid manager, Vehicle seat, Zone text, Error messages, Top center widgets, Alerts, Ready check, Role poll, Battle.net toasts and GM ticket. The boxes show only in Edit Mode, labelled with the frame's name, and "(hidden)" is added while Hide is on. If you turn the switch on while Edit Mode is open, the chat says "Reopen Edit Mode to move it"; the boxes can be moved after you reopen it.
+
+- Move: drag the box. The game's frame is anchored to it and stays there when the game moves it again. Reset Position hands the frame back to the game's own spot. A layout without a saved spot uses the game's spot.
+- Scale: 50 to 150 percent. The zone text's subzone line is scaled along but not moved on its own; it follows the zone text if the game anchors it there.
+- Hide: works on its own, also with "Hide in Edit Mode" off. Hidden frames still show in Edit Mode so you can select them.
+- The raid manager (and its box) only changes out of combat.
+- While Ready check or Role poll is hidden, you can't answer it.
+- Loss of control is not in this list: Edit Mode has it, so "Hide in Edit Mode" covers it.
+
 Good to know:
 
 - Whether a Blizzard frame is handed over to an AnotherHUD module is decided at login and when you turn the switch on. If you turn an AnotherHUD module on later, use /reload to hand that Blizzard frame over.

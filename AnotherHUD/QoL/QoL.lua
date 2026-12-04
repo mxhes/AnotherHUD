@@ -7,7 +7,12 @@ local ADDON, ns = ...
 -- "systems" entries; QoL.discover adds one per frame in Blizzard's Edit Mode
 -- list (Core/QoLDiscover.lua) while the group is on. Children follow the
 -- group and are not listed in the Edit Mode toggle box. `qol = true` marks
--- a group module for the options page. No client calls at load.
+-- a group module for the options page.
+-- Group B (`qolscreen`, "Screen elements", off by default): one child module
+-- `qol:<id>` per "screen" catalog entry, defined at load; its own frame is
+-- a placeholder of QoL/Screen.lua (create / apply), registered through
+-- EditMode/Glue.lua, with Hide and Scale in its "Frame" section. Hide runs
+-- through QoL/Systems.lua as in group A. No client calls at load.
 local Systems = ns.QoL.Systems
 local QoL = ns.QoL
 
@@ -64,6 +69,54 @@ end
 
 for _, entry in ipairs(ns.QoLCatalog.byGroup("systems")) do
   defineChild(entry)
+end
+
+-- Group B. QoL/Screen.lua is read at call time (a test may load without it).
+local SCREEN = "qolscreen"
+
+local function screen()
+  return ns.QoL.Screen
+end
+
+ns.Modules.define({
+  id = SCREEN, label = "Screen elements", kind = "misc", qol = true, defaultEnabled = false,
+  tooltip = "Adds Edit Mode boxes to move and hide frames Edit Mode leaves out",
+  -- On: creates and registers the placeholders (Glue skips those that
+  -- exist); then every placeholder and frame follows the switch, and the
+  -- engine's watcher follows both switches. No reload either way. Turned
+  -- on in Edit Mode: the library makes the new boxes selectable only from
+  -- the next open (as EditMode/Checklist.lua says).
+  onToggle = function(_, on)
+    if on then
+      ns.EditMode.Glue.registerAll()
+      if ns.EditMode.Glue.inEditMode() then ns.Util.say(ns.L["Reopen Edit Mode to move it"]) end
+    end
+    if screen() then screen().refreshAll() end
+    Systems.refreshAll()
+  end,
+})
+
+for _, entry in ipairs(ns.QoLCatalog.byGroup("screen")) do
+  ns.Modules.define({
+    id = "qol:" .. entry.id, parent = SCREEN, kind = "misc", label = entry.label,
+    entry = entry,
+    defaults = { hide = false, scale = 100 },
+    settings = {
+      { section = "Frame", controls = {
+        { key = "hide", type = "checkbox", label = "Hide", tooltip = entry.tip },
+        { key = "scale", type = "slider", label = "Scale", tooltip = "Size of the frame, in percent.",
+          min = 50, max = 150, step = 5 },
+      } },
+    },
+    create = function(spec) screen().create(spec) end,
+    apply = function(spec) screen().apply(spec) end,
+    -- Glue: after a move (or Reset Position) and a layout change
+    onPosition = function(spec) screen().apply(spec) end,
+    onEditMode = function(spec, active)
+      Systems.setEditMode(active)
+      screen().apply(spec)
+    end,
+  })
 end
 
 -- A frame AnotherHUD (or its sibling addons) already replaces or manages:

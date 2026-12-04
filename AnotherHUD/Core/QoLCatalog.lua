@@ -44,6 +44,41 @@ QoLCatalog.entries = {
   { id = "durability", group = "systems", label = "Durability", frames = { "DurabilityFrame" },
     system = "DurabilityFrame", protected = false,
     tip = "Hides the durability figure" },
+  -- Screen elements: frames Edit Mode leaves out; we draw a box to move, scale
+  -- and hide them. UNVERIFIED (check in client): every frame name below except
+  -- CompactRaidFrameManager (seen with /fstack on 2026-12-03), and the sizes,
+  -- which are placeholders until the frame itself reports one.
+  { id = "raidmanager", group = "screen", label = "Raid manager",
+    frames = { "CompactRaidFrameManager" }, protected = true, size = { w = 200, h = 140 },
+    tip = "Moves or hides the raid and party manager (markers, Leave Party)" },
+  { id = "vehicleseat", group = "screen", label = "Vehicle seat",
+    frames = { "VehicleSeatIndicator" }, protected = false, size = { w = 128, h = 128 },
+    tip = "Moves or hides the vehicle seat display" },
+  { id = "zonetext", group = "screen", label = "Zone text",
+    frames = { "ZoneTextFrame" }, also = { "SubZoneTextFrame" }, protected = false,
+    size = { w = 500, h = 100 },
+    tip = "Moves or hides the zone and subzone text" },
+  { id = "errors", group = "screen", label = "Error messages",
+    frames = { "UIErrorsFrame" }, protected = false, size = { w = 512, h = 60 },
+    tip = "Moves or hides the red error and yellow info messages" },
+  { id = "topcenter", group = "screen", label = "Top center widgets",
+    frames = { "UIWidgetTopCenterContainerFrame" }, protected = false, size = { w = 300, h = 60 },
+    tip = "Moves or hides the widgets at the top of the screen (capture bars, scores)" },
+  { id = "alerts", group = "screen", label = "Alerts",
+    frames = { "AlertFrame" }, protected = false, size = { w = 300, h = 100 },
+    tip = "Moves or hides achievement and loot alerts" },
+  { id = "readycheck", group = "screen", label = "Ready check",
+    frames = { "ReadyCheckFrame" }, protected = false, size = { w = 320, h = 100 },
+    tip = "Moves or hides the ready check; while hidden you can't answer it" },
+  { id = "rolepoll", group = "screen", label = "Role poll",
+    frames = { "RolePollPopup" }, protected = false, size = { w = 300, h = 150 },
+    tip = "Moves or hides the role poll; while hidden you can't answer it" },
+  { id = "bntoast", group = "screen", label = "Battle.net toasts",
+    frames = { "BNToastFrame" }, protected = false, size = { w = 300, h = 60 },
+    tip = "Moves or hides Battle.net friend alerts" },
+  { id = "gmticket", group = "screen", label = "GM ticket",
+    frames = { "TicketStatusFrame" }, protected = false, size = { w = 200, h = 40 },
+    tip = "Moves or hides the GM ticket status" },
 }
 
 local function isString(v)
@@ -72,6 +107,11 @@ function QoLCatalog.validate(e)
     local s = e.size
     if type(s) ~= "table" or not ns.Util.isNumber(s.w) or not ns.Util.isNumber(s.h) then
       return false, "size"
+    end
+    local p = e.pos
+    if p ~= nil and (type(p) ~= "table" or not isString(p.point)
+      or not ns.Util.isNumber(p.x) or not ns.Util.isNumber(p.y)) then
+      return false, "pos"
     end
   end
   if e.index ~= nil and not isString(e.indexEnum) then return false, "indexEnum" end

@@ -108,9 +108,9 @@ Mode layout by `EditMode/Glue.lua` under the child id, and the child's `settings
 - **A, Edit Mode frames (Hide on Blizzard's panel):** Buffs, Debuffs, Objective tracker, Chat frame, Talking
   head, Encounter bar, Extra action button / zone ability, Vehicle leave button, Loot window (if Forever has
   it in Edit Mode).
-- **B, Screen elements (our box: move + hide):** Durability figure, Vehicle seat indicator, Zone and subzone
+- **B, Screen elements (our box: move + hide):** Vehicle seat indicator, Zone and subzone
   text (incl. the big area text), Error and info messages, Top-center widgets (capture bars, PvP scores,
-  world-event bars), Alerts (achievement and loot toasts), Loss-of-control alert, Ready check / role poll
+  world-event bars), Alerts (achievement and loot toasts), Ready check / role poll
   popups, Battle.net toasts, GM ticket button, **Raid / party manager** (`CompactRaidFrameManager`, the
   "Party" panel with raid markers and Leave Party; added 2026-12-03 from the client, `/fstack`; it holds
   secure buttons, so it is moved and hidden out of combat only).
@@ -125,7 +125,7 @@ a hidden popup can't be answered.
 Seen in the client's Edit Mode list (2026-12-03): Equipment Durability and Loot Window are Edit Mode systems
 on Forever (group A, as built); Vehicle seat is not in the list, so it moves to group B in Plan 2. Edit Mode
 also lists Loss of Control, Raid Warnings, Group Finder, Damage Meter, Duration Bars, Swing Timer and Status
-Bar 2: candidates for a group A catalog line each (Loss of control then leaves group B).
+Bar 2: candidates for a group A catalog line each (Loss of control then leaves group B). Loss of control is group A: it is an Edit Mode frame on Forever, so "Hide in Edit Mode" covers it.
 
 ### Group A engine (`QoL/Systems.lua`): Hide on Blizzard's panels
 
@@ -235,7 +235,7 @@ windows": a hidden window could not be used).
 1. **Group A** (smallest; proven AnotherBars pattern) together with the catalog, the three toggles and the
    options section. Built and checked in the client (2026-12-03).
 2. **Hide on every Edit Mode frame** (section above).
-3. **Group B.**
+3. **Group B.** Built (Plan 3); the client check is in `docs/CHECKLIST.md`.
 4. **Group C**, starting with a client spike on two windows (Character and Bags): does re-anchoring after
    Blizzard's placement hold, does the drag handle work, no taint, no blocked actions in combat. If the spike
    fails, come back to the player before building the rest.

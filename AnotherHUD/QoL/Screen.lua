@@ -293,6 +293,9 @@ end
 -- anchors pass the busy guard; a frame given back is left alone).
 onSetPoint = function(f)
   if busy[f] or not anchored[f] then return end
+  -- a QoL window being dragged by its title bar (QoL/Windows.lua): the drop decides
+  local windows = ns.QoL.Windows
+  if windows and windows.isDragging and windows.isDragging(f) then return end
   local spec = specOf[f]
   if spec and wantMoved(spec) then place(spec) end
 end

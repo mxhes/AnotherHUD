@@ -37,6 +37,7 @@ local CLOSE_ROOM = 30
 local handles = {}  -- window frame -> our drag handle
 local ownerOf = {}  -- handle -> the window child it moves (bags: every bag frame -> qol:bags)
 local dragging = {} -- handle -> true between a drag's start and its drop
+local origMovable = {} -- window frame -> its own IsMovable() before our first drag
 
 local function report(err)
   if geterrorhandler then geterrorhandler()(err) end
@@ -88,24 +89,71 @@ local function drop(spec, window)
   ns.EditMode.Glue.setPosition(spec, spot)
 end
 
+-- The window may change only out of combat: the catalog says so, or the
+-- window says it is protected now.
+local function isProtected(spec, window)
+  if spec and spec.entry and spec.entry.protected then return true end
+  return type(window.IsProtected) == "function" and window:IsProtected() and true or false
+end
+
+-- Runs fn now, or (a protected window in combat) when combat ends.
+local function onWindow(spec, window, key, fn)
+  if InCombatLockdown() and isProtected(spec, window) then
+    ns.Combat.after(key, fn)
+  else
+    fn()
+  end
+end
+
+-- Ends our move of the window: it stays where it is now.
+local function stopMoving(spec, window)
+  onWindow(spec, window, "qolwinstop:" .. tostring(spec and spec.id), function()
+    window:StopMovingOrSizing()
+    window:SetUserPlaced(false)
+  end)
+end
+
 -- UNVERIFIED (check in client): SetMovable / StartMoving on the window work
 -- out of combat without taint, and SetUserPlaced(false) keeps the client's
 -- layout cache out of it.
 local function onMouseDown(handle, button)
   if button ~= "LeftButton" or InCombatLockdown() then return end
   local window = handle:GetParent()
+  if origMovable[window] == nil then
+    origMovable[window] = type(window.IsMovable) == "function" and window:IsMovable() and true or false
+  end
   dragging[handle] = true
   window:SetMovable(true)
   window:StartMoving()
 end
 
+-- The drop. In combat the spot is read now and saved (box moved, window
+-- anchored) when combat ends, so the window stays where it was dropped
+-- instead of jumping to the box's old spot.
 local function onMouseUp(handle)
   if not dragging[handle] then return end
+  local spec, window = ownerOf[handle], handle:GetParent()
+  stopMoving(spec, window)
   dragging[handle] = nil
-  local window = handle:GetParent()
-  window:StopMovingOrSizing()
-  window:SetUserPlaced(false)
-  drop(ownerOf[handle], window)
+  if InCombatLockdown() then
+    local rect = ns.QoL.Screen.rectOf(window)
+    local spot = ns.QoLWindowRules.dropPosition(rect, UIParent:GetWidth(), UIParent:GetHeight())
+    if not spot then return end
+    ns.Combat.after("qolwindrop:" .. spec.id, function()
+      Windows.setChecked(spec.id, true)
+      ns.EditMode.Glue.setPosition(spec, spot)
+    end)
+  else
+    drop(spec, window)
+  end
+end
+
+-- The handle hidden mid-drag (the window closed by a key): the move ends,
+-- nothing is saved.
+local function onHide(handle)
+  if not dragging[handle] then return end
+  stopMoving(ownerOf[handle], handle:GetParent())
+  dragging[handle] = nil
 end
 
 -- The window's drag handle, made the first time: our frame, the window its
@@ -119,6 +167,7 @@ local function handleFor(window, spec)
   handle:SetHeight(HANDLE_HEIGHT)
   handle:SetScript("OnMouseDown", onMouseDown)
   handle:SetScript("OnMouseUp", onMouseUp)
+  handle:SetScript("OnHide", onHide)
   handles[window] = handle
   ownerOf[handle] = spec
   return handle
@@ -139,8 +188,19 @@ local function refreshHandles(on)
       end
     end
   else
-    for _, handle in pairs(handles) do
-      dragging[handle] = nil
+    for window, handle in pairs(handles) do
+      local spec = ownerOf[handle]
+      if dragging[handle] then
+        stopMoving(spec, window)
+        dragging[handle] = nil
+      end
+      local own = origMovable[window]
+      if own ~= nil then
+        origMovable[window] = nil
+        onWindow(spec, window, "qolwinmovable:" .. tostring(window:GetName()), function()
+          window:SetMovable(own)
+        end)
+      end
       handle:EnableMouse(false)
       handle:Hide()
     end
@@ -150,6 +210,13 @@ end
 -- The drag handle of a window frame, or nil (tests).
 function Windows.handleOf(window)
   return handles[window]
+end
+
+-- True while the window frame is being dragged by its handle (Screen.lua's
+-- SetPoint hook leaves it alone then).
+function Windows.isDragging(window)
+  local handle = handles[window]
+  return handle ~= nil and dragging[handle] == true
 end
 
 -- Every window child that has a box: its box, move and scale follow the

@@ -719,5 +719,149 @@ h.test("German drag and reset texts are translated", function()
     h.eq(ns.L[text] ~= text, true, text .. " translated")
   end
   h.eq(ns.L["Move in Edit Mode"], "Im Bearbeitungsmodus bewegen")
-  h.eq(ns.L["Reset all windows"], "Alle Fenster zurücksetzen")
+  h.eq(ns.L["Reset all windows"], "Fenster zurücksetzen")
+end)
+
+h.test("German window labels fit 24 glyphs", function()
+  local ns
+  fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
+  for _, text in ipairs({ "Windows", "Character", "Bags", "Reset all windows", "Reset" }) do
+    h.eq(ns.L[text] ~= text, true, text .. " translated")
+    h.eq(ns.Options.glyphs(ns.L[text]) <= 24, true, ns.L[text])
+  end
+end)
+
+local function countMoves(f, name)
+  local n = 0
+  for _, m in ipairs(f.moves) do
+    if m[1] == name then n = n + 1 end
+  end
+  return n
+end
+
+h.test("a drop that ends in combat leaves the window where it was dropped; it is anchored there after combat",
+  function()
+    with(nil, function(ns, client, frames, lem)
+      local char = frames.CharacterFrame
+      recordMoves(char)
+      switchOn(ns)
+      tick(ns, "character", true)
+      move(ns, lem, "character", -300, 100)
+      local box = _G.AnotherHUDQoLCharacter
+      h.eq(char._points, onBox(box))
+      local handle = ns.QoL.Windows.handleOf(char)
+      handle._scripts.OnMouseDown(handle, "LeftButton")
+      -- the client moved it: Blizzard-free points where it was dropped
+      char._points = { { "TOPLEFT", UIParent, "BOTTOMLEFT", 860, 840 } }
+      char._left, char._bottom, char._width, char._height = 860, 440, 400, 400
+      client.setCombat(true)
+      local before = countSetPoint(char)
+      handle._scripts.OnMouseUp(handle, "LeftButton")
+      h.eq(countMoves(char, "StopMovingOrSizing"), 1, "an unprotected window stops at once")
+      h.eq(countSetPoint(char), before, "not pinned to the box's old spot")
+      h.eq(char._points, { { "TOPLEFT", UIParent, "BOTTOMLEFT", 860, 840 } })
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = -300, y = 100 })
+      client.setCombat(false)
+      client.fire("PLAYER_REGEN_ENABLED")
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = 100, y = 100 })
+      h.eq(lastPoint(box), { "SetPoint", "CENTER", UIParent, "CENTER", 100, 100 })
+      h.eq(char._points, onBox(box))
+    end)
+  end)
+
+h.test("a protected window dropped in combat is stopped and saved after combat", function()
+  with(nil, function(ns, client, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    char._left, char._bottom, char._width, char._height = 860, 440, 400, 400
+    switchOn(ns)
+    local handle = ns.QoL.Windows.handleOf(char)
+    handle._scripts.OnMouseDown(handle, "LeftButton")
+    char.IsProtected = function() return true end
+    client.setCombat(true)
+    handle._scripts.OnMouseUp(handle, "LeftButton")
+    h.eq(countMoves(char, "StopMovingOrSizing"), 0)
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(countMoves(char, "StopMovingOrSizing"), 1)
+    h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = 100, y = 100 })
+  end)
+end)
+
+h.test("the handle hidden mid-drag stops the move and saves nothing", function()
+  with(nil, function(ns, _, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    switchOn(ns)
+    local handle = ns.QoL.Windows.handleOf(char)
+    handle._scripts.OnMouseDown(handle, "LeftButton")
+    h.eq(ns.QoL.Windows.isDragging(char), true)
+    handle._scripts.OnHide(handle)
+    h.eq(countMoves(char, "StopMovingOrSizing"), 1)
+    h.eq(ns.QoL.Windows.isDragging(char), false)
+    h.eq(ns.db.positions.Modern, nil)
+    -- a late mouse up does nothing more
+    handle._scripts.OnMouseUp(handle, "LeftButton")
+    h.eq(countMoves(char, "StopMovingOrSizing"), 1)
+    -- hidden while not dragging: nothing
+    handle._scripts.OnHide(handle)
+    h.eq(countMoves(char, "StopMovingOrSizing"), 1)
+  end)
+end)
+
+h.test("the switch turned off mid-drag stops the move", function()
+  with(nil, function(ns, _, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    switchOn(ns)
+    local handle = ns.QoL.Windows.handleOf(char)
+    handle._scripts.OnMouseDown(handle, "LeftButton")
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(countMoves(char, "StopMovingOrSizing"), 1)
+    h.eq(ns.QoL.Windows.isDragging(char), false)
+    h.eq(ns.db.positions.Modern, nil)
+  end)
+end)
+
+h.test("Blizzard's SetPoint mid-drag does not pull the window back to its box; the drop anchors it", function()
+  with(nil, function(ns, _, frames, lem)
+    local one = frames.ContainerFrame1
+    recordMoves(one)
+    frames.ContainerFrameCombinedBags._shown, one._shown = false, true
+    switchOn(ns)
+    tick(ns, "bags", true)
+    move(ns, lem, "bags", 500, -200)
+    local box = _G.AnotherHUDQoLBags
+    local handle = ns.QoL.Windows.handleOf(one)
+    handle._scripts.OnMouseDown(handle, "LeftButton")
+    -- UpdateContainerFrameAnchors while dragging
+    one:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -60, 90)
+    -- the hook left it alone (it would have cleared it back to the box alone)
+    h.eq(one._points, { onBox(box)[1], { "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -60, 90 } })
+    one._left, one._bottom, one._width, one._height = 1500, 100, 200, 300
+    handle._scripts.OnMouseUp(handle, "LeftButton")
+    h.eq(one._points, onBox(box))
+    -- not dragging: the hook puts it back on the box as before
+    one:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -60, 90)
+    h.eq(one._points, onBox(box))
+  end)
+end)
+
+h.test("SetMovable is given back on switch off", function()
+  with(nil, function(ns, _, frames)
+    local char = frames.CharacterFrame
+    recordMoves(char)
+    char.IsMovable = function() return false end
+    switchOn(ns)
+    local handle = ns.QoL.Windows.handleOf(char)
+    drag(handle)
+    drag(handle)
+    h.eq(char.moves[1], { "SetMovable", true })
+    char.moves = {}
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(char.moves, { { "SetMovable", false } })
+    -- a second off changes nothing more
+    ns.QoL.Windows.refreshAll()
+    h.eq(char.moves, { { "SetMovable", false } })
+  end)
 end)

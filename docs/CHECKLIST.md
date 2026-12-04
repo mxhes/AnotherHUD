@@ -41,12 +41,12 @@ Quality of life ("Screen elements"): all checked in the client (2026-12-04):
 
 Quality of life ("Windows"): Character and Bags checked in the client (2026-12-04); the rest is open:
 
-- [x] Character and Bags: Edit Mode boxes, moving by the title bar, combined and separate bags, Scale, Reset Position, Reset all windows, a drag and a drop in combat, and the window stays at its spot after Blizzard places it (2026-12-04).
-- [x] No taint on Character and Bags: `/console taintLog 1`, tick, drag, close and open, in and out of combat; the log names no AnotherHUD line (2026-12-04). No panel manager hook was needed.
-- [ ] Each remaining frame name exists on Forever: PlayerSpellsFrame (Spellbook and Talents both try it first; else SpellBookFrame, ClassTalentFrame, PlayerTalentFrame), ProfessionsFrame, CollectionsJournal, PVEFrame, AchievementFrame, WorldMapFrame, BankFrame, MailFrame, MerchantFrame, ClassTrainerFrame, GossipFrame, QuestFrame, AuctionHouseFrame, FriendsFrame, CommunitiesFrame, CalendarFrame, GameMenuFrame (`QoLCatalog`, `-- UNVERIFIED` on each entry; the sizes are placeholders).
+- [x] Character and Bags: the player's spike test (Edit Mode boxes, moving by the title bar, combined and separate bags, reset, combat) passed in the client (2026-12-04).
+- [x] No taint reported on Character and Bags in that test (2026-12-04). No panel manager hook was needed.
+- [ ] Each remaining frame name exists on Forever: PlayerSpellsFrame (Spellbook and Talents both try it first; else SpellBookFrame, ClassTalentFrame, PlayerTalentFrame), ProfessionsFrame (else TradeSkillFrame), CollectionsJournal, PVEFrame, AchievementFrame, WorldMapFrame, BankFrame, MailFrame, MerchantFrame, ClassTrainerFrame, GossipFrame, QuestFrame, AuctionHouseFrame (else AuctionFrame), FriendsFrame, CommunitiesFrame (else GuildFrame), CalendarFrame, GameMenuFrame (`QoLCatalog`, `-- UNVERIFIED` on each entry; the sizes are placeholders).
 - [ ] Each of those windows opens at its box's spot (and stays there after Blizzard places it again), also the load-on-demand ones whose addon loads late (`Windows.lua` watcher on `Blizzard_*` `ADDON_LOADED`).
 - [ ] Each of those windows drags by its title bar (the close button stays free), the drop keeps it where it was dropped, and the box follows.
-- [ ] Scale, Reset Position and Reset all windows on those windows; unticking gives the window back and keeps its spot.
+- [ ] Scale, Reset Position and Reset all windows (also on Character and Bags), and a drop that ends in combat; unticking gives the window back and keeps its spot.
 - [ ] Spellbook and Talents share PlayerSpellsFrame: moving one moves the other; decide if that is acceptable.
 - [ ] The world map moves only while windowed (not maximized).
 - [ ] Taint log with several windows ticked and moved, in and out of combat, including a protected window opened in combat: no AnotherHUD line.

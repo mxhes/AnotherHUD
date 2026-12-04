@@ -260,10 +260,20 @@ end
 -- Only Settings: the library's dialog has its own Reset Settings (calls each
 -- row's set with its default -> Options.set) and Reset Position (calls
 -- onMove with the default position, saved unsnapped).
+-- A module may add its own after Settings: spec.buttons, a list of
+-- { text, click } (text already translated).
 local function buttons(spec)
-  return {
+  local out = {
     { text = L["Settings"], click = function() openSettings(spec) end },
   }
+  if type(spec.buttons) == "table" then
+    for _, b in ipairs(spec.buttons) do
+      if type(b) == "table" and type(b.text) == "string" and type(b.click) == "function" then
+        out[#out + 1] = { text = b.text, click = b.click }
+      end
+    end
+  end
+  return out
 end
 
 local function register(spec)

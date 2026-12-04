@@ -714,8 +714,7 @@ h.test("Reset all windows clears every window's spot in the active layout only; 
 h.test("German drag and reset texts are translated", function()
   local ns
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
-  for _, text in ipairs({ "Move in Edit Mode", "Reset all windows", "Reset",
-    "Puts every window back where Blizzard places it." }) do
+  for _, text in ipairs({ "Move in Edit Mode", "Reset all windows" }) do
     h.eq(ns.L[text] ~= text, true, text .. " translated")
   end
   h.eq(ns.L["Move in Edit Mode"], "Im Bearbeitungsmodus bewegen")
@@ -725,7 +724,7 @@ end)
 h.test("German window labels fit 24 glyphs", function()
   local ns
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
-  for _, text in ipairs({ "Windows", "Character", "Bags", "Reset all windows", "Reset" }) do
+  for _, text in ipairs({ "Windows", "Character", "Bags", "Reset all windows" }) do
     h.eq(ns.L[text] ~= text, true, text .. " translated")
     h.eq(ns.Options.glyphs(ns.L[text]) <= 24, true, ns.L[text])
   end
@@ -863,5 +862,29 @@ h.test("SetMovable is given back on switch off", function()
     -- a second off changes nothing more
     ns.QoL.Windows.refreshAll()
     h.eq(char.moves, { { "SetMovable", false } })
+  end)
+end)
+
+h.test("each window box's Edit Mode panel has Reset all windows after Settings, wired to resetAll", function()
+  local buttons = {}
+  with(nil, function(ns)
+    local lem = fakeLem()
+    function lem:AddFrameSettingsButtons(frame, list) buttons[frame] = list end
+    switchOn(ns)
+    ns.EditMode.Glue.registerAll(lem)
+    tick(ns, "character", true)
+    tick(ns, "bags", true)
+    local resets = 0
+    local orig = ns.QoL.Windows.resetAll
+    ns.QoL.Windows.resetAll = function() resets = resets + 1 end
+    for _, name in ipairs({ "AnotherHUDQoLCharacter", "AnotherHUDQoLBags" }) do
+      local list = buttons[_G[name]]
+      h.eq(#list, 2, name)
+      h.eq(list[1].text, "Settings")
+      h.eq(list[2].text, "Reset all windows")
+      list[2].click()
+    end
+    ns.QoL.Windows.resetAll = orig
+    h.eq(resets, 2)
   end)
 end)

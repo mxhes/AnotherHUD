@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- The options page: an "AnotherHUD" page in Blizzard's own Settings panel
 -- (native controls, no art of ours) with the skin and the text options
 -- (font, outline, shadow) for all frames, the Quality of life switches and
--- the QoL Windows list (a checkbox per window, Reset all windows). Opened by
+-- the QoL Windows list (a checkbox per window). Opened by
 -- the Edit Mode panels' Settings button (EditMode/Glue.lua) and /ahud.
 -- Adapted from AnotherBars UI/Settings.lua. The pure parts (skinChoices,
 -- current, setAll) are tested; register / open touch the client.
@@ -158,7 +158,9 @@ local function windowTicked(id)
 end
 
 -- The "Windows" list under Quality of life: a header, one checkbox per
--- window (QoL/Windows.lua setChecked), then Reset all windows.
+-- window (QoL/Windows.lua setChecked). Reset all windows is on each window
+-- box's Edit Mode panel instead: Forever's CreateSettingsButtonInitializer
+-- takes no click handler (checked in the client 2026-12-04, it asserted).
 local function windowsSection(api, types, layout)
   local windows = Settings.qolWindows()
   if #windows == 0 or type(api.CreateCheckbox) ~= "function" then return end
@@ -169,14 +171,6 @@ local function windowsSection(api, types, layout)
       types.Boolean or "boolean", L[w.label], false, function() return windowTicked(id) end,
       function(v) ns.QoL.Windows.setChecked(id, v and true or false) end)
     api.CreateCheckbox(category, setting, L["Move in Edit Mode"])
-  end
-  -- UNVERIFIED (check in client): the global CreateSettingsButtonInitializer
-  -- exists on Forever with (name, buttonText, onClick, tooltip); no button
-  -- when it or the layout is missing.
-  local makeButton = rawget(_G, "CreateSettingsButtonInitializer")
-  if type(makeButton) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
-    layout:AddInitializer(makeButton(L["Reset all windows"], L["Reset"],
-      function() ns.QoL.Windows.resetAll() end, L["Puts every window back where Blizzard places it."]))
   end
 end
 

@@ -33,7 +33,9 @@ function Core.init()
   Core.watchFonts()
   -- the options page (Blizzard's Settings panel) and /ahud
   if ns.UI and ns.UI.Settings then
-    ns.UI.Settings.register()
+    -- an options page failure must never stop init: reported, init goes on
+    local ok, err = pcall(ns.UI.Settings.register)
+    if not ok and geterrorhandler then geterrorhandler()(err) end
     ns.UI.Settings.registerSlash()
   end
   local em = ns.EditMode

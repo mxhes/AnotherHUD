@@ -168,6 +168,8 @@ for i, entry in ipairs(ns.QoLCatalog.byGroup("windows")) do
     -- Glue: after a move (or Reset Position) and a layout change
     onPosition = function(spec) screen().apply(spec) end,
     onEditMode = function(spec) screen().apply(spec) end,
+    -- on the box's Edit Mode panel, after Settings (EditMode/Glue.lua)
+    buttons = { { text = ns.L["Reset all windows"], click = function() windows().resetAll() end } },
   })
 end
 

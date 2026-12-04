@@ -529,3 +529,45 @@ h.test("forget deletes only the active layout's spot and calls onPosition", func
     h.eq(calls, 2)
   end)
 end)
+
+h.test("a module's own buttons (spec.buttons) come after Settings; other modules keep only Settings", function()
+  with({}, function(ns, lem)
+    local clicked = 0
+    local a = define(ns, "a", { buttons = {
+      { text = "Reset all windows", click = function() clicked = clicked + 1 end },
+      { text = "no click" },
+    } })
+    local b = define(ns, "b")
+    ns.EditMode.Glue.registerAll()
+    local list = lem.buttons[a.frame]
+    h.eq(#list, 2)
+    h.eq(list[1].text, "Settings")
+    h.eq(list[2].text, "Reset all windows")
+    list[2].click()
+    h.eq(clicked, 1)
+    h.eq(#lem.buttons[b.frame], 1)
+  end)
+end)
+
+h.test("Core.init goes on when the options page throws (reported)", function()
+  with({}, function(ns, lem)
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua",
+      "Core/Combat.lua", "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua",
+      "Core/Core.lua" })
+    define(core, "a")
+    local slash = false
+    core.UI = { Settings = {
+      register = function() error("assertion failed!") end,
+      registerSlash = function() slash = true end,
+    } }
+    local errors = {}
+    fakes.withGlobals({ AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL,
+      geterrorhandler = function() return function(e) errors[#errors + 1] = e end end }, function()
+      core.Core.init()
+    end)
+    h.eq(#errors, 1)
+    h.eq(tostring(errors[1]):find("assertion failed!", 1, true) ~= nil, true)
+    h.eq(slash, true)
+    h.eq(#lem.frames, 1, "Edit Mode registration still ran")
+  end)
+end)

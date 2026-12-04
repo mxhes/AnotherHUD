@@ -4,9 +4,10 @@ local ADDON, ns = ...
 -- Text shadow restyles every bar (buttons, autocast, totem slots, ring
 -- buttons, the ring setup window). Called by UI/Settings.setAll after the
 -- value is stored. The bars read the General look through Core/Look.lua
--- (cached; Look.refresh re-reads the page). Into or out of a native skin
--- (Blizzard) nothing is redrawn: the bars stay in the skin they are drawn in
--- (Look.pin) until a /reload.
+-- (cached; Look.refresh re-reads the page, Look.refreshFonts only the font
+-- options: a font change never re-reads the skin). Into or out of a native
+-- skin (Blizzard) nothing is redrawn: the bars stay in the skin they are
+-- drawn in (Look.pin) until a /reload.
 ns.ActionBars = ns.ActionBars or {}
 local Style = {}
 
@@ -46,7 +47,7 @@ function Style.changed(key)
     restyle()
     return false
   elseif key == "fontFace" or key == "fontOutline" or key == "fontShadow" then
-    ns.Look.refresh()
+    ns.Look.refreshFonts() -- the skin the bars wear stays
     restyle()
     return false
   end

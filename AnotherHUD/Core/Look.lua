@@ -45,12 +45,18 @@ end
 
 -- Reads the skin id and the font options into the cache.
 function Look.refresh()
-  cache = {
-    id = Look.wantedId(),
-    face = pageValue("fontFace"),
-    outline = pageValue("fontOutline"),
-    shadow = pageValue("fontShadow"),
-  }
+  cache = { id = Look.wantedId() }
+  Look.refreshFonts()
+end
+
+-- Reads only the font options (Font, Outline, Text shadow) into the cache;
+-- the cached skin id stays (a font change never switches the bars' skin:
+-- the page's skin value may be a unit frame's own Edit Mode skin).
+function Look.refreshFonts()
+  if not cache then return Look.refresh() end
+  cache.face = pageValue("fontFace")
+  cache.outline = pageValue("fontOutline")
+  cache.shadow = pageValue("fontShadow")
 end
 
 local function cached()

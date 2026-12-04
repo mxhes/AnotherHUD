@@ -284,8 +284,17 @@ local function place(spec)
     local moved = wantMoved(spec)
     for _, frame in ipairs(movedOf(entry)) do
       -- maximized: Blizzard's own SetPoint re-runs this (hook) once it is
-      -- windowed again
-      if not Screen.suspended(entry, frame) then
+      -- windowed again. A frame not anchored yet gets its spec and hook now,
+      -- so that SetPoint finds it; anchored / origPoints wait for anchor().
+      if Screen.suspended(entry, frame) then
+        if moved then
+          specOf[frame] = spec
+          if not hooked[frame] then
+            hooked[frame] = true
+            hooksecurefunc(frame, "SetPoint", onSetPoint)
+          end
+        end
+      else
         if moved then
           anchor(spec, frame)
         elseif anchored[frame] then
@@ -306,7 +315,7 @@ end
 -- Blizzard anchored a frame we keep on its placeholder: back on it (our own
 -- anchors pass the busy guard; a frame given back is left alone).
 onSetPoint = function(f)
-  if busy[f] or not anchored[f] then return end
+  if busy[f] or not (anchored[f] or specOf[f]) then return end
   -- a QoL window being dragged by its title bar (QoL/Windows.lua): the drop decides
   local windows = ns.QoL.Windows
   if windows and windows.isDragging and windows.isDragging(f) then return end

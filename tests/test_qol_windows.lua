@@ -928,3 +928,18 @@ h.test("world map: while maximized it is neither anchored to its box nor dragged
         { "SetUserPlaced", false } }, "windowed: drag")
     end)
   end)
+
+h.test("world map ticked while maximized moves to its box when it is windowed again", function()
+  with(nil, function(ns, _, frames, lem)
+    local map = frames.WorldMapFrame
+    map._maximized = true
+    switchOn(ns)
+    tick(ns, "worldmap", true)
+    move(ns, lem, "worldmap", -300, 100)
+    h.eq(map._points, own("WorldMapFrame"), "maximized: left alone")
+    map._maximized = false
+    map:ClearAllPoints()
+    map:SetPoint("CENTER", UIParent, "CENTER", 5, 5)
+    h.eq(map._points, onBox(_G.AnotherHUDQoLWorldmap), "windowed again: anchored")
+  end)
+end)

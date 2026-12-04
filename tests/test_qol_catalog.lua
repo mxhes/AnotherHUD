@@ -50,10 +50,10 @@ h.test("byGroup keeps order", function()
   local s = ns.QoLCatalog.byGroup("systems")
   h.eq(s[1].id, "buffs")
   h.eq(s[2].id, "debuffs")
-  h.eq(#ns.QoLCatalog.byGroup("windows"), 2)
+  h.eq(#ns.QoLCatalog.byGroup("windows"), 20)
 end)
 
-h.test("window entries: character then bags, valid, no tip says hide", function()
+h.test("window entries: the agreed order, valid, no tip says hide", function()
   local ns = load()
   local ids = {}
   for _, e in ipairs(ns.QoLCatalog.byGroup("windows")) do
@@ -62,7 +62,7 @@ h.test("window entries: character then bags, valid, no tip says hide", function(
     h.eq(e.protected, false, e.id)
     h.eq(e.tip:lower():find("hide", 1, true), nil, e.id)
   end
-  h.eq(table.concat(ids, ","), "character,bags")
+  h.eq(table.concat(ids, ","), "character,bags,spellbook,talents,professions,collections,groupfinder,achievements,worldmap,bank,mail,vendor,trainer,gossip,quest,auction,friends,guild,calendar,gamemenu")
   local bags = ns.QoLCatalog.byGroup("windows")[2]
   h.eq(bags.frames, { "ContainerFrameCombinedBags", "ContainerFrame1" })
   h.eq(bags.pickShown, true)

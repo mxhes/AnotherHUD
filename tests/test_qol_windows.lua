@@ -513,6 +513,10 @@ h.test("German window texts are translated", function()
     h.eq(ns.L[text] ~= text, true, text .. " translated")
   end
   h.eq(ns.L["Windows"], "Fenster")
+  for _, e in ipairs(ns.QoLCatalog.byGroup("windows")) do
+    h.eq(ns.L[e.label] ~= e.label or e.id == "bank" or e.id == "quest", true, e.id .. " label translated") -- "Bank" and "Quest" are the same words in German
+    h.eq(ns.L[e.tip] ~= e.tip, true, e.id .. " tip translated")
+  end
 end)
 
 -- Records the moving calls on a Blizzard window (the only methods we may call

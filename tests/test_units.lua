@@ -128,7 +128,7 @@ h.test("labels and defaults fit", function()
   fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
   h.eq(ns.Options.longLabels(ns.Modules.list(), ns.L, 24), {})
   for _, spec in ipairs(ns.Modules.list()) do
-    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss" or spec.label == "Tooltip", true,
+    h.eq(ns.L[spec.label] ~= spec.label or spec.label == "Boss" or spec.label == "Tooltip" or spec.label == "Bank" or spec.label == "Quest", true,
       spec.label .. " translated") -- "Boss" and "Tooltip" are the same words in German
   end
 end)

@@ -93,6 +93,78 @@ QoLCatalog.entries = {
     frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, -- UNVERIFIED (check in client)
     pickShown = true, protected = false, size = { w = 380, h = 420 },
     tip = "Moves your bags" },
+  { id = "spellbook", group = "windows", label = "Spellbook",
+    frames = { "PlayerSpellsFrame", "SpellBookFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 580, h = 420 },
+    tip = "Moves the spellbook window" },
+  { id = "talents", group = "windows", label = "Talents",
+    frames = { "PlayerSpellsFrame", "ClassTalentFrame", "PlayerTalentFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 580, h = 420 },
+    tip = "Moves the talents window" },
+  { id = "professions", group = "windows", label = "Professions",
+    frames = { "ProfessionsFrame", "TradeSkillFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 540, h = 480 },
+    tip = "Moves the professions window" },
+  { id = "collections", group = "windows", label = "Collections",
+    frames = { "CollectionsJournal" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 700, h = 560 },
+    tip = "Moves the collections window" },
+  { id = "groupfinder", group = "windows", label = "Group finder",
+    frames = { "PVEFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 570, h = 430 },
+    tip = "Moves the group finder window" },
+  { id = "achievements", group = "windows", label = "Achievements",
+    frames = { "AchievementFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 770, h = 520 },
+    tip = "Moves the achievements window" },
+  { id = "worldmap", group = "windows", label = "World map",
+    frames = { "WorldMapFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 700, h = 480 },
+    tip = "Moves the world map window; only while it is windowed, not maximized" },
+  { id = "bank", group = "windows", label = "Bank",
+    frames = { "BankFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 380, h = 430 },
+    tip = "Moves the bank window" },
+  { id = "mail", group = "windows", label = "Mail",
+    frames = { "MailFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 380, h = 430 },
+    tip = "Moves the mail window" },
+  { id = "vendor", group = "windows", label = "Vendor",
+    frames = { "MerchantFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the vendor window" },
+  { id = "trainer", group = "windows", label = "Trainer",
+    frames = { "ClassTrainerFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the trainer window" },
+  { id = "gossip", group = "windows", label = "Gossip",
+    frames = { "GossipFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the gossip window" },
+  { id = "quest", group = "windows", label = "Quest",
+    frames = { "QuestFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 440 },
+    tip = "Moves the quest window" },
+  { id = "auction", group = "windows", label = "Auction house",
+    frames = { "AuctionHouseFrame", "AuctionFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 800, h = 540 },
+    tip = "Moves the auction house window" },
+  { id = "friends", group = "windows", label = "Friends",
+    frames = { "FriendsFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 350, h = 500 },
+    tip = "Moves the friends window" },
+  { id = "guild", group = "windows", label = "Guild",
+    frames = { "CommunitiesFrame", "GuildFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 800, h = 540 },
+    tip = "Moves the guild window" },
+  { id = "calendar", group = "windows", label = "Calendar",
+    frames = { "CalendarFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 540, h = 430 },
+    tip = "Moves the calendar window" },
+  { id = "gamemenu", group = "windows", label = "Game menu",
+    frames = { "GameMenuFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 200, h = 300 },
+    tip = "Moves the game menu" },
 }
 
 local function isString(v)

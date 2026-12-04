@@ -71,6 +71,18 @@ PowerShell; nothing here is done by the build.
 | `Core/QoLScreenRules.lua` | pure rules for the screen elements: `defaultPosition` (whole-pixel offset from the screen centre, so Reset Position in the same session matches it exactly), `size`, `scale` (50 to 150 percent) |
 | `Core/QoLWindowRules.lua` | pure rules for the QoL windows: `cascade(i)` (the start spot of the i-th window: CENTER, 24 px down and right per step, so the boxes don't sit on each other) and `dropPosition(rect, parentW, parentH)` (a dropped window's centre as a whole-pixel offset from the parent's centre; nil for no rect) |
 | `Core/QoLDiscover.lua` | pure: turns Blizzard's registered Edit Mode frames into catalog-shaped entries (`entries(frames, enum, catalog, isExcluded)`) plus the `EXCLUDE` rule list; everything comes in as arguments |
+| `Core/Look.lua` | the action bars' look (pure): the skin they draw in (`wantedId`: the options page's Skin, else the profile's, Modern when unknown; cached until `refresh`, `pin` until a /reload; `Theme.barSkin`), their text style (`style`, `setFont`, `fontKey`: the page's Font, Outline and Text shadow), edge lines, shading, icon tints, text sizes |
+| `Core/BarList.lua` | pure list of Blizzard's action bars (`bar1`..`bar8`, `stance`, `petbar`): frame, button prefix, count, Edit Mode system key (`ns.BarList`) |
+| `Core/Art.lua` | pure list of Blizzard's bar art that Hide Blizzard art hides |
+| `Core/Grid.lua` | pure padding math for Blizzard's bars (button offsets, gaps) |
+| `Core/Layout.lua` | our padding on Blizzard's bars: hooks their layout and re-anchors the buttons out of combat |
+| `Core/Fade.lua` | pure bar fading: the alpha a bar wants and how fast it gets there |
+| `Core/Reactive.lua` | pure list of reactive spells per class and when they glow |
+| `Core/Totems.lua` | pure totem bar rules: slot geometry, drain bar |
+| `Core/Rings.lua` | pure radial menu rules: slot geometry, aiming, keeping the ring on screen, editing a ring's slots |
+| `Core/RingSlot.lua` | what one radial menu slot (mount, toy, item, spell) does and shows; client calls nil-checked at call time |
+| `Core/RingStore.lua` | saved radial menu rings per character (`ns.db.rings`) |
+| `Core/RingCatalog.lua` | the radial menu picker's lists of the player's mounts, toys, items and spells |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration, settings on Blizzard's panels (`System.attachAll`) and the QoL frames (with the switch on `QoL.discover`, which refreshes them; with it off nothing runs) |
 | `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |

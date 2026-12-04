@@ -153,6 +153,8 @@ function Common.define(id, extra, overrides)
     settings = settings(overrides.tooltips),
     create = function(spec)
       skinAll(spec)
+      -- true = created, but no widget (the bar's frame is missing): not a
+      -- frame, never call methods on it
       spec.frame = ns.BarList.frame(id) or true
       if extra then extra(spec) end
       startLayout(id)

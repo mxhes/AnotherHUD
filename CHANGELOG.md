@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Quality of life: a "Hide in Edit Mode" switch (off by default) adds a Hide checkbox to every frame in Edit Mode, Blizzard's and AnotherHUD's own. Turning it off needs no reload.
+- Quality of life: a "Screen elements" switch (off by default) gives ten frames Edit Mode leaves out (raid manager, vehicle seat, zone text, error messages, top center widgets, alerts, ready check, role poll, Battle.net toasts, GM ticket) an Edit Mode box to move, scale and hide them.
 
 ## v0.1.0
 

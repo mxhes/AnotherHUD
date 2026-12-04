@@ -323,37 +323,99 @@ h.test("unticking gives the window back and keeps its saved spot; ticking again 
     end)
   end)
 
-h.test("bags: with ContainerFrameCombinedBags shown it is the one moved; with only ContainerFrame1 shown, that one",
+h.test("bags: pickShown picks the shown frame (combined first), which gives the box its size; both are moved",
   function()
     with(nil, function(ns, _, frames, lem)
       local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
       local entry = ns.Modules.get("qol:bags").entry
-      -- shown: combined
       combined._shown, one._shown = true, true
       h.eq(ns.QoL.Screen.frameOf(entry), combined)
       combined._shown, one._shown = false, true
       h.eq(ns.QoL.Screen.frameOf(entry), one)
       combined._shown, one._shown = false, false
       h.eq(ns.QoL.Screen.frameOf(entry), combined, "none shown: the first that exists")
-      -- moving
-      combined._shown, one._shown = true, false
+      -- the box takes the shown frame's size
+      combined._width, combined._height = 400, 500
+      one._left, one._bottom, one._width, one._height = 1500, 100, 200, 300
+      combined._shown, one._shown = false, true
       switchOn(ns)
       tick(ns, "bags", true)
-      move(ns, lem, "bags", 500, -200)
       local box = _G.AnotherHUDQoLBags
+      h.eq({ box._width, box._height }, { 200, 300 })
+      move(ns, lem, "bags", 500, -200)
+      h.eq(one._points, onBox(box))
       h.eq(combined._points, onBox(box))
-      h.eq(one._points, own("ContainerFrame1"))
     end)
+  end)
+
+h.test("bags: moved while ContainerFrame1 is shown, applied with neither shown, unticked: both get their own points back",
+  function()
     with(nil, function(ns, _, frames, lem)
       local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
       combined._shown, one._shown = false, true
       switchOn(ns)
       tick(ns, "bags", true)
       move(ns, lem, "bags", 500, -200)
-      h.eq(one._points, onBox(_G.AnotherHUDQoLBags))
+      local box = _G.AnotherHUDQoLBags
+      h.eq(one._points, onBox(box))
+      combined._shown, one._shown = false, false
+      ns.QoL.Windows.refreshAll()
+      h.eq(one._points, onBox(box))
+      h.eq(combined._points, onBox(box))
+      tick(ns, "bags", false)
+      h.eq(one._points, own("ContainerFrame1"))
       h.eq(combined._points, own("ContainerFrameCombinedBags"))
     end)
   end)
+
+h.test("bags: moved while the combined bag is shown, ContainerFrame1 sits on the box too (and is scaled)", function()
+  with(nil, function(ns, _, frames, lem)
+    local hooks = countHooks()
+    local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
+    combined._shown, one._shown = true, false
+    switchOn(ns)
+    tick(ns, "bags", true)
+    move(ns, lem, "bags", 500, -200)
+    local box = _G.AnotherHUDQoLBags
+    h.eq(combined._points, onBox(box))
+    h.eq(one._points, onBox(box))
+    h.eq(hooks[combined], { SetPoint = 1 })
+    h.eq(hooks[one], { SetPoint = 1 })
+    -- opening separate bags: Blizzard places ContainerFrame1, it goes back on the box
+    one._shown = true
+    one:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -60, 90)
+    h.eq(one._points, onBox(box))
+    ns.Options.set("qol:bags", "scale", 80)
+    h.eq(combined._scale, 0.8)
+    h.eq(one._scale, 0.8)
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(one._points, own("ContainerFrame1"))
+    h.eq(combined._points, own("ContainerFrameCombinedBags"))
+  end)
+end)
+
+h.test("the box's default spot is a copy of the cascade spot", function()
+  with(nil, function(ns)
+    switchOn(ns)
+    tick(ns, "character", true)
+    local spec = ns.Modules.get("qol:character")
+    h.eq(spec.defaultPosition, spec.cascade)
+    h.eq(spec.defaultPosition ~= spec.cascade, true, "not the same table")
+  end)
+end)
+
+h.test("setChecked with an unknown id reports it and changes nothing", function()
+  local errors = {}
+  with({ geterrorhandler = function() return function(e) errors[#errors + 1] = e end end }, function(ns)
+    switchOn(ns)
+    tick(ns, "nope", true)
+    tick(ns, "qol:zonetext", true)
+    h.eq(#errors, 2)
+    h.eq(tostring(errors[1]):find("nope", 1, true) ~= nil, true)
+    h.eq(ns.DB.profile().modules["qol:nope"], nil)
+    h.eq(ns.DB.profile().modules["qol:zonetext"], nil)
+  end)
+end)
 
 h.test("frameOf without pickShown still answers the first frame that exists, shown or not", function()
   with(nil, function(ns, _, frames)

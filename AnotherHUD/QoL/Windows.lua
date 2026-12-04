@@ -67,10 +67,14 @@ end
 -- Ticks or unticks one window (`id`: the catalog id, "character", or the
 -- child's id, "qol:character"): stores the child's own flag; ticked, its box
 -- is created and registered (Glue skips one that exists); then the child is
--- applied (unticked: the window is given back, its saved spot kept).
+-- applied (unticked: the window is given back, its saved spot kept). An
+-- id that is not a window is reported to the error handler.
 function Windows.setChecked(id, on)
   local spec = ns.Modules.get(childId(id))
-  if not spec or spec.parent ~= GROUP then return end
+  if not spec or spec.parent ~= GROUP then
+    report("AnotherHUD: no window " .. tostring(id))
+    return
+  end
   ns.Modules.setEnabled(spec.id, on)
   if on then ns.EditMode.Glue.registerAll() end
   if spec.frame then ns.QoL.Screen.apply(spec) end

@@ -127,7 +127,8 @@ function Screen.create(spec)
   labels[spec.id] = label
   if type(spec.cascade) == "table" then
     -- a window (QoL/Windows.lua): its box starts at its cascade spot
-    spec.defaultPosition = spec.cascade
+    local c = spec.cascade
+    spec.defaultPosition = { point = c.point, x = c.x, y = c.y }
   else
     spec.defaultPosition = ns.QoLScreenRules.defaultPosition(rect, UIParent:GetWidth(), UIParent:GetHeight(),
       entry.pos)
@@ -221,9 +222,29 @@ end
 
 -- The entry changes only out of combat: the catalog says so, or its frame,
 -- an `also` frame or its placeholder is protected now.
+-- The frames the box moves and scales: the entry's frame (Screen.frameOf);
+-- with `pickShown` (the bags) every one of its frames that exists, shown or
+-- not, so whichever the player opens sits on the box. There `pickShown`
+-- only picks the frame that gives the box its size.
+local function movedOf(entry)
+  if not entry.pickShown then
+    local f = Screen.frameOf(entry)
+    return f and { f } or {}
+  end
+  local out = {}
+  for _, name in ipairs(entry.frames or {}) do
+    local f = _G[name]
+    if f then out[#out + 1] = f end
+  end
+  return out
+end
+
 local function entryProtected(spec)
   local entry = spec.entry
-  if entry.protected or isProtected(Screen.frameOf(entry)) or isProtected(spec.frame) then return true end
+  if entry.protected or isProtected(spec.frame) then return true end
+  for _, f in ipairs(movedOf(entry)) do
+    if isProtected(f) then return true end
+  end
   for _, f in ipairs(alsoOf(entry)) do
     if isProtected(f) then return true end
   end
@@ -238,8 +259,8 @@ local function resize(spec)
   box:SetSize(b.w * s, b.h * s)
 end
 
--- Placeholder size, then move and scale of the entry's frame (scale of its
--- `also` frames too), at once or (protected) after combat.
+-- Placeholder size, then move and scale of the entry's frame (every frame
+-- with `pickShown`; scale of its `also` frames too), at once or (protected) after combat.
 -- UNVERIFIED (check in client): the raid manager (and any frame that says
 -- IsProtected) can be anchored to our placeholder and scaled out of combat
 -- without taint.
@@ -247,9 +268,9 @@ local function place(spec)
   local entry = spec.entry
   local function change()
     resize(spec)
-    local frame = Screen.frameOf(entry)
-    if frame then
-      if wantMoved(spec) then
+    local moved = wantMoved(spec)
+    for _, frame in ipairs(movedOf(entry)) do
+      if moved then
         anchor(spec, frame)
       elseif anchored[frame] then
         release(frame)

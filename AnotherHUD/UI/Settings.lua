@@ -11,7 +11,8 @@ ns.UI = ns.UI or {}
 local Settings = {}
 
 local L = ns.L
-local category
+local category -- the registered page, for open()
+local building -- the page register is building
 
 -- The Skin dropdown values, in choice order ("Modern", "Classic", ...).
 function Settings.skinChoices()
@@ -94,9 +95,9 @@ function Settings.setSkin(value) return Settings.setAll("skin", value) end
 -- A dropdown on the page for option `key` (default `default`), filled from
 -- `values` (a list, or the live Font list) on each open.
 local function dropdown(api, types, var, key, label, tooltip, values, default)
-  local setting = api.RegisterProxySetting(category, var, types.String or "string", L[label],
+  local setting = api.RegisterProxySetting(building, var, types.String or "string", L[label],
     default, function() return Settings.current(key) end, function(v) Settings.setAll(key, v) end)
-  api.CreateDropdown(category, setting, function()
+  api.CreateDropdown(building, setting, function()
     local c = api.CreateControlTextContainer()
     for _, v in ipairs(values) do c:Add(v, L[v]) end
     return c:GetData()
@@ -133,10 +134,10 @@ local function qolSection(api, types, layout)
   header(api, layout, L["Quality of life"])
   for _, group in ipairs(groups) do
     local id = group.id
-    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
+    local setting = api.RegisterProxySetting(building, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
       L[group.label], false, function() return ns.Modules.isEnabled(id) end,
       function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
-    api.CreateCheckbox(category, setting, L[group.tooltip])
+    api.CreateCheckbox(building, setting, L[group.tooltip])
   end
 end
 
@@ -167,10 +168,10 @@ local function windowsSection(api, types, layout)
   header(api, layout, L["Windows"])
   for _, w in ipairs(windows) do
     local id = w.id
-    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
+    local setting = api.RegisterProxySetting(building, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
       types.Boolean or "boolean", L[w.label], false, function() return windowTicked(id) end,
       function(v) ns.QoL.Windows.setChecked(id, v and true or false) end)
-    api.CreateCheckbox(category, setting, L["Move in Edit Mode"])
+    api.CreateCheckbox(building, setting, L["Move in Edit Mode"])
   end
 end
 
@@ -178,7 +179,7 @@ function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end
   local layout
-  category, layout = api.RegisterVerticalLayoutCategory("AnotherHUD")
+  building, layout = api.RegisterVerticalLayoutCategory("AnotherHUD")
   local types = api.VarType or {}
   dropdown(api, types, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames.",
     Settings.skinChoices(), ns.Theme.skinChoices[1])
@@ -189,14 +190,15 @@ function Settings.register()
   -- Checked in the client: Settings.CreateCheckbox and
   -- Settings.VarType.Boolean on Forever.
   if type(api.CreateCheckbox) == "function" then
-    local shadow = api.RegisterProxySetting(category, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
+    local shadow = api.RegisterProxySetting(building, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
       L["Text shadow"], false, function() return Settings.current("fontShadow") end,
       function(v) Settings.setAll("fontShadow", v) end)
-    api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames."])
+    api.CreateCheckbox(building, shadow, L["A soft shadow under the texts of all frames."])
   end
   qolSection(api, types, layout)
   windowsSection(api, types, layout)
-  api.RegisterAddOnCategory(category)
+  api.RegisterAddOnCategory(building)
+  category = building -- only now: open() never sees a half-built page
 end
 
 -- Opens the page (`id`, the module whose panel asked, is not used yet).

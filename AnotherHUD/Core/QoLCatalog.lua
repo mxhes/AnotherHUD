@@ -82,7 +82,8 @@ QoLCatalog.entries = {
     tip = "Moves or hides the GM ticket status" },
   -- Windows: Blizzard windows we draw a box for, to move and scale them; never
   -- hidden. `pickShown`: the first frame that exists and is shown is the one
-  -- moved, else the first that exists. UNVERIFIED (check in client): every
+  -- moved, else the first that exists. `windowedOnly`: left alone while the frame
+  -- is maximized (the world map). UNVERIFIED (check in client): every
   -- frame name below, and the sizes (placeholders until the window itself
   -- reports one).
   { id = "character", group = "windows", label = "Character",
@@ -96,11 +97,7 @@ QoLCatalog.entries = {
   { id = "spellbook", group = "windows", label = "Spellbook",
     frames = { "PlayerSpellsFrame", "SpellBookFrame" }, -- UNVERIFIED (check in client)
     protected = false, size = { w = 580, h = 420 },
-    tip = "Moves the spellbook window" },
-  { id = "talents", group = "windows", label = "Talents",
-    frames = { "PlayerSpellsFrame", "ClassTalentFrame", "PlayerTalentFrame" }, -- UNVERIFIED (check in client)
-    protected = false, size = { w = 580, h = 420 },
-    tip = "Moves the talents window" },
+    tip = "Moves the spellbook and talents window" },
   { id = "professions", group = "windows", label = "Professions",
     frames = { "ProfessionsFrame", "TradeSkillFrame" }, -- UNVERIFIED (check in client)
     protected = false, size = { w = 540, h = 480 },
@@ -119,8 +116,9 @@ QoLCatalog.entries = {
     tip = "Moves the achievements window" },
   { id = "worldmap", group = "windows", label = "World map",
     frames = { "WorldMapFrame" }, -- UNVERIFIED (check in client)
+    windowedOnly = true, -- left alone while IsMaximized() (UNVERIFIED, check in client)
     protected = false, size = { w = 700, h = 480 },
-    tip = "Moves the world map window; only while it is windowed, not maximized" },
+    tip = "Moves the world map window while it is windowed" },
   { id = "bank", group = "windows", label = "Bank",
     frames = { "BankFrame" }, -- UNVERIFIED (check in client)
     protected = false, size = { w = 380, h = 430 },
@@ -188,6 +186,7 @@ function QoLCatalog.validate(e)
   if e.also ~= nil and not stringList(e.also) then return false, "also" end
   if not isString(e.tip) then return false, "tip" end
   if e.pickShown ~= nil and type(e.pickShown) ~= "boolean" then return false, "pickShown" end
+  if e.windowedOnly ~= nil and type(e.windowedOnly) ~= "boolean" then return false, "windowedOnly" end
   if e.group == "systems" then
     if not isString(e.system) then return false, "system" end
   else

@@ -119,6 +119,8 @@ end
 local function onMouseDown(handle, button)
   if button ~= "LeftButton" or InCombatLockdown() then return end
   local window = handle:GetParent()
+  local spec = ownerOf[handle]
+  if spec and ns.QoL.Screen.suspended(spec.entry, window) then return end
   if origMovable[window] == nil then
     origMovable[window] = type(window.IsMovable) == "function" and window:IsMovable() and true or false
   end

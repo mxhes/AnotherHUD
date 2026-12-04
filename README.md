@@ -81,15 +81,15 @@ The **Screen elements** switch (off by default, same two places, no reload) give
 - While Ready check or Role poll is hidden, you can't answer it.
 - Loss of control is not in this list: Edit Mode has it, so "Hide in Edit Mode" covers it.
 
-The **Windows** switch (off by default, same two places, no reload) lets you move twenty Blizzard windows: Character, Bags, Spellbook, Talents, Professions, Collections, Group finder, Achievements, World map, Bank, Mail, Vendor, Trainer, Gossip, Quest, Auction house, Friends, Guild, Calendar and Game menu. The options page lists them, one checkbox each; tick the ones you want to move (hover a checkbox: "Move in Edit Mode"). A ticked window gets a box in Edit Mode, which starts at its own spot on the screen (each window a little down and right of the one before) and not where the game draws the window.
+The **Windows** switch (off by default, same two places, no reload) lets you move nineteen Blizzard windows: Character, Bags, Spellbook (with talents), Professions, Collections, Group finder, Achievements, World map, Bank, Mail, Vendor, Trainer, Gossip, Quest, Auction house, Friends, Guild, Calendar and Game menu. The options page lists them, one checkbox each; tick the ones you want to move (hover a checkbox: "Move in Edit Mode"). A ticked window gets a box in Edit Mode, which starts at its own spot on the screen (each window a little down and right of the one before) and not where the game draws the window.
 
 - Move: drag the box in Edit Mode, or drag the window by its title bar (not in combat; the close button is left free). Dropping a window by its title bar ticks it and saves its spot. The game's window is anchored to the box and stays there when the game places it again. In combat the drop is saved when combat ends.
 - Scale: 50 to 150 percent.
 - Reset Position puts that window back where the game draws it. Reset all windows is a button on every window's Edit Mode panel (after Settings); it does that for every window in the current layout, and the ticks stay.
 - Unticking gives the window back to the game at once and keeps its saved spot; ticking it again brings the spot back.
 - Windows have no Hide.
-- The bags are one entry (the combined bag or the separate bags, whichever is shown). The world map moves only while it is windowed, not maximized.
-- Checked in the client so far: Character and Bags. The other eighteen windows' frame names are not checked yet, so a window may not move; the Spellbook and Talents entries both try the new combined spellbook and talents window first.
+- The bags are one entry (the combined bag or the separate bags, whichever is shown). The world map moves while it is windowed; a maximized map is left alone.
+- Checked in the client so far: Character and Bags. The other seventeen windows' frame names are not checked yet, so a window may not move; the Spellbook entry tries the new combined spellbook and talents window first. Whether the world map is really left alone while maximized is not checked yet either.
 
 Good to know:
 

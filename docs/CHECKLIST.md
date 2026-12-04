@@ -43,12 +43,12 @@ Quality of life ("Windows"): Character and Bags checked in the client (2026-12-0
 
 - [x] Character and Bags: the player's spike test (Edit Mode boxes, moving by the title bar, combined and separate bags, reset, combat) passed in the client (2026-12-04).
 - [x] No taint reported on Character and Bags in that test (2026-12-04). No panel manager hook was needed.
-- [ ] Each remaining frame name exists on Forever: PlayerSpellsFrame (Spellbook and Talents both try it first; else SpellBookFrame, ClassTalentFrame, PlayerTalentFrame), ProfessionsFrame (else TradeSkillFrame), CollectionsJournal, PVEFrame, AchievementFrame, WorldMapFrame, BankFrame, MailFrame, MerchantFrame, ClassTrainerFrame, GossipFrame, QuestFrame, AuctionHouseFrame (else AuctionFrame), FriendsFrame, CommunitiesFrame (else GuildFrame), CalendarFrame, GameMenuFrame (`QoLCatalog`, `-- UNVERIFIED` on each entry; the sizes are placeholders).
+- [ ] Each remaining frame name exists on Forever: PlayerSpellsFrame (Spellbook, which also holds talents; else SpellBookFrame), ProfessionsFrame (else TradeSkillFrame), CollectionsJournal, PVEFrame, AchievementFrame, WorldMapFrame, BankFrame, MailFrame, MerchantFrame, ClassTrainerFrame, GossipFrame, QuestFrame, AuctionHouseFrame (else AuctionFrame), FriendsFrame, CommunitiesFrame (else GuildFrame), CalendarFrame, GameMenuFrame (`QoLCatalog`, `-- UNVERIFIED` on each entry; the sizes are placeholders).
 - [ ] Each of those windows opens at its box's spot (and stays there after Blizzard places it again), also the load-on-demand ones whose addon loads late (`Windows.lua` watcher on `Blizzard_*` `ADDON_LOADED`).
 - [ ] Each of those windows drags by its title bar (the close button stays free), the drop keeps it where it was dropped, and the box follows.
 - [ ] Scale, Reset Position and Reset all windows (also on Character and Bags), and a drop that ends in combat; unticking gives the window back and keeps its spot.
-- [ ] Spellbook and Talents share PlayerSpellsFrame: moving one moves the other; decide if that is acceptable.
-- [ ] The world map moves only while windowed (not maximized).
+- [ ] The spellbook window also holds talents (PlayerSpellsFrame): moving it moves both; check that the Talents tab sits in the same window.
+- [ ] The world map moves while windowed and is left alone while maximized (`WorldMapFrame:IsMaximized()` exists and is true then; no drag, no anchoring, the box takes it again when windowed).
 - [ ] Taint log with several windows ticked and moved, in and out of combat, including a protected window opened in combat: no AnotherHUD line.
 
 ## Release steps

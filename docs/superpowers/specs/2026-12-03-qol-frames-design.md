@@ -240,7 +240,7 @@ windows": a hidden window could not be used).
    Blizzard's placement hold, does the drag handle work, no taint, no blocked actions in combat. If the spike
    fails, come back to the player before building the rest.
    Built (Plan 4). The player checked Character and Bags in the client on 2026-12-04 (boxes, drag, bags, reset,
-   combat, no taint errors); no panel manager hook was needed. The other 18 windows' frame names are
+   combat, no taint errors); no panel manager hook was needed. The other 17 windows' frame names are
    unverified (`docs/CHECKLIST.md`). "Reset all windows" is a button on each window's Edit Mode panel, not on
    the options page.
 

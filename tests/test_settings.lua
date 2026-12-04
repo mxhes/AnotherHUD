@@ -115,6 +115,22 @@ h.test("register builds a page with the skin dropdown", function()
   end)
 end)
 
+h.test("a register that fails half way leaves open() without a category", function()
+  local ns = load()
+  local opened = 0
+  local api = {
+    VarType = { String = "string", Boolean = "boolean" },
+    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
+    RegisterProxySetting = function() error("boom") end,
+    OpenToCategory = function() opened = opened + 1 end,
+  }
+  fakes.withGlobals({ Settings = api }, function()
+    h.eq((pcall(ns.UI.Settings.register)), false)
+    ns.UI.Settings.open()
+    h.eq(opened, 0)
+  end)
+end)
+
 h.test("without Blizzard's Settings API nothing breaks", function()
   local ns = load()
   fakes.withGlobals({ Settings = fakes.NIL, SlashCmdList = fakes.NIL }, function()

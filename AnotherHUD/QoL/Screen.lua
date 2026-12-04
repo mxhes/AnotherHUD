@@ -27,7 +27,9 @@ local ADDON, ns = ...
 -- A switch that is off creates no placeholder and installs no hook.
 -- Group C (`qolwindows`, QoL/Windows.lua) reuses create / apply for
 -- Blizzard windows: the box starts at the child's spec.cascade, and an
--- entry with `pickShown` moves the first of its frames that is shown.
+-- entry with `pickShown` moves every one of its frames that exists (the pick
+-- only gives the box its size). An entry with `windowedOnly` (the world map)
+-- is left alone while its frame is maximized.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Screen = {}
@@ -223,8 +225,6 @@ local function alsoOf(entry)
   return out
 end
 
--- The entry changes only out of combat: the catalog says so, or its frame,
--- an `also` frame or its placeholder is protected now.
 -- The frames the box moves and scales: the entry's frame (Screen.frameOf);
 -- with `pickShown` (the bags) every one of its frames that exists, shown or
 -- not, so whichever the player opens sits on the box. There `pickShown`
@@ -242,6 +242,8 @@ local function movedOf(entry)
   return out
 end
 
+-- The entry changes only out of combat: the catalog says so, or its frame,
+-- an `also` frame or its placeholder is protected now.
 local function entryProtected(spec)
   local entry = spec.entry
   if entry.protected or isProtected(spec.frame) then return true end
@@ -252,6 +254,14 @@ local function entryProtected(spec)
     if isProtected(f) then return true end
   end
   return false
+end
+
+-- True while a `windowedOnly` entry's frame is maximized: we neither anchor
+-- nor scale it then, and QoL/Windows.lua offers no drag. A method call, no
+-- taint. UNVERIFIED (check in client): IsMaximized on WorldMapFrame.
+function Screen.suspended(entry, f)
+  return entry ~= nil and entry.windowedOnly == true and f ~= nil
+    and type(f.IsMaximized) == "function" and f:IsMaximized() and true or false
 end
 
 -- The placeholder's size: its size at 100 times the scale.
@@ -273,12 +283,16 @@ local function place(spec)
     resize(spec)
     local moved = wantMoved(spec)
     for _, frame in ipairs(movedOf(entry)) do
-      if moved then
-        anchor(spec, frame)
-      elseif anchored[frame] then
-        release(frame)
+      -- maximized: Blizzard's own SetPoint re-runs this (hook) once it is
+      -- windowed again
+      if not Screen.suspended(entry, frame) then
+        if moved then
+          anchor(spec, frame)
+        elseif anchored[frame] then
+          release(frame)
+        end
+        rescale(spec, frame)
       end
-      rescale(spec, frame)
     end
     for _, f in ipairs(alsoOf(entry)) do rescale(spec, f) end
   end

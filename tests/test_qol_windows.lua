@@ -16,7 +16,7 @@ local TYPES = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divide
 
 -- The windows that exist in this fake client; every screen element frame is
 -- missing.
-local NAMES = { "CharacterFrame", "ContainerFrameCombinedBags", "ContainerFrame1" }
+local NAMES = { "CharacterFrame", "ContainerFrameCombinedBags", "ContainerFrame1", "WorldMapFrame" }
 local MISSING = { "CompactRaidFrameManager", "ZoneTextFrame", "SubZoneTextFrame", "UIErrorsFrame",
   "VehicleSeatIndicator", "UIWidgetTopCenterContainerFrame", "AlertFrame", "ReadyCheckFrame",
   "RolePollPopup", "BNToastFrame", "TicketStatusFrame" }
@@ -74,6 +74,7 @@ local OWN = {
   CharacterFrame = { "TOPLEFT", "UIParent", "TOPLEFT", 16, -116 },
   ContainerFrameCombinedBags = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -100, 100 },
   ContainerFrame1 = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -60, 90 },
+  WorldMapFrame = { "CENTER", "UIParent", "CENTER", 0, 0 },
 }
 
 -- Blizzard's own points of a window (UIParent resolved now).
@@ -106,6 +107,9 @@ local function with(extra, fn)
   for _, name in ipairs(NAMES) do
     local f = geometry(fakes.frame(name), own(name))
     f._parent = UIParent
+    if name == "WorldMapFrame" then
+      f.IsMaximized = function() return f._maximized == true end
+    end
     frames[name] = f
     globals[name] = f
   end
@@ -892,3 +896,35 @@ h.test("each window box's Edit Mode panel has Reset all windows after Settings, 
     h.eq(resets, 2)
   end)
 end)
+
+h.test("world map: while maximized it is neither anchored to its box nor dragged; windowed it is both",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local map = frames.WorldMapFrame
+      recordMoves(map)
+      map._left, map._bottom, map._width, map._height = 860, 440, 400, 400
+      switchOn(ns)
+      tick(ns, "worldmap", true)
+      move(ns, lem, "worldmap", -300, 100)
+      local box = _G.AnotherHUDQoLWorldmap
+      h.eq(map._points, onBox(box), "windowed: anchored")
+      -- maximized: Blizzard places it; our hook leaves it there
+      map._maximized = true
+      map:ClearAllPoints()
+      map:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+      h.eq(map._points, { { "TOPLEFT", UIParent, "TOPLEFT", 0, 0 } }, "maximized: not re-anchored")
+      ns.QoL.Windows.refreshAll()
+      h.eq(map._points, { { "TOPLEFT", UIParent, "TOPLEFT", 0, 0 } }, "maximized: apply leaves it")
+      local handle = ns.QoL.Windows.handleOf(map)
+      drag(handle)
+      h.eq(map.moves, {}, "maximized: no drag")
+      -- windowed again: Blizzard's SetPoint brings it back to the box
+      map._maximized = false
+      map:ClearAllPoints()
+      map:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+      h.eq(map._points, onBox(box), "windowed again: anchored")
+      drag(handle)
+      h.eq(map.moves, { { "SetMovable", true }, { "StartMoving" }, { "StopMovingOrSizing" },
+        { "SetUserPlaced", false } }, "windowed: drag")
+    end)
+  end)

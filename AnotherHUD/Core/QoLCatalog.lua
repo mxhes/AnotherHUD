@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
 -- Catalog of the Blizzard frames the Quality of life part hides outside Edit
--- Mode. Plain Lua, no client calls; later code resolves the names.
+-- Mode, moves through an Edit Mode box of ours (screen elements) or lets
+-- the player move (windows). Plain Lua, no client calls; later code resolves the names.
 local QoLCatalog = {}
 
 local GROUPS = { systems = true, screen = true, windows = true }
@@ -79,6 +80,19 @@ QoLCatalog.entries = {
   { id = "gmticket", group = "screen", label = "GM ticket",
     frames = { "TicketStatusFrame" }, protected = false, size = { w = 200, h = 40 },
     tip = "Moves or hides the GM ticket status" },
+  -- Windows: Blizzard windows we draw a box for, to move and scale them; never
+  -- hidden. `pickShown`: the first frame that exists and is shown is the one
+  -- moved, else the first that exists. UNVERIFIED (check in client): every
+  -- frame name below, and the sizes (placeholders until the window itself
+  -- reports one).
+  { id = "character", group = "windows", label = "Character",
+    frames = { "CharacterFrame" }, -- UNVERIFIED (check in client)
+    protected = false, size = { w = 340, h = 425 },
+    tip = "Moves the character window" },
+  { id = "bags", group = "windows", label = "Bags",
+    frames = { "ContainerFrameCombinedBags", "ContainerFrame1" }, -- UNVERIFIED (check in client)
+    pickShown = true, protected = false, size = { w = 380, h = 420 },
+    tip = "Moves your bags" },
 }
 
 local function isString(v)
@@ -101,6 +115,7 @@ function QoLCatalog.validate(e)
   if not stringList(e.frames) or #e.frames == 0 then return false, "frames" end
   if e.also ~= nil and not stringList(e.also) then return false, "also" end
   if not isString(e.tip) then return false, "tip" end
+  if e.pickShown ~= nil and type(e.pickShown) ~= "boolean" then return false, "pickShown" end
   if e.group == "systems" then
     if not isString(e.system) then return false, "system" end
   else

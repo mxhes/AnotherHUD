@@ -1,0 +1,454 @@
+local h = ...
+local fakes = dofile("tests/fakes.lua")
+
+-- QoL windows (`qolwindows` in QoL/QoL.lua, QoL/Windows.lua): Blizzard
+-- windows get an Edit Mode box of ours through the screen element engine
+-- (QoL/Screen.lua); a window takes part only while its child module is
+-- ticked (off by default).
+
+local FILES = { "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Modules.lua",
+  "Core/Combat.lua", "Core/Options.lua", "Core/QoLCatalog.lua", "Core/QoLDiscover.lua", "Core/QoLScreenRules.lua",
+  "Core/QoLWindowRules.lua",
+  "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "EditMode/Checklist.lua", "EditMode/System.lua",
+  "QoL/Systems.lua", "QoL/Screen.lua", "QoL/Windows.lua", "QoL/QoL.lua" }
+
+local TYPES = { Dropdown = 0, Checkbox = 1, Slider = 2, ColorPicker = 10, Divider = "divider" }
+
+-- The windows that exist in this fake client; every screen element frame is
+-- missing.
+local NAMES = { "CharacterFrame", "ContainerFrameCombinedBags", "ContainerFrame1" }
+local MISSING = { "CompactRaidFrameManager", "ZoneTextFrame", "SubZoneTextFrame", "UIErrorsFrame",
+  "VehicleSeatIndicator", "UIWidgetTopCenterContainerFrame", "AlertFrame", "ReadyCheckFrame",
+  "RolePollPopup", "BNToastFrame", "TicketStatusFrame" }
+
+local unpack = unpack or rawget(table, "unpack")
+
+local function fakeLem()
+  local lem = { SettingType = TYPES, frames = {}, events = {} }
+  lem.callbacks, lem.active = {}, "Modern"
+  function lem:AddFrame(frame, callback, default, name)
+    self.frames[#self.frames + 1] = { frame = frame, default = default, name = name }
+    self.callbacks[frame] = callback
+  end
+  function lem:AddFrameSettings() end
+  function lem:AddFrameSettingsButtons() end
+  function lem:AddSystemSettings() end
+  function lem:AddSystemSettingsButtons() end
+  function lem:RegisterCallback(event, fn)
+    self.events[event] = self.events[event] or {}
+    table.insert(self.events[event], fn)
+  end
+  function lem:GetActiveLayoutName() return self.active end
+  function lem:fire(event, ...)
+    for _, fn in ipairs(self.events[event] or {}) do fn(...) end
+  end
+  function lem:has(frame)
+    for _, f in ipairs(self.frames) do
+      if f.frame == frame then return true end
+    end
+    return false
+  end
+  return lem
+end
+
+-- Gives a fake frame real anchors and scale (as in test_qol_screen.lua).
+local function geometry(f, points)
+  f._points = {}
+  local record = f.SetPoint
+  f.SetPoint = function(self, point, ...)
+    record(self, point, ...)
+    for i, p in ipairs(self._points) do
+      if p[1] == point then table.remove(self._points, i); break end
+    end
+    self._points[#self._points + 1] = { point, ... }
+  end
+  f.ClearAllPoints = function(self) self._points = {} end
+  f.GetNumPoints = function(self) return #self._points end
+  f.GetPoint = function(self, i) return unpack(self._points[i]) end
+  f.SetScale = function(self, v) self._scale = v end
+  for _, p in ipairs(points or {}) do f._points[#f._points + 1] = p end
+  return f
+end
+
+local OWN = {
+  CharacterFrame = { "TOPLEFT", "UIParent", "TOPLEFT", 16, -116 },
+  ContainerFrameCombinedBags = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -100, 100 },
+  ContainerFrame1 = { "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -60, 90 },
+}
+
+-- Blizzard's own points of a window (UIParent resolved now).
+local function own(name)
+  local p = OWN[name]
+  return { { p[1], UIParent, p[3], p[4], p[5] } }
+end
+
+-- Counts the hooksecurefunc hooks per frame and method.
+local function countHooks()
+  local hooks = {}
+  local orig = hooksecurefunc
+  _G.hooksecurefunc = function(a, b, c)
+    if type(a) == "table" then
+      hooks[a] = hooks[a] or {}
+      hooks[a][b] = (hooks[a][b] or 0) + 1
+    end
+    return orig(a, b, c)
+  end
+  return hooks
+end
+
+-- Runs fn(ns, client, frames, lem) with the fake windows (with anchors,
+-- shown, on UIParent); `extra` adds globals. The library is the fake one.
+local function with(extra, fn)
+  local client = fakes.client{}
+  local lem = fakeLem()
+  local frames = {}
+  local globals = { LibStub = fakes.libstub({ LibEditMode = lem }) }
+  for _, name in ipairs(NAMES) do
+    local f = geometry(fakes.frame(name), own(name))
+    f._parent = UIParent
+    frames[name] = f
+    globals[name] = f
+  end
+  for _, name in ipairs(MISSING) do globals[name] = fakes.NIL end
+  for k, v in pairs(extra or {}) do globals[k] = v end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(FILES)
+    ns.db, ns.chardb = ns.DB.init(nil, nil)
+    ns.Util.say = function() end
+    ns.EditMode.Glue.registerAll(lem)
+    fn(ns, client, frames, lem)
+  end)
+  client.restore()
+  if not ok then error(err, 0) end
+end
+
+local function switchOn(ns)
+  ns.EditMode.Checklist.toggle("qolwindows", true)
+end
+
+local function tick(ns, id, on)
+  ns.QoL.Windows.setChecked(id, on)
+end
+
+local function move(ns, lem, id, x, y)
+  local spec = ns.Modules.get("qol:" .. id)
+  lem.callbacks[spec.frame](spec.frame, "Modern", "CENTER", x, y)
+  return spec
+end
+
+local function onBox(box)
+  return { { "CENTER", box, "CENTER", 0, 0 } }
+end
+
+local function countSetPoint(f)
+  local n = 0
+  for _, c in ipairs(f.calls) do
+    if c[1] == "SetPoint" then n = n + 1 end
+  end
+  return n
+end
+
+h.test("the switch and its children are defined as specified", function()
+  with(nil, function(ns)
+    local group = ns.Modules.get("qolwindows")
+    h.eq(group.label, "Windows")
+    h.eq(group.kind, "misc")
+    h.eq(group.qol, true)
+    h.eq(group.defaultEnabled, false)
+    h.eq(group.tooltip, "Lets you move Blizzard's windows in Edit Mode and by dragging their title bar")
+    local character, bags = ns.Modules.get("qol:character"), ns.Modules.get("qol:bags")
+    h.eq(character.parent, "qolwindows")
+    h.eq(character.defaultEnabled, false)
+    h.eq(character.entry.id, "character")
+    h.eq(character.cascade, { point = "CENTER", x = 0, y = 0 })
+    h.eq(bags.cascade, { point = "CENTER", x = 24, y = -24 })
+    h.eq(character.defaults, { scale = 100 })
+    for _, key in ipairs({ "create", "apply", "onEditMode", "onPosition" }) do
+      h.eq(type(character[key]), "function", key)
+    end
+    h.eq(ns.Modules.canHide(character), false)
+    -- not parked by the group A / B engine
+    for _, g in ipairs(ns.QoL.Systems.GROUPS) do h.eq(g ~= "qolwindows", true) end
+  end)
+end)
+
+h.test("switch off: no box, no hook, nothing on the windows", function()
+  with(nil, function(ns, client, frames, lem)
+    local hooks = countHooks()
+    h.eq(ns.Modules.isEnabled("qolwindows"), false)
+    tick(ns, "character", true)
+    ns.EditMode.Glue.registerAll(lem)
+    ns.QoL.Windows.refreshAll()
+    client.fire("ADDON_LOADED", "Blizzard_Something")
+    h.eq(rawget(_G, "AnotherHUDQoLCharacter"), nil)
+    h.eq(rawget(_G, "AnotherHUDQoLBags"), nil)
+    h.eq(#lem.frames, 0)
+    for _, name in ipairs(NAMES) do
+      h.eq(frames[name]._points, own(name), name)
+      h.eq(countSetPoint(frames[name]), 0, name)
+      h.eq(hooks[frames[name]], nil, name)
+    end
+  end)
+end)
+
+h.test("switch on, nothing ticked: no box; the windows keep Blizzard's placement", function()
+  with(nil, function(ns, _, frames, lem)
+    local hooks = countHooks()
+    switchOn(ns)
+    h.eq(rawget(_G, "AnotherHUDQoLCharacter"), nil)
+    h.eq(rawget(_G, "AnotherHUDQoLBags"), nil)
+    h.eq(#lem.frames, 0)
+    for _, name in ipairs(NAMES) do
+      h.eq(frames[name]._points, own(name), name)
+      h.eq(hooks[frames[name]], nil, name)
+    end
+  end)
+end)
+
+h.test("ticking Character makes its box (AnotherHUDQoLCharacter) at the window's size, at cascade(1), shown only in Edit Mode",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local char = frames.CharacterFrame
+      char._left, char._bottom, char._width, char._height = 16, 500, 338, 424
+      switchOn(ns)
+      tick(ns, "character", true)
+      local box = _G.AnotherHUDQoLCharacter
+      h.eq(box ~= nil, true)
+      h.eq(box:GetParent(), UIParent)
+      h.eq(lem:has(box), true)
+      h.eq({ box._width, box._height }, { 338, 424 })
+      local spec = ns.Modules.get("qol:character")
+      h.eq(spec.defaultPosition, ns.QoLWindowRules.cascade(1))
+      h.eq(box:IsShown(), false)
+      lem:fire("enter")
+      h.eq(box:IsShown(), true)
+      lem:fire("exit")
+      h.eq(box:IsShown(), false)
+      -- the bags were not ticked: no box
+      h.eq(rawget(_G, "AnotherHUDQoLBags"), nil)
+      h.eq(ns.DB.profile().modules["qol:character"].enabled, true)
+    end)
+  end)
+
+h.test("a window without a size of its own gets the catalog size", function()
+  with(nil, function(ns)
+    switchOn(ns)
+    tick(ns, "qol:bags", true)
+    local box = _G.AnotherHUDQoLBags
+    h.eq({ box._width, box._height }, { 380, 420 })
+    h.eq(ns.Modules.get("qol:bags").defaultPosition, { point = "CENTER", x = 24, y = -24 })
+  end)
+end)
+
+h.test("ticked and never moved: CharacterFrame keeps its own points (Review Focus 2)", function()
+  with(nil, function(ns, _, frames)
+    local hooks = countHooks()
+    switchOn(ns)
+    tick(ns, "character", true)
+    ns.QoL.Windows.refreshAll()
+    h.eq(frames.CharacterFrame._points, own("CharacterFrame"))
+    h.eq(countSetPoint(frames.CharacterFrame), 0)
+    h.eq(hooks[frames.CharacterFrame], nil)
+  end)
+end)
+
+h.test("moved box: CharacterFrame is anchored CENTER to its box; Blizzard's own SetPoint puts it back on the box",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local char = frames.CharacterFrame
+      switchOn(ns)
+      tick(ns, "character", true)
+      move(ns, lem, "character", -300, 100)
+      local box = _G.AnotherHUDQoLCharacter
+      h.eq(char._points, onBox(box))
+      char:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116)
+      h.eq(char._points, onBox(box))
+      h.eq(rawget(char, "ahudOrigPoints"), nil, "nothing written on Blizzard's frame")
+    end)
+  end)
+
+h.test("a window that doesn't exist yet when moved is anchored once it appears (ADDON_LOADED) (Review Focus 1)",
+  function()
+    with(nil, function(ns, client, frames, lem)
+      _G.CharacterFrame = nil
+      switchOn(ns)
+      tick(ns, "character", true)
+      move(ns, lem, "character", -300, 100)
+      _G.CharacterFrame = frames.CharacterFrame
+      client.fire("ADDON_LOADED", "SomeoneElse")
+      h.eq(frames.CharacterFrame._points, own("CharacterFrame"))
+      client.fire("ADDON_LOADED", "Blizzard_CharacterUI")
+      h.eq(frames.CharacterFrame._points, onBox(_G.AnotherHUDQoLCharacter))
+    end)
+  end)
+
+h.test("the ADDON_LOADED watcher runs only while the switch is on", function()
+  with(nil, function(ns, client, frames, lem)
+    switchOn(ns)
+    tick(ns, "character", true)
+    move(ns, lem, "character", -300, 100)
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(frames.CharacterFrame._points, own("CharacterFrame"))
+    local calls = 0
+    local orig = ns.QoL.Windows.refreshAll
+    ns.QoL.Windows.refreshAll = function() calls = calls + 1; orig() end
+    client.fire("ADDON_LOADED", "Blizzard_CharacterUI")
+    h.eq(calls, 0)
+    ns.QoL.Windows.refreshAll = orig
+    switchOn(ns)
+    h.eq(frames.CharacterFrame._points, onBox(_G.AnotherHUDQoLCharacter))
+  end)
+end)
+
+h.test("unticking gives the window back and keeps its saved spot; ticking again anchors it there (Review Focus 4)",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local char = frames.CharacterFrame
+      switchOn(ns)
+      tick(ns, "character", true)
+      move(ns, lem, "character", -300, 100)
+      tick(ns, "character", false)
+      h.eq(char._points, own("CharacterFrame"))
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = -300, y = 100 })
+      local box = _G.AnotherHUDQoLCharacter
+      lem:fire("enter")
+      h.eq(box:IsShown(), false, "an unticked window has no box in Edit Mode")
+      lem:fire("exit")
+      -- Blizzard moves it while unticked: left alone
+      char:SetPoint("TOP", UIParent, "TOP", 20, -100)
+      h.eq(char._points, { own("CharacterFrame")[1], { "TOP", UIParent, "TOP", 20, -100 } })
+      tick(ns, "character", true)
+      h.eq(char._points, onBox(box))
+      h.eq(ns.db.positions.Modern["qol:character"], { point = "CENTER", x = -300, y = 100 })
+    end)
+  end)
+
+h.test("bags: with ContainerFrameCombinedBags shown it is the one moved; with only ContainerFrame1 shown, that one",
+  function()
+    with(nil, function(ns, _, frames, lem)
+      local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
+      local entry = ns.Modules.get("qol:bags").entry
+      -- shown: combined
+      combined._shown, one._shown = true, true
+      h.eq(ns.QoL.Screen.frameOf(entry), combined)
+      combined._shown, one._shown = false, true
+      h.eq(ns.QoL.Screen.frameOf(entry), one)
+      combined._shown, one._shown = false, false
+      h.eq(ns.QoL.Screen.frameOf(entry), combined, "none shown: the first that exists")
+      -- moving
+      combined._shown, one._shown = true, false
+      switchOn(ns)
+      tick(ns, "bags", true)
+      move(ns, lem, "bags", 500, -200)
+      local box = _G.AnotherHUDQoLBags
+      h.eq(combined._points, onBox(box))
+      h.eq(one._points, own("ContainerFrame1"))
+    end)
+    with(nil, function(ns, _, frames, lem)
+      local combined, one = frames.ContainerFrameCombinedBags, frames.ContainerFrame1
+      combined._shown, one._shown = false, true
+      switchOn(ns)
+      tick(ns, "bags", true)
+      move(ns, lem, "bags", 500, -200)
+      h.eq(one._points, onBox(_G.AnotherHUDQoLBags))
+      h.eq(combined._points, own("ContainerFrameCombinedBags"))
+    end)
+  end)
+
+h.test("frameOf without pickShown still answers the first frame that exists, shown or not", function()
+  with(nil, function(ns, _, frames)
+    frames.CharacterFrame._shown = false
+    h.eq(ns.QoL.Screen.frameOf({ frames = { "Nope", "CharacterFrame", "ContainerFrame1" } }), frames.CharacterFrame)
+  end)
+end)
+
+h.test("the child panel has Scale and no Hide", function()
+  with(nil, function(ns, _, frames)
+    local spec = ns.Modules.get("qol:character")
+    h.eq(#spec.settings, 1)
+    local section = spec.settings[1]
+    h.eq(section.section, "Frame")
+    h.eq(#section.controls, 1)
+    h.eq(section.controls[1], { key = "scale", type = "slider", label = "Scale",
+      tooltip = "Size of the frame, in percent.", min = 50, max = 150, step = 5 })
+    switchOn(ns)
+    tick(ns, "character", true)
+    ns.Options.set("qol:character", "scale", 120)
+    h.eq(frames.CharacterFrame._scale, 1.2)
+    h.eq(frames.CharacterFrame:GetParent(), UIParent, "never parked")
+    ns.Options.set("qol:character", "scale", 100)
+    h.eq(frames.CharacterFrame._scale, 1)
+  end)
+end)
+
+h.test("Character's box and its window wait for combat's end when CharacterFrame is protected", function()
+  with(nil, function(ns, client, frames, lem)
+    local char = frames.CharacterFrame
+    char.IsProtected = function() return true end
+    switchOn(ns)
+    tick(ns, "character", true)
+    local box = _G.AnotherHUDQoLCharacter
+    client.setCombat(true)
+    move(ns, lem, "character", -300, 100)
+    h.eq(char._points, own("CharacterFrame"))
+    lem:fire("enter")
+    h.eq(box:IsShown(), false)
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(char._points, onBox(box))
+    h.eq(box:IsShown(), true)
+  end)
+end)
+
+h.test("turned on while Edit Mode is open, the switch says to reopen Edit Mode", function()
+  with(nil, function(ns, _, _, lem)
+    local said = {}
+    ns.Util.say = function(msg) said[#said + 1] = msg end
+    switchOn(ns)
+    h.eq(said, {})
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    lem:fire("enter")
+    switchOn(ns)
+    h.eq(said, { "Reopen Edit Mode to move it" })
+    ns.EditMode.Checklist.toggle("qolwindows", false)
+    h.eq(#said, 1, "not when turned off")
+  end)
+end)
+
+h.test("one failing child does not stop Windows.refreshAll", function()
+  local errors = {}
+  with({ geterrorhandler = function() return function(e) errors[#errors + 1] = e end end },
+    function(ns, _, frames, lem)
+      switchOn(ns)
+      tick(ns, "character", true)
+      tick(ns, "bags", true)
+      move(ns, lem, "bags", 500, -200)
+      move(ns, lem, "character", -300, 100)
+      frames.CharacterFrame.ClearAllPoints = function() error("ClearAllPoints failed") end
+      frames.ContainerFrameCombinedBags:ClearAllPoints()
+      ns.QoL.Windows.refreshAll()
+      h.eq(frames.ContainerFrameCombinedBags._points, onBox(_G.AnotherHUDQoLBags))
+      h.eq(#errors >= 1, true)
+    end)
+end)
+
+h.test("group B's Screen.refreshAll leaves the windows alone", function()
+  with(nil, function(ns, _, frames, lem)
+    switchOn(ns)
+    tick(ns, "character", true)
+    move(ns, lem, "character", -300, 100)
+    ns.Modules.setEnabled("qolwindows", false)
+    ns.QoL.Screen.refreshAll()
+    h.eq(frames.CharacterFrame._points, onBox(_G.AnotherHUDQoLCharacter))
+  end)
+end)
+
+h.test("German window texts are translated", function()
+  local ns
+  fakes.withGlobals({ GetLocale = function() return "deDE" end }, function() ns = h.load(h.toc()) end)
+  for _, text in ipairs({ "Windows", "Lets you move Blizzard's windows in Edit Mode and by dragging their title bar",
+    "Character", "Bags", "Moves the character window", "Moves your bags" }) do
+    h.eq(ns.L[text] ~= text, true, text .. " translated")
+  end
+  h.eq(ns.L["Windows"], "Fenster")
+end)

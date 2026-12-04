@@ -25,6 +25,9 @@ local ADDON, ns = ...
 -- Its placeholder too: a frame a protected frame is anchored to becomes
 -- protected, so its size and Show / Hide wait for combat's end as well.
 -- A switch that is off creates no placeholder and installs no hook.
+-- Group C (`qolwindows`, QoL/Windows.lua) reuses create / apply for
+-- Blizzard windows: the box starts at the child's spec.cascade, and an
+-- entry with `pickShown` moves the first of its frames that is shown.
 -- Client calls only inside functions.
 ns.QoL = ns.QoL or {}
 local Screen = {}
@@ -64,13 +67,20 @@ local function isNumber(v)
   return type(v) == "number" and v == v
 end
 
--- The first of the entry's frames that exists, or nil.
+-- The first of the entry's frames that exists, or nil. With
+-- `entry.pickShown` (the bags: combined or separate) the first that exists
+-- and is shown, else the first that exists.
 function Screen.frameOf(entry)
+  local first
   for _, name in ipairs(entry.frames or {}) do
     local f = _G[name]
-    if f then return f end
+    if f then
+      if not entry.pickShown then return f end
+      if call(f, "IsShown") then return f end
+      first = first or f
+    end
   end
-  return nil
+  return first
 end
 
 -- The frame's rect in UIParent units ({ left, bottom, width, height }), or
@@ -95,8 +105,8 @@ function Screen.labelOf(spec)
 end
 
 -- The child module's create: the placeholder, sized and placed from the
--- Blizzard frame (else the catalog's size and spot), before Glue registers
--- it.
+-- Blizzard frame (else the catalog's size and spot; a window's spec.cascade
+-- when it has one), before Glue registers it.
 function Screen.create(spec)
   local entry = spec.entry
   local T = ns.Theme
@@ -115,8 +125,13 @@ function Screen.create(spec)
   local label = frame:CreateFontString(nil, "OVERLAY", T.fonts.body)
   label:SetPoint("CENTER", frame, "CENTER", 0, 0)
   labels[spec.id] = label
-  spec.defaultPosition = ns.QoLScreenRules.defaultPosition(rect, UIParent:GetWidth(), UIParent:GetHeight(),
-    entry.pos)
+  if type(spec.cascade) == "table" then
+    -- a window (QoL/Windows.lua): its box starts at its cascade spot
+    spec.defaultPosition = spec.cascade
+  else
+    spec.defaultPosition = ns.QoLScreenRules.defaultPosition(rect, UIParent:GetWidth(), UIParent:GetHeight(),
+      entry.pos)
+  end
   frame:Hide()
   spec.frame = frame
   Screen.apply(spec)
@@ -280,6 +295,7 @@ function Screen.apply(spec)
     end
   end
   place(spec)
+  -- A window has no Hide: refresh finds nothing to park for it.
   ns.QoL.Systems.refresh(spec.entry)
 end
 

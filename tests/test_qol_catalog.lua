@@ -50,7 +50,37 @@ h.test("byGroup keeps order", function()
   local s = ns.QoLCatalog.byGroup("systems")
   h.eq(s[1].id, "buffs")
   h.eq(s[2].id, "debuffs")
-  h.eq(#ns.QoLCatalog.byGroup("windows"), 0)
+  h.eq(#ns.QoLCatalog.byGroup("windows"), 2)
+end)
+
+h.test("window entries: character then bags, valid, no tip says hide", function()
+  local ns = load()
+  local ids = {}
+  for _, e in ipairs(ns.QoLCatalog.byGroup("windows")) do
+    assert(ns.QoLCatalog.validate(e))
+    ids[#ids + 1] = e.id
+    h.eq(e.protected, false, e.id)
+    h.eq(e.tip:lower():find("hide", 1, true), nil, e.id)
+  end
+  h.eq(table.concat(ids, ","), "character,bags")
+  local bags = ns.QoLCatalog.byGroup("windows")[2]
+  h.eq(bags.frames, { "ContainerFrameCombinedBags", "ContainerFrame1" })
+  h.eq(bags.pickShown, true)
+  h.eq(bags.size, { w = 380, h = 420 })
+  h.eq(ns.QoLCatalog.byGroup("windows")[1].size, { w = 340, h = 425 })
+end)
+
+h.test("validate accepts pickShown only as a boolean", function()
+  local V = load().QoLCatalog.validate
+  local function entry(pick)
+    return { id = "x", group = "windows", label = "X", frames = { "F" }, tip = "t",
+      size = { w = 1, h = 1 }, pickShown = pick }
+  end
+  h.eq((V(entry(true))), true)
+  h.eq((V(entry(false))), true)
+  h.eq((V(entry(nil))), true)
+  h.eq((V(entry("yes"))), false)
+  h.eq((V(entry(1))), false)
 end)
 
 h.test("screen entries are valid and in the agreed order", function()

@@ -47,6 +47,8 @@ function Core.init()
   elseif ns.QoL and ns.QoL.Systems then
     ns.QoL.Systems.refreshAll()
   end
+  -- the windows' boxes follow the switch; its watcher starts while it is on
+  if ns.QoL and ns.QoL.Windows then ns.QoL.Windows.refreshAll() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

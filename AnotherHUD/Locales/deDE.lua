@@ -270,4 +270,11 @@ ns.Locale.register("deDE", {
   ["(hidden)"] = "(ausgeblendet)",
   ["Frame"] = "Rahmen",
   ["Size of the frame, in percent."] = "Größe des Rahmens in Prozent.",
+  -- Quality of life, Windows (QoL/QoL.lua, QoL/Windows.lua)
+  ["Windows"] = "Fenster",
+  ["Lets you move Blizzard's windows in Edit Mode and by dragging their title bar"] = "Lässt dich Blizzards Fenster im Bearbeitungsmodus und an ihrer Titelleiste verschieben",
+  ["Character"] = "Charakter",
+  ["Bags"] = "Taschen",
+  ["Moves the character window"] = "Verschiebt das Charakterfenster",
+  ["Moves your bags"] = "Verschiebt deine Taschen",
 })

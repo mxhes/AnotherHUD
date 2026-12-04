@@ -80,7 +80,7 @@ h.test("checklist shows the unit frames, the XP / Reputation bar, the minimap, t
     local ids = {}
     for _, entry in ipairs(ns.EditMode.Checklist.entries()) do ids[#ids + 1] = entry.id end
     h.eq(ids, { "player", "target", "targettarget", "focus", "pet", "party", "boss", "tracking", "minimap", "tooltip",
-      "qolsystems", "qolscreen" })
+      "qolsystems", "qolscreen", "qolwindows" })
   end)
 end)
 

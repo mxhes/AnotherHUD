@@ -213,6 +213,16 @@ Bar 1 spike setting was removed when action bars moved to their own addon;
 `AddSystemSettings` works in the client).
 Old saved data may still hold `profile.spike`; nothing reads it.
 
+Modules on Blizzard's panels (bars merge): a spec with `system = { name, ... }`
+is owned by Blizzard's Edit Mode panel. `Glue.registerAll` skips it (no
+`AddFrame`, no own position), `Modules.canHide` is false for it (no QoL Hide),
+and `Core.init`, after `System.attachAll()`, creates every enabled one that has
+a `create` through `Combat.after("create:<id>")`, then starts
+`ns.Skin.Procs` (when present) through `Combat.after("procs")`. A spec with
+`group = "actionbars"` is left out of `Checklist.entries()` (the Action bars
+page switches those). Saved state gains `db.rings[charName] = { list = { ring,
+... } }` (Core/RingStore.lua); a non-table `rings` is replaced by `{}`.
+
 **Unit frames.** A unit module's `create` calls `Units/Base.create(spec, o)`
 (`o = { unit, name, mirror, castBar, auras, badge }`): a
 `SecureUnitButtonTemplate` button on `UIParent` (`unit`, `*type1 = "target"`,

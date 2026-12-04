@@ -41,6 +41,14 @@ function Core.init()
   local em = ns.EditMode
   em.Glue.registerAll()
   if em.System then em.System.attachAll() end
+  -- modules on Blizzard's panels (spec.system) are created here; Glue
+  -- skips them
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.system and type(spec.create) == "function" and ns.Modules.isEnabled(spec.id) then
+      ns.Combat.after("create:" .. spec.id, function() spec.create(spec) end)
+    end
+  end
+  if ns.Skin and ns.Skin.Procs then ns.Combat.after("procs", ns.Skin.Procs.start) end
   -- Quality of life: park the frames whose Hide is on (nothing when off);
   -- while the group is on, first give every Edit Mode frame its Hide
   -- (discover attaches and refreshes itself)

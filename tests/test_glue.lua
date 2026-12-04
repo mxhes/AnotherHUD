@@ -571,3 +571,32 @@ h.test("Core.init goes on when the options page throws (reported)", function()
     h.eq(#lem.frames, 1, "Edit Mode registration still ran")
   end)
 end)
+
+h.test("registerAll skips modules on Blizzard's panels (spec.system)", function()
+  with({}, function(ns, lem)
+    local bar = define(ns, "bar1", { system = { name = "ActionBar" } })
+    local a = define(ns, "a")
+    ns.EditMode.Glue.registerAll()
+    h.eq(bar.created, nil, "create did not run")
+    h.eq(#lem.frames, 1)
+    h.eq(lem.frames[1].frame, a.frame)
+  end)
+end)
+
+h.test("Core.init creates enabled system modules once and skips disabled ones", function()
+  with({}, function(_, lem)
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+      "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "Core/Core.lua" })
+    local made = { bar1 = 0, bar2 = 0 }
+    for id in pairs(made) do
+      core.Modules.define({ id = id, label = id, kind = "bar", system = { name = "ActionBar" },
+        create = function(spec) made[id] = made[id] + 1; spec.frame = CreateFrame("Frame", nil, UIParent) end })
+    end
+    local saved = { profiles = { Default = { modules = { bar2 = { enabled = false } } } } }
+    fakes.withGlobals({ AnotherHUDDB = saved, AnotherHUDCharDB = fakes.NIL }, function()
+      core.Core.init()
+    end)
+    h.eq(made, { bar1 = 1, bar2 = 0 })
+    h.eq(#lem.frames, 0, "Blizzard's panel owns them")
+  end)
+end)

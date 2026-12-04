@@ -300,7 +300,9 @@ end
 function Glue.registerAll(lib)
   lem = lib or lem or Glue.lib()
   for _, spec in ipairs(ns.Modules.list()) do
-    if not registered[spec.id] and ns.Modules.isEnabled(spec.id) then
+    -- a module on one of Blizzard's panels (spec.system): its panel owns the
+    -- frame and the Edit Mode position; Core.init creates it
+    if not spec.system and not registered[spec.id] and ns.Modules.isEnabled(spec.id) then
       if spec.frame then
         register(spec)
       elseif type(spec.create) == "function" then

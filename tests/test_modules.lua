@@ -127,3 +127,9 @@ h.test("isShown follows enabled, hide, the switch and Edit Mode", function()
   modules.a.hide = true
   h.eq(ns.Modules.isShown("a"), false, "no Glue: outside Edit Mode")
 end)
+
+h.test("canHide is false for a module on a Blizzard panel (system)", function()
+  local ns = load()
+  h.eq(ns.Modules.canHide({ id = "bar1", frame = {}, system = { name = "ActionBar" } }), false)
+  h.eq(ns.Modules.canHide({ id = "player", frame = {} }), true)
+end)

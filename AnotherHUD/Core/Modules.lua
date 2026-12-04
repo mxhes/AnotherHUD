@@ -17,6 +17,11 @@ local ADDON, ns = ...
 -- `onEditMode(spec, active)`: called by EditMode/Glue for every registered
 -- module when Edit Mode opens (true) / closes (false), and once right after
 -- a module registers while Edit Mode is already open.
+-- `system = { name = ... }`: the module sits on one of Blizzard's Edit Mode
+-- panels (an action bar): Glue.registerAll skips it (no AddFrame, no Hide),
+-- Core.init creates it (spec.create) when enabled.
+-- `group = "<name>"`: a family of modules; "actionbars" is left out of the
+-- Edit Mode checklist (the Action bars page switches them).
 -- `spec.frame` is set by the module's create path once its frame exists;
 -- setEnabled uses it to tell whether a /reload is needed.
 local Modules = {}
@@ -83,7 +88,7 @@ end
 -- A module whose own Edit Mode frame can take the QoL Hide: it has a frame,
 -- and is neither the tooltip (it shows on hover only) nor a QoL child.
 function Modules.canHide(spec)
-  return type(spec) == "table" and spec.frame ~= nil and spec.id ~= "tooltip"
+  return type(spec) == "table" and spec.frame ~= nil and spec.id ~= "tooltip" and not spec.system
     and string.sub(spec.id, 1, 4) ~= "qol:" and not spec.qol
 end
 

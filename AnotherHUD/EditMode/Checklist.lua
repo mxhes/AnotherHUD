@@ -19,7 +19,7 @@ local BOX_WIDTH = 220
 function Checklist.entries()
   local out = {}
   for _, spec in ipairs(ns.Modules.list()) do
-    if not spec.parent then -- children follow their parent
+    if not spec.parent and spec.group ~= "actionbars" then -- children follow their parent
       out[#out + 1] = { id = spec.id, label = L[spec.label], checked = ns.Modules.isEnabled(spec.id) }
     end
   end

@@ -103,10 +103,12 @@ end
 -- font when the client refuses the file (as Fonts.apply). The shadow only
 -- when Text shadow is on; otherwise the font string keeps its own
 -- (Blizzard's hotkey has one).
-function Look.setFont(fs, size)
+-- `flags` overrides the outline ("" for none); nil: the style's.
+function Look.setFont(fs, size, flags)
   local style = Look.style()
-  if fs:SetFont(style.file, size, style.flags) == false and style.fallback ~= style.file then
-    fs:SetFont(style.fallback, size, style.flags)
+  flags = flags or style.flags
+  if fs:SetFont(style.file, size, flags) == false and style.fallback ~= style.file then
+    fs:SetFont(style.fallback, size, flags)
   end
   if style.shadow then
     fs:SetShadowOffset(1, -1)
@@ -114,11 +116,11 @@ function Look.setFont(fs, size)
   end
 end
 
--- One name part per (skin id, font file, flags), for naming created font
+-- One name part per (skin id, font file, flags, shadow), for naming created font
 -- objects (letters, digits and _ only).
 function Look.fontKey()
   local style = Look.style()
-  local key = Look.skin().id .. "_" .. style.file .. "_" .. style.flags
+  local key = Look.skin().id .. "_" .. style.file .. "_" .. style.flags .. (style.shadow and "_shadow" or "")
   return (key:gsub("[^%w]", "_"))
 end
 

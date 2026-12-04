@@ -180,6 +180,35 @@ h.test("an empty ring shows the hint", function()
   cleanup()
 end)
 
+h.test("the hint label follows the Font and Text shadow options, with the fallback", function()
+  local ns, _, cleanup = setup()
+  ns.UI = { Settings = { current = function(key)
+    if key == "skin" then return "classic" end
+    if key == "fontFace" then return "Inter" end
+    if key == "fontShadow" then return true end
+    return nil
+  end } }
+  ns.Look.refresh()
+  local made = _G.CreateFrame
+  _G.CreateFrame = function(...)
+    local f = made(...)
+    local cfs = f.CreateFontString
+    f.CreateFontString = function(self, ...)
+      local fs = cfs(self, ...)
+      fs._refuse = { [ns.Theme.fontFiles.inter] = true }
+      return fs
+    end
+    return f
+  end
+  local V = ns.Skin.RingView
+  local view = V.create(UIParent)
+  V.layout(view, ringOf(0), {})
+  h.eq(view.hint.label._font, { ns.Theme.fontFiles.game, 9, "" })
+  h.eq(view.hint.label._shadow, { 1, -1, 0, 0, 0, 1 })
+  _G.CreateFrame = made
+  cleanup()
+end)
+
 h.test("showAt keeps the ring on screen", function()
   local ns, _, cleanup = setup()
   local V = ns.Skin.RingView

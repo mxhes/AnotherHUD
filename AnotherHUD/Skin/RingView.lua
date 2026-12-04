@@ -266,7 +266,7 @@ local function buildHint(holder, view)
   hint.buttonFill = D().tile(b, "BACKGROUND")
   hint.buttonEdge = D().rect(b, "BORDER")
   hint.label = b:CreateFontString(nil, "OVERLAY")
-  hint.label:SetFont(ns.Look.font(), 9, "")
+  ns.Look.setFont(hint.label, 9, "")
   hint.label:SetText(L["Open setup"])
   local function edge(over)
     local c = over and ns.Look.colors().buttonEdgeHover or ns.Look.colors().buttonEdge
@@ -288,7 +288,7 @@ end
 local function layoutHint(hint, holder)
   local Dr = D()
   ns.Look.setFont(hint.text, 9)
-  hint.label:SetFont(ns.Look.font(), 9, "")
+  ns.Look.setFont(hint.label, 9, "")
   local frame = hint.frame
   frame:ClearAllPoints()
   frame:SetPoint("TOP", holder, "CENTER", 0, -26)

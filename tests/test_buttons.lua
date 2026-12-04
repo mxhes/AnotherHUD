@@ -471,6 +471,25 @@ h.test("a font change makes a new cooldown font object", function()
   cleanup()
 end)
 
+h.test("Text shadow makes a new cooldown font object with the shadow set", function()
+  local ns, _, cleanup = setup()
+  local shadow = false
+  ns.UI = { Settings = { current = function(key)
+    if key == "fontShadow" then return shadow end
+    return nil
+  end } }
+  ns.Look.refresh()
+  local off = ns.Skin.Draw.cooldownFont(15)
+  shadow = true
+  ns.Look.refresh()
+  local on = ns.Skin.Draw.cooldownFont(15)
+  h.eq(off ~= on, true)
+  h.eq(_G[on]._shadow, { 1, -1, 0, 0, 0, 1 })
+  h.eq(_G[off]._shadow, nil)
+  _G[off], _G[on] = nil, nil
+  cleanup()
+end)
+
 h.test("native button leaves Blizzard's art alone", function()
   local ns, _, cleanup = setup()
   ns.DB.profile().skin = "blizzard"; ns.Look.refresh()

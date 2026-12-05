@@ -314,6 +314,7 @@ ns.Locale.register("deDE", {
   ["Move in Edit Mode"] = "Im Bearbeitungsmodus bewegen",
   ["Reset all windows"] = "Fenster zurücksetzen",
   -- NPC shortcuts (QoL/Gossip.lua, QoL/Merchant.lua, UI/Settings.lua)
+  ["NPC shortcuts"] = "NSC-Abkürzungen",
   ["Instant bank"] = "Sofort zur Bank",
   ["Talking to a banker opens the bank. Hold Shift for the chat."] = "Ein Gespräch mit einem Bankier öffnet die Bank. Umschalt halten für das Gespräch.",
   ["Instant flight map"] = "Sofort zur Flugkarte",

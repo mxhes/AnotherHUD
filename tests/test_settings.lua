@@ -667,3 +667,58 @@ h.test("setAll tells the action bars' Style which option changed", function()
   ns.ActionBars = nil
   h.eq(ns.UI.Settings.setAll("skin", "Forge"), true, "no bars loaded: fine")
 end)
+
+-- NPC shortcuts (`group = "npc"`, QoL/Gossip.lua, QoL/Merchant.lua): own
+-- header between the switches and the Windows list.
+local function npcNs()
+  local ns = qolNs()
+  ns.Modules.define{ id = "qolbank", label = "Instant bank", kind = "misc", group = "npc", defaultEnabled = false,
+    tooltip = "Opens the bank", onToggle = function() end }
+  ns.Modules.define{ id = "qolrepair", label = "Auto repair", kind = "misc", group = "npc", defaultEnabled = false,
+    tooltip = "Repairs", onToggle = function() end }
+  ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+    tooltip = "Lets you move windows", onToggle = function() end }
+  ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
+    defaultEnabled = false, entry = { id = "character" } }
+  return ns
+end
+
+h.test("npcShortcuts lists the npc group in order", function()
+  h.eq(npcNs().UI.Settings.npcShortcuts(), {
+    { id = "qolbank", label = "Instant bank", tooltip = "Opens the bank" },
+    { id = "qolrepair", label = "Auto repair", tooltip = "Repairs" },
+  })
+end)
+
+h.test("register adds the NPC shortcuts header and boxes between the switches and Windows", function()
+  local ns = npcNs()
+  local made, headers = {}, {}
+  local api = {
+    VarType = { Boolean = "boolean" },
+    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
+      made[var] = { label = label, default = default, get = get, set = set }
+      return var
+    end,
+    CreateDropdown = function() end,
+    CreateCheckbox = function(_, setting, tooltip) made[setting].tooltip = tooltip end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+  }
+  local layout = { AddInitializer = function(_, init) headers[#headers + 1] = init.text end }
+  api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
+  fakes.withGlobals({ Settings = api,
+    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
+    ns.UI.Settings.register()
+    h.eq(headers, { "Quality of life", "NPC shortcuts", "Windows" })
+    local box = made.ANOTHERHUD_QOL_QOLBANK
+    h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
+    h.eq(box.get(), false)
+    box.set(true)
+    h.eq(ns.Modules.isEnabled("qolbank"), true)
+    h.eq(made.ANOTHERHUD_QOL_QOLREPAIR.label, "Auto repair")
+  end)
+end)
+
+h.test("pageOf sorts the NPC shortcuts into qol", function()
+  h.eq(npcNs().UI.Settings.pageOf("qolbank"), "qol")
+end)

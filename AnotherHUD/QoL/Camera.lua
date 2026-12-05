@@ -25,42 +25,13 @@ local function fn(name)
   return type(f) == "function" and f or nil
 end
 
-local function savedTable()
-  if type(ns.db) ~= "table" then return nil end
-  if type(ns.db.cameraSaved) ~= "table" then ns.db.cameraSaved = {} end
-  return ns.db.cameraSaved
-end
-
--- Equal as text or as numbers ("2.600000" is "2.6").
-local function same(a, b)
-  if a == b then return true end
-  local x, y = tonumber(a), tonumber(b)
-  return x ~= nil and y ~= nil and x == y
-end
-
--- Sets what the rows ask for, restores what went back to default.
+-- Sets what the rows ask for, restores what went back to default
+-- (the shared loop is Core/CVarApply.lua).
 function Camera.refresh()
   local get, set = fn("GetCVar"), fn("SetCVar")
-  if not get or not set then return end
+  if not get or not set or type(ns.db) ~= "table" then return end
   local plan = ns.QoLCameraRules.plan({ follow = ns.Options.get(ID, "follow"), calm = ns.Options.get(ID, "calm") })
-  local saved
-  for _, name in ipairs(ns.QoLCameraRules.CVARS) do
-    local wanted = plan[name]
-    local ok, current = pcall(get, name)
-    if ok and current ~= nil then
-      if wanted then
-        -- only a change leaves a trace: nothing is saved while all rows are default,
-        -- and our own value is never taken for the game's
-        saved = saved or savedTable()
-        if saved and saved[name] == nil and not same(current, wanted) then saved[name] = current end
-        if not same(current, wanted) then pcall(set, name, wanted) end
-      elseif type(ns.db) == "table" and type(ns.db.cameraSaved) == "table" and ns.db.cameraSaved[name] ~= nil then
-        -- the saved value goes only once the game took it back
-        local back = ns.db.cameraSaved[name]
-        if same(current, back) or pcall(set, name, back) then ns.db.cameraSaved[name] = nil end
-      end
-    end
-  end
+  ns.CVarApply.apply(plan, ns.QoLCameraRules.CVARS, ns.db, "cameraSaved", get, set)
 end
 
 -- Called from Core.init: listens for PLAYER_ENTERING_WORLD, the first time

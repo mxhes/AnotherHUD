@@ -101,6 +101,7 @@ Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section i
 - [ ] `UI_ERROR_MESSAGE(errorType, message)` has those arguments on Forever; which of `QoLErrorRules.NAMES` exist as globals (a missing one only means that line is not hidden).
 - [ ] Turned off: all errors show again at once, no reload (`UIErrorsFrame:RegisterEvent` after `UnregisterEvent`).
 - [ ] No taint message appears in combat after turning it on and off.
+- [ ] A kept error still plays its voice line (inventory full) and a repeated error replaces its line instead of stacking (`UIErrorsFrame:TryDisplayMessage` exists on Forever, else the `AddMessage` fallback with the error type as id).
 
 ## Release steps
 

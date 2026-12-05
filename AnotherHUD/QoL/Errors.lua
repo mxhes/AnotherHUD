@@ -7,10 +7,11 @@ local ADDON, ns = ...
 -- (Core/QoLErrorRules.lua) is passed on with UIErrorsFrame:AddMessage, the
 -- spam is dropped. Switching off gives the event back to Blizzard's frame.
 -- No Blizzard function is replaced and no Blizzard table written. Chat and
--- sounds are not touched. A missing frame or call does nothing.
+-- the error voice still plays for kept lines. A missing frame or call does nothing.
 -- UNVERIFIED (check in client): UI_ERROR_MESSAGE(errorType, message) on
 -- Forever, the message globals of QoLErrorRules.NAMES, UIErrorsFrame taking
--- UnregisterEvent / RegisterEvent for it, the red of a passed-on line.
+-- UnregisterEvent / RegisterEvent for it, UIErrorsFrame:TryDisplayMessage(
+-- errorType, message, color) (plays the error voice), the red of a line.
 ns.QoL = ns.QoL or {}
 local Errors = {}
 
@@ -23,13 +24,27 @@ local function blizzard()
   return type(f) == "table" and f or nil
 end
 
-function Errors.onEvent(event, _, message)
+-- Arguments (errorType, message); an event with the message alone is read
+-- as the message. A line that is kept goes through Blizzard's own
+-- TryDisplayMessage when the frame has it (so the error voice and sound
+-- stay), else AddMessage with the type as message id (a repeat replaces
+-- its line).
+function Errors.onEvent(event, errorType, message)
   if event ~= EVENT or not ns.Modules.isEnabled(ID) then return end
+  if type(message) ~= "string" and type(errorType) == "string" then
+    errorType, message = nil, errorType
+  end
   if type(message) ~= "string" or message == "" then return end
   list = list or ns.QoLErrorRules.spamList(_G)
   if ns.QoLErrorRules.isSpam(message, list) then return end
   local f = blizzard()
-  if f and type(f.AddMessage) == "function" then f:AddMessage(message, 1, 0.1, 0.1) end
+  if not f then return end
+  if type(f.TryDisplayMessage) == "function" and errorType ~= nil then
+    local red = rawget(_G, "RED_FONT_COLOR")
+    f:TryDisplayMessage(errorType, message, type(red) == "table" and red or { r = 1, g = 0.1, b = 0.1 })
+  elseif type(f.AddMessage) == "function" then
+    f:AddMessage(message, 1, 0.1, 0.1, 1, errorType)
+  end
 end
 
 -- Takes the event over while the switch is on, gives it back when off.

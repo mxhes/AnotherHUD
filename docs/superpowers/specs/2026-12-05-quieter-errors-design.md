@@ -16,7 +16,9 @@ error text**, off by default.
   target, no target.
 - Everything else still shows as usual (stunned, inventory full, can't do
   that now, ...).
-- Chat and sounds are not touched.
+- Chat is not touched; the error voice still plays for the lines that stay
+  (a kept line goes through `UIErrorsFrame:TryDisplayMessage`); hidden lines
+  are silent.
 
 ## Approaches
 

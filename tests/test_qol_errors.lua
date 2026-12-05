@@ -70,7 +70,7 @@ h.test("a spam line is not shown, any other line is passed on", function()
     client.fire("UI_ERROR_MESSAGE", 2, "Not ready yet")
     h.eq(s.calls, {})
     client.fire("UI_ERROR_MESSAGE", 3, "Inventory is full")
-    h.eq(s.calls, { "add:Inventory is full:1:0.1:0.1" })
+    h.eq(s.calls, { "add:Inventory is full:1:0.1:0.1:1:3" })
   end)
 end)
 
@@ -101,5 +101,29 @@ h.test("with some message globals missing the others still match", function()
     s.calls = {}
     client.fire("UI_ERROR_MESSAGE", 1, "Not ready yet")
     h.eq(s.calls, {})
+  end)
+end)
+
+h.test("a kept line goes through Blizzard's TryDisplayMessage (voice and sound stay) when it exists", function()
+  local s = {}
+  local g = errors(s)
+  g.UIErrorsFrame.TryDisplayMessage = function(_, kind, message) s.calls[#s.calls + 1] = "try:" .. kind .. ":" .. message end
+  with(g, function(ns, client)
+    on(ns)
+    s.calls = {}
+    client.fire("UI_ERROR_MESSAGE", 3, "Inventory is full")
+    h.eq(s.calls, { "try:3:Inventory is full" })
+  end)
+end)
+
+h.test("a single-argument event (message only) is treated as the message", function()
+  local s = {}
+  with(errors(s), function(ns, client)
+    on(ns)
+    s.calls = {}
+    client.fire("UI_ERROR_MESSAGE", "Not enough rage")
+    h.eq(s.calls, {})
+    client.fire("UI_ERROR_MESSAGE", "Inventory is full")
+    h.eq(s.calls, { "add:Inventory is full:1:0.1:0.1:1:nil" })
   end)
 end)

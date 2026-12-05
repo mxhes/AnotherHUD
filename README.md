@@ -127,7 +127,7 @@ At an NPC with several quests they are handled one after another. Hold Shift whi
 
 ### Quieter error text
 
-A switch on the options page, in the "Errors" section of the Quality of life page, off by default. It hides the red error lines in the middle of the screen that only repeat what the action bar shows: not enough rage, energy or mana, ability not ready, out of range, not facing the target, no target. All other errors still show. Chat and sounds are not touched. Turning it off needs no reload.
+A switch on the options page, in the "Errors" section of the Quality of life page, off by default. It hides the red error lines in the middle of the screen that only repeat what the action bar shows: not enough rage, energy or mana, ability not ready, out of range, not facing the target, no target. All other errors still show. Chat is not touched, and the error voice still plays for the lines that stay (hidden lines are silent). Turning it off needs no reload.
 
 ## Known gaps
 

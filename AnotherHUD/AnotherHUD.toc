@@ -106,6 +106,7 @@ QoL/QoL.lua
 QoL/Gossip.lua
 QoL/Merchant.lua
 UI/Settings.lua
+UI/SettingsSection.xml
 UI/RingButtons.lua
 UI/RingSetup.lua
 UI/RingPicker.lua

@@ -802,6 +802,55 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
 end)
 
+h.test("a fold-out section draws with AnotherHUD's template", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local made = {}
+  local globals = foldApi(function(title)
+    local s = { title = "section:" .. title, data = { name = title }, frameTemplate = "SettingsExpandableSectionTemplate" }
+    made[#made + 1] = s
+    return s
+  end)
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(made[1].frameTemplate, "AnotherHUDSettingsSectionTemplate")
+    h.eq(made[1].data.name, "NPC shortcuts")
+  end)
+end)
+
+-- A fake section frame of the template: Button.Right records its atlas.
+local function sectionFrame(init)
+  local f = { Button = { Right = {} } }
+  function f.Button.Right:SetAtlas(a) self.atlas = a end
+  function f:GetElementData() return init end
+  function f:SetHeight(v) self.height = v end
+  return f
+end
+
+h.test("the section template: height, arrow and a list redraw on a click", function()
+  load()
+  local M = _G.AnotherHUDSettingsSectionMixin
+  local init = { data = { name = "Windows", expanded = false } }
+  local f = sectionFrame(init)
+  for k, v in pairs(M) do f[k] = v end
+  local repaired, parentInit = 0, 0
+  fakes.withGlobals({
+    SettingsInbound = { RepairDisplay = function() repaired = repaired + 1 end },
+    SettingsExpandableSectionMixin = { Init = function(self, i) parentInit = parentInit + 1; self.inited = i end },
+  }, function()
+    h.eq(f:CalculateHeight(), 25)
+    f:Init(init)
+    h.eq({ parentInit, f.inited == init, f.Button.Right.atlas }, { 1, true, "Options_ListExpand_Right" })
+    init.data.expanded = true
+    f:OnExpandedChanged(true)
+    h.eq(f.Button.Right.atlas, "Options_ListExpand_Right_Expanded")
+    h.eq(repaired, 1)
+  end)
+  -- without the redraw call: no error
+  fakes.withGlobals({ SettingsInbound = fakes.NIL }, function() f:OnExpandedChanged(false) end)
+  h.eq(f.Button.Right.atlas, "Options_ListExpand_Right")
+end)
+
 h.test("a missing or throwing fold-out maker leaves plain headers with every row shown", function()
   for _, maker in ipairs({ fakes.NIL, function() error("assertion failed!") end }) do
     local ns = npcNs()

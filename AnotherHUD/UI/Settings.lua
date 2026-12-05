@@ -132,16 +132,46 @@ end
 -- fails, the section is a plain header and fold does nothing (every row
 -- shown, the look before fold-outs).
 -- Seen in the client (2026-12-05): CreateSettingsExpandableSectionInitializer
--- exists on Forever (template SettingsExpandableSectionTemplate) and leaves
--- GetExtent to the caller ("Implement GetExtent" error while drawing), so
--- the section answers SECTION_EXTENT. UNVERIFIED (check in client): the
--- height looks right and AddShownPredicate folds the rows.
+-- exists on Forever, but its initializer and template leave GetExtent,
+-- CalculateHeight and OnExpandedChanged to the user (errors while drawing
+-- and on the click), as Blizzard's keybindings page does with a template of
+-- its own. Ours: AnotherHUDSettingsSectionTemplate (UI/SettingsSection.xml,
+-- inherits SettingsExpandableSectionTemplate) with the mixin below; the
+-- initializer answers SECTION_EXTENT. UNVERIFIED (check in client): the
+-- template loads, the arrow turns and the rows fold.
 local SECTION_EXTENT = 25
+local SECTION_TEMPLATE = "AnotherHUDSettingsSectionTemplate"
+
+-- The section frame's mixin (a global: the XML template names it). Only our
+-- own frames of our template get it.
+local Section = {}
+local function arrow(frame, expanded)
+  local right = frame.Button and frame.Button.Right
+  if right and right.SetAtlas then
+    right:SetAtlas(expanded and "Options_ListExpand_Right_Expanded" or "Options_ListExpand_Right", true)
+  end
+end
+function Section:Init(initializer)
+  local base = rawget(_G, "SettingsExpandableSectionMixin")
+  if type(base) == "table" and type(base.Init) == "function" then base.Init(self, initializer) end
+  arrow(self, type(initializer) == "table" and type(initializer.data) == "table" and initializer.data.expanded == true)
+end
+function Section:CalculateHeight() return SECTION_EXTENT end
+-- After a click: the arrow, then Blizzard's list re-reads every row's shown
+-- predicate (SettingsInbound.RepairDisplay, the panel's own public call).
+function Section:OnExpandedChanged(expanded)
+  arrow(self, expanded)
+  local inbound = rawget(_G, "SettingsInbound")
+  if type(inbound) == "table" and type(inbound.RepairDisplay) == "function" then inbound.RepairDisplay() end
+end
+_G.AnotherHUDSettingsSectionMixin = Section
+
 local function section(api, layout, text)
   local make = rawget(_G, "CreateSettingsExpandableSectionInitializer")
   if type(make) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
     local ok, sec = pcall(make, text)
     if ok and type(sec) == "table" then
+      sec.frameTemplate = SECTION_TEMPLATE
       sec.GetExtent = function() return SECTION_EXTENT end
       layout:AddInitializer(sec)
       return function(init)

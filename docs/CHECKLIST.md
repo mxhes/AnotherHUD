@@ -16,10 +16,10 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
-Options window fold-out sections (`UI/Settings.lua` `section`, `CreateSettingsExpandableSectionInitializer` UNVERIFIED):
+Options window fold-out sections (`UI/Settings.lua` `section`, `UI/SettingsSection.xml`; the maker exists on Forever, seen 2026-12-05; our template UNVERIFIED):
 
 - [ ] Quality of life: Hide in Edit Mode and Screen elements at the top, no "Quality of life" heading; "NPC shortcuts" and "Windows" fold-outs, closed, open on a click and show their rows (Windows: the Windows switch first); closing hides them again. No Lua error.
-- [ ] If the fold-outs don't exist on Forever: both show as plain headings with every row (no error).
+- [ ] The arrow on the right of a heading turns when it opens; the page loads with no XML error at login.
 - [ ] The switches inside still work (an NPC shortcut, the Windows switch, one window tick); /ahud and an Edit Mode Settings button of a window box open the Quality of life page.
 
 Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon

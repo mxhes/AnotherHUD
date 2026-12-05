@@ -125,6 +125,10 @@ Two switches on the options page, in the "Quests" section of the Quality of life
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
 
+### Auto-type DELETE
+
+A switch on the options page, in the "Items" section of the Quality of life page, off by default. When you destroy a good item or quest item, the game asks you to type a word before it lets you delete. With the switch on, the box is filled in for you. You still click Delete yourself. Junk and common items, which only ask "Are you sure?", are not touched.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

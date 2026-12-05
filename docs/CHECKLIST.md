@@ -94,6 +94,14 @@ Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Setti
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`):
+
+- [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.
+- [ ] Destroying a good (rare or better) item: the box is filled with the word and the Delete button is usable without typing (popup `DELETE_GOOD_ITEM`, `StaticPopup_Visible`, the box as `EditBox` / `editBox` / `StaticPopup1EditBox`, `DELETE_ITEM_CONFIRM_STRING`); you click Delete.
+- [ ] A good quest item (`DELETE_GOOD_QUEST_ITEM`) the same.
+- [ ] A common or grey item (plain "Are you sure?") is untouched; other popups too.
+- [ ] Turned off: the box stays empty (no reload needed).
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

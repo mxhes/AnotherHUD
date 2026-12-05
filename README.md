@@ -112,6 +112,10 @@ Four switches on the options page, in the "NPC shortcuts" section of the Quality
 
 The bank and flight map shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling.
 
+### Fast loot
+
+A switch on the options page, in the "Looting" section of the Quality of life page, off by default. While the game's auto-loot is on, all loot goes into your bags at once instead of through the loot window. Holding Shift swaps auto-loot as usual, so with Shift held nothing changes. Items you must confirm (bind on pickup), loot rolls and whatever does not fit into full bags stay in the loot window as before.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

@@ -90,10 +90,28 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 
 NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
 
+Skip single gossip (`qolsingle` in `QoL/Gossip.lua`, `QoLNpcRules.pickSingle`):
+
+- [ ] Shows in the NPC shortcuts fold-out; an NPC with one option (an innkeeper, a trainer) is picked at once.
+- [ ] A locked / greyed-out option beside one selectable option: the selectable one is picked (`C_GossipInfo.GetOptions` `status`, 0 selectable).
+- [ ] A conversation chain: only the first single option is picked, also when `GOSSIP_CLOSED` fires between pages (its `interactionIsContinuing` argument); after the conversation ends the next NPC is picked again.
+- [ ] An NPC Blizzard already picks for (`selectOptionWhenOnlyOption`) or that wants its window (`C_GossipInfo.ForceGossip`) is not picked twice; the option is selected once.
+- [ ] Shift held and an NPC with a quest: the window shows as usual.
+- [ ] An option that costs gold still asks the game's own confirmation.
+
 Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Settings.lua`):
+
+- [ ] The "Mail" fold-out shows Open all mail; with it on the inbox shows "Open all" at its bottom left, not over other buttons (`MAIL_SHOW`, `InboxFrame`, `UIPanelButtonTemplate`).
+- [ ] A click empties several letters, gold then items, and says the total (`GetInboxNumItems`, `GetInboxHeaderInfo`, `GetInboxItem`, `TakeInboxMoney`, `TakeInboxItem`); no "busy" errors with 0.3 s between takes.
+- [ ] A cash-on-delivery letter stays; full bags stop the run with "bags full" (`C_Container.GetContainerNumFreeSlots`).
+- [ ] Stop mid-run and closing the mailbox mid-run stop it (`MAIL_CLOSED`).
+- [ ] With Windows on, the button moves with the mail window.
+- [ ] Does Forever's inbox already show Blizzard's own "Open All" button (`OpenAllMail`, retail since Legion)? If so, ours doubles it: decide with the player (hide ours, or drop the feature).
+- [ ] A unique item already owned is passed over and the next letters are emptied; auction letters that delete themselves do not stop the run.
 Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`):
 
 - [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.

@@ -103,14 +103,15 @@ Good to know:
 
 ### NPC shortcuts
 
-Four switches on the options page, in the "NPC shortcuts" section of the Quality of life page, each on its own and off by default:
+Five switches on the options page, in the "NPC shortcuts" section of the Quality of life page, each on its own and off by default:
 
 - **Instant bank**: talking to a banker opens the bank right away, without the chat window.
 - **Instant flight map**: talking to a flight master opens the flight map right away.
+- **Skip single gossip**: when an NPC's window offers exactly one option (and no quest), that option is picked right away. A greyed-out option does not count. It acts once per conversation, so a chain of single options stops after the first. Hold Shift to read an NPC's window first, for example before a teleport or a scripted event.
 - **Sell junk**: when a vendor window opens, every grey item in your bags is sold, and the chat says how much it brought.
 - **Auto repair**: when a vendor can repair, everything is repaired. Your guild pays when it allows you to and has enough; otherwise your own gold. The chat says the cost and who paid, or that you don't have enough gold.
 
-The bank and flight map shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling.
+The bank, flight map and single-option shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling.
 
 ### Fast loot
 
@@ -125,6 +126,9 @@ Two switches on the options page, in the "Quests" section of the Quality of life
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
 
+### Open all mail
+
+A switch on the options page, in the "Mail" section of the Quality of life page, off by default. With it on, the mailbox inbox gets an "Open all" button. One click takes the gold and items from your letters, one after another with a short pause; while it runs the button reads "Stop". It stops by itself when the inbox is empty or your bags are full, and the chat says what it took. An item the game won't give you (a unique item you already have) is passed over. Cash-on-delivery letters are left to you. The game shows at most 50 letters at a time; with more, open the mailbox again for the rest.
 ### Auto-type DELETE
 
 A switch on the options page, in the "Items" section of the Quality of life page, off by default. When you destroy a good item or quest item, the game asks you to type a word before it lets you delete. With the switch on, the box is filled in for you. You still click Delete yourself. Junk and common items, which only ask "Are you sure?", are not touched.

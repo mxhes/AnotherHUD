@@ -76,6 +76,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
   -- Auto-type DELETE: hooks the popup once the switch is on
   if ns.QoL and ns.QoL.Items then ns.QoL.Items.refresh() end
+  -- Open all mail: listens and shows its button while the switch is on
+  if ns.QoL and ns.QoL.Mail then ns.QoL.Mail.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

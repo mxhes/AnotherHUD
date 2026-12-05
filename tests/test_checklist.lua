@@ -74,6 +74,20 @@ h.test("entries leave out the quick quests (group quests)", function()
   h.eq(#ns.EditMode.Checklist.entries(), 1)
 end)
 
+h.test("entries leave out Auto-type DELETE (group items)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolautodelete", label = "Auto-type DELETE", kind = "misc", group = "items", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+end)
+
+h.test("entries leave out Open all mail (group mail)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolmail", label = "Open all mail", kind = "misc", group = "mail", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+end)
+
 h.test("entries leave out the request switches (group requests)", function()
   local ns = load()
   define(ns, "b")

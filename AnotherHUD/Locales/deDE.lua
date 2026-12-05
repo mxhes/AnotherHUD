@@ -337,6 +337,15 @@ ns.Locale.register("deDE", {
   ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
   ["Hand in quests"] = "Quests abgeben",
   ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
+  -- Open all mail (QoL/Mail.lua, UI/Settings.lua)
+  ["Open all mail"] = "Alle Post öffnen",
+  ["Adds an Open all button to the mailbox that takes all gold and items."] = "Fügt dem Briefkasten einen Knopf Alles nehmen hinzu, der alles Gold und alle Gegenstände nimmt.",
+  ["Open all"] = "Alles nehmen",
+  ["Stop"] = "Stopp",
+  ["Mail: took %s and %d items"] = "Post: %s und %d Gegenstände genommen",
+  [" – bags full"] = " – Taschen voll",
+  ["Mail: nothing to take"] = "Post: nichts zu nehmen",
+  [" – some could not be taken"] = " – manches ließ sich nicht nehmen",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

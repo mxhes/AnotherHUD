@@ -41,3 +41,12 @@ h.test("every listed name is a distinct string", function()
     seen[name] = true
   end
 end)
+
+h.test("spamList knows the cooldown messages (ability, spell, item not ready yet)", function()
+  local R = rules()
+  local list = R.spamList({ ERR_ABILITY_COOLDOWN = "Ability is not ready yet.",
+    ERR_SPELL_COOLDOWN = "Spell is not ready yet.", ERR_ITEM_COOLDOWN = "Item is not ready yet." })
+  h.eq(R.isSpam("Ability is not ready yet.", list), true)
+  h.eq(R.isSpam("Spell is not ready yet.", list), true)
+  h.eq(R.isSpam("Item is not ready yet.", list), true)
+end)

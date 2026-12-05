@@ -43,3 +43,24 @@ h.test("targetKind: nothing without a target, you for the player, else other", f
   h.eq(R.targetKind(true, nil), "other")
   h.eq(R.targetKind("yes", false), nil)
 end)
+
+h.test("guildLine: guild and rank as one line, nil without both", function()
+  local R = load().TooltipRules
+  h.eq(R.guildLine("Nova", "Officer"), "<Nova> - Officer")
+  h.eq(R.guildLine(nil, "Officer"), nil)
+  h.eq(R.guildLine("Nova", nil), nil)
+  h.eq(R.guildLine("", "Officer"), nil)
+  h.eq(R.guildLine("Nova", ""), nil)
+  h.eq(R.guildLine(123, "Officer"), nil)
+  h.eq(R.guildLine("Nova", 456), nil)
+end)
+
+h.test("idLine: ID text for a positive whole number, nil otherwise", function()
+  local R = load().TooltipRules
+  h.eq(R.idLine(12345), "ID 12345")
+  h.eq(R.idLine(0), nil)
+  h.eq(R.idLine(-1), nil)
+  h.eq(R.idLine(1.5), nil)
+  h.eq(R.idLine("7"), nil)
+  h.eq(R.idLine(nil), nil)
+end)

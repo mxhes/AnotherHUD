@@ -146,7 +146,7 @@ Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests se
 
 - [ ] The "Requests" fold-out shows Accept summons.
 - [ ] A summon from a party member (`CONFIRM_SUMMON`, `C_SummonInfo.GetSummonConfirmSummoner`): a chat line says it is accepted in 5 seconds, then `C_SummonInfo.ConfirmSummon()` accepts it. **Is `ConfirmSummon()` blocked as protected on Forever? If so the module cannot work: drop it.**
-- [ ] Clicking Accept or Decline yourself within the 5 seconds: nothing happens afterwards (`CONFIRM_SUMMON_CANCELLED`, or the popup closing).
+- [ ] Clicking Accept or Decline yourself within the 5 seconds: nothing happens afterwards (Forever has no `CONFIRM_SUMMON_CANCELLED`: the same summon must still be pending when the 5 seconds end, `GetSummonConfirmSummoner`).
 - [ ] A summon from a stranger, and one while in combat: not accepted, the popup stays.
 - [ ] The popup closes after the accept (else `StaticPopup_Hide("CONFIRM_SUMMON")` is needed); `UnitInParty` / `UnitInRaid` work with the summoner's name (does `GetSummonConfirmSummoner` return a realm tag? the bare name is tried too); accepting by hand within the 5 seconds ends the automatic accept (no "Accepted" line); `GetSummonConfirmTimeLeft` exists.
 

@@ -156,7 +156,7 @@ A switch on the options page, in the "Requests" section of the Quality of life p
 
 ### Camera
 
-A "Camera" section on the Quality of life page, with three rows that all start at the game's own setting: **Max zoom out** (150, 200 or 260 percent of the normal distance), **Camera follow** (how the camera follows you while you move: smart, always or never) and **Reduce camera motion** (no camera bobbing, gentler turning). Setting a row back to "Game default" (or unticking the box) gives you the value the game had before. The settings are applied when you log in.
+A "Camera" section on the Quality of life page, with three rows that all start at the game's own setting: **Max zoom out** (Far, Farther or Farthest: the camera zooms out further than the game normally allows), **Camera follow** (how the camera follows you while you move: smart, always or never) and **Reduce camera motion** (no camera bobbing, gentler turning). Setting a row back to "Game default" (or unticking the box) gives you the value the game had before. The settings are applied when you log in.
 
 ## Known gaps
 

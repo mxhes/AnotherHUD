@@ -504,4 +504,7 @@ ns.Locale.register("deDE", {
   ["Turns off camera bobbing and makes the camera turn more gently."] = "Schaltet das Wackeln der Kamera aus und lässt sie sanfter drehen.",
   ["Game default"] = "Spielstandard",
   ["Smart"] = "Intelligent",
+  ["Far"] = "Weit",
+  ["Farther"] = "Weiter",
+  ["Farthest"] = "Am weitesten",
 })

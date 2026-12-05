@@ -7,7 +7,7 @@ local ADDON, ns = ...
 local QoLCameraRules = {}
 
 -- value -> CVar value text; "default" asks for nothing
-local ZOOM = { ["150"] = "1.5", ["200"] = "2", ["260"] = "2.6" }
+local ZOOM = { far = "2.2", farther = "2.4", farthest = "2.6" }
 local FOLLOW = { smart = "1", always = "2", never = "0" }
 local CALM = { cameraBobbing = "0", cameraYawSmoothSpeed = "90", cameraPitchSmoothSpeed = "90" }
 
@@ -33,7 +33,7 @@ end
 -- { { value, label } } for the dropdowns, default first; labels are English
 -- texts that go through ns.L.
 function QoLCameraRules.zoomChoices()
-  return { { "default", "Game default" }, { "150", "150 %" }, { "200", "200 %" }, { "260", "260 %" } }
+  return { { "default", "Game default" }, { "far", "Far" }, { "farther", "Farther" }, { "farthest", "Farthest" } }
 end
 
 function QoLCameraRules.followChoices()

@@ -697,7 +697,7 @@ local function npcNs()
   ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
     defaults = { zoom = "default", follow = "default", calm = false },
     settings = { { section = "Camera", controls = {
-      { key = "zoom", type = "dropdown", label = "Max zoom out", tooltip = "t", values = { "default", "150", "200", "260" } },
+      { key = "zoom", type = "dropdown", label = "Max zoom out", tooltip = "t", values = { "default", "far", "farther", "farthest" } },
       { key = "follow", type = "dropdown", label = "Camera follow", tooltip = "t", values = { "default", "smart", "always", "never" } },
       { key = "calm", type = "checkbox", label = "Reduce camera motion", tooltip = "t" } } } },
     apply = function() end }
@@ -744,7 +744,7 @@ end)
 -- records the Quality of life page's initializers in order; every checkbox
 -- initializer keeps its shown predicates.
 local function foldApi(maker)
-  local rec = { qol = {}, boxes = {}, sections = {}, settings = {} }
+  local rec = { qol = {}, boxes = {}, sections = {}, settings = {}, dropdowns = {} }
   local function cat(n) return { GetID = function() return n end } end
   local api = {
     VarType = { Boolean = "boolean" },
@@ -756,6 +756,7 @@ local function foldApi(maker)
     end,
     CreateDropdown = function(_, setting, options)
       local init = { label = setting.label, shown = {}, options = options }
+      rec.dropdowns[setting.var] = options()
       function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
       rec.boxes[setting.label] = init
       return init
@@ -767,7 +768,10 @@ local function foldApi(maker)
       rec.qolLast = init
       return init
     end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    CreateControlTextContainer = function()
+      local data = {}
+      return { Add = function(_, v, t) data[#data + 1] = { v, t } end, GetData = function() return data end }
+    end,
     RegisterAddOnCategory = function() end,
   }
   api.RegisterVerticalLayoutSubcategory = function(_, name)
@@ -862,12 +866,16 @@ h.test("the Camera fold-out: two dropdowns and a checkbox, default until changed
     local zoom, follow, calm = rec.settings.ANOTHERHUD_CAMERA_ZOOM, rec.settings.ANOTHERHUD_CAMERA_FOLLOW,
       rec.settings.ANOTHERHUD_CAMERA_CALM
     h.eq({ zoom.get(), follow.get(), calm.get() }, { "default", "default", false })
-    zoom.set("200")
+    h.eq(rec.dropdowns.ANOTHERHUD_CAMERA_ZOOM, { { "default", "Game default" }, { "far", "Far" },
+      { "farther", "Farther" }, { "farthest", "Farthest" } })
+    zoom.set("999") -- not a choice: ignored
+    h.eq(ns.Options.get("camera", "zoom"), "default")
+    zoom.set("farther")
     follow.set("never")
     calm.set(true)
     h.eq({ ns.Options.get("camera", "zoom"), ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") },
-      { "200", "never", true })
-    h.eq({ zoom.get(), follow.get(), calm.get() }, { "200", "never", true })
+      { "farther", "never", true })
+    h.eq({ zoom.get(), follow.get(), calm.get() }, { "farther", "never", true })
   end)
 end)
 

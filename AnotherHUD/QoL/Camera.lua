@@ -7,8 +7,8 @@ local ADDON, ns = ...
 -- Options.get. The game's value of a setting is saved the first time a row
 -- changes it (`ns.db.cameraSaved`, account-wide like the CVars) and restored
 -- when the row goes back to default. A setting the game does not have is
--- skipped. Applied at login, after an option changes and at
--- PLAYER_ENTERING_WORLD (the game may reset them). Client calls only inside
+-- skipped. Applied at PLAYER_ENTERING_WORLD (login and every loading screen: the
+-- game may reset them) and after an option changes. Client calls only inside
 -- functions, in a pcall; a missing call does nothing.
 -- UNVERIFIED (check in client): GetCVar / SetCVar of the CVars in
 -- QoLCameraRules.CVARS on Forever, their values, whether the game resets
@@ -31,6 +31,13 @@ local function savedTable()
   return ns.db.cameraSaved
 end
 
+-- Equal as text or as numbers ("2.600000" is "2.6").
+local function same(a, b)
+  if a == b then return true end
+  local x, y = tonumber(a), tonumber(b)
+  return x ~= nil and y ~= nil and x == y
+end
+
 -- Sets what the rows ask for, restores what went back to default.
 function Camera.refresh()
   local get, set = fn("GetCVar"), fn("SetCVar")
@@ -43,21 +50,29 @@ function Camera.refresh()
     local ok, current = pcall(get, name)
     if ok and current ~= nil then
       if wanted then
-        -- only a change leaves a trace: nothing is saved while all rows are default
+        -- only a change leaves a trace: nothing is saved while all rows are default,
+        -- and our own value is never taken for the game's
         saved = saved or savedTable()
-        if saved and saved[name] == nil then saved[name] = current end
-        if current ~= wanted then pcall(set, name, wanted) end
+        if saved and saved[name] == nil and not same(current, wanted) then saved[name] = current end
+        if not same(current, wanted) then pcall(set, name, wanted) end
       elseif type(ns.db) == "table" and type(ns.db.cameraSaved) == "table" and ns.db.cameraSaved[name] ~= nil then
-        pcall(set, name, ns.db.cameraSaved[name])
-        ns.db.cameraSaved[name] = nil
+        -- the saved value goes only once the game took it back
+        local back = ns.db.cameraSaved[name]
+        if same(current, back) or pcall(set, name, back) then ns.db.cameraSaved[name] = nil end
       end
     end
   end
-  if not frame and type(rawget(_G, "CreateFrame")) == "function" then
-    frame = CreateFrame("Frame")
-    frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-    frame:SetScript("OnEvent", function() Camera.refresh() end)
-  end
+end
+
+-- Called from Core.init: listens for PLAYER_ENTERING_WORLD, the first time
+-- the rows are applied at login (the game's synced settings are in by then,
+-- so the value saved is the player's own) and again after every loading
+-- screen (the game may reset them).
+function Camera.listen()
+  if frame or type(rawget(_G, "CreateFrame")) ~= "function" then return end
+  frame = CreateFrame("Frame")
+  frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+  frame:SetScript("OnEvent", function() Camera.refresh() end)
 end
 
 local function dropdown(key, label, tooltip, choices)

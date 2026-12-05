@@ -11,7 +11,7 @@ A "Camera" fold-out on the Quality of life page (after Tooltip, before
 Windows) with three rows. Each is off / "Game default" until the player
 changes it; the addon then sets the game's setting at login.
 
-- **Max zoom out:** a dropdown, Game default / 150 % / 200 % / 260 %
+- **Max zoom out:** a dropdown, Game default / Far / Farther / Farthest (factors 2.2 / 2.4 / 2.6, above the usual 1.9)
   (`cameraDistanceMaxZoomFactor`).
 - **Camera follow:** a dropdown, Game default / Smart / Always / Never
   (`cameraSmoothStyle`).
@@ -33,7 +33,7 @@ the addon first changed it (saved account-wide in `ns.db.cameraSaved`, like the 
 ## How (builder's calls)
 
 - `Core/QoLCameraRules.lua` (pure, tested): the value tables (`ZOOM`, `FOLLOW`,
-  `MOTION`), `Rules.plan(options) -> { cvar = value | nil }` (nil: leave /
+  `CALM`), `Rules.plan(options) -> { cvar = value | nil }` (nil: leave /
   restore), `Rules.zoomChoices()`, `Rules.followChoices()` for the dropdowns.
   Unknown option values fall back to the default.
 - `QoL/Camera.lua` (client): `Camera.refresh()` reads `GetCVar`, saves the

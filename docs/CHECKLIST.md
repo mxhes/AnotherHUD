@@ -90,13 +90,7 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 
 NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
 
-Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`):
-
-- [ ] The "Looting" fold-out shows on the Quality of life page with Fast loot, and opens and closes.
-- [ ] With auto-loot on: a corpse with several items is emptied at once (`LOOT_READY`, `GetNumLootItems`, `LootSlot` on Forever).
-- [ ] Holding Shift with auto-loot on, and auto-loot off: the loot window opens as usual (`LOOT_READY`'s auto-loot argument, else `GetCVarBool("autoLootDefault")` / `IsModifiedClick("AUTOLOOTTOGGLE")`).
-- [ ] Bind on pickup asks as before; full bags leave the rest in the loot window; group loot rolls unchanged.
-- [ ] Whether the loot window still flickers (if so: hiding it during the grab is a later step).
+Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 ## Release steps
 

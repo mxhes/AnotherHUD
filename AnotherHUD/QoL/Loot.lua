@@ -6,7 +6,7 @@ local ADDON, ns = ...
 -- confirmations, rolls and what does not fit stay with Blizzard; the loot
 -- window is not touched. One event frame, created on the first switch-on,
 -- listens only while the switch is on. No client calls at load.
--- UNVERIFIED (check in client): LOOT_READY's auto-loot argument,
+-- Checked in the client (2026-12-05): LOOT_READY's auto-loot argument,
 -- GetNumLootItems, LootSlot, GetCVarBool("autoLootDefault") and
 -- IsModifiedClick("AUTOLOOTTOGGLE") on Forever.
 ns.QoL = ns.QoL or {}

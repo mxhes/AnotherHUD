@@ -327,6 +327,10 @@ ns.Locale.register("deDE", {
   ["Repaired for %s (guild money)"] = "Repariert für %s (Gildengold)",
   ["Not enough gold to repair"] = "Nicht genug Gold zum Reparieren",
   ["Sold junk for %s"] = "Plunder verkauft für %s",
+  -- Fast loot (QoL/Loot.lua, UI/Settings.lua)
+  ["Looting"] = "Plündern",
+  ["Fast loot"] = "Schnelles Plündern",
+  ["Takes all loot at once while auto-loot is on."] = "Nimmt alle Beute auf einmal, solange automatisches Plündern an ist.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

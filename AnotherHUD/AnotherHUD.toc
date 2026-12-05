@@ -106,6 +106,7 @@ QoL/Windows.lua
 QoL/QoL.lua
 QoL/Gossip.lua
 QoL/Merchant.lua
+QoL/Loot.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

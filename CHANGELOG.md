@@ -14,6 +14,7 @@
 - Quality of life: Decline duels and Decline guild invites (each off by default) decline requests from strangers with a chat line; friends and your guild get through.
 - Quality of life: Quieter error text (off by default) hides spam error lines (not enough resource, ability not ready, out of range, not facing, no target) from the red on-screen text; other errors still show.
 - Quality of life: a Camera fold-out (everything at the game's default until you change it): Camera follow (smart / always / never) and Reduce camera motion; going back to default restores the game's own value.
+- Quality of life: Hide UI for screenshots (off by default, "Screenshots" fold-out) hides the interface windows and bars while a screenshot is taken and shows them again right after; not in combat or in Edit Mode, name plates stay.
 - Tooltip: two new Unit info options (on by default, a "Tooltip" fold-out on the Quality of life page and in the Tooltip's Edit Mode panel): Class colors colors a player's name by class, Show target adds a "Targeting:" line.
 - Profiles: the General options page lets each character pick its profile, create one as a copy of the current one and delete others (`/reload` applies a switch; `/ahud profile` does it in chat).
 - Quality of life: Accept summons (off by default) accepts a summon from your group after 5 seconds, not in combat.

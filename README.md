@@ -158,6 +158,10 @@ A switch on the options page, in the "Requests" section of the Quality of life p
 
 A "Camera" section on the Quality of life page, with two rows that both start at the game's own setting: **Camera follow** (how the camera follows you while you move: smart, always or never) and **Reduce camera motion** (no camera bobbing, gentler turning). Setting a row back to "Game default" (or unticking the box) gives you the value the game had before. The settings are applied when you log in and after every loading screen. (There is no zoom option: the game already allows its maximum zoom out.)
 
+### Hide UI for screenshots
+
+A switch on the options page, in the "Screenshots" section of the Quality of life page, off by default. While it is on, pressing the screenshot key hides the interface windows and bars for the shot and shows them again right after (a few seconds at most). Name plates and floating combat text are not hidden. Nothing is hidden in combat or while Edit Mode is open, an interface you hid yourself with Alt+Z stays hidden, and if combat starts before it comes back, it returns when the fight ends.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

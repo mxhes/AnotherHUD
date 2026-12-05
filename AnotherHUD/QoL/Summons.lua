@@ -34,7 +34,13 @@ end
 
 local function inGroup(name)
   local party, raid = fn("UnitInParty"), fn("UnitInRaid")
-  return (party and party(name) and true) or (raid and raid(name) and true) or false
+  if (party and party(name)) or (raid and raid(name)) then return true end
+  -- the name may carry a realm tag ("Name-Realm"): try the bare name
+  local short = tostring(name):gsub("%-.*$", "")
+  if short ~= name then
+    return (party and party(short)) or (raid and raid(short)) and true or false
+  end
+  return false
 end
 
 local function timeLeft(api)
@@ -51,6 +57,8 @@ local function accept(mine, summoner)
   if mine ~= run or not ns.Modules.isEnabled(ID) then return end
   local api = summonApi()
   if not api or type(api.ConfirmSummon) ~= "function" then return end
+  -- the same summon must still be waiting (not answered by hand)
+  if type(api.GetSummonConfirmSummoner) ~= "function" or api.GetSummonConfirmSummoner() ~= summoner then return end
   if not ns.QoLSummonRules.shouldAccept(summoner, inGroup(summoner), inCombat(), timeLeft(api)) then return end
   api.ConfirmSummon()
   local hide = fn("StaticPopup_Hide")

@@ -155,3 +155,37 @@ h.test("missing C_Timer or C_SummonInfo: no error", function()
     h.eq(s.calls, {})
   end)
 end)
+
+h.test("a summon answered by hand before the timer ends is not accepted again", function()
+  local s = { summoner = "Gina", party = { "Gina" } }
+  with(summons(s), function(ns, client)
+    on(ns)
+    client.fire("CONFIRM_SUMMON")
+    s.summoner = nil -- clicked Accept / Decline: nothing is pending any more
+    s.timers[1].f()
+    h.eq(s.calls, {})
+    h.eq(#s.said, 1)
+  end)
+end)
+
+h.test("a different summoner at the end of the delay is not accepted", function()
+  local s = { summoner = "Gina", party = { "Gina", "Bob" } }
+  with(summons(s), function(ns, client)
+    on(ns)
+    client.fire("CONFIRM_SUMMON")
+    s.summoner = "Bob"
+    s.timers[1].f()
+    h.eq(s.calls, {})
+  end)
+end)
+
+h.test("a summoner name with a realm tag still matches a bare group name", function()
+  local s = { summoner = "Gina-Realm", party = { "Gina" } }
+  with(summons(s), function(ns, client)
+    on(ns)
+    client.fire("CONFIRM_SUMMON")
+    h.eq(#s.timers, 1)
+    s.timers[1].f()
+    h.eq(s.calls, { "confirm", "hide:CONFIRM_SUMMON" })
+  end)
+end)

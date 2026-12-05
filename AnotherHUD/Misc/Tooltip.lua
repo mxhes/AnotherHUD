@@ -65,8 +65,8 @@ local function unitInfo(tip)
   -- its own switches (Class colors, Show target), not the module's: the unit
   -- info works with the move / scale part of the Tooltip off
   if tip ~= tooltip() then return end
-  local classColor, showTarget = opt("classColor"), opt("showTarget")
-  if not (classColor or showTarget) or type(tip.GetUnit) ~= "function" then return end
+  local classColor, showTarget, guildRank = opt("classColor"), opt("showTarget"), opt("guildRank")
+  if not (classColor or showTarget or guildRank) or type(tip.GetUnit) ~= "function" then return end
   -- the unit token and every flag are read through Util.plain / plainString:
   -- a secret value is dropped unread (comparing or indexing it would raise)
   local _, token = tip:GetUnit()
@@ -80,6 +80,19 @@ local function unitInfo(tip)
     if file then r, g, b = R.classColor(file, rawget(_G, "RAID_CLASS_COLORS")) end
     local left = rawget(_G, "GameTooltipTextLeft1")
     if r and type(left) == "table" and type(left.SetTextColor) == "function" then left:SetTextColor(r, g, b) end
+  end
+  if guildRank and isPlayer and ns.Util.plain(isPlayer(unit)) == true then
+    -- the guild line is rewritten only when it is exactly "<Guild>" (read
+    -- through plainString): another text or a secret value leaves it alone
+    local guildInfo = fn("GetGuildInfo")
+    local left2 = rawget(_G, "GameTooltipTextLeft2")
+    if guildInfo and type(left2) == "table" and type(left2.GetText) == "function" and type(left2.SetText) == "function" then
+      local guild, rank = guildInfo(unit)
+      guild, rank = ns.Util.plainString(guild), ns.Util.plainString(rank)
+      local text = guild and ns.Util.plainString(left2:GetText())
+      local line = guild and R.guildLine(guild, rank)
+      if line and text == "<" .. guild .. ">" then left2:SetText(line) end
+    end
   end
   local exists, isUnit, name = fn("UnitExists"), fn("UnitIsUnit"), fn("UnitName")
   if showTarget and exists and isUnit and name and type(tip.AddDoubleLine) == "function" then
@@ -96,9 +109,21 @@ local function unitInfo(tip)
   end
 end
 
+-- After the game filled an item or spell tooltip: a dim "ID n" line.
+local function idInfo(tip, data)
+  if not opt("showIds") or type(tip) ~= "table" or type(tip.AddLine) ~= "function" then return end
+  if type(data) ~= "table" or ns.Util.isSecret(data) then return end
+  local line = R.idLine(ns.Util.plain(data.id))
+  if not line then return end
+  tip:AddLine(line, 0.6, 0.6, 0.6)
+  if type(tip.Show) == "function" then tip:Show() end
+end
+
 local Tooltip = {}
 -- After the game filled a unit tooltip (safe: errors are swallowed).
 function Tooltip.onUnit(tip) pcall(unitInfo, tip) end
+-- After the game filled an item or spell tooltip (data.id is the id).
+function Tooltip.onId(tip, data) pcall(idInfo, tip, data) end
 ns.Tooltip = Tooltip
 
 local unitHooked
@@ -112,6 +137,12 @@ local function hookUnit()
   if type(proc) == "table" and type(proc.AddTooltipPostCall) == "function" and unitType then
     unitHooked = true
     proc.AddTooltipPostCall(unitType, function(tip) Tooltip.onUnit(tip) end)
+    -- UNVERIFIED (check in client): the Item and Spell data types and data.id
+    for _, kind in ipairs({ "Item", "Spell" }) do
+      if enum.TooltipDataType[kind] then
+        proc.AddTooltipPostCall(enum.TooltipDataType[kind], function(tip, data) Tooltip.onId(tip, data) end)
+      end
+    end
   elseif tooltip() and type(tooltip().HookScript) == "function" then
     unitHooked = pcall(function()
       tooltip():HookScript("OnTooltipSetUnit", function(tip) Tooltip.onUnit(tip) end)
@@ -138,7 +169,8 @@ end
 
 ns.Modules.define({
   id = ID, label = "Tooltip", kind = "misc",
-  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100, classColor = true, showTarget = true },
+  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100, classColor = true, showTarget = true,
+    guildRank = true, showIds = false },
   settings = {
     { section = "Position", controls = {
       { key = "pinCursor", type = "checkbox", label = "Pin to cursor",
@@ -154,6 +186,10 @@ ns.Modules.define({
         tooltip = "Colors a player's name in the tooltip by their class." },
       { key = "showTarget", type = "checkbox", label = "Show target",
         tooltip = "Adds a line with the unit's target to the tooltip." },
+      { key = "guildRank", type = "checkbox", label = "Show guild rank",
+        tooltip = "Adds the guild rank to a player's guild line." },
+      { key = "showIds", type = "checkbox", label = "Show item / spell IDs",
+        tooltip = "Adds an ID line to item and spell tooltips." },
     } },
   },
   -- Near Blizzard's own default spot (bottom right, above the bags).

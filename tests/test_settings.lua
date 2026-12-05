@@ -25,7 +25,8 @@ local function load()
   skinned("target")
   skinned("minimap")
   ns.Modules.define{ id = "tooltip", label = "Tooltip", kind = "misc",
-    defaults = { scale = 100, classColor = true, showTarget = true }, settings = {} }
+    defaults = { scale = 100, classColor = true, showTarget = true,
+      guildRank = true, showIds = false }, settings = {} }
   return ns
 end
 
@@ -91,7 +92,8 @@ h.test("register builds a page with the skin dropdown", function()
     ns.UI.Settings.register()
     h.eq(made.name, "AnotherHUD")
     h.eq(made.order, { "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW", "ANOTHERHUD_PROFILE",
-      "ANOTHERHUD_TOOLTIP_CLASSCOLOR", "ANOTHERHUD_TOOLTIP_SHOWTARGET" })
+      "ANOTHERHUD_TOOLTIP_CLASSCOLOR", "ANOTHERHUD_TOOLTIP_SHOWTARGET",
+      "ANOTHERHUD_TOOLTIP_GUILDRANK", "ANOTHERHUD_TOOLTIP_SHOWIDS" })
     local skin = made.ANOTHERHUD_SKIN
     h.eq(skin.default, "Modern")
     h.eq(skin.get(), "Modern")
@@ -394,7 +396,8 @@ h.test("the Windows list has one checkbox per window and no button; the checkbox
       ns.UI.Settings.register()
     end)
     h.eq(inits, { "box:Text shadow", "header:Profiles", "header:Quality of life", "box:Edit Mode frames",
-      "header:Tooltip", "box:Class colors", "box:Show target", "header:Windows", "box:Windows", "box:Character", "box:Bags" })
+      "header:Tooltip", "box:Class colors", "box:Show target", "box:Show guild rank",
+      "box:Show item / spell IDs", "header:Windows", "box:Windows", "box:Character", "box:Bags" })
     local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
     h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
       { "boolean", "Character", false, "checkbox", "Move in Edit Mode" })

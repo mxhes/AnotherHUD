@@ -50,6 +50,11 @@ function DB.init(saved, charSaved)
   if type(db.profiles[DB.DEFAULT_PROFILE]) ~= "table" then
     db.profiles[DB.DEFAULT_PROFILE] = newProfile()
   end
+  -- a profile picked for this load (DB.setProfile before the /reload)
+  if type(chardb.pending) == "string" then
+    if type(db.profiles[chardb.pending]) == "table" then chardb.profile = chardb.pending end
+    chardb.pending = nil
+  end
   -- a profile that no longer exists (deleted from another character) falls back
   if type(db.profiles[chardb.profile]) ~= "table" then
     chardb.profile = DB.DEFAULT_PROFILE
@@ -104,26 +109,43 @@ function DB.profileNames()
   return names
 end
 
--- Makes `name` this character's profile; false when it does not exist.
+-- The profile name as stored, matched ignoring case; nil when there is none.
+function DB.findProfile(name)
+  if type(name) ~= "string" then return nil end
+  local lower = name:lower()
+  for stored in pairs(ns.db.profiles) do
+    if stored:lower() == lower then return stored end
+  end
+end
+
+-- The profile this character will use after the next /reload: the one picked
+-- (DB.setProfile / DB.copyProfile), else the running one. The running
+-- profile (DB.profile) never changes during a session, so the frames, the
+-- options and later edits stay consistent until the reload.
+function DB.chosenProfile()
+  return ns.chardb.pending or ns.chardb.profile
+end
+
+-- Picks `name` for the next load; false when it does not exist.
 function DB.setProfile(name)
   if type(name) ~= "string" or type(ns.db.profiles[name]) ~= "table" then return false end
-  ns.chardb.profile = name
+  if name == ns.chardb.profile then ns.chardb.pending = nil else ns.chardb.pending = name end
   return true
 end
 
--- Copies the active profile (deeply) under `newName` and switches this
--- character to it; false when the name is not usable (ProfileRules.validName).
+-- Copies the running profile (deeply) under `newName` and picks it for the
+-- next load; false when the name is not usable (ProfileRules.validName).
 function DB.copyProfile(newName)
   local name = ns.ProfileRules.validName(newName, DB.profileNames())
   if not name then return false end
   ns.db.profiles[name] = ns.Util.copy(DB.profile())
-  ns.chardb.profile = name
+  ns.chardb.pending = name
   return true
 end
 
 -- Deletes a profile; false for Default, the active profile and unknown names.
 function DB.deleteProfile(name)
-  if not ns.ProfileRules.canDelete(name, ns.chardb.profile) then return false end
+  if not ns.ProfileRules.canDelete(name, ns.chardb.profile) or name == ns.chardb.pending then return false end
   if type(ns.db.profiles[name]) ~= "table" then return false end
   ns.db.profiles[name] = nil
   return true

@@ -303,7 +303,7 @@ function Settings.profileChoices() return ns.DB.profileNames() end
 -- Makes `name` this character's profile; false for an unknown one. Says to
 -- reload unless it already is the one in use.
 function Settings.pickProfile(name)
-  local before = ns.chardb.profile
+  local before = ns.DB.chosenProfile()
   if not ns.DB.setProfile(name) then return false end
   if name ~= before then ns.Util.say(string.format(L["Profile %s: type /reload to apply"], name)) end
   return true
@@ -337,13 +337,15 @@ function Settings.profileCommand(msg)
   local word, arg = string.match(tostring(msg or ""), "^%s*(%S*)%s*(.-)%s*$")
   word = string.lower(word or "")
   if word == "use" then
-    if not Settings.pickProfile(arg) then ns.Util.say(L["Can't delete that profile (Default, the one in use, or unknown)"]) end
+    if not Settings.pickProfile(ns.DB.findProfile(arg)) then
+      ns.Util.say(string.format(L["No profile named %s"], arg))
+    end
   elseif word == "new" then
     Settings.newProfile(arg)
   elseif word == "delete" then
-    Settings.removeProfile(arg)
+    Settings.removeProfile(ns.DB.findProfile(arg) or arg)
   else
-    ns.Util.say(string.format(L["Profiles: %s (in use: %s)"], table.concat(ns.DB.profileNames(), ", "), ns.chardb.profile))
+    ns.Util.say(string.format(L["Profiles: %s (in use: %s)"], table.concat(ns.DB.profileNames(), ", "), ns.DB.chosenProfile()))
   end
 end
 
@@ -352,7 +354,10 @@ end
 local function profileDialogs()
   local all = rawget(_G, "StaticPopupDialogs")
   if type(all) ~= "table" or all.ANOTHERHUD_PROFILE_NEW then return end
-  local function box(self) return type(self) == "table" and (self.editBox or self.EditBox) or nil end
+  local function box(self)
+    if type(self) ~= "table" then return nil end
+    return self.editBox or self.EditBox or (type(self.GetEditBox) == "function" and self:GetEditBox()) or nil
+  end
   local function dialog(text, accept)
     return { text = text, button1 = rawget(_G, "ACCEPT") or L["OK"], button2 = rawget(_G, "CANCEL") or L["Cancel"],
       hasEditBox = 1, maxLetters = ns.ProfileRules.MAX,
@@ -365,7 +370,7 @@ local function profileDialogs()
       timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3 }
   end
   all.ANOTHERHUD_PROFILE_NEW = dialog(L["Name of the new profile (a copy of this one):"], Settings.newProfile)
-  all.ANOTHERHUD_PROFILE_DELETE = dialog(L["Type the name of the profile to delete:"], Settings.removeProfile)
+  all.ANOTHERHUD_PROFILE_DELETE = dialog(L["Type the name of the profile to delete (characters using it fall back to Default):"], Settings.removeProfile)
 end
 
 local function showProfileDialog(which)
@@ -381,7 +386,7 @@ local function profilesSection(api, types, category, layout)
   if type(api.CreateDropdown) ~= "function" then return end
   local fold = section(api, layout, L["Profiles"])
   local setting = api.RegisterProxySetting(category, "ANOTHERHUD_PROFILE", types.String or "string", L["Profile"],
-    ns.DB.DEFAULT_PROFILE, function() return ns.chardb.profile end, function(v) Settings.pickProfile(v) end)
+    ns.DB.DEFAULT_PROFILE, function() return ns.DB.chosenProfile() end, function(v) Settings.pickProfile(v) end)
   fold(api.CreateDropdown(category, setting, function()
     local c = api.CreateControlTextContainer()
     for _, name in ipairs(Settings.profileChoices()) do c:Add(name, name) end
@@ -390,10 +395,13 @@ local function profilesSection(api, types, category, layout)
   pcall(function()
     local button = rawget(_G, "CreateSettingsButtonInitializer")
     if type(button) ~= "function" or type(layout) ~= "table" or type(layout.AddInitializer) ~= "function" then return end
-    fold(button(L["Profiles"], L["New profile..."], function() showProfileDialog("ANOTHERHUD_PROFILE_NEW") end,
-      L["Creates a profile as a copy of this one"], true))
-    fold(button(L["Profiles"], L["Delete profile..."], function() showProfileDialog("ANOTHERHUD_PROFILE_DELETE") end,
-      L["Deletes a profile you are not using"], true))
+    local function add(text, which, tip)
+      local init = button(L["Profiles"], text, function() showProfileDialog(which) end, tip, true)
+      layout:AddInitializer(init)
+      fold(init)
+    end
+    add(L["New profile..."], "ANOTHERHUD_PROFILE_NEW", L["Creates a profile as a copy of this one"])
+    add(L["Delete profile..."], "ANOTHERHUD_PROFILE_DELETE", L["Deletes a profile you are not using"])
   end)
 end
 

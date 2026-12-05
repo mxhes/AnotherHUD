@@ -970,11 +970,12 @@ end)
 h.test("pickProfile switches the character and says to reload", function()
   local ns = profileNs()
   h.eq(ns.UI.Settings.pickProfile("Alpha"), true)
-  h.eq(ns.chardb.profile, "Alpha")
+  h.eq(ns.DB.chosenProfile(), "Alpha")
+  h.eq(ns.chardb.profile, "Default")
   h.eq(#ns.said, 1)
   h.eq(ns.said[1]:find("/reload", 1, true) ~= nil, true)
   h.eq(ns.UI.Settings.pickProfile("Nope"), false)
-  h.eq(ns.chardb.profile, "Alpha")
+  h.eq(ns.DB.chosenProfile(), "Alpha")
 end)
 
 h.test("pickProfile to the profile already in use says nothing", function()
@@ -987,13 +988,13 @@ h.test("newProfile copies the current profile and says to reload; a bad name cha
   local ns = profileNs()
   ns.db.profiles.Default.modules.player = { width = 250 }
   h.eq(ns.UI.Settings.newProfile(" Raid "), true)
-  h.eq(ns.chardb.profile, "Raid")
+  h.eq(ns.DB.chosenProfile(), "Raid")
   h.eq(ns.db.profiles.Raid.modules.player.width, 250)
   h.eq(ns.said[1]:find("/reload", 1, true) ~= nil, true)
   ns.said = {}
   h.eq(ns.UI.Settings.newProfile("alpha"), false)
   h.eq(ns.UI.Settings.newProfile("   "), false)
-  h.eq(ns.chardb.profile, "Raid")
+  h.eq(ns.DB.chosenProfile(), "Raid")
   h.eq(#ns.said, 2)
 end)
 
@@ -1019,10 +1020,28 @@ h.test("/ahud profile commands list, use, create and delete", function()
   local ns = profileNs()
   ns.UI.Settings.profileCommand("")
   h.eq(#ns.said >= 1, true)
-  ns.UI.Settings.profileCommand("use Alpha")
-  h.eq(ns.chardb.profile, "Alpha")
+  ns.UI.Settings.profileCommand("use alpha")
+  h.eq(ns.DB.chosenProfile(), "Alpha")
   ns.UI.Settings.profileCommand("new Raid Night")
-  h.eq(ns.chardb.profile, "Raid Night")
-  ns.UI.Settings.profileCommand("delete Alpha")
+  h.eq(ns.DB.chosenProfile(), "Raid Night")
+  ns.UI.Settings.profileCommand("delete ALPHA")
   h.eq(ns.db.profiles.Alpha, nil)
+  ns.said = {}
+  ns.UI.Settings.profileCommand("use nope")
+  h.eq(ns.said[1]:find("Can't delete", 1, true), nil)
+end)
+
+h.test("a working button maker puts both buttons into the layout", function()
+  local ns = profileNs()
+  local globals, rec = foldApi()
+  local added = {}
+  globals.CreateSettingsButtonInitializer = function(_, text) return { button = text } end
+  local general = { AddInitializer = function(_, init) added[#added + 1] = init.button or init.text end }
+  globals.Settings.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, general end
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    local n = 0
+    for _, text in ipairs(added) do if text == "New profile..." or text == "Delete profile..." then n = n + 1 end end
+    h.eq(n, 2)
+  end)
 end)

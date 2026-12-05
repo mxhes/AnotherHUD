@@ -374,7 +374,8 @@ ns.Locale.register("deDE", {
   ["Profile %s deleted"] = "Profil %s gelöscht",
   ["Profiles: %s (in use: %s)"] = "Profile: %s (in Benutzung: %s)",
   ["Name of the new profile (a copy of this one):"] = "Name des neuen Profils (eine Kopie dieses Profils):",
-  ["Type the name of the profile to delete:"] = "Name des Profils, das gelöscht werden soll:",
+  ["Type the name of the profile to delete (characters using it fall back to Default):"] = "Name des Profils, das gelöscht werden soll (Charaktere, die es nutzen, fallen auf Default zurück):",
+  ["No profile named %s"] = "Kein Profil namens %s",
   ["OK"] = "OK",
   ["Cancel"] = "Abbrechen",
   -- Quieter error text (QoL/Errors.lua, UI/Settings.lua)

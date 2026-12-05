@@ -12,8 +12,9 @@ picker over copying game settings).
 
 A "Profiles" fold-out on the General options page:
 
-- **Active profile:** a dropdown of all profiles. Picking one makes it this
-  character's profile (saved per character). The change needs a /reload:
+- **Active profile:** a dropdown of all profiles. Picking one marks it for this
+  character's next load (`chardb.pending`; the running profile stays until then,
+  so nothing mixes). The change needs a /reload:
   the page says "Type /reload to apply" as it does for the Blizzard skin.
 - **New profile:** a button; a popup asks for a name and creates the profile
   as a copy of the current one; it becomes this character's profile (with

@@ -14,7 +14,9 @@ function ProfileRules.validName(name, existing)
   if type(name) ~= "string" then return nil, "empty" end
   local trimmed = name:match("^%s*(.-)%s*$")
   if trimmed == "" then return nil, "empty" end
-  if #trimmed > ProfileRules.MAX then return nil, "long" end
+  -- letters, not bytes (a UTF-8 letter such as "ä" is two bytes)
+  local _, letters = trimmed:gsub("[^\128-\191]", "")
+  if letters > ProfileRules.MAX then return nil, "long" end
   local lower = trimmed:lower()
   for _, other in ipairs(existing or {}) do
     if type(other) == "string" and other:lower() == lower then return nil, "taken" end

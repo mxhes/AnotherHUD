@@ -28,6 +28,14 @@ h.test("validName rejects a duplicate, ignoring case", function()
   h.eq(select(2, R.validName("raid", { "Raid" })), "taken")
 end)
 
+h.test("validName counts letters, not bytes", function()
+  local R = rules()
+  local a = string.char(195, 164) -- "a" with umlaut: two bytes
+  local name = string.rep(a, 24) -- 24 letters, 48 bytes
+  h.eq(R.validName(name, {}), name)
+  h.eq(R.validName(name .. a, {}), nil)
+end)
+
 h.test("canDelete: not Default, not the active profile, not a non-string", function()
   local R = rules()
   h.eq(R.canDelete("Default", "Raid"), false)

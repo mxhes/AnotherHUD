@@ -345,7 +345,7 @@ ns.Locale.register("deDE", {
   ["Mail: took %s and %d items"] = "Post: %s und %d Gegenstände genommen",
   [" – bags full"] = " – Taschen voll",
   ["Mail: nothing to take"] = "Post: nichts zu nehmen",
-  ["Mail: stopped, the mailbox did not answer"] = "Post: abgebrochen, der Briefkasten antwortet nicht",
+  [" – some could not be taken"] = " – manches ließ sich nicht nehmen",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

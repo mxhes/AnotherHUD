@@ -31,3 +31,14 @@ h.test("nextTake: nothing left is done", function()
   h.eq(R.nextTake(nil, 5), { stop = "done" })
   h.eq(R.nextTake({ { money = 0, cod = 0, items = {} } }, 5), { stop = "done" })
 end)
+
+h.test("nextTake: skipped takes are passed over", function()
+  local R = rules()
+  local letters = { { money = 5, cod = 0, items = { 2, 4 } }, { money = 9, cod = 0, items = {} } }
+  h.eq(R.nextTake(letters, 5, { ["money:1"] = true }), { kind = "item", index = 1, slot = 2 })
+  h.eq(R.nextTake(letters, 5, { ["money:1"] = true, ["item:1:2"] = true }), { kind = "item", index = 1, slot = 4 })
+  h.eq(R.nextTake(letters, 5, { ["money:1"] = true, ["item:1:2"] = true, ["item:1:4"] = true }),
+    { kind = "money", index = 2 })
+  h.eq(R.key({ kind = "item", index = 1, slot = 4 }), "item:1:4")
+  h.eq(R.key({ kind = "money", index = 2 }), "money:2")
+end)

@@ -127,7 +127,7 @@ At an NPC with several quests they are handled one after another. Hold Shift whi
 
 ### Open all mail
 
-A switch on the options page, in the "Mail" section of the Quality of life page, off by default. With it on, the mailbox inbox gets an "Open all" button. One click takes the gold and items from your letters, one after another with a short pause; while it runs the button reads "Stop". It stops by itself when the inbox is empty or your bags are full, and the chat says what it took. Cash-on-delivery letters are left to you.
+A switch on the options page, in the "Mail" section of the Quality of life page, off by default. With it on, the mailbox inbox gets an "Open all" button. One click takes the gold and items from your letters, one after another with a short pause; while it runs the button reads "Stop". It stops by itself when the inbox is empty or your bags are full, and the chat says what it took. An item the game won't give you (a unique item you already have) is passed over. Cash-on-delivery letters are left to you. The game shows at most 50 letters at a time; with more, open the mailbox again for the rest.
 
 ## Known gaps
 

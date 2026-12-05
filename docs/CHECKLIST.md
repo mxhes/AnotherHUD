@@ -101,6 +101,8 @@ Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Sett
 - [ ] A cash-on-delivery letter stays; full bags stop the run with "bags full" (`C_Container.GetContainerNumFreeSlots`).
 - [ ] Stop mid-run and closing the mailbox mid-run stop it (`MAIL_CLOSED`).
 - [ ] With Windows on, the button moves with the mail window.
+- [ ] Does Forever's inbox already show Blizzard's own "Open All" button (`OpenAllMail`, retail since Legion)? If so, ours doubles it: decide with the player (hide ours, or drop the feature).
+- [ ] A unique item already owned is passed over and the next letters are emptied; auction letters that delete themselves do not stop the run.
 
 ## Release steps
 

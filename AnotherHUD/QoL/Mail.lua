@@ -6,9 +6,12 @@ local ADDON, ns = ...
 -- run: read the inbox, take what Core/QoLMailRules.lua nextTake says (a
 -- letter's gold, then its items; cash-on-delivery letters skipped), wait
 -- Mail.DELAY, read again; until done, bags full, Stop, MAIL_CLOSED or the
--- switch going off. The same take 10 times in a row (the mailbox does not
--- answer) ends the run. The chat line counts what left the inbox (gold and
--- items before minus after). No client calls at load.
+-- switch going off. A take repeated 10 times with the inbox unchanged (an
+-- item the game will not give, a busy mailbox) is skipped for the rest of
+-- the run, and the chat line says some could not be taken. Each run is its
+-- own table: a pending timer of a stopped run does nothing. The chat line
+-- counts what left the inbox (gold and items before minus after). No client
+-- calls at load.
 -- UNVERIFIED (check in client): MAIL_SHOW / MAIL_CLOSED, InboxFrame,
 -- GetInboxNumItems, GetInboxHeaderInfo (5th money, 6th COD, 8th item count),
 -- GetInboxItem, TakeInboxMoney, TakeInboxItem, ATTACHMENTS_MAX_RECEIVE,
@@ -60,10 +63,12 @@ local function readInbox()
   return letters, totals
 end
 
+-- Free slots of the backpack and the equipped bags (not the reagent bag:
+-- mail items rarely fit there).
 local function freeSlots()
   local api = rawget(_G, "C_Container")
   if type(api) ~= "table" or type(api.GetContainerNumFreeSlots) ~= "function" then return 0 end
-  local last = rawget(_G, "NUM_TOTAL_EQUIPPED_BAG_SLOTS") or rawget(_G, "NUM_BAG_SLOTS") or 4
+  local last = rawget(_G, "NUM_BAG_SLOTS") or 4
   local free = 0
   for bag = 0, last do free = free + (api.GetContainerNumFreeSlots(bag) or 0) end
   return free
@@ -73,63 +78,65 @@ local function label()
   if button then button:SetText(run and L["Stop"] or L["Open all"]) end
 end
 
--- Ends the run; `why` ("done" / "bags" / "busy") says the chat line, nil
--- stops silently (closed, switch off, Stop click).
-local function finish(why)
-  local r = run
+-- Ends the run `r` (if it is still the current one); `why` ("done" /
+-- "bags") says the chat line, nil stops silently (closed, switch off, Stop
+-- click).
+local function finish(r, why)
+  if not r or r ~= run then return end
   run = nil
   label()
-  if not (r and why) then return end
-  if why == "busy" then
-    ns.Util.say(L["Mail: stopped, the mailbox did not answer"])
-    return
-  end
+  if not why then return end
   local _, now = readInbox()
   local gold, items = r.start.money - now.money, r.start.items - now.items
+  local line
   if gold <= 0 and items <= 0 then
-    ns.Util.say(L["Mail: nothing to take"])
-    return
+    line = L["Mail: nothing to take"]
+  else
+    line = string.format(L["Mail: took %s and %d items"], money(math.max(gold, 0)), math.max(items, 0))
   end
-  local line = string.format(L["Mail: took %s and %d items"], money(math.max(gold, 0)), math.max(items, 0))
   if why == "bags" then line = line .. L[" – bags full"] end
+  if r.skipped then line = line .. L[" – some could not be taken"] end
   ns.Util.say(line)
 end
 
-local function step()
-  if not run then return end
-  local letters = readInbox()
-  local take = ns.QoLMailRules.nextTake(letters, freeSlots())
-  if take.stop then return finish(take.stop) end
-  local key = take.kind .. ":" .. take.index .. ":" .. tostring(take.slot)
-  if key == run.last then run.repeats = run.repeats + 1 else run.last, run.repeats = key, 1 end
-  if run.repeats > MAX_REPEATS then return finish("busy") end
-  if take.kind == "money" then
-    local f = fn("TakeInboxMoney")
-    if not f then return finish(nil) end
-    f(take.index)
-  else
-    local f = fn("TakeInboxItem")
-    if not f then return finish(nil) end
-    f(take.index, take.slot)
+-- One take of run `r`; a timer from an older run finds `r ~= run` and does
+-- nothing. A take repeated with the inbox unchanged (letter count, gold,
+-- items) MAX_REPEATS times is one the game will not do: it is skipped for
+-- the rest of the run (QoLMailRules skip set).
+local function step(r)
+  if not r or r ~= run then return end
+  local letters, totals = readInbox()
+  local take = ns.QoLMailRules.nextTake(letters, freeSlots(), r.skip)
+  if take.stop then return finish(r, take.stop) end
+  local key = ns.QoLMailRules.key(take)
+  local state = #letters .. ":" .. totals.money .. ":" .. totals.items
+  if key == r.last and state == r.state then r.repeats = r.repeats + 1 else r.repeats = 1 end
+  r.last, r.state = key, state
+  if r.repeats > MAX_REPEATS then
+    r.skip[key], r.skipped, r.last = true, true, nil
+    return step(r)
   end
-  if not run then return end
+  local f = fn(take.kind == "money" and "TakeInboxMoney" or "TakeInboxItem")
+  if not f then return finish(r, nil) end
+  f(take.index, take.slot)
+  if r ~= run then return end
   local timer = rawget(_G, "C_Timer")
   if type(timer) == "table" and type(timer.After) == "function" then
-    timer.After(Mail.DELAY, step)
+    timer.After(Mail.DELAY, function() step(r) end)
   else
-    finish(nil)
+    finish(r, nil)
   end
 end
 
 function Mail.start()
   if run then return end
   local _, totals = readInbox()
-  run = { start = totals, repeats = 0 }
+  run = { start = totals, repeats = 0, skip = {} }
   label()
-  step()
+  step(run)
 end
 
-function Mail.stop() finish(nil) end
+function Mail.stop() finish(run, nil) end
 
 local function makeButton()
   local inboxFrame = rawget(_G, "InboxFrame")

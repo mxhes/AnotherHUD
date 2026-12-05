@@ -25,7 +25,11 @@ end
 -- after each take.
 local function inbox(m)
   m.takes, m.said, m.free = {}, {}, m.free or 10
-  local function after() if m.onTake then m.onTake() end end
+  local function after(i)
+    local l = m.letters[i]
+    if m.deleteEmpty and l and (l.money or 0) == 0 and next(l.items or {}) == nil then table.remove(m.letters, i) end
+    if m.onTake then m.onTake() end
+  end
   return {
     InboxFrame = fakes.frame("InboxFrame"),
     GetInboxNumItems = function() return #m.letters end,
@@ -39,15 +43,21 @@ local function inbox(m)
     TakeInboxMoney = function(i)
       m.takes[#m.takes + 1] = "money:" .. i
       if not m.stuck then m.letters[i].money = 0 end
-      after()
+      after(i)
     end,
     TakeInboxItem = function(i, a)
       m.takes[#m.takes + 1] = "item:" .. i .. ":" .. a
-      if not m.stuck then m.letters[i].items[a] = nil; m.free = m.free - 1 end
-      after()
+      if not m.stuck and not (m.unlootable and m.unlootable[m.letters[i].items[a]]) then
+        m.letters[i].items[a] = nil; m.free = m.free - 1
+      end
+      after(i)
     end,
-    C_Container = { GetContainerNumFreeSlots = function(bag) return bag == 0 and m.free or 0 end },
+    C_Container = { GetContainerNumFreeSlots = function(bag)
+      if bag == 5 then return m.reagentFree or 0 end
+      return bag == 0 and m.free or 0
+    end },
     NUM_BAG_SLOTS = 4,
+    NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5,
     ATTACHMENTS_MAX_RECEIVE = 16,
     GetMoneyString = function(n) return n .. "c" end,
     print = function(msg) m.said[#m.said + 1] = (msg:gsub("^.-: ", "")) end,
@@ -127,11 +137,58 @@ h.test("closing the mailbox mid-run stops it", function()
   end)
 end)
 
-h.test("a take that changes nothing stops after a few tries", function()
+h.test("a take that changes nothing is given up after a few tries", function()
   local m = { stuck = true, letters = { { money = 5, items = {} } } }
   with(inbox(m), function(ns, client)
     opened(ns, client):GetScript("OnClick")()
     h.eq(#m.takes, 10)
+    h.eq(m.said, { "Mail: nothing to take – some could not be taken" })
+  end)
+end)
+
+h.test("letters that delete themselves when emptied do not stop the run", function()
+  local m = { deleteEmpty = true, letters = {} }
+  for i = 1, 15 do m.letters[i] = { money = 1, items = {} } end
+  with(inbox(m), function(ns, client)
+    opened(ns, client):GetScript("OnClick")()
+    h.eq(#m.takes, 15)
+    h.eq(m.said, { "Mail: took 15c and 0 items" })
+  end)
+end)
+
+h.test("an item that cannot be looted is passed over, the next letter emptied", function()
+  local m = { unlootable = { Unique = true }, letters = { { money = 0, items = { [1] = "Unique" } },
+    { money = 7, items = {} } } }
+  with(inbox(m), function(ns, client)
+    opened(ns, client):GetScript("OnClick")()
+    h.eq(m.takes[#m.takes], "money:2")
+    h.eq(m.said, { "Mail: took 7c and 0 items – some could not be taken" })
+  end)
+end)
+
+h.test("free slots in the reagent bag do not count", function()
+  local m = { free = 0, reagentFree = 5, letters = { { money = 0, items = { [1] = "Ore" } } } }
+  with(inbox(m), function(ns, client)
+    opened(ns, client):GetScript("OnClick")()
+    h.eq(m.takes, {})
+  end)
+end)
+
+h.test("Stop then a quick Start runs one chain only", function()
+  local m = { letters = { { money = 1, items = {} }, { money = 2, items = {} }, { money = 3, items = {} } } }
+  local g = inbox(m)
+  local queue = {}
+  g.C_Timer = { After = function(_, f) queue[#queue + 1] = f end }
+  with(g, function(ns, client)
+    local click = opened(ns, client):GetScript("OnClick")
+    click() -- start: money:1, timer A queued
+    click() -- stop
+    click() -- start again: money:2, timer B queued
+    h.eq(m.takes, { "money:1", "money:2" })
+    queue[1]() -- the old timer A: must do nothing
+    h.eq(m.takes, { "money:1", "money:2" })
+    queue[2]() -- timer B goes on
+    h.eq(m.takes, { "money:1", "money:2", "money:3" })
   end)
 end)
 

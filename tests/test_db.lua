@@ -90,3 +90,11 @@ h.test("keepClassic: a removed skin in old data becomes Classic", function()
   h.eq(db.profiles.Default.modules.player.skin, "Classic")
   h.eq(db.profiles.Default.modules.target.skin, "Forge")
 end)
+
+h.test("init keeps rings: empty by default, a non-table replaced, saved kept", function()
+  local ns = load()
+  h.eq((ns.DB.init(nil, nil)).rings, {})
+  h.eq((ns.DB.init({ rings = 5 }, nil)).rings, {})
+  local saved = { Me = { list = { { id = 1 } } } }
+  h.eq((ns.DB.init({ rings = saved }, nil)).rings, saved)
+end)

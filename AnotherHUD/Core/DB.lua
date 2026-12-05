@@ -6,6 +6,9 @@ local ADDON, ns = ...
 --   lastLayout = layoutName   (last Edit Mode layout seen; positions are
 --                              taken from it when LibEditMode is missing)
 --   panelOpen[moduleId][section] = true | false   (Edit Mode panel folds)
+--   rings[charName] = { list = { ring, ... } }   (Core/RingStore.lua)
+--   barsCopied = true   (set once the AnotherBars settings were copied in,
+--                        Core/BarsCopy.lua; no default: unset until then)
 -- Character (AnotherHUDCharDB):
 --   profile = "Default"                                  (active profile name)
 -- DB.init works on the tables it is given and touches no globals; Boot
@@ -21,6 +24,7 @@ DB.defaults = {
   profiles = {},
   positions = {},
   panelOpen = {},
+  rings = {},
 }
 
 DB.charDefaults = {
@@ -39,6 +43,7 @@ function DB.init(saved, charSaved)
   if type(saved) == "table" and saved.version == nil then saved.version = 1 end
   local db = ns.Util.merge(type(saved) == "table" and saved or {}, DB.defaults)
   local chardb = ns.Util.merge(type(charSaved) == "table" and charSaved or {}, DB.charDefaults)
+  if type(db.rings) ~= "table" then db.rings = {} end
   if type(chardb.profile) ~= "string" or chardb.profile == "" then
     chardb.profile = DB.DEFAULT_PROFILE
   end

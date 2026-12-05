@@ -8,6 +8,14 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
+
+- [ ] With AnotherBars and AnotherHUD both enabled and `AnotherBarsDB` filled, the first login prints "AnotherBars settings copied: disable AnotherBars and /reload". Check the bars only after disabling AnotherBars and /reload (in the copy session both addons draw the bars, so looking at them there means nothing): they keep their padding, fade, totem bar position and the rings.
+- [ ] In the copy session with both addons on there is no Lua error (BugSack, or `/console scriptErrors 1`).
+- [ ] The second login prints nothing.
+- [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
+- [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
+
 Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
 
 - [x] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).
@@ -51,12 +59,38 @@ Quality of life ("Windows"): Character and Bags checked in the client (2026-12-0
 - [ ] The world map moves while windowed and is left alone while maximized (`WorldMapFrame:IsMaximized()` exists and is true then; no drag, no anchoring, the box takes it again when windowed).
 - [ ] Taint log with several windows ticked and moved, in and out of combat, including a protected window opened in combat: no AnotherHUD line.
 
+Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). AnotherBars v0.1.0 checked all of this in the client; UNVERIFIED again under the new names and core:
+
+- [ ] Every bar (Action Bars 1-8, Stance, Pet Bar, totem bar) is skinned in all five skins (General Skin on the options page; switching into or out of Blizzard needs a /reload), and looks as in AnotherBars v0.1.0.
+- [ ] Own padding, padding 0 (one bar frame; in Blizzard edge to edge without a frame) and Hide Blizzard art on each bar, also after Edit Mode and a zone change.
+- [ ] Fading: Opacity out of combat and Full on mouse-over on each bar and the totem bar; full in combat and in Edit Mode.
+- [ ] Proc glow (our halo in the drawn skins, Blizzard's flipbook in Blizzard) on reactive spells and proc buffs.
+- [ ] Pet autocast badge on the Pet Bar (`petbar`): on / off follows the pet's autocast.
+- [ ] Totem bar: its box shows and moves in Edit Mode with sample totems (`AnotherHUDTotemBar`), Blizzard's TotemFrame stays hidden, right-click destroys a totem, a totem dropped in combat shows at once.
+- [ ] Rings: a ring's key opens it (hold and tap), the aimed slot is used, a key in combat only prints the message; the setup window (`AnotherHUDRingSetup`: new ring, key capture, slots, copy from another character, the `ANOTHERHUD_RINGS_*` popups) and the picker (mounts, toys, items, spells) work; the on-screen ring buttons move in Edit Mode (`Glue.addFrame`). The setup opens from the Action bars page's Rings... button, or via `/abars rings` if the button is missing; a ring button's Edit Mode Settings button opens the Action bars page.
+- [ ] Micro menu and bag bar: Hide bar and Opacity on their Blizzard panels; shown fully in Edit Mode; key bindings still work while hidden.
+- [ ] The bars' Edit Mode panels (Blizzard's bar panels and the totem bar's) show no Quality of life Hide row, and the Edit Mode checklist box lists no bar rows.
+- [ ] Bar settings on Blizzard's panels (`System.attachAll`, ActionBar with `EditModeActionBarSystemIndices`, MicroMenu, Bags) show on each panel and their Settings button opens the options page.
+- [ ] UNVERIFIED (check in client): `Settings.RegisterVerticalLayoutSubcategory(parent, name)` on Forever (`UI/Settings.lua` `subPage`): "Action bars" and "Quality of life" appear under AnotherHUD in Options > AddOns, are searchable, and each actually OPENS (not only appears; `OpenToCategory` with a sub-page id is unverified) from its Edit Mode panel's Settings button and from /abars (an action bar's panel opens Action bars, a QoL panel Quality of life, others General); /ahud opens General. With the call missing or failing, everything is on the main page (the Quality of life and Windows headers stay).
+- [ ] UNVERIFIED (check in client): the Action bars page (`UI/Settings.lua` `barsPage`): each bar's box turns it off (asks for /reload, Blizzard's bar returns after it) and on (works at once, the bar's Edit Mode panel gets its settings, no duplicate bar after on / off / on); the Rings... button (5-argument `CreateSettingsButtonInitializer`) opens the ring setup window, or, if the game refuses the button (the page still builds, only the button is missing), `/abars rings` does (Task 3); the first ring can be created again from the setup. The General page's tooltips say "of all frames and bars".
+- [ ] UNVERIFIED (check in client): `/abars` and `/anotherbars` open the Action bars page; `/abars rings` opens the ring setup window; `/abars fade` prints the fade report lines; `/abars version` (or any other word) prints the version; `/ahud` still opens the General page.
+- [ ] UNVERIFIED (check in client): `FontString:GetShadowOffset` / `GetShadowColor` exist and answer on Forever (`Core/Look.lua` `rememberShadow`): Text shadow on, then off, takes the shadow off the ring counts, ring buttons, totem times and button texts at once, and Blizzard's hotkey keeps its own shadow.
+- [ ] The cooldown countdown font: Text shadow on the options page reaches it (`Look.setFont` calls `SetShadowOffset` on the `CreateFont` object made by `Skin/Draw.lua` `cooldownFont`).
+- [ ] In the Blizzard skin the bars keep Blizzard's own fonts (as AnotherBars v0.1.0): the General Font, Outline and Text shadow change nothing on the bar texts there (by design; other skins follow them).
+- [ ] German client: the bar panels' Button shading dropdown says "Design" for its Skin value and in its tooltip, and the Text section reads "Texte" (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
+- [ ] Switching Skin, Font, Outline and Text shadow on the options page restyles at once the bars, the ring buttons, the totem bar and the cooldown texts (also after a fight when changed in combat); no reload between Modern, Classic, Forge and Slate.
+- [ ] Switching into or out of Blizzard prints "Type /reload to apply" and leaves the bars as drawn until the /reload; switching back to the drawn skin before reloading needs no reload.
+- [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.
+- [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs
    (Lua 5.1 and 5.4) and the `lint` job pass in GitHub Actions.
 2. The open checks above are done in the client, or knowingly left for a
-   later release.
+   later release. The bars merge ships as one combined release (Plans 1-4);
+   the old AnotherBars CurseForge project is the player's to delete or keep
+   (nothing here touches it).
 3. `## Interface:` in `AnotherHUD/AnotherHUD.toc` matches the client
    (`/dump select(4, GetBuildInfo())`, 16001 today).
 4. Run the CI workflow by hand on `main` (Actions > CI > Run workflow): the `package-dry-run` job's log lists one

@@ -187,7 +187,7 @@ h.test("fonts: German texts fit 24 glyphs", function()
   end
 end)
 
-h.test("fonts: fonts found at login re-apply the frames with text options", function()
+h.test("fonts: fonts found at login re-apply the frames with text options and the bars", function()
   local client = fakes.client({})
   local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 10,
     health = 100, healthMax = 100, isPlayer = true } })
@@ -203,14 +203,19 @@ h.test("fonts: fonts found at login re-apply the frames with text options", func
       local orig = spec.apply
       spec.apply = function(sp, ...) applied[sp.id] = true; if orig then return orig(sp, ...) end end
     end
+    local barKeys = {}
+    local changed = ns.ActionBars.Style.changed
+    ns.ActionBars.Style.changed = function(key) barKeys[#barKeys + 1] = key; return changed(key) end
     client.fire("PLAYER_LOGIN")
     h.eq(next(applied), nil, "nothing new, nothing re-applied")
+    h.eq(barKeys, {}, "nothing new, bars untouched")
     fontTable.Later = "later.ttf"
     client.fire("PLAYER_LOGIN")
     h.eq(ns.Fonts.files.Later, "later.ttf")
     h.eq(applied.target, true)
     h.eq(applied.minimap, true)
     h.eq(applied.tooltip, nil, "no text options")
+    h.eq(barKeys, { "fontFace" }, "the bars restyle with the new font list")
   end)
   units.restore()
   client.restore()

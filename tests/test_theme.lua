@@ -249,3 +249,90 @@ h.test("pipOffsets splits a width into equal parts", function()
   h.eq(Theme.pipOffsets(100, nil), {})
   h.eq(Theme.pipOffsets(100, 1), {})
 end)
+
+h.test("bar parts: textures, wedge, atlas, button, rings", function()
+  local Theme = load().Theme
+  h.eq(Theme.textures.halo, "Interface\\AddOns\\AnotherHUD\\Media\\Glow\\Halo")
+  h.eq(Theme.textures.ringBand, "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Band")
+  h.eq(Theme.textures.ringLine, "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Line")
+  h.eq(Theme.textures.unknownIcon, 134400)
+  h.eq(Theme.textures.glow, "Interface\\AddOns\\AnotherHUD\\Media\\Units\\Glow") -- unit frames' own, unchanged
+  h.eq(Theme.ringWedge(5), "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge5")
+  h.eq(Theme.ringWedge(nil), "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge1")
+  h.eq(Theme.ringWedge(0), "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge1")
+  h.eq(Theme.ringWedge(13), "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge12")
+  h.eq(Theme.ringWedge(2.7), "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge2")
+  h.eq(Theme.atlas.procLoop, "UI-HUD-ActionBar-Proc-Loop-Flipbook")
+  h.eq(Theme.button.glow.slice, 24)
+  h.eq(Theme.button.procFlipbook.frames, 30)
+  h.eq(Theme.rings.maxSlots, 12)
+  h.eq(Theme.rings.tapTime, 0.25)
+end)
+
+h.test("bar media files exist", function()
+  local files = { "Media/Glow/Halo.tga", "Media/Rings/Band.tga", "Media/Rings/Line.tga" }
+  for i = 1, 12 do files[#files + 1] = "Media/Rings/Wedge" .. i .. ".tga" end
+  for _, path in ipairs(files) do
+    local f = io.open("AnotherHUD/" .. path, "rb")
+    h.eq(f ~= nil, true, path)
+    if f then f:close() end
+  end
+end)
+
+h.test("every palette has glow and hoverFill", function()
+  local Theme = load().Theme
+  for name, p in pairs(Theme.palettes) do
+    h.eq(type(p.glow), "table", name .. ".glow")
+    h.eq(type(p.hoverFill), "table", name .. ".hoverFill")
+  end
+  h.eq(Theme.colors.glow, { 1.00, 0.82, 0.20, 1 })
+  h.eq(Theme.colors.hoverFill, { 1, 0.90, 0.59, 0.16 })
+  h.eq(Theme.palettes.polaris.hoverFill[4], 0.16)
+end)
+
+h.test("blizzardBars: bronze button edge, 0.92 panel; unit Blizzard palette unchanged", function()
+  local Theme = load().Theme
+  local r, g, b = Theme.hexToRGB("8c6b3e")
+  local bars, units = Theme.palettes.blizzardBars, Theme.palettes.blizzard
+  h.eq({ bars.buttonEdge[1], bars.buttonEdge[2], bars.buttonEdge[3] }, { r, g, b })
+  h.eq(bars.panelTint[4], 0.92)
+  r, g, b = Theme.hexToRGB("c9a24a")
+  h.eq({ units.buttonEdge[1], units.buttonEdge[2], units.buttonEdge[3] }, { r, g, b })
+  h.eq(units.panelTint[4], 1)
+  h.eq(bars.gold, units.gold)
+  h.eq(bars ~= units, true)
+end)
+
+h.test("barSkin: Blizzard native for the bars, others as the unit skins", function()
+  local Theme = load().Theme
+  local bz = Theme.barSkin("blizzard")
+  h.eq(bz.native, true)
+  h.eq(bz.border, "native")
+  h.eq(bz.buttons, "flat")
+  h.eq(bz.lines, "plain")
+  h.eq(bz.ringShades, { 0.35, 1, 1 })
+  h.eq(bz.palette, "blizzardBars")
+  h.eq(bz.label, "Blizzard")
+  h.eq(Theme.skins.blizzard.border, "round")
+  h.eq(Theme.skins.blizzard.native, nil)
+  bz.border = "changed"
+  h.eq(Theme.skins.blizzard.border, "round")
+  h.eq(Theme.barSkin("blizzard").border, "native")
+  for _, id in ipairs({ "modern", "classic", "forge", "slate" }) do
+    local s = Theme.barSkin(id)
+    for k, v in pairs(Theme.skins[id]) do h.eq(s[k], v, id .. "." .. k) end
+  end
+  h.eq(Theme.barSkin("gilded"), nil)
+  h.eq(Theme.barSkin(nil), nil)
+end)
+
+h.test("barSkin: the bars' Blizzard skin has none of the unit frames' game art", function()
+  local Theme = load().Theme
+  local bz = Theme.barSkin("blizzard")
+  for _, k in ipairs({ "panelArt", "ringArt", "numberFont", "gameIcons", "castSpark", "barTexture", "xpPips" }) do
+    h.eq(bz[k], nil, k)
+    h.eq(Theme.skins.blizzard[k] ~= nil, true, "unit skin keeps " .. k)
+  end
+  h.eq(Theme.numberFontOf(bz), Theme.fontFiles.game)
+  h.eq(Theme.ringArtOf(bz), nil)
+end)

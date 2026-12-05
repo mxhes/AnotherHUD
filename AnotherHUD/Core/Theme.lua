@@ -60,6 +60,36 @@ Theme.textures = {
   -- Role icons (Theme.roleCoords) and the leader crown.
   roleIcons = "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES",
   leaderIcon = "Interface\\GroupFrame\\UI-Group-LeaderIcon",
+  -- Action bars (from AnotherBars). The proc glow (tools/render_glow.py),
+  -- tinted colors.glow, in nine parts; AnotherBars called it textures.glow.
+  halo = "Interface\\AddOns\\AnotherHUD\\Media\\Glow\\Halo",
+  -- Radial menu (tools/render_rings.py): the soft band under the ring line
+  -- (tinted panelTint) and a thin white circle outline (the ring lines).
+  ringBand = "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Band",
+  ringLine = "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Line",
+  -- The question mark icon (file id) of an empty or unknown slot.
+  unknownIcon = 134400,
+}
+
+-- The radial menu's aim wedge for n slots (360/n degrees pointing up,
+-- tools/render_rings.py), tinted colors.glow and turned with SetRotation.
+function Theme.ringWedge(n)
+  n = math.floor(tonumber(n) or 1)
+  if n < 1 then n = 1 end
+  if n > 12 then n = 12 end
+  return "Interface\\AddOns\\AnotherHUD\\Media\\Rings\\Wedge" .. n
+end
+
+-- Blizzard's action button art (AnotherBars APPROVED.md §10): the Blizzard
+-- skin draws the bars' own slots (totem bar, radial menu) and the proc glow
+-- with these.
+Theme.atlas = {
+  frame = "UI-HUD-ActionBar-IconFrame",
+  mask = "UI-HUD-ActionBar-IconFrame-Mask",
+  slot = "UI-HUD-ActionBar-IconFrame-Slot",
+  hover = "UI-HUD-ActionBar-IconFrame-Mouseover",
+  down = "UI-HUD-ActionBar-IconFrame-Down",
+  procLoop = "UI-HUD-ActionBar-Proc-Loop-Flipbook",
 }
 
 -- The game's round art rings (Blizzard skin): `file`, the part of it the
@@ -163,6 +193,45 @@ Theme.colors = {
   coords = { 0.85, 0.85, 0.85, 1 },
   -- the group finder eye's symbol on the minimap (mockup 7)
   queue = { 0.45, 0.85, 1, 1 },
+  -- Action buttons: the proc glow and radial aim wedge, and the hovered
+  -- button's fill.
+  glow = { 1.00, 0.82, 0.20, 1 },
+  hoverFill = { 1, 0.90, 0.59, 0.16 },
+}
+
+-- The approved action button (AnotherBars APPROVED.md §4, §7): overlays,
+-- the proc glow and the pet autocast badge. Sizes in px.
+Theme.button = {
+  swipeAlpha = 0.72,
+  pressed = { 0, 0, 0, 0.3 },
+  emptyAlpha = 0.75,
+  emptyShadow = { 0, 0, 0, 0.8 },
+  emptyShadowSize = 6,
+  macroColor = { 0.93, 0.87, 0.72, 1 },
+  activeEdge = 2,
+  activeGlow = 6,
+  activeGlowAlpha = 0.6,
+  roundEdgeSize = 8,
+  -- the padding-0 bar frame's round edge: 5 px corners (APPROVED.md §6)
+  barRoundEdgeSize = 10,
+  iconCrop = 0.08,
+  -- the proc glow (APPROVED.md §9): its frame is the button plus out + outer
+  -- px per side; the picture's corners (texMargin of it) are `slice` px
+  glow = { out = 5, outer = 10, slice = 24, texMargin = 0.375,
+    alphaLow = 0.55, alphaHigh = 1, period = 1.1 },
+  badge = { size = 11, dot = 4, alphaLow = 0.7, alphaHigh = 1, period = 1.4 },
+  -- Blizzard skin: Blizzard's proc loop flipbook, its frame grid, one cycle
+  -- in s, and its size as a factor of the button (centered on it).
+  procFlipbook = { rows = 6, columns = 5, frames = 30, duration = 1, scale = 1.4 },
+}
+
+-- The radial menu (AnotherBars APPROVED.md §8). Sizes in px, tapTime in s.
+Theme.rings = {
+  slot = 32, gap = 20, minRadius = 66, hub = 34, deadZone = 20, tapTime = 0.25,
+  maxSlots = 12, buttonSize = 36, hubFont = 8, nameFont = 10, buttonFont = 9,
+  -- Where the ring line sits in the band texture (a share of its radius,
+  -- tools/render_rings.py BAND_LINE).
+  bandLine = 0.78,
 }
 
 -- Unit frame colors (approved art). Elite uses colors.gold and normal uses
@@ -374,6 +443,7 @@ local POLARIS = {
   panelTint = "1c2234", panelBorder = "3a4566", gold = "e6ba66", goldLine = "5f6f99",
   divider = "2e3650", hint = "9aa8bd", buttonFill = "232a40", buttonEdge = "2e3650",
   buttonEdgeHover = "80d1ff", inputFill = "161b2a", tipTitle = "e6ba66", tipLabel = "ccbd9e",
+  glow = "e6ba66", hoverFill = "80d1ff",
 }
 local function polaris()
   local out = {}
@@ -392,6 +462,7 @@ local BLIZZARD = {
   panelTint = "1a1612", panelBorder = "8c6b3e", gold = "e6c35c", goldLine = "c9a24a",
   divider = "c9a24a", hint = "9a948a", buttonFill = "8a2b12", buttonEdge = "c9a24a",
   buttonEdgeHover = "ffd100", inputFill = "0e0c0a", tipTitle = "ffd100", tipLabel = "ccbd9e",
+  glow = "ffd100", hoverFill = "ffd100",
 }
 local function palette(overrides, extra)
   local out = {}
@@ -406,6 +477,15 @@ local function palette(overrides, extra)
 end
 Theme.palettes = { leather = Theme.colors, polaris = polaris(),
   blizzard = palette(BLIZZARD, { panelArtTint = { 0.42, 0.38, 0.34, 0.94 } }) }
+
+-- The action bars' Blizzard palette (AnotherBars v0.1.0, APPROVED.md §10):
+-- the unit frames' one with a bronze button edge and a 0.92 panel.
+local BLIZZARD_BARS = { buttonEdge = "8c6b3e" }
+for k, v in pairs(BLIZZARD) do
+  if BLIZZARD_BARS[k] == nil then BLIZZARD_BARS[k] = v end
+end
+Theme.palettes.blizzardBars = palette(BLIZZARD_BARS, { panelArtTint = { 0.42, 0.38, 0.34, 0.94 } })
+Theme.palettes.blizzardBars.panelTint[4] = 0.92
 
 -- Skins by id; Theme.skinOrder is the order of the choice list and
 -- Theme.skinChoices the Skin dropdown values (in the same order). Modern is
@@ -432,6 +512,31 @@ Theme.skins = {
 }
 Theme.skinOrder = { "modern", "classic", "forge", "slate", "blizzard" }
 Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate", "Blizzard" }
+
+-- What the action bars draw differently from Theme.skins (AnotherBars
+-- v0.1.0): the Blizzard skin keeps Blizzard's own button art (native, the
+-- bars' Look.native) and its own palette. Read with Theme.barSkin. A false
+-- value takes the key away: the unit frames' game art (stone panel, art
+-- rings, number font, ...) is not part of the bars' look.
+Theme.barSkins = {
+  blizzard = { native = true, border = "native", buttons = "flat", lines = "plain",
+    ringShades = { 0.35, 1, 1 }, palette = "blizzardBars", panelArt = false, ringArt = false,
+    numberFont = false, gameIcons = false, castSpark = false, barTexture = false, xpPips = false },
+}
+
+-- The skin entry the action bars draw in for skin `id`: a new table, the
+-- unit skin with Theme.barSkins[id] laid over it (false clears a key); nil
+-- for an unknown id.
+function Theme.barSkin(id)
+  local base = id ~= nil and Theme.skins[id]
+  if not base then return nil end
+  local out = {}
+  for k, v in pairs(base) do out[k] = v end
+  for k, v in pairs(Theme.barSkins[id] or {}) do
+    if v == false then out[k] = nil else out[k] = v end
+  end
+  return out
+end
 
 -- The art ring of a skin (a Theme.ringArts entry), nil for line rings.
 -- kind: "map" for the round minimap, else the button ring.

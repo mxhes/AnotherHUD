@@ -36,12 +36,37 @@ local function record(name, after)
     if after then after(self, ...) end
   end
 end
-record("SetPoint")
+-- SetPoint also keeps the anchor list (the same point is replaced,
+-- ClearAllPoints empties it), so GetNumPoints / GetPoint(i) answer what was
+-- set. Geometry (GetLeft, ...) does not follow the anchors: tests set _left /
+-- _bottom themselves.
+record("SetPoint", function(self, point, rel, relPoint, x, y)
+  self._points = self._points or {}
+  for i, p in ipairs(self._points) do
+    if p[1] == point then table.remove(self._points, i); break end
+  end
+  self._points[#self._points + 1] = { point, rel, relPoint, x, y }
+end)
+record("ClearAllPoints", function(self) self._points = {} end)
+function methods.GetNumPoints(self) return self._points and #self._points or 0 end
 record("Show", function(self) self._shown = true end)
 record("Hide", function(self) self._shown = false end)
 record("SetParent", function(self, p) self._parent = p end)
--- GetPoint answers the last SetPoint's arguments (nil before any).
-function methods.GetPoint(self)
+-- Blizzard skin: atlases, font objects and mask textures are kept.
+record("SetAtlas", function(self, a) self._atlas = a end)
+record("SetFontObject", function(self, f) self._fontObject = f end)
+record("AddMaskTexture", function(self, m)
+  self._masks = self._masks or {}
+  self._masks[#self._masks + 1] = m
+end)
+-- GetPoint(i) answers the i-th anchor; without an index it answers the last
+-- SetPoint's arguments (nil before any).
+function methods.GetPoint(self, i)
+  if i then
+    local p = self._points and self._points[i]
+    if p then return p[1], p[2], p[3], p[4], p[5] end
+    return nil
+  end
   for i = #self.calls, 1, -1 do
     local c = self.calls[i]
     if c[1] == "SetPoint" then return unpack(c, 2) end
@@ -86,6 +111,9 @@ function methods.GetAlpha(self) return self._alpha or 1 end
 function methods.SetAlphaFromBoolean(self, b, yes, no) self._alphaFrom = { b, yes, no } end
 function methods.SetTimerDuration(self, d, interp, dir) self._timer = { d, interp, dir } end
 function methods.SetTexture(self, file) self._texture = file end
+function methods.SetFrameStrata(self, s) self._strata = s end
+function methods.SetRotation(self, r) self._rotation = r end
+function methods.SetDesaturated(self, d) self._desaturated = d end
 function methods.SetTextureSliceMargins(self, l, t, r, b) self._slice = { l, t, r, b } end
 function methods.SetSize(self, w, h) self._width, self._height = w, h end
 -- SetVertexColor / SetTextColor keep { r, g, b, a } (a as given, may be nil).
@@ -107,6 +135,15 @@ function methods.SetShadowColor(self, r, g, b, a)
   self._shadow = self._shadow or { 0, 0, 0, 0, 0, 0 }
   self._shadow[3], self._shadow[4], self._shadow[5], self._shadow[6] = r, g, b, a
 end
+-- The getters answer what the setters stored: 0, 0 and 0, 0, 0, 0 unset.
+function methods.GetShadowOffset(self)
+  local s = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  return s[1], s[2]
+end
+function methods.GetShadowColor(self)
+  local s = self._shadow or { 0, 0, 0, 0, 0, 0 }
+  return s[3], s[4], s[5], s[6]
+end
 -- SetBackdrop keeps the table; the backdrop colors keep { r, g, b, a }.
 function methods.SetBackdrop(self, b) self._backdrop = b end
 function methods.SetBackdropColor(self, r, g, b, a) self._bgColor = { r, g, b, a } end
@@ -119,9 +156,24 @@ function methods.UnregisterAllEvents(self) self._events = {} end
 -- _height (UIParent units; SetPoint does not move it). _scale defaults to 1.
 function methods.GetLeft(self) return self._left end
 function methods.GetBottom(self) return self._bottom end
+function methods.GetTop(self)
+  if self._bottom == nil or self._height == nil then return nil end
+  return self._bottom + self._height
+end
 function methods.GetWidth(self) return self._width end
 function methods.GetHeight(self) return self._height end
 function methods.GetScale(self) return self._scale or 1 end
+function methods.GetEffectiveScale(self) return self._effectiveScale or 1 end
+-- GetCenter from _left / _bottom / _width / _height (nil until all are set).
+function methods.GetCenter(self)
+  if not (self._left and self._bottom and self._width and self._height) then return nil end
+  return self._left + self._width / 2, self._bottom + self._height / 2
+end
+-- IsMouseOver answers _mouseOver (a test sets it).
+function methods.IsMouseOver(self) return self._mouseOver == true end
+-- RegisterForClicks keeps the list in _clicks, RegisterForDrag in _drag.
+function methods.RegisterForClicks(self, ...) self._clicks = { ... } end
+function methods.RegisterForDrag(self, ...) self._drag = { ... } end
 -- Frame level: kept as set (nil until set, as before).
 function methods.SetFrameLevel(self, l) self._level = l end
 -- EnableMouse keeps _mouse (nil until set).
@@ -172,7 +224,7 @@ function fakes.withGlobals(tbl, fn)
 end
 
 local GLOBALS = { "CreateFrame", "UIParent", "InCombatLockdown", "hooksecurefunc",
-  "C_Timer", "issecretvalue", "RegisterStateDriver", "UnregisterStateDriver" }
+  "C_Timer", "issecretvalue", "RegisterStateDriver", "UnregisterStateDriver", "GetTotemInfo" }
 
 -- Installs the client globals into _G (UIParent is opts.width x opts.height,
 -- 1920 x 1080 by default). C_Timer.After runs its callback
@@ -202,6 +254,8 @@ function fakes.client(opts)
   _G.InCombatLockdown = function() return inCombat end
   _G.issecretvalue = fakes.isSecret
   _G.C_Timer = { After = function(_, fn) fn() end }
+  -- no totem down (the totem bar reads it on create; tests/test_totembar.lua sets its own)
+  _G.GetTotemInfo = function() return false, "", 0, 0, nil end
   -- handle.drivers[frame] = { attr, cond } while a state driver is registered.
   local drivers = {}
   _G.RegisterStateDriver = function(frame, attr, cond) drivers[frame] = { attr = attr, cond = cond } end
@@ -231,6 +285,40 @@ function fakes.client(opts)
       if f._name and rawget(_G, f._name) == f then _G[f._name] = nil end
     end
     for _, k in ipairs(GLOBALS) do _G[k] = previous[k] end
+  end
+  return handle
+end
+
+local INPUT_GLOBALS = { "GetCursorPosition", "GetTime", "SetOverrideBindingClick", "ClearOverrideBindings",
+  "ClearCursor" }
+
+-- Installs the cursor, the clock and override bindings. Handle:
+--   setCursor(x, y)   what GetCursorPosition answers (screen pixels)
+--   setTime(t)        what GetTime answers (starts at 100)
+--   bindings[key] = { owner, priority, name, button } (SetOverrideBindingClick;
+--                     ClearOverrideBindings(owner) drops that owner's keys)
+--   cleared           how often ClearCursor ran
+--   restore()
+function fakes.input()
+  local handle = { bindings = {}, cleared = 0 }
+  local previous = {}
+  for _, k in ipairs(INPUT_GLOBALS) do previous[k] = rawget(_G, k) end
+  local cx, cy, now = 0, 0, 100
+  _G.GetCursorPosition = function() return cx, cy end
+  _G.GetTime = function() return now end
+  _G.SetOverrideBindingClick = function(owner, priority, key, name, button)
+    handle.bindings[key] = { owner = owner, priority = priority, name = name, button = button }
+  end
+  _G.ClearOverrideBindings = function(owner)
+    for key, b in pairs(handle.bindings) do
+      if b.owner == owner then handle.bindings[key] = nil end
+    end
+  end
+  _G.ClearCursor = function() handle.cleared = handle.cleared + 1 end
+  function handle.setCursor(x, y) cx, cy = x, y end
+  function handle.setTime(t) now = t end
+  function handle.restore()
+    for _, k in ipairs(INPUT_GLOBALS) do _G[k] = previous[k] end
   end
   return handle
 end

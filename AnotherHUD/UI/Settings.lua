@@ -11,8 +11,6 @@ ns.UI = ns.UI or {}
 local Settings = {}
 
 local L = ns.L
-local category -- the registered page, for open()
-local building -- the page register is building
 
 -- The Skin dropdown values, in choice order ("Modern", "Classic", ...).
 function Settings.skinChoices()
@@ -82,6 +80,8 @@ function Settings.setAll(key, value)
       if skin.label == value and skin.barTexture then Settings.setAll("barTexture", skin.barTexture) end
     end
   end
+  -- the action bars restyle (prints the /reload line itself when needed)
+  if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
   return true
 end
 
@@ -94,10 +94,10 @@ function Settings.setSkin(value) return Settings.setAll("skin", value) end
 -- OpenToCategory work on Forever (checked in the client 2026-12-02).
 -- A dropdown on the page for option `key` (default `default`), filled from
 -- `values` (a list, or the live Font list) on each open.
-local function dropdown(api, types, var, key, label, tooltip, values, default)
-  local setting = api.RegisterProxySetting(building, var, types.String or "string", L[label],
+local function dropdown(api, types, category, var, key, label, tooltip, values, default)
+  local setting = api.RegisterProxySetting(category, var, types.String or "string", L[label],
     default, function() return Settings.current(key) end, function(v) Settings.setAll(key, v) end)
-  api.CreateDropdown(building, setting, function()
+  api.CreateDropdown(category, setting, function()
     local c = api.CreateControlTextContainer()
     for _, v in ipairs(values) do c:Add(v, L[v]) end
     return c:GetData()
@@ -128,16 +128,16 @@ end
 
 -- The "Quality of life" section: a header (when the API has it) and one
 -- checkbox per QoL group that turns the module on or off.
-local function qolSection(api, types, layout)
+local function qolSection(api, types, category, layout)
   local groups = Settings.qolGroups()
   if #groups == 0 or type(api.CreateCheckbox) ~= "function" then return end
   header(api, layout, L["Quality of life"])
   for _, group in ipairs(groups) do
     local id = group.id
-    local setting = api.RegisterProxySetting(building, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
       L[group.label], false, function() return ns.Modules.isEnabled(id) end,
       function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
-    api.CreateCheckbox(building, setting, L[group.tooltip])
+    api.CreateCheckbox(category, setting, L[group.tooltip])
   end
 end
 
@@ -162,57 +162,187 @@ end
 -- window (QoL/Windows.lua setChecked). Reset all windows is on each window
 -- box's Edit Mode panel instead: Forever's CreateSettingsButtonInitializer
 -- takes no click handler (checked in the client 2026-12-04, it asserted).
-local function windowsSection(api, types, layout)
+local function windowsSection(api, types, category, layout)
   local windows = Settings.qolWindows()
   if #windows == 0 or type(api.CreateCheckbox) ~= "function" then return end
   header(api, layout, L["Windows"])
   for _, w in ipairs(windows) do
     local id = w.id
-    local setting = api.RegisterProxySetting(building, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
       types.Boolean or "boolean", L[w.label], false, function() return windowTicked(id) end,
       function(v) ns.QoL.Windows.setChecked(id, v and true or false) end)
-    api.CreateCheckbox(building, setting, L["Move in Edit Mode"])
+    api.CreateCheckbox(category, setting, L["Move in Edit Mode"])
   end
 end
+
+-- The options page a module id belongs to: "bars" (an action bar module,
+-- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module or a `qol:` window) or
+-- "general" (everything else, nil and unknown ids too). A page name passes
+-- through as is.
+function Settings.pageOf(id)
+  if id == "general" or id == "bars" or id == "qol" then return id end
+  if type(id) ~= "string" then return "general" end
+  if string.sub(id, 1, 5) == "ring:" then return "bars" end
+  local spec = ns.Modules.get(id)
+  if spec and spec.group == "actionbars" then return "bars" end
+  if (spec and spec.qol == true) or string.sub(id, 1, 4) == "qol:" then return "qol" end
+  return "general"
+end
+
+-- General: skin, font, outline, text shadow (all frames).
+local function generalPage(api, types, category)
+  dropdown(api, types, category, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames and bars. Blizzard needs a /reload for the bars.",
+    Settings.skinChoices(), ns.Theme.skinChoices[1])
+  dropdown(api, types, category, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames and bars.",
+    ns.Fonts.names, ns.Fonts.SKIN)
+  dropdown(api, types, category, "ANOTHERHUD_OUTLINE", "fontOutline", "Outline",
+    "Dark edge around the letters of all frames and bars.", ns.Fonts.outlineChoices, "Thin")
+  -- Checked in the client: Settings.CreateCheckbox and
+  -- Settings.VarType.Boolean on Forever.
+  if type(api.CreateCheckbox) == "function" then
+    local shadow = api.RegisterProxySetting(category, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
+      L["Text shadow"], false, function() return Settings.current("fontShadow") end,
+      function(v) Settings.setAll("fontShadow", v) end)
+    api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames and bars."])
+  end
+end
+
+-- The action bar modules (`group == "actionbars"`, `kind == "bar"`) in define
+-- order, for the Action bars page. The micro menu, bag bar and rings are
+-- `kind = "misc"` and have no box.
+function Settings.bars()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.group == "actionbars" and spec.kind == "bar" then
+      out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip }
+    end
+  end
+  return out
+end
+
+-- Turns a bar's look on (skinned now) or off. Returns true when the change
+-- needs a /reload (Blizzard's bar is hidden and can't be given back live).
+-- Turning on: a bar with its own frame (a default position) is created,
+-- placed and registered by the Edit Mode glue; a bar on a Blizzard panel is
+-- created once (guarded: it may exist already) and its settings go onto
+-- that panel (System.attachAll skips the attached ones).
+function Settings.toggleBar(id, on)
+  if not on then return ns.Modules.setEnabled(id, false) end
+  ns.Modules.setEnabled(id, true)
+  local spec = ns.Modules.get(id)
+  if spec and spec.defaultPosition and ns.EditMode and ns.EditMode.Glue then
+    ns.EditMode.Glue.registerAll()
+  elseif spec and spec.create then
+    ns.Combat.after("create:" .. id, function()
+      if not spec.frame then spec.create(spec) end
+    end)
+  end
+  if ns.EditMode and ns.EditMode.System then ns.EditMode.System.attachAll() end
+  return false
+end
+
+-- Action bars: a box per bar and the Rings... button. `sub` is true when
+-- the page has its own sub-page; else it sits on the main page under its
+-- own header. Nothing at all without bars.
+local function barsPage(api, types, category, layout, sub)
+  local bars = Settings.bars()
+  if #bars == 0 then return end
+  if not sub then header(api, layout, L["Action bars"]) end
+  if type(api.CreateCheckbox) == "function" then
+    for _, bar in ipairs(bars) do
+      local id = bar.id
+      local setting = api.RegisterProxySetting(category, "ANOTHERHUD_BAR_" .. id:upper(), types.Boolean or "boolean",
+        L[bar.label], true, function() return ns.Modules.isEnabled(id) end,
+        function(v) if Settings.toggleBar(id, v and true or false) then ns.Util.say(L["Type /reload to apply"]) end end)
+      api.CreateCheckbox(category, setting, L["Turns this bar's look on or off"])
+    end
+  end
+  -- "Rings...": the radial menu's setup window (UI/RingSetup.lua).
+  -- UNVERIFIED (check in client): the 5-argument form works on Forever (it
+  -- did in AnotherBars; AnotherHUD's Windows page found the same function
+  -- asserting on 2026-12-04), so the pcall keeps the page building.
+  pcall(function()
+    local button = rawget(_G, "CreateSettingsButtonInitializer")
+    if type(button) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+      layout:AddInitializer(button(L["Rings"], L["Rings..."], function()
+        if ns.UI.RingSetup then ns.UI.RingSetup.open() end
+      end, L["Opens the radial menu setup"], true))
+    end
+  end)
+end
+
+-- Quality of life: the switches and the Windows list.
+local function qolPage(api, types, category, layout)
+  qolSection(api, types, category, layout)
+  windowsSection(api, types, category, layout)
+end
+
+-- A sub-page of `parent` named `name`: category, layout; nil when the
+-- client has no subcategory call, it fails or it gives no layout (the page
+-- then goes onto the main page, category and layout together). UNVERIFIED (check in client): Settings.
+-- RegisterVerticalLayoutSubcategory(parent, name) exists on Forever and
+-- returns the subcategory and its layout; a subcategory needs no
+-- RegisterAddOnCategory of its own.
+local function subPage(api, parent, name)
+  if type(api.RegisterVerticalLayoutSubcategory) ~= "function" then return end
+  local ok, sub, layout = pcall(api.RegisterVerticalLayoutSubcategory, parent, name)
+  if ok and sub and layout then return sub, layout end
+end
+
+local categories -- page name -> registered category, for open()
 
 function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end
-  local layout
-  building, layout = api.RegisterVerticalLayoutCategory("AnotherHUD")
+  local main, layout = api.RegisterVerticalLayoutCategory("AnotherHUD")
   local types = api.VarType or {}
-  dropdown(api, types, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames.",
-    Settings.skinChoices(), ns.Theme.skinChoices[1])
-  dropdown(api, types, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames.", ns.Fonts.names,
-    ns.Fonts.SKIN)
-  dropdown(api, types, "ANOTHERHUD_OUTLINE", "fontOutline", "Outline",
-    "Dark edge around the letters of all frames.", ns.Fonts.outlineChoices, "Thin")
-  -- Checked in the client: Settings.CreateCheckbox and
-  -- Settings.VarType.Boolean on Forever.
-  if type(api.CreateCheckbox) == "function" then
-    local shadow = api.RegisterProxySetting(building, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
-      L["Text shadow"], false, function() return Settings.current("fontShadow") end,
-      function(v) Settings.setAll("fontShadow", v) end)
-    api.CreateCheckbox(building, shadow, L["A soft shadow under the texts of all frames."])
-  end
-  qolSection(api, types, layout)
-  windowsSection(api, types, layout)
-  api.RegisterAddOnCategory(building)
-  category = building -- only now: open() never sees a half-built page
+  generalPage(api, types, main, layout)
+  local barsCat, barsLayout = subPage(api, main, L["Action bars"])
+  barsPage(api, types, barsCat or main, barsLayout or layout, barsCat ~= nil)
+  local qolCat, qolLayout = subPage(api, main, L["Quality of life"])
+  qolPage(api, types, qolCat or main, qolLayout or layout)
+  api.RegisterAddOnCategory(main)
+  -- only now: open() never sees a half-built page
+  categories = { general = main, bars = barsCat or main, qol = qolCat or main }
 end
 
--- Opens the page (`id`, the module whose panel asked, is not used yet).
+-- Opens the page of module `id` (or the page named `id`: "general", "bars",
+-- "qol"); the General page for an unknown id and for none.
 function Settings.open(id)
   local api = rawget(_G, "Settings")
-  if not category or type(api) ~= "table" or type(api.OpenToCategory) ~= "function" then return end
-  api.OpenToCategory(category:GetID())
+  if not categories or type(api) ~= "table" or type(api.OpenToCategory) ~= "function" then return end
+  local target = categories[Settings.pageOf(id)] or categories.general
+  api.OpenToCategory(target:GetID())
 end
 
--- /ahud and /anotherhud open the page.
+-- /abars <word>: "" opens the Action bars page, "rings" the ring setup,
+-- "fade" says the fade report, "version" (and any other word) the version.
+function Settings.barsCommand(msg)
+  local word = string.lower(string.match(tostring(msg or ""), "^%s*(%S*)") or "")
+  if word == "" then
+    Settings.open("bars")
+  elseif word == "rings" then
+    if ns.UI.RingSetup and ns.UI.RingSetup.open then ns.UI.RingSetup.open() end
+  elseif word == "fade" then
+    local fade = ns.Skin and ns.Skin.Fade
+    if fade and fade.report then
+      for _, line in ipairs(fade.report()) do ns.Util.say(line) end
+    end
+  else
+    local addons = rawget(_G, "C_AddOns")
+    local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
+    ns.Util.say(string.format(L["version %s"], type(v) == "string" and v or "dev"))
+  end
+end
+
+-- /ahud and /anotherhud open the page; /abars and /anotherbars the Action
+-- bars page (barsCommand).
 function Settings.registerSlash()
   if type(rawget(_G, "SlashCmdList")) ~= "table" then return end
   _G.SLASH_ANOTHERHUD1, _G.SLASH_ANOTHERHUD2 = "/ahud", "/anotherhud"
   _G.SlashCmdList.ANOTHERHUD = function() Settings.open() end
+  _G.SLASH_ANOTHERBARS1, _G.SLASH_ANOTHERBARS2 = "/abars", "/anotherbars"
+  _G.SlashCmdList.ANOTHERBARS = function(msg) Settings.barsCommand(msg) end
 end
 
 ns.UI.Settings = Settings

@@ -7,7 +7,7 @@
 ## X-Curse-Project-ID: 1821061
 ## SavedVariables: AnotherHUDDB
 ## SavedVariablesPerCharacter: AnotherHUDCharDB
-## OptionalDeps: LibStub, CallbackHandler-1.0, LibEditMode
+## OptionalDeps: AnotherBars, LibStub, CallbackHandler-1.0, LibEditMode
 
 embeds.xml
 Core/Util.lua
@@ -16,9 +16,43 @@ Locales/deDE.lua
 Core/Theme.lua
 Core/Fonts.lua
 Core/DB.lua
+Core/BarsCopy.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua
+Core/Look.lua
+Core/Fade.lua
+Core/Totems.lua
+Core/Rings.lua
+Core/Reactive.lua
+Core/RingStore.lua
+Core/RingSlot.lua
+Core/RingCatalog.lua
+Core/BarList.lua
+Core/Art.lua
+Core/Grid.lua
+Core/Layout.lua
+Skin/Blizzard.lua
+Skin/Draw.lua
+Skin/Glow.lua
+Skin/ProcFlipbook.lua
+Skin/Base.lua
+Skin/Button.lua
+Skin/Autocast.lua
+Skin/TotemSlot.lua
+Skin/RingView.lua
+Skin/Art.lua
+Skin/BarFrame.lua
+Skin/Fade.lua
+Skin/Procs.lua
+ActionBars/Common.lua
+ActionBars/ActionBar.lua
+ActionBars/Stance.lua
+ActionBars/Pet.lua
+ActionBars/Totem.lua
+ActionBars/Blizzard.lua
+ActionBars/Rings.lua
+ActionBars/Style.lua
 Core/UnitText.lua
 Core/UnitColor.lua
 Core/UnitState.lua
@@ -69,5 +103,8 @@ QoL/Screen.lua
 QoL/Windows.lua
 QoL/QoL.lua
 UI/Settings.lua
+UI/RingButtons.lua
+UI/RingSetup.lua
+UI/RingPicker.lua
 Core/Core.lua
 Boot.lua

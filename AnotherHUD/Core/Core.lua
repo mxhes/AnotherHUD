@@ -7,7 +7,8 @@ local Core = {}
 
 -- Addons loaded after us may register fonts (LibSharedMedia) until login:
 -- the list is read again then, and the frames with text options re-apply
--- when it changed (a saved font that was missing reads right now).
+-- when it changed (a saved font that was missing reads right now); the
+-- action bars (General font options, no own fontFace) restyle too.
 function Core.watchFonts()
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_LOGIN")
@@ -16,6 +17,7 @@ function Core.watchFonts()
     for _, spec in ipairs(ns.Modules.list()) do
       if spec.defaults and spec.defaults.fontFace ~= nil and spec.apply then spec.apply(spec) end
     end
+    if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed("fontFace") end
   end)
 end
 
@@ -28,6 +30,12 @@ function Core.init()
     if spec.defaults and spec.defaults.skin ~= nil then skinned[#skinned + 1] = spec.id end
   end
   ns.DB.keepClassic(ns.db, skinned, ns.Theme.skinChoices)
+  -- AnotherBars is part of AnotherHUD now: its saved settings are copied in
+  -- once, before any module creates a frame (a copied enabled = false keeps
+  -- that bar off from the start)
+  if ns.BarsCopy.run(ns.db, ns.chardb, rawget(_G, "AnotherBarsDB"), rawget(_G, "AnotherBarsCharDB")) then
+    ns.Util.say(ns.L["AnotherBars settings copied: disable AnotherBars and /reload"])
+  end
   -- the Font list: game fonts now, other addons' fonts again at login
   ns.Fonts.refresh()
   Core.watchFonts()
@@ -41,6 +49,14 @@ function Core.init()
   local em = ns.EditMode
   em.Glue.registerAll()
   if em.System then em.System.attachAll() end
+  -- modules on Blizzard's panels (spec.system) are created here; Glue
+  -- skips them
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.system and type(spec.create) == "function" and ns.Modules.isEnabled(spec.id) then
+      ns.Combat.after("create:" .. spec.id, function() spec.create(spec) end)
+    end
+  end
+  if ns.Skin and ns.Skin.Procs then ns.Combat.after("procs", ns.Skin.Procs.start) end
   -- Quality of life: park the frames whose Hide is on (nothing when off);
   -- while the group is on, first give every Edit Mode frame its Hide
   -- (discover attaches and refreshes itself)

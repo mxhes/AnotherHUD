@@ -1,6 +1,6 @@
 # AnotherHUD
 
-AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It is part of a small suite of addons together with AnotherLedger and AnotherBars (the action bars).
+AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It also skins the action bars, and it is part of a small suite of addons together with AnotherLedger.
 
 ## Unit frames
 
@@ -56,9 +56,13 @@ The minimap sits in an AnotherHUD frame at the top right of the screen, in the s
 
 Round maps sit in the skin's ring, like the portraits. Around the map: the zone name above it, colored like Blizzard's (sanctuary, friendly, contested, hostile), opens the world map on a click; the clock below it follows Blizzard's clock settings (local or realm time, 24-hour) and opens Blizzard's clock on a click; the calendar button next to it opens the calendar and glows while an invite is waiting; coordinates below the clock are off by default. Each one is a setting in the Elements section. Clicks do nothing in combat. On the map's corners, in the same round badge look: the mail sign top left when you have mail, the group finder eye top right while you are queued, and the tracking button bottom right. They work like Blizzard's (their menus and tooltips included); on a round map they sit on the rim. Each one is a setting in the Elements section; with "Group finder" off the eye goes back to Blizzard's own place and look, so the queue stays reachable. The button in the bottom left corner gathers the minimap buttons of your other addons: a click opens them in a panel beside the map (on the right when the map sits at the left screen edge), a click on one of them, on the button again or anywhere else closes it. They are sorted by name and can't be dragged while they are in there. It is the "Addon buttons" setting in Elements; turned off, the buttons sit around the map as before. Turned off in the AnotherHUD box, Blizzard's minimap comes back after a /reload.
 
+## Action bars
+
+AnotherHUD skins the action bars: Action Bars 1-8, the Stance Bar, the Pet Bar, the totem bar, the radial menu rings, and the Hide and Opacity options of the micro menu and bag bar. Their settings sit on Blizzard's own bar panels in Edit Mode (the totem bar is a frame of its own there). The bars follow the Skin, Font, Outline and Text shadow on the options page; in the Blizzard skin they keep Blizzard's own fonts. Switching the bars into or out of the Blizzard skin needs a /reload. The options page has three pages: General, Action bars and Quality of life. The Action bars page has one box per bar (Action Bars 1-8, Stance Bar, Pet Bar, totem bar) and a Rings... button that opens the radial menu setup; /abars opens the page and /abars rings the setup. A box turns that bar's look on or off: turned on it works at once and its Edit Mode panel gets its settings; turned off, Blizzard's own bar comes back after a /reload. If you used AnotherBars before, it is part of AnotherHUD now: AnotherHUD copies its saved settings (bar settings, positions and rings) once, on the first login with both addons on, and says so in the chat. Then turn AnotherBars off and /reload; both would draw the same bars. What AnotherHUD already has is kept, and AnotherBars' own data stays untouched. With AnotherBars off from the start nothing is copied, until you turn both on together once.
+
 ## Options
 
-The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once; picking Blizzard there also gives every frame the Blizzard bar texture (each frame can still pick another one in Edit Mode). Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
+The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. /abars (or /anotherbars) opens its Action bars page, /abars rings the ring setup. Its Skin dropdown gives every frame the same skin at once; picking Blizzard there also gives every frame the Blizzard bar texture (each frame can still pick another one in Edit Mode). Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
 
 The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
 
@@ -99,4 +103,4 @@ Good to know:
 
 ## Known gaps
 
-- Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use AnotherBars: it has a totem bar of its own.
+- Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

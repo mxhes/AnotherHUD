@@ -4,8 +4,11 @@ Status: Plan 1 is built: the core (saved state, options, module registry,
 combat queue, theme, texts), the Edit Mode glue (frames, settings panels,
 snapping, positions per layout, checklist toggles). Plan 3 adds the Player,
 Target, Target of Target, Focus and Pet frames, Plan 4 Party and Boss,
-Plan 5 the class resource bar, Plan 6 the XP / Reputation bar. Action bars, stance, pet and totem bars belong to the suite's
-action bar addon (scope change 2026-11-25); AnotherHUD does not touch them. The design and its reasons are in
+Plan 5 the class resource bar, Plan 6 the XP / Reputation bar. Since the bars
+merge (2026-12-04) the action bars are part of AnotherHUD too: Action Bars
+1-8, Stance, Pet Bar, totem bar, the radial menu rings and the micro menu /
+bag bar options, moved in from AnotherBars (`ActionBars/`, `Skin/`,
+`UI/Ring*.lua`). The design and its reasons are in
 `docs/superpowers/specs/2026-11-21-anotherhud-design.md`.
 
 ## Setup
@@ -57,7 +60,8 @@ PowerShell; nothing here is done by the build.
 | `Core/Util.lua`, `Core/Locale.lua`, `Locales/deDE.lua` | helpers, texts |
 | `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger); palettes per skin (`Theme.palettes.leather` is `Theme.colors`, `polaris` the Modern colors), `Theme.colorsOf(skin)`, `Theme.fontOf(skin)`, `Theme.ringShades(skin)`, `Theme.skinChoices` (the Skin dropdown values) |
 | `Core/Fonts.lua` | text options: the Font list (`Fonts.names`, one shared table filled in place by `Fonts.refresh`: Skin font, Inter, game fonts, LibSharedMedia fonts when loaded), `Fonts.style(skin, face, outline, shadow)` (pure) and `Fonts.apply(fs, style, size)`, which every text on our frames goes through |
-| `Core/DB.lua`, `Core/Options.lua`, `Core/Profiles.lua` | saved state, settings, profiles |
+| `Core/DB.lua`, `Core/Options.lua` | saved state, settings, profiles |
+| `Core/BarsCopy.lua` | the one-time copy of the AnotherBars saved settings into ours (`BarsCopy.run`, `BarsCopy.ID_MAP`); pure, called by `Core.init`; loads right after `Core/DB.lua` |
 | `Core/Modules.lua` | module registry |
 | `Core/Combat.lua` | combat-lockdown queue |
 | `Core/UnitText.lua`, `Core/UnitColor.lua`, `Core/UnitState.lua` | pure unit frame rules: bar / level texts, health / ring / power / cast colors, fading, visibility conditions |
@@ -71,8 +75,39 @@ PowerShell; nothing here is done by the build.
 | `Core/QoLScreenRules.lua` | pure rules for the screen elements: `defaultPosition` (whole-pixel offset from the screen centre, so Reset Position in the same session matches it exactly), `size`, `scale` (50 to 150 percent) |
 | `Core/QoLWindowRules.lua` | pure rules for the QoL windows: `cascade(i)` (the start spot of the i-th window: CENTER, 24 px down and right per step, so the boxes don't sit on each other) and `dropPosition(rect, parentW, parentH)` (a dropped window's centre as a whole-pixel offset from the parent's centre; nil for no rect) |
 | `Core/QoLDiscover.lua` | pure: turns Blizzard's registered Edit Mode frames into catalog-shaped entries (`entries(frames, enum, catalog, isExcluded)`) plus the `EXCLUDE` rule list; everything comes in as arguments |
+| `Core/Look.lua` | the action bars' look (pure): the skin they draw in (`wantedId`: the options page's Skin, else the profile's, Modern when unknown; cached until `refresh`, `pin` until a /reload; `Theme.barSkin`), their text style (`style`, `setFont`, `fontKey`: the page's Font, Outline and Text shadow), edge lines, shading, icon tints, text sizes |
+| `Core/BarList.lua` | pure list of Blizzard's action bars (`bar1`..`bar8`, `stance`, `petbar`): frame, button prefix, count, Edit Mode system key (`ns.BarList`) |
+| `Core/Art.lua` | pure list of Blizzard's bar art that Hide Blizzard art hides |
+| `Core/Grid.lua` | pure padding math for Blizzard's bars (button offsets, gaps) |
+| `Core/Layout.lua` | our padding on Blizzard's bars: hooks their layout and re-anchors the buttons out of combat |
+| `Core/Fade.lua` | pure bar fading: the alpha a bar wants and how fast it gets there |
+| `Skin/Blizzard.lua` | every Blizzard name the button skin uses (regions, update functions to hook) in one place; a missing name does nothing |
+| `Skin/Draw.lua` | drawing helpers for our overlay frames (tinted lines, 1 px rectangles, gradient strips) and `cooldownFont(size)`: the gold countdown font object, named with `Look.fontKey()` so a font change makes a new one |
+| `Skin/Glow.lua` | the proc glow: one halo picture (`Theme.textures.halo`) cut into nine parts, breathing in brightness |
+| `Skin/ProcFlipbook.lua` | the Blizzard skin's proc glow: Blizzard's own loop flipbook on a frame of ours |
+| `Skin/Base.lua` | the shared base of the button look: panel fill, edge lines, shading (buttons and totem slots) |
+| `Skin/Button.lua` | the action button look on a Blizzard button: our own frames over it, the texts through `Look.setFont`, hooks in a weak table |
+| `Skin/Autocast.lua` | the pet autocast badge: ring lines, panel fill, breathing dot |
+| `Skin/TotemSlot.lua` | one totem slot: a secure button that destroys its totem on right-click, time left and drain bar |
+| `Skin/RingView.lua` | one radial menu ring on screen: slots on a circle, centre badge, aimed slot name and wedge |
+| `Skin/Art.lua` | Hide Blizzard art: the regions of `Core/Art.lua` go to alpha 0 out of combat and back |
+| `Skin/BarFrame.lua` | padding 0: one skin panel wraps the whole bar, 1 px dividers between the icons |
+| `Skin/Fade.lua` | fading: one driver frame per bar animates the bar frame's alpha (`Core/Fade.lua` decides) |
+| `Skin/Procs.lua` | which skinned buttons show the proc glow (reactive spells, proc buffs, the game's events) |
+| `Core/Reactive.lua` | pure list of reactive spells per class and when they glow |
+| `Core/Totems.lua` | pure totem bar rules: slot geometry, drain bar |
+| `Core/Rings.lua` | pure radial menu rules: slot geometry, aiming, keeping the ring on screen, editing a ring's slots |
+| `Core/RingSlot.lua` | what one radial menu slot (mount, toy, item, spell) does and shows; client calls nil-checked at call time |
+| `Core/RingStore.lua` | saved radial menu rings per character (`ns.db.rings`) |
+| `Core/RingCatalog.lua` | the radial menu picker's lists of the player's mounts, toys, items and spells |
+| `ActionBars/Common.lua` | `ns.BarModules.Common`: one module per Blizzard bar (`Common.define(id, extra, overrides)`, on Blizzard's ActionBar panel through `spec.system`): Look, Text and Fading settings, the button skin on each button, Hide Blizzard art, own padding (`Common.layout`, `layoutAll`) and fading |
+| `ActionBars/ActionBar.lua`, `ActionBars/Stance.lua`, `ActionBars/Pet.lua` | `bar1`..`bar8`, `stance` (own padding off by default, refresh after Blizzard's stance update), `petbar` (the Pet Bar; autocast badge on each button) |
+| `ActionBars/Totem.lua` | `totem`: the totem bar, our own Edit Mode frame (`AnotherHUDTotemBar`) with four secure slots; parks `TotemFrame` |
+| `ActionBars/Blizzard.lua` | `micromenu`, `bagbar`: Hide bar and Opacity on Blizzard's Micro Menu and Bags panels; Blizzard's frames, not restyled |
+| `ActionBars/Rings.lua` | `rings`: the radial menu rings: one hidden secure launcher per ring (`AnotherHUDRingLauncher<uid>`) on the ring's key, one ring view, hold / tap, out of combat only |
+| `ActionBars/Style.lua` | `ns.ActionBars.Style.changed(key)`: the bars follow the options page (Skin, Font, Outline, Text shadow) |
 | `Core/Core.lua` | `Core.init`: saved state, then Edit Mode registration, settings on Blizzard's panels (`System.attachAll`) and the QoL frames (with the switch on `QoL.discover`, which refreshes them; with it off nothing runs) |
-| `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout |
+| `EditMode/Glue.lua` | registers modules with LibEditMode, positions per layout; `addFrame(id, frame, label, defaultPosition)` / `removeFrame(id)` for frames that are not modules (the on-screen ring buttons: no settings panel) |
 | `EditMode/Panel.lua` | builds a module's settings sections for the Edit Mode panel |
 | `EditMode/Snap.lua` | snapping to grid, screen and frames |
 | `EditMode/Checklist.lua` | module toggles in the Edit Mode window |
@@ -102,17 +137,24 @@ PowerShell; nothing here is done by the build.
 | `QoL/Screen.lua` | Quality of life group B engine: one Edit Mode box (placeholder) per "screen" catalog entry, anchors the Blizzard frame to it (and scales it), hides it on its own, one SetPoint hook puts it back when Blizzard moves it; `onPosition` runs after a position change; protected entries (raid manager) change only out of combat |
 | `QoL/Windows.lua` | Quality of life group C engine (`qolwindows`): the watcher (`Blizzard_*` `ADDON_LOADED` while the switch is on), the title bar drag handles, `refreshAll`, `setChecked(id, on)`, `resetAll`, `isDragging(window)`, `handleOf(window)`; box, move and scale are `QoL/Screen.lua`'s |
 | `QoL/QoL.lua` | `qolsystems` ("Hide in Edit Mode", off by default, `qol = true`) and one child `qol:<id>` per "systems" catalog entry with a Hide checkbox on Blizzard's own panel (`spec.system`), plus live rows for every discovered Blizzard frame (`QoL.discover`) and AnotherHUD's own frames (`QoL.refreshOwn`); no `/reload` to turn the group on or off |
-| `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open` (Edit Mode Settings button, /ahud, /anotherhud); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
+| `UI/Settings.lua` | the options page in Blizzard's Settings panel (Options > AddOns > AnotherHUD): Skin, Font, Outline dropdowns and the Text shadow checkbox, each setting every module that has the option (`Settings.setAll(key, value)`, through `Options.set`; `Settings.current(key)` is what the page shows); `Settings.open(id|page)` (Edit Mode Settings button, /ahud, /anotherhud); `Settings.barsCommand(msg)` behind /abars and /anotherbars (`registerSlash` registers both): empty opens the Action bars page, `rings` the ring setup, `fade` says `ns.Skin.Fade.report()` line by line, `version` and any other word say the TOC version (`dev` when `C_AddOns` is missing); the page has three parts, General (main category), Action bars and Quality of life (subcategories from `RegisterVerticalLayoutSubcategory(parent, name)` inside a `pcall`; a missing or failing call puts that part onto the main page behind its header), each filled by a builder `(api, types, category, layout)` (the Action bars builder also gets `sub`, whether it has its own sub-page, and adds its own "Action bars" header when it has not; `subPage` hands back category and layout as a pair, and with either missing the whole part goes onto the main page); `Settings.bars()` lists the `group == "actionbars"`, `kind == "bar"` modules (one checkbox `ANOTHERHUD_BAR_<ID>` each, default on), `Settings.toggleBar(id, on)` turns one on (Glue.registerAll for a spec with `defaultPosition`, else `create` once under `Combat.after`, then `System.attachAll()`) or off (returns whether a /reload is needed), and the Rings... button is a 5-argument `CreateSettingsButtonInitializer` inside a `pcall`; the Edit Mode panels' Settings button passes the module id to `open`; `Settings.pageOf(id)` maps a module id (or a page name) to `"general"`, `"bars"` (`group == "actionbars"`) or `"qol"` (`qol` or `qol:` ids), and `open` goes to that page's category (General when unknown); loaded after `Misc/Tooltip.lua`, registered by `Core.init` |
+| `UI/RingButtons.lua` | the optional on-screen ring buttons (`AnotherHUDRingButton<uid>`, plain buttons), placed in Edit Mode through `Glue.addFrame` |
+| `UI/RingSetup.lua` | the radial menu's setup window (`AnotherHUDRingSetup`): rings, name, key capture, slots, copy from another character; popups `ANOTHERHUD_RINGS_DELETE` / `_COPY` / `_KEY` |
+| `UI/RingPicker.lua` | the setup window's picker (`AnotherHUDRingPicker`): mounts, toys, items, spells |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
+| `Media/Glow/Halo.tga` | the action buttons' proc glow (`Theme.textures.halo`), from AnotherBars; `tools/render_glow.py` |
+| `Media/Rings/*.tga` | radial menu band, line and aim wedges 1-12 (`Theme.textures.ringBand` / `ringLine`, `Theme.ringWedge(n)`), from AnotherBars; `tools/render_rings.py` |
 | `Boot.lua` | last: `Core.init` on `ADDON_LOADED` |
 
 `tools/render_units.py` (repo root, not packaged) draws the `Media/Units`
 textures: `python tools/render_units.py` (plain Python 3, no libraries)
 rewrites the TGA files; commit them. The bar gradients are grey and
 normalized to their brightest stop; `Theme.barColor` multiplies the bar color
-by `Theme.barTextures[name].tint` to compensate.
+by `Theme.barTextures[name].tint` to compensate. `tools/render_glow.py` and
+`tools/render_rings.py` (from AnotherBars) draw `Media/Glow` and
+`Media/Rings` the same way.
 
 ## Extending: modules
 
@@ -204,10 +246,65 @@ with `Combat.after("show:" .. id)`) or, for a module that was off at login,
 `Glue.registerAll` creates it and prints "Reopen Edit Mode to move it" (the
 library makes it selectable from the next open); a module that hides
 Blizzard frames prints a `/reload` hint.
-AnotherHUD adds no settings to Blizzard's own Edit Mode systems (the Action
-Bar 1 spike setting was removed when action bars moved to their own addon;
-`AddSystemSettings` works in the client).
+Settings on Blizzard's own Edit Mode panels go through `spec.system` and
+`EditMode/System.lua` (`AddSystemSettings`, works in the client): the action
+bars on Blizzard's ActionBar panels, the micro menu and bag bar on the
+MicroMenu and Bags panels, and the QoL Hide rows.
 Old saved data may still hold `profile.spike`; nothing reads it.
+
+Modules on Blizzard's panels (bars merge): a spec with `system = { name, ... }`
+is owned by Blizzard's Edit Mode panel. `Glue.registerAll` skips it (no
+`AddFrame`, no own position), `Modules.canHide` is false for it and for every
+`group = "actionbars"` module (no QoL Hide, also not on the totem bar),
+and `Core.init`, after `System.attachAll()`, creates every enabled one that has
+a `create` through `Combat.after("create:<id>")`, then starts
+`ns.Skin.Procs` (when present) through `Combat.after("procs")`. A spec with
+`group = "actionbars"` is left out of `Checklist.entries()` (the Action bars
+page switches those). Saved state gains `db.rings[charName] = { list = { ring,
+... } }` (Core/RingStore.lua); a non-table `rings` is replaced by `{}`.
+
+**Action bar modules** (`ActionBars/`, from AnotherBars v0.1.0): every spec
+has `group = "actionbars"`; `kind = "bar"` for Action Bars 1-8, Stance, Pet
+Bar and the totem bar (the on / off boxes of the Action bars page),
+`kind = "misc"` for `rings`, `micromenu`, `bagbar`. None has a `skin`
+default (the options page's Skin scans those): the bars read the General
+skin and fonts through `Core/Look.lua`. Bar 1-8, Stance and Pet Bar sit on
+Blizzard's panels, `system = { name = "ActionBar", index = <key>, indexEnum
+= "EditModeActionBarSystemIndices" }`; the micro menu and bag bar have
+`system = { name = "MicroMenu" }` / `{ name = "Bags" }`. The totem bar is
+our own Edit Mode frame (Glue); `rings` has no frame (Glue runs its
+`create`). The bars turn off with a /reload: their `apply` restyles only.
+**How the bars follow the page.** `Core/Look.lua` caches the skin id and the
+font options (read on first use and by `Look.refresh()`), so a unit frame's
+own Skin setting never restyles half the bars. `UI.Settings.setAll(key,
+value)` calls `ns.ActionBars.Style.changed(key)` after storing the value and
+re-applying the modules. For `skin` it compares the skin the bars are drawn
+in (`Look.skin()`, taken before the refresh) with the page's
+(`Look.wantedId()` after it): into or out of a native skin (Blizzard) the
+bars stay as drawn (`Look.pin(drawn.id)`), the line "Type /reload to apply"
+is said and `changed` returns true; otherwise the pin is cleared and
+everything is restyled (`Combat.after("bars:restyle")`: button, autocast,
+totem slot, ring button and ring setup relayouts, then
+`BarModules.Common.layoutAll()` for the padding-0 step). The three font keys
+refresh only the font options (`Look.refreshFonts()`: the cached skin stays,
+since the page's skin value may be a unit frame's own) and restyle;
+`Core.watchFonts` calls `changed("fontFace")` too when the font list grows at
+PLAYER_LOGIN. `Look.setFont` remembers a font string's own shadow (weak
+table) the first time it sets the Text shadow and gives it back when Text
+shadow is off. In the Blizzard skin the bar texts keep Blizzard's own fonts.
+
+Names changed in the move (AnotherBars -> AnotherHUD):
+
+| AnotherBars | AnotherHUD |
+| --- | --- |
+| `Bars/<X>.lua` | `ActionBars/<X>.lua` |
+| `Core/Bars.lua`, `ns.Bars` | `Core/BarList.lua`, `ns.BarList` |
+| module id `pet` (Pet Bar) | `petbar` (`pet` is the Pet unit frame) |
+| `system = { index = <key> }` | `system = { name = "ActionBar", index = <key>, indexEnum = "EditModeActionBarSystemIndices" }` |
+| global names `AnotherBars<Name>` (RingLauncher, TotemBar, Cooldown, RingSlot, TotemSlot, RingButton, RingPicker, RingSetup) | `AnotherHUD<Name>` |
+| popups `ANOTHERBARS_RINGS_*` | `ANOTHERHUD_RINGS_*` |
+| `Theme.textures.glow` | `Theme.textures.halo` |
+| L key `AnotherBars: Rings` | `AnotherHUD: Rings` |
 
 **Unit frames.** A unit module's `create` calls `Units/Base.create(spec, o)`
 (`o = { unit, name, mirror, castBar, auras, badge }`): a
@@ -637,6 +734,27 @@ Windows (`qolwindows`, "Windows", off by default, `qol = true`, no reload) are g
   version-1 data: in every profile each module with a Skin setting gets
   `skin = "Classic"` where none (or a removed one) was stored, so nobody's
   look changes; then version 2. Saved data without a version counts as 1.
+- One-time copy (`Core/BarsCopy.lua`): AnotherBars is part of AnotherHUD, so
+  its saved settings move in once. `Core.init` calls `BarsCopy.run(ns.db,
+  ns.chardb, AnotherBarsDB, AnotherBarsCharDB)` right after `keepClassic`
+  and before any module creates a frame, so a copied `enabled = false`
+  keeps that bar off at once. Copied: every profile's `modules[id]` (the
+  AnotherBars profile `X` fills our profile `X`, created if missing; the
+  logged-in character's active AnotherBars profile also fills the missing
+  settings of its active profile here), `positions[layout][id]` and
+  `rings[charName]` (a character's ring list only when ours has none, never
+  merged into an existing one). The id map is `{ pet = "petbar" }` (our `pet` is the
+  Pet unit frame); every other id keeps its name. Our own values win (only
+  missing keys are filled, deeply, with copies); skin, `lastLayout` and
+  `version` are not copied; the old tables are never changed. The flag
+  `db.barsCopied = true` stops a second copy; it is set only when
+  `AnotherBarsDB` is a table (an empty one sets it and says nothing), so
+  with AnotherBars disabled nothing happens and enabling both later still
+  copies. `AnotherBars` is in the `.toc`'s `OptionalDeps` so the client
+  loads it (and fills `AnotherBarsDB`) before AnotherHUD; the saved
+  variable exists only while AnotherBars is enabled. One chat line
+  (`AnotherBars settings copied: disable AnotherBars and /reload`) when
+  something was copied.
 
 ## Skins and palettes
 
@@ -676,6 +794,17 @@ Every skinned part keeps the skin from its last
 `layout` and paints from `Theme.colorsOf(skin)` / `Theme.fontOf(skin)`,
 never from `Theme.colors` or `Theme.fonts.file` directly, so frames in
 different skins sit side by side.
+
+Action bars (merged in from AnotherBars, 2026-12-04): their parts are
+`Theme.button`, `Theme.atlas`, `Theme.rings`, `Theme.textures.halo` /
+`ringBand` / `ringLine` / `unknownIcon` and `Theme.ringWedge(n)`; every
+palette has `glow` and `hoverFill`. The bars draw the Blizzard skin
+differently from the unit frames (Blizzard's own button art, a bronze button
+edge): `Theme.barSkins` holds what differs, and `Theme.barSkin(id)` returns a
+new table, the unit skin with that laid over it (palette `blizzardBars`;
+a `false` there takes the unit frames' game art away: `panelArt`, `ringArt`,
+`numberFont`, ...).
+`Theme.skins` itself stays the unit frames' and does not change.
 
 Texts: every font string goes through `Fonts.apply(fs, style, size)`. A
 module builds its style once per layout with `Fonts.style(skin, fontFace,

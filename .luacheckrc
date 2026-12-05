@@ -20,15 +20,15 @@ ignore = {
 -- Globals the addon sets: its saved variables.
 globals = {
   "AnotherHUDDB", "AnotherHUDCharDB",
-  -- the /ahud slash command (UI/Settings.lua)
-  "SLASH_ANOTHERHUD1", "SLASH_ANOTHERHUD2", "SlashCmdList",
+  -- the /ahud and /abars slash commands (UI/Settings.lua)
+  "SLASH_ANOTHERHUD1", "SLASH_ANOTHERHUD2", "SLASH_ANOTHERBARS1", "SLASH_ANOTHERBARS2", "SlashCmdList",
   -- defined by Map/Minimap.lua only when no other addon did
   "GetMinimapShape",
 }
 
 -- WoW API the addon reads.
 read_globals = {
-  "InCombatLockdown", "CreateFrame", "geterrorhandler",
+  "InCombatLockdown", "CreateFrame", "CreateFont", "geterrorhandler",
   "LibStub", "UIParent", "CreateColor", "EditModeManagerFrame",
   "Enum", "C_ClassColor", "PowerBarColor", "SetPortraitTexture",
   "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
@@ -49,4 +49,7 @@ read_globals = {
   "Minimap", "MinimapCluster", "IsLoggedIn",
   -- WoW's global date(); the other minimap element APIs are read through _G
   "date",
+  -- the action bars: totem bar, rings and their setup window
+  "GetTotemInfo", "SetOverrideBindingClick", "ClearOverrideBindings", "ClearCursor", "GetCursorInfo",
+  "GetBindingAction", "GetBindingName", "StaticPopup_Show",
 }

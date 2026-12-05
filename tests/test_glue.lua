@@ -30,7 +30,7 @@ local function with(opts, fn)
   local client = fakes.client{}
   local lem = not opts.noLem and fakeLem(opts.active or "Modern") or nil
   local ok, err = pcall(fakes.withGlobals, { LibStub = fakes.libstub({ LibEditMode = lem }) }, function()
-    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua" })
     ns.db, ns.chardb = ns.DB.init(nil, nil)
     fn(ns, lem, client)
@@ -309,7 +309,7 @@ h.test("works without LibEditMode", function()
   -- and without LibStub at all
   local client = fakes.client{}
   local ok, err = pcall(fakes.withGlobals, { LibStub = fakes.NIL }, function()
-    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua" })
     ns.db, ns.chardb = ns.DB.init(nil, nil)
     local a = define(ns, "a")
@@ -322,7 +322,7 @@ end)
 
 h.test("Core.init loads saved state and registers", function()
   with({}, function(ns, lem)
-    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "Core/Core.lua" })
     define(core, "a")
     local db, chardb
@@ -551,7 +551,7 @@ end)
 
 h.test("Core.init goes on when the options page throws (reported)", function()
   with({}, function(ns, lem)
-    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua",
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua",
       "Core/Combat.lua", "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua",
       "Core/Core.lua" })
     define(core, "a")
@@ -569,5 +569,109 @@ h.test("Core.init goes on when the options page throws (reported)", function()
     h.eq(tostring(errors[1]):find("assertion failed!", 1, true) ~= nil, true)
     h.eq(slash, true)
     h.eq(#lem.frames, 1, "Edit Mode registration still ran")
+  end)
+end)
+
+h.test("registerAll skips modules on Blizzard's panels (spec.system)", function()
+  with({}, function(ns, lem)
+    local bar = define(ns, "bar1", { system = { name = "ActionBar" } })
+    local a = define(ns, "a")
+    ns.EditMode.Glue.registerAll()
+    h.eq(bar.created, nil, "create did not run")
+    h.eq(#lem.frames, 1)
+    h.eq(lem.frames[1].frame, a.frame)
+  end)
+end)
+
+h.test("Core.init creates enabled system modules once and skips disabled ones", function()
+  with({}, function(_, lem)
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
+      "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "Core/Core.lua" })
+    local made = { bar1 = 0, bar2 = 0 }
+    for id in pairs(made) do
+      core.Modules.define({ id = id, label = id, kind = "bar", system = { name = "ActionBar" },
+        create = function(spec) made[id] = made[id] + 1; spec.frame = CreateFrame("Frame", nil, UIParent) end })
+    end
+    local saved = { profiles = { Default = { modules = { bar2 = { enabled = false } } } } }
+    fakes.withGlobals({ AnotherHUDDB = saved, AnotherHUDCharDB = fakes.NIL }, function()
+      core.Core.init()
+    end)
+    h.eq(made, { bar1 = 1, bar2 = 0 })
+    h.eq(#lem.frames, 0, "Blizzard's panel owns them")
+  end)
+end)
+
+-- Frames that are not modules (the on-screen ring buttons, UI/RingButtons.lua).
+h.test("addFrame before registerAll waits for the library, then saves per layout", function()
+  with({}, function(ns, lem)
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    local G = ns.EditMode.Glue
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = -200, y = -150 })
+    h.eq(#lem.frames, 0)
+    G.registerAll()
+    h.eq(#lem.frames, 1)
+    h.eq(lem.frames[1].frame, f)
+    h.eq(lem.frames[1].name, "Ring: Travel")
+    h.eq(lem.frames[1].default, { point = "CENTER", x = -200, y = -150 })
+    -- no settings panel and no Settings button for a frame that is not a module
+    h.eq(lem.settings[f], nil)
+    h.eq(lem.buttons[f], nil)
+    h.eq(lastPoint(f), { "SetPoint", "CENTER", UIParent, "CENTER", -200, -150 })
+    f._left, f._bottom, f._width, f._height = 500, 300, 36, 36
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern["ring:1"], { point = "CENTER", x = -410, y = -15 })
+    lem:fire("layout", "Layout 2", 3)
+    h.eq(lastPoint(f), { "SetPoint", "CENTER", UIParent, "CENTER", -200, -150 })
+  end)
+end)
+
+h.test("addFrame after registerAll registers at once", function()
+  with({}, function(ns, lem)
+    local G = ns.EditMode.Glue
+    G.registerAll()
+    ns.db.positions.Modern = { ["ring:2"] = { point = "LEFT", x = 20, y = 30 } }
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:2", f, "Ring: Toys", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+    h.eq(lastPoint(f), { "SetPoint", "LEFT", UIParent, "LEFT", 20, 30 })
+    -- a second add of the same id registers nothing twice
+    G.addFrame("ring:2", f, "Ring: Toys", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+  end)
+end)
+
+h.test("removeFrame stops saving; adding it again does not register it twice", function()
+  with({}, function(ns, lem)
+    local G = ns.EditMode.Glue
+    G.registerAll()
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    G.removeFrame("ring:1")
+    f._left, f._bottom, f._width, f._height = 500, 300, 36, 36
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern, nil)
+    -- a layout change no longer moves it
+    local n = #f.calls
+    lem:fire("layout", "Layout 2", 3)
+    h.eq(#f.calls, n)
+    -- back again: the library already knows the frame
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    h.eq(#lem.frames, 1)
+    lem.callbacks[f](f, "Modern", "CENTER", -410, -15)
+    h.eq(ns.db.positions.Modern["ring:1"], { point = "CENTER", x = -410, y = -15 })
+    G.removeFrame("nothing") -- an unknown id is fine
+  end)
+end)
+
+h.test("addFrame without LibEditMode places the frame", function()
+  with({ noLem = true }, function(ns)
+    local G = ns.EditMode.Glue
+    ns.db.lastLayout = "Modern"
+    ns.db.positions.Modern = { ["ring:1"] = { point = "LEFT", x = 20, y = 30 } }
+    local f = CreateFrame("Frame", "AnotherHUDTest_ring", UIParent)
+    G.addFrame("ring:1", f, "Ring: Travel", { point = "CENTER", x = 0, y = 0 })
+    G.registerAll()
+    h.eq(lastPoint(f), { "SetPoint", "LEFT", UIParent, "LEFT", 20, 30 })
+    local g = CreateFrame("Frame", "AnotherHUDTest_ring2", UIParent)
   end)
 end)

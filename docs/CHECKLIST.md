@@ -20,6 +20,11 @@ Action bars, equipped item (`Skin/Blizzard.lua` finds `<button>Border` by its gl
 
 - [ ] An equipped trinket on a bar (Modern skin): no green frame; the Blizzard skin still shows Blizzard's own art.
 
+Action bars, Modern edge above the icon (`Skin/Base.lua`, `RoundedMask.tga`, APPROVED.md 11):
+
+- [ ] No dark strip between icon and edge on any side; the round corners show no icon tip outside the edge and no fill inside it (action buttons, pet / stance buttons, totem slots).
+- [ ] Hover turns the edge sky blue; cooldown swipe, hotkey and count look as before; Classic / Slate / Blizzard skins unchanged; padding 0 (framed bar) unchanged.
+
 Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
 
 - [x] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).

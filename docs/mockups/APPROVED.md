@@ -224,3 +224,16 @@ Shared rules (all mockups):
   shield.
 - Unchanged: the tooltip, the options page and the Edit Mode panels are the
   game's own in every skin. Modern stays the default of new profiles.
+
+## 11. Modern button edge above the icon (`11-button-edge.html`)
+
+Approved 2026-12-05.
+
+- Modern action buttons and totem slots: the 1 px Rounded edge is drawn
+  above the icon; the icon reaches the button's outer edge, under the line,
+  its corners cut by a rounded mask (`Media/Skins/RoundedMask.tga`, drawn by
+  `tools/render_masks.py`). No strip of the fill can show between icon and
+  edge at any UI scale.
+- The hover edge (sky blue) is that same edge, above the icon too. Cooldown
+  swipe, hotkey, count and macro text stay where they were. Other skins
+  are unchanged.

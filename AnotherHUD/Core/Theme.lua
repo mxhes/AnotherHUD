@@ -17,6 +17,8 @@ Theme.textures = {
   -- 4 unit round corners, white, tinted with the border color (AnotherLedger
   -- tools/render_skins.py rounded()).
   skinRounded = "Interface\\AddOns\\AnotherHUD\\Media\\Skins\\Rounded",
+  -- Modern: the icon's rounded corners under the edge (tools/render_masks.py)
+  iconMaskRounded = "Interface\\AddOns\\AnotherHUD\\Media\\Skins\\RoundedMask",
   resizeGrip = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up",
   -- Bronze buttons: a thin 1 px edge (tinted per state) and the icon glyphs.
   buttonEdge = "Interface\\Buttons\\WHITE8X8",

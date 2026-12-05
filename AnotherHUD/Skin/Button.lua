@@ -227,7 +227,7 @@ local function layout(b, st, opts)
   -- icon and cooldown inside the edge
   local icon = st.regions.icon
   if icon then
-    Dr.inset(icon, b, e)
+    ns.Skin.Base.placeIcon(st, icon, b, e)
     local c = B.iconCrop
     icon:SetTexCoord(c, 1 - c, c, 1 - c)
     if st.regions.mask and icon.RemoveMaskTexture then pcall(icon.RemoveMaskTexture, icon, st.regions.mask) end

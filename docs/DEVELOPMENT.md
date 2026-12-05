@@ -86,7 +86,7 @@ PowerShell; nothing here is done by the build.
 | `Skin/Draw.lua` | drawing helpers for our overlay frames (tinted lines, 1 px rectangles, gradient strips) and `cooldownFont(size)`: the gold countdown font object, named with `Look.fontKey()` so a font change makes a new one |
 | `Skin/Glow.lua` | the proc glow: one halo picture (`Theme.textures.halo`) cut into nine parts, breathing in brightness |
 | `Skin/ProcFlipbook.lua` | the Blizzard skin's proc glow: Blizzard's own loop flipbook on a frame of ours |
-| `Skin/Base.lua` | the shared base of the button look: panel fill, edge lines, shading (buttons and totem slots) |
+| `Skin/Base.lua` | the shared base of the button look: panel fill, edge lines, shading (buttons and totem slots); Modern: the Rounded edge on its own frame above the icon and `placeIcon` (icon under it, cut by `RoundedMask`) |
 | `Skin/Button.lua` | the action button look on a Blizzard button: our own frames over it, the texts through `Look.setFont`, hooks in a weak table |
 | `Skin/Autocast.lua` | the pet autocast badge: ring lines, panel fill, breathing dot |
 | `Skin/TotemSlot.lua` | one totem slot: a secure button that destroys its totem on right-click, time left and drain bar |
@@ -145,6 +145,7 @@ PowerShell; nothing here is done by the build.
 | `UI/RingSetup.lua` | the radial menu's setup window (`AnotherHUDRingSetup`): rings, name, key capture, slots, copy from another character; popups `ANOTHERHUD_RINGS_DELETE` / `_COPY` / `_KEY` |
 | `UI/RingPicker.lua` | the setup window's picker (`AnotherHUDRingPicker`): mounts, toys, items, spells |
 | `Media/Skins/Rounded.tga` | the Modern skin's backdrop edge strip (1 px line, 4 px round corners), copied from AnotherLedger |
+| `Media/Skins/RoundedMask.tga` | the Modern icon mask (`Theme.textures.iconMaskRounded`): a 45 px button with 3 px round corners, under the edge; `tools/render_masks.py` |
 | `Media/Fonts/Inter-*.ttf`, `Inter-LICENSE.txt` | Inter (Regular used, SemiBold shipped), the Modern skin's font, copied from AnotherLedger with its license (SIL OFL) |
 | `Media/Units/*.tga` | unit frame art (Disc, BarSmooth, BarGloss, Spark, Shield, RoleTank, RoleHealer, RoleDamage, Crown, Glow, Calendar, Mail, Queue, Tracking, Container); generated, see below |
 | `Media/Glow/Halo.tga` | the action buttons' proc glow (`Theme.textures.halo`), from AnotherBars; `tools/render_glow.py` |

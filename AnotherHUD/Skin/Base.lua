@@ -39,6 +39,53 @@ function Base.nativeIcon(st, icon, rel)
   end
 end
 
+-- Modern (APPROVED.md §11): the Rounded line on a frame of its own above
+-- the icon, so no fill can show between icon and edge at any UI scale.
+local function topEdge(st, on)
+  if not on then
+    if st.edge then st.edge:Hide() end
+    return
+  end
+  if not st.edge then st.edge = CreateFrame("Frame", nil, st.front, "BackdropTemplate") end
+  local Th = T()
+  st.edge:SetAllPoints(st.front)
+  st.edge:SetFrameLevel((st.front:GetFrameLevel() or 0) + 1)
+  st.edge:SetBackdrop({ edgeFile = Th.textures.skinRounded, edgeSize = Th.sizes.roundedEdge })
+  st.edge:Show()
+end
+
+-- Whether the icon goes under the top edge (Modern, not framed).
+function Base.iconUnderEdge(st)
+  return st.edge ~= nil and st.edge:IsShown() == true
+end
+
+-- Places `icon` in `rel` for the current skin: under the top edge it fills
+-- `rel`, cut by the rounded mask (made and added once); else `e` inside,
+-- without that mask.
+-- UNVERIFIED (check in client): the mask's round corners line up with the
+-- Rounded edge on 45 px action buttons and on smaller pet / stance buttons.
+function Base.placeIcon(st, icon, rel, e)
+  local Dr = D()
+  if Base.iconUnderEdge(st) then
+    Dr.inset(icon, rel, 0)
+    if not st.roundMask then
+      st.roundMask = st.front:CreateMaskTexture()
+      st.roundMask:SetTexture(T().textures.iconMaskRounded)
+      st.roundMask:SetAllPoints(rel)
+    end
+    if not st.roundMasked and icon.AddMaskTexture then
+      icon:AddMaskTexture(st.roundMask)
+      st.roundMasked = true
+    end
+    return
+  end
+  Dr.inset(icon, rel, e)
+  if st.roundMasked and icon.RemoveMaskTexture then
+    icon:RemoveMaskTexture(st.roundMask)
+    st.roundMasked = false
+  end
+end
+
 -- The edge colors for st.hover (st.framed: none, the bar frame draws them).
 function Base.paintEdges(st)
   local border = st.border
@@ -48,6 +95,7 @@ function Base.paintEdges(st)
     local C = ns.Look.colors()
     local c = st.hover and C.buttonEdgeHover or C.panelBorder
     st.back:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+    if st.edge then st.edge:SetBackdropBorderColor(c[1], c[2], c[3], 1) end
     return
   end
   for i, e in ipairs(edges) do D().tintAll(st.rects[i], e.color) end
@@ -66,6 +114,7 @@ function Base.layout(st, opts)
 
   -- Blizzard skin (APPROVED.md §10): Blizzard's icon frame only, no fill,
   -- edge lines or shading of ours; the icon fills the button.
+  topEdge(st, not skin.native and not framed and border == "rounded")
   if skin.native then
     st.framed = false
     st.back:SetBackdrop(nil)

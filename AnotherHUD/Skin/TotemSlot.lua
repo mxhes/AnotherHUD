@@ -112,7 +112,7 @@ function TotemSlot.layout(st, opts)
     return
   end
 
-  Dr.inset(st.icon, b, e)
+  ns.Skin.Base.placeIcon(st, st.icon, b, e)
   local c = Th.button.iconCrop
   st.icon:SetTexCoord(c, 1 - c, c, 1 - c)
 

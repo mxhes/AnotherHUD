@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 11: Modern button edge above the icon</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin: 16px 0 28px; }
+  .cell { text-align: center; color: #c9d1e6; font: 13px Inter, sans-serif; }
+  .cell b { display: block; margin-bottom: 8px; color: #fff; }
+  canvas { image-rendering: pixelated; background: #0e1220; }
+</style></head>
+<body>
+<h1>Mockup 11: Modern button edge above the icon</h1>
+<p class="lead">Modern action buttons: the 1 px edge (#3a4566, 4 px round corners) is drawn <i>above</i> the icon, and the icon reaches under it, its corners cut to the same round shape. No strip of the navy fill can show between icon and edge at any UI scale. Left: how it looks now when the scale rounds badly (a dark strip right and bottom). Zoomed 4x, then real size.</p>
+
+<div class="row" id="zoom"></div>
+<div class="row" id="real"></div>
+
+<div class="pick" id="pick"><b>Approved (2026-12-05):</b> A, as shown.</div>
+
+<script>
+const S = 36;               // button size (px)
+const EDGE = '#3a4566', FILL = '#1c2234', HOVER = '#80d1ff';
+// a stand-in icon: a diagonal gradient with a light blade shape
+function icon(ctx, x, y, w, h, hue) {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, `hsl(${hue},60%,55%)`); g.addColorStop(1, `hsl(${hue + 40},70%,22%)`);
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.beginPath(); ctx.moveTo(x + w * .2, y + h * .8); ctx.lineTo(x + w * .75, y + h * .15);
+  ctx.lineTo(x + w * .85, y + h * .25); ctx.lineTo(x + w * .3, y + h * .9); ctx.fill();
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+// mode 'now': fill, edge under the icon, icon 1 px in but 1 px short right / bottom (bad rounding)
+// mode 'a'  : fill, icon under the whole edge clipped to the round shape, edge on top
+function button(ctx, ox, oy, mode, hue, edge) {
+  ctx.save(); ctx.translate(ox, oy);
+  rr(ctx, 0, 0, S, S, 4); ctx.fillStyle = FILL; ctx.fill();
+  if (mode === 'now') {
+    rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke();
+    icon(ctx, 1, 1, S - 3, S - 3, hue);
+  } else {
+    ctx.save(); rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.clip(); icon(ctx, 0, 0, S, S, hue); ctx.restore();
+    rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.restore();
+}
+function cell(parent, title, mode, zoom) {
+  const d = document.createElement('div'); d.className = 'cell';
+  d.innerHTML = `<b>${title}</b>`;
+  const n = 3, gap = 4, w = n * S + (n - 1) * gap + 8, h = S + 8;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.style.width = (w * zoom) + 'px'; c.style.height = (h * zoom) + 'px';
+  const ctx = c.getContext('2d');
+  [20, 200, 280].forEach((hue, i) => button(ctx, 4 + i * (S + gap), 4, mode, hue, i === 2 ? HOVER : EDGE));
+  d.appendChild(c); parent.appendChild(d);
+}
+cell(document.getElementById('zoom'), 'Now (strip right / bottom)', 'now', 4);
+cell(document.getElementById('zoom'), 'A: edge above the icon', 'a', 4);
+cell(document.getElementById('real'), 'Now, real size', 'now', 1);
+cell(document.getElementById('real'), 'A, real size', 'a', 1);
+</script>
+<p class="lead">The third button shows the hover edge (sky blue), which also sits above the icon. Cooldown swipe, hotkey and count text stay as they are (the swipe keeps its place inside the edge).</p>
+</body></html>

@@ -72,6 +72,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Merchant then ns.QoL.Merchant.refresh() end
   -- Fast loot: listens while its switch is on
   if ns.QoL and ns.QoL.Loot then ns.QoL.Loot.refresh() end
+  -- Quick quests: listen while a switch is on
+  if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

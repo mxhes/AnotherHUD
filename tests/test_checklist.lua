@@ -67,6 +67,13 @@ h.test("entries leave out Fast loot (group loot)", function()
   h.eq(ns.EditMode.Checklist.entries()[1].id, "b")
 end)
 
+h.test("entries leave out the quick quests (group quests)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolaccept", label = "Accept quests", kind = "misc", group = "quests", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+end)
+
 h.test("entries are empty without modules", function()
   h.eq(load().EditMode.Checklist.entries(), {})
 end)

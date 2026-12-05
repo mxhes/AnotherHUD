@@ -10,7 +10,20 @@ local ADDON, ns = ...
 -- and tooltips anchored elsewhere are left alone. Scale sets GameTooltip's
 -- scale. Nothing of Blizzard's is replaced or hidden: module off, the hook
 -- does nothing and the scale goes back to 1, no /reload needed.
+-- Unit info (both options off by default, only while the module is on): a
+-- player's name line in their class color, and a "Targeting:" line for the
+-- unit's target. The unit token, class file and flags are read through
+-- Util.plain / plainString (a secret value is dropped unread); the target's
+-- name is only handed to the widget (AddDoubleLine), never compared or
+-- formatted; the whole handler runs in a pcall as a backstop so a client
+-- difference can never break a tooltip.
+-- UNVERIFIED (check in client): TooltipDataProcessor.AddTooltipPostCall with
+-- Enum.TooltipDataType.Unit (else GameTooltip:HookScript("OnTooltipSetUnit")),
+-- GameTooltip:GetUnit() giving a unit token in the hook, UnitClass's second
+-- return, RAID_CLASS_COLORS, GameTooltipTextLeft1, and an added line staying
+-- after the tooltip resizes.
 local R = ns.TooltipRules
+local L = ns.L
 
 local ID = "tooltip"
 local SIZE = { width = 200, height = 80 }
@@ -40,6 +53,75 @@ local function onDefaultAnchor(spec, tip, parent)
   end
 end
 
+local GREY = { 0.7, 0.7, 0.7 }
+local TARGET_COLORS = { you = { 1, 0.45, 0.3 }, other = { 1, 1, 1 } }
+
+local function fn(name)
+  local f = rawget(_G, name)
+  return type(f) == "function" and f or nil
+end
+
+local function unitInfo(tip)
+  -- its own switches (Class colors, Show target), not the module's: the unit
+  -- info works with the move / scale part of the Tooltip off
+  if tip ~= tooltip() then return end
+  local classColor, showTarget = opt("classColor"), opt("showTarget")
+  if not (classColor or showTarget) or type(tip.GetUnit) ~= "function" then return end
+  -- the unit token and every flag are read through Util.plain / plainString:
+  -- a secret value is dropped unread (comparing or indexing it would raise)
+  local _, token = tip:GetUnit()
+  local unit = ns.Util.plainString(token)
+  if not unit then return end
+  local isPlayer, unitClass = fn("UnitIsPlayer"), fn("UnitClass")
+  if classColor and isPlayer and unitClass and ns.Util.plain(isPlayer(unit)) == true then
+    local _, classFile = unitClass(unit)
+    local file = ns.Util.plainString(classFile)
+    local r, g, b
+    if file then r, g, b = R.classColor(file, rawget(_G, "RAID_CLASS_COLORS")) end
+    local left = rawget(_G, "GameTooltipTextLeft1")
+    if r and type(left) == "table" and type(left.SetTextColor) == "function" then left:SetTextColor(r, g, b) end
+  end
+  local exists, isUnit, name = fn("UnitExists"), fn("UnitIsUnit"), fn("UnitName")
+  if showTarget and exists and isUnit and name and type(tip.AddDoubleLine) == "function" then
+    local target = unit .. "target"
+    local kind = R.targetKind(ns.Util.plain(exists(target)), ns.Util.plain(isUnit(target, "player")))
+    -- the name goes to the widget as it is (it may be secret); no name, no line
+    local who = kind == "other" and name(target) or nil
+    if kind == "you" or who ~= nil then
+      local c = TARGET_COLORS[kind]
+      tip:AddDoubleLine(L["Targeting:"], kind == "you" and L["you"] or who,
+        GREY[1], GREY[2], GREY[3], c[1], c[2], c[3])
+      if type(tip.Show) == "function" then tip:Show() end
+    end
+  end
+end
+
+local Tooltip = {}
+-- After the game filled a unit tooltip (safe: errors are swallowed).
+function Tooltip.onUnit(tip) pcall(unitInfo, tip) end
+ns.Tooltip = Tooltip
+
+local unitHooked
+
+-- Hooks the unit tooltip once: TooltipDataProcessor when Forever has it,
+-- else GameTooltip's OnTooltipSetUnit script.
+local function hookUnit()
+  if unitHooked then return end
+  local proc, enum = rawget(_G, "TooltipDataProcessor"), rawget(_G, "Enum")
+  local unitType = type(enum) == "table" and type(enum.TooltipDataType) == "table" and enum.TooltipDataType.Unit
+  if type(proc) == "table" and type(proc.AddTooltipPostCall) == "function" and unitType then
+    unitHooked = true
+    proc.AddTooltipPostCall(unitType, function(tip) Tooltip.onUnit(tip) end)
+  elseif tooltip() and type(tooltip().HookScript) == "function" then
+    unitHooked = pcall(function()
+      tooltip():HookScript("OnTooltipSetUnit", function(tip) Tooltip.onUnit(tip) end)
+    end)
+  end
+end
+
+-- Called from Core.init: the unit info does not need the module's frame.
+function Tooltip.hook() hookUnit() end
+
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
@@ -56,7 +138,7 @@ end
 
 ns.Modules.define({
   id = ID, label = "Tooltip", kind = "misc",
-  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100 },
+  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100, classColor = true, showTarget = true },
   settings = {
     { section = "Position", controls = {
       { key = "pinCursor", type = "checkbox", label = "Pin to cursor",
@@ -66,6 +148,12 @@ ns.Modules.define({
     } },
     { section = "Size", controls = {
       slider("scale", "Scale", "Size of the tooltip, in percent.", 50, 150, 5),
+    } },
+    { section = "Unit info", controls = {
+      { key = "classColor", type = "checkbox", label = "Class colors",
+        tooltip = "Colors a player's name in the tooltip by their class." },
+      { key = "showTarget", type = "checkbox", label = "Show target",
+        tooltip = "Adds a line with the unit's target to the tooltip." },
     } },
   },
   -- Near Blizzard's own default spot (bottom right, above the bags).
@@ -82,6 +170,7 @@ ns.Modules.define({
       spec.hooked = true
       hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tip, parent) onDefaultAnchor(spec, tip, parent) end)
     end
+    hookUnit()
     apply(spec)
   end,
   apply = function(spec) apply(spec) end,

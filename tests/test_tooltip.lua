@@ -153,3 +153,198 @@ h.test("tooltip texts have German entries", function()
     h.eq(type(strings[key]), "string", key)
   end
 end)
+
+-- Unit info (class colors, target) -------------------------------------------
+
+-- Runs fn(ns, tip, lines, colors) with unit fakes: `u` = { player = bool,
+-- class = "MAGE", target = { exists, name, isMe } }.
+local function withUnit(u, fn)
+  withTooltip(function(ns, tip)
+    local lines, colors = {}, {}
+    function tip:GetUnit() return "Name", "mouseover" end
+    function tip:AddDoubleLine(a, b) lines[#lines + 1] = a .. " " .. tostring(b) end
+    function tip:Show() lines.shown = true end
+    local left = { SetTextColor = function(_, r, g, b) colors[#colors + 1] = { r, g, b } end }
+    local t = u.target or {}
+    local globals = {
+      GameTooltipTextLeft1 = left,
+      RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 } },
+      UnitIsPlayer = function() return u.player == true end,
+      UnitClass = function() return "Mage", u.class end,
+      UnitExists = function() return t.exists == true end,
+      UnitName = function() return t.name end,
+      UnitIsUnit = function() return t.isMe == true end,
+    }
+    fakes.withGlobals(globals, function() fn(ns, tip, lines, colors) end)
+  end)
+end
+
+h.test("unit info options are on by default and in the Tooltip panel", function()
+  withTooltip(function(ns)
+    h.eq(ns.Options.get("tooltip", "classColor"), true)
+    h.eq(ns.Options.get("tooltip", "showTarget"), true)
+    local found = {}
+    for _, sec in ipairs(ns.Modules.get("tooltip").settings) do
+      if sec.section == "Unit info" then
+        for _, c in ipairs(sec.controls) do found[#found + 1] = c.key .. ":" .. c.type end
+      end
+    end
+    h.eq(found, { "classColor:checkbox", "showTarget:checkbox" })
+  end)
+end)
+
+h.test("both options off: the unit tooltip is untouched", function()
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", false)
+    ns.Options.set("tooltip", "showTarget", false)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+    h.eq(colors, {})
+  end)
+end)
+
+h.test("class colors recolor a player's name line, not a creature's", function()
+  withUnit({ player = true, class = "MAGE" }, function(ns, tip, _, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(colors, { { 0.25, 0.78, 0.92 } })
+  end)
+  withUnit({ player = false, class = "MAGE" }, function(ns, tip, _, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(colors, {})
+  end)
+end)
+
+h.test("show target adds a Targeting line, you for the player, nothing without a target", function()
+  withUnit({ target = { exists = true, name = "Bob" } }, function(ns, tip, lines)
+    ns.Options.set("tooltip", "showTarget", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, { "Targeting: Bob", shown = true })
+  end)
+  withUnit({ target = { exists = true, name = "Me", isMe = true } }, function(ns, tip, lines)
+    ns.Options.set("tooltip", "showTarget", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, { "Targeting: you", shown = true })
+  end)
+  withUnit({ target = { exists = false } }, function(ns, tip, lines)
+    ns.Options.set("tooltip", "showTarget", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+  end)
+end)
+
+h.test("the Tooltip module off: unit info still works (it is its own switch)", function()
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
+    ns.EditMode.Checklist.toggle("tooltip", false)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, { "Targeting: Bob", shown = true })
+    h.eq(colors, { { 0.25, 0.78, 0.92 } })
+  end)
+end)
+
+h.test("no unit or missing unit calls: no error", function()
+  withTooltip(function(ns, tip)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Options.set("tooltip", "showTarget", true)
+    function tip:GetUnit() return nil end
+    ns.Tooltip.onUnit(tip)
+    function tip:GetUnit() return "Name", "mouseover" end
+    ns.Tooltip.onUnit(tip)
+    ns.Tooltip.onUnit(nil)
+    h.eq(true, true)
+  end)
+end)
+
+h.test("unit info texts have German entries", function()
+  local strings
+  local fake = { Locale = { register = function(_, s) strings = s end } }
+  assert(loadfile("AnotherHUD/Locales/deDE.lua"))("AnotherHUD", fake)
+  for _, key in ipairs({ "Unit info", "Class colors", "Show target", "Targeting:", "you" }) do
+    h.eq(type(strings[key]), "string", key)
+  end
+end)
+
+h.test("secret values: a secret class file does not recolor, a secret target name still reaches the widget", function()
+  local secret = fakes.secret
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = secret("name") } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Options.set("tooltip", "showTarget", true)
+    _G.UnitClass = function() return "Mage", secret("class") end
+    ns.Tooltip.onUnit(tip)
+    h.eq(colors, {}, "a secret class file is dropped")
+    h.eq(#lines, 1, "the secret name went to AddDoubleLine unread")
+  end)
+end)
+
+h.test("secret values: a secret unit token or secret booleans change nothing and raise nothing", function()
+  local secret = fakes.secret
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Options.set("tooltip", "showTarget", true)
+    function tip:GetUnit() return "Name", secret("unit") end
+    ns.Tooltip.onUnit(tip)
+    function tip:GetUnit() return "Name", "mouseover" end
+    _G.UnitIsPlayer = function() return secret("b") end
+    _G.UnitExists = function() return secret("b") end
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+    h.eq(colors, {})
+  end)
+end)
+
+h.test("a target without a readable name adds no line", function()
+  withUnit({ target = { exists = true, name = nil } }, function(ns, tip, lines)
+    ns.Options.set("tooltip", "showTarget", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+  end)
+end)
+
+h.test("the unit hook goes to onUnit through HookScript when TooltipDataProcessor is missing", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 42,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local lem = fakeLem()
+  local tip = fakeTip("GameTooltip")
+  local hooked = {}
+  function tip:HookScript(name, f) hooked[#hooked + 1] = { name, f } end
+  local globals = { LibStub = fakes.libstub({ LibEditMode = lem }), AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL, GameTooltip = tip, TooltipDataProcessor = fakes.NIL,
+    GameTooltip_SetDefaultAnchor = function() end }
+  for _, name in ipairs(BLIZZARD) do globals[name] = fakes.frame(name) end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    h.eq(#hooked, 1)
+    h.eq(hooked[1][1], "OnTooltipSetUnit")
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)
+
+h.test("the unit hook is installed even with the Tooltip module off", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 42,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local tip = fakeTip("GameTooltip")
+  local hooked = {}
+  function tip:HookScript(name, f) hooked[#hooked + 1] = { name, f } end
+  local saved = { profiles = { Default = { modules = { tooltip = { enabled = false } } } } }
+  local globals = { LibStub = fakes.libstub({ LibEditMode = fakeLem() }), AnotherHUDDB = saved, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL, GameTooltip = tip, TooltipDataProcessor = fakes.NIL,
+    GameTooltip_SetDefaultAnchor = function() end }
+  for _, name in ipairs(BLIZZARD) do globals[name] = fakes.frame(name) end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    h.eq(ns.Modules.isEnabled("tooltip"), false)
+    h.eq(#hooked, 1)
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)

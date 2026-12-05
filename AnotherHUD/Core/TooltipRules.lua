@@ -32,4 +32,26 @@ function TooltipRules.scale(pct)
   return s
 end
 
+-- r, g, b of class `classFile` in `colors` (RAID_CLASS_COLORS), or nil for
+-- a missing class or a color that is not three numbers.
+function TooltipRules.classColor(classFile, colors)
+  if type(classFile) ~= "string" or type(colors) ~= "table" then return nil end
+  local c = colors[classFile]
+  if type(c) ~= "table" or not (ns.Util.isNumber(c.r) and ns.Util.isNumber(c.g) and ns.Util.isNumber(c.b)) then
+    return nil
+  end
+  return c.r, c.g, c.b
+end
+
+-- What a unit tooltip shows for the unit's target: nil without a target
+-- (`hasTarget` must be exactly true), "you" when the target is the player,
+-- else "other". Booleans only: the target's name is a client value that may
+-- be secret, so it is never compared or formatted here, only handed to the
+-- tooltip (Misc/Tooltip.lua).
+function TooltipRules.targetKind(hasTarget, isPlayer)
+  if hasTarget ~= true then return nil end
+  if isPlayer == true then return "you" end
+  return "other"
+end
+
 ns.TooltipRules = TooltipRules

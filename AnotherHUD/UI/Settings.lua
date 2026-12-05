@@ -238,6 +238,26 @@ local function groupSection(api, types, category, layout, group, title)
   end
 end
 
+-- The "Tooltip" fold-out: Class colors and Show target (options of the
+-- Tooltip module, on by default; also in the Tooltip's Edit Mode panel).
+-- Nothing when the Tooltip module is not defined.
+local TOOLTIP_BOXES = {
+  { key = "classColor", label = "Class colors", tooltip = "Colors a player's name in the tooltip by their class." },
+  { key = "showTarget", label = "Show target", tooltip = "Adds a line with the unit's target to the tooltip." },
+}
+local function tooltipSection(api, types, category, layout)
+  if not ns.Modules.get("tooltip") or type(api.CreateCheckbox) ~= "function" then return end
+  local fold = section(api, layout, L["Tooltip"])
+  for _, box in ipairs(TOOLTIP_BOXES) do
+    local key = box.key
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_TOOLTIP_" .. key:upper(),
+      types.Boolean or "boolean", L[box.label], true,
+      function() return ns.Options.get("tooltip", key) == true end,
+      function(v) ns.Options.set("tooltip", key, v and true or false) end)
+    fold(api.CreateCheckbox(category, setting, L[box.tooltip]))
+  end
+end
+
 -- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
 function Settings.qolWindows()
   local out = {}
@@ -488,7 +508,7 @@ local function barsPage(api, types, category, layout, sub)
 end
 
 -- Quality of life: the plain switches, then the NPC shortcuts, Looting,
--- Quests, Mail, Items, Requests, Errors and Windows fold-outs. `sub`: the page is its own sub-page.
+-- Quests, Mail, Items, Requests, Errors, Tooltip and Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "npc", "NPC shortcuts")
@@ -498,6 +518,7 @@ local function qolPage(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "items", "Items")
   groupSection(api, types, category, layout, "requests", "Requests")
   groupSection(api, types, category, layout, "errors", "Errors")
+  tooltipSection(api, types, category, layout)
   windowsSection(api, types, category, layout)
 end
 

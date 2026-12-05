@@ -29,8 +29,7 @@ Show target they work with the Tooltip module's move / scale part off.
 
 - `Core/TooltipRules.lua` (pure, tested): `guildLine(guild, rank)` returns
   `"<Guild> - Rank"`, nil when either is not a non-empty string;
-  `idLine(id)` returns `"ID 12345"` (through `ns.L`'s `ID %d` format is not
-  needed: the text is language-neutral) for a positive whole number, else nil.
+  `idLine(id)` returns `"ID 12345"` (language-neutral, no `ns.L`) for a positive whole number, else nil.
 - `Misc/Tooltip.lua`:
   - defaults `guildRank = true`, `showIds = false`; two checkboxes in the
     "Unit info" settings section (labels at most 24 characters).

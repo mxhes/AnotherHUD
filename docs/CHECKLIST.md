@@ -94,6 +94,14 @@ Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Setti
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`):
+
+- [ ] The "Errors" fold-out shows Quieter error text and opens and closes.
+- [ ] With it on, "Not enough rage / energy / mana", "Ability is not ready yet" and "Out of range" no longer show on screen; other errors (inventory full, stunned) still do, in red.
+- [ ] `UI_ERROR_MESSAGE(errorType, message)` has those arguments on Forever; which of `QoLErrorRules.NAMES` exist as globals (a missing one only means that line is not hidden).
+- [ ] Turned off: all errors show again at once, no reload (`UIErrorsFrame:RegisterEvent` after `UnregisterEvent`).
+- [ ] No taint message appears in combat after turning it on and off.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

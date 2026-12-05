@@ -125,6 +125,10 @@ Two switches on the options page, in the "Quests" section of the Quality of life
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
 
+### Quieter error text
+
+A switch on the options page, in the "Errors" section of the Quality of life page, off by default. It hides the red error lines in the middle of the screen that only repeat what the action bar shows: not enough rage, energy or mana, ability not ready, out of range, not facing the target, no target. All other errors still show. Chat and sounds are not touched. Turning it off needs no reload.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

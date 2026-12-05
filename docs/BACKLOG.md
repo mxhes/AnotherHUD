@@ -8,7 +8,6 @@ Ideas not built yet.
   - Skip single gossip: pick an NPC's only option (never one that costs gold).
   - Auto-type DELETE when destroying an item.
   - Release spirit in battlegrounds by itself (check in client).
-  - Accept summons after a short delay (the call may be protected: check in client first).
   - Open all mail: one button takes gold and items.
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.
   - Durability warning: small figure that turns yellow / red.

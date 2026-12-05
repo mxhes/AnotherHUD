@@ -105,6 +105,14 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 - [ ] The roster loads after login (`C_GuildInfo.GuildRoster`, `GUILD_ROSTER_UPDATE`); right after login a guild member is not declined.
 - [ ] After `DeclineGuild()` the `GuildInviteFrame` closes; after `CancelDuel()` the duel popup closes (`StaticPopup_Hide("DUEL_REQUESTED")`).
 
+Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`):
+
+- [ ] The "Requests" fold-out shows Accept summons.
+- [ ] A summon from a party member (`CONFIRM_SUMMON`, `C_SummonInfo.GetSummonConfirmSummoner`): a chat line says it is accepted in 5 seconds, then `C_SummonInfo.ConfirmSummon()` accepts it. **Is `ConfirmSummon()` blocked as protected on Forever? If so the module cannot work: drop it.**
+- [ ] Clicking Accept or Decline yourself within the 5 seconds: nothing happens afterwards (`CONFIRM_SUMMON_CANCELLED`, or the popup closing).
+- [ ] A summon from a stranger, and one while in combat: not accepted, the popup stays.
+- [ ] The popup closes after the accept (else `StaticPopup_Hide("CONFIRM_SUMMON")` is needed); `UnitInParty` / `UnitInRaid` work with the summoner's name; `GetSummonConfirmTimeLeft` exists.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

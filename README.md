@@ -134,6 +134,10 @@ Two switches on the options page, in the "Requests" section of the Quality of li
 
 A request from a friend or from a member of your own guild is never declined; you get the popup as usual. Each decline leaves one line in the chat ("Declined a duel from ..."). Group invites and trade requests are not touched.
 
+### Accept summons
+
+A switch on the options page, in the "Requests" section of the Quality of life page, off by default. When someone in your party or raid summons you, the summon is accepted 5 seconds later; a chat line tells you when it starts and when it is done. In those 5 seconds you can accept or decline yourself. A summon from someone outside your group is never accepted, and nothing is accepted while you are in combat (the popup stays).
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

@@ -337,6 +337,9 @@ ns.Locale.register("deDE", {
   ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
   ["Hand in quests"] = "Quests abgeben",
   ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
+  -- Auto-type DELETE (QoL/Items.lua, UI/Settings.lua)
+  ["Auto-type DELETE"] = "LÖSCHEN eintippen",
+  ["Fills in the word the game asks for when you destroy a good item. You still click Delete."] = "Trägt das Wort ein, nach dem das Spiel beim Zerstören eines guten Gegenstands fragt. Du klickst weiterhin auf Löschen.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

@@ -263,3 +263,67 @@ h.test("a missing gossip function: no error, nothing selected", function()
     h.eq(state.selected, {})
   end)
 end)
+
+h.test("skip single gossip is defined off by default in group npc", function()
+  with(gossip({}), function(ns)
+    local spec = ns.Modules.get("qolsingle")
+    h.eq({ ns.Modules.isEnabled("qolsingle"), spec.label, spec.group, spec.kind },
+      { false, "Skip single gossip", "npc", "misc" })
+  end)
+end)
+
+h.test("skip single: switched off picks nothing, on picks the one option", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    state.options = { { gossipOptionID = 4, icon = 1 } }
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, {})
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4 })
+  end)
+end)
+
+h.test("skip single: two options, Shift or a quest pick nothing; a locked option is ignored", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { { gossipOptionID = 4 }, { gossipOptionID = 5 } }
+    client.fire("GOSSIP_SHOW")
+    state.options = { { gossipOptionID = 4 } }
+    state.shift = true
+    client.fire("GOSSIP_SHOW")
+    state.shift, state.available = false, 1
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, {})
+    state.available = 0
+    state.options = { { gossipOptionID = 4, status = 2 }, { gossipOptionID = 5, status = 0 } }
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 5 })
+  end)
+end)
+
+h.test("skip single: once per conversation, again after GOSSIP_CLOSED", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { { gossipOptionID = 4 } }
+    client.fire("GOSSIP_SHOW")
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4 })
+    client.fire("GOSSIP_CLOSED")
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4, 4 })
+  end)
+end)
+
+h.test("skip single with Instant bank: a banker with one option is selected once", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolbank", true)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { bankOption(ns) }
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 7 })
+  end)
+end)

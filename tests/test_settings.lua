@@ -782,6 +782,26 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts and Wi
   end)
 end)
 
+h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local made = {}
+  local globals = foldApi(function(title)
+    local s = { title = "section:" .. title, data = {},
+      GetExtent = function() error("Implement GetExtent") end }
+    made[#made + 1] = s
+    return s
+  end)
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(#made, 2)
+    for _, s in ipairs(made) do
+      local ok, extent = pcall(s.GetExtent, s)
+      h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
+    end
+  end)
+end)
+
 h.test("a missing or throwing fold-out maker leaves plain headers with every row shown", function()
   for _, maker in ipairs({ fakes.NIL, function() error("assertion failed!") end }) do
     local ns = npcNs()

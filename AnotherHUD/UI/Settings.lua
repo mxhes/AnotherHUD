@@ -131,13 +131,18 @@ end
 -- on every opening of the window). Without Blizzard's maker, or when it
 -- fails, the section is a plain header and fold does nothing (every row
 -- shown, the look before fold-outs).
--- UNVERIFIED (check in client): CreateSettingsExpandableSectionInitializer
--- (a global, as the header maker) and AddShownPredicate on Forever.
+-- Seen in the client (2026-12-05): CreateSettingsExpandableSectionInitializer
+-- exists on Forever (template SettingsExpandableSectionTemplate) and leaves
+-- GetExtent to the caller ("Implement GetExtent" error while drawing), so
+-- the section answers SECTION_EXTENT. UNVERIFIED (check in client): the
+-- height looks right and AddShownPredicate folds the rows.
+local SECTION_EXTENT = 25
 local function section(api, layout, text)
   local make = rawget(_G, "CreateSettingsExpandableSectionInitializer")
   if type(make) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
     local ok, sec = pcall(make, text)
     if ok and type(sec) == "table" then
+      sec.GetExtent = function() return SECTION_EXTENT end
       layout:AddInitializer(sec)
       return function(init)
         if type(init) == "table" and type(init.AddShownPredicate) == "function" then

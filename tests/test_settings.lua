@@ -5,8 +5,8 @@ local fakes = dofile("tests/fakes.lua")
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "EditMode/Checklist.lua",
-    "UI/Settings.lua" })
+    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
+    "EditMode/Checklist.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
   local function skinned(id)
@@ -89,7 +89,7 @@ h.test("register builds a page with the skin dropdown", function()
   fakes.withGlobals({ Settings = api }, function()
     ns.UI.Settings.register()
     h.eq(made.name, "AnotherHUD")
-    h.eq(made.order, { "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW" })
+    h.eq(made.order, { "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW", "ANOTHERHUD_PROFILE" })
     local skin = made.ANOTHERHUD_SKIN
     h.eq(skin.default, "Modern")
     h.eq(skin.get(), "Modern")
@@ -331,7 +331,7 @@ h.test("register adds one checkbox per QoL group that toggles the module", funct
     box.set(true)
     h.eq(ns.Modules.isEnabled("qolsystems"), true)
     h.eq(box.get(), true)
-    h.eq(headers, { "Quality of life" })
+    h.eq(headers, { "Profiles", "Quality of life" })
   end)
 end)
 
@@ -391,7 +391,7 @@ h.test("the Windows list has one checkbox per window and no button; the checkbox
       CreateSettingsButtonInitializer = function() error("assertion failed!") end }, function()
       ns.UI.Settings.register()
     end)
-    h.eq(inits, { "box:Text shadow", "header:Quality of life", "box:Edit Mode frames",
+    h.eq(inits, { "box:Text shadow", "header:Profiles", "header:Quality of life", "box:Edit Mode frames",
       "header:Windows", "box:Windows", "box:Character", "box:Bags" })
     local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
     h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
@@ -515,7 +515,7 @@ for _, mode in ipairs({ "missing", "throws", "nolayout" }) do
         h.eq(#rec.subs, mode == "nolayout" and 2 or 0)
         -- a subcategory without its layout: the whole page goes on the main one
         h.eq(rec.settings.ANOTHERHUD_BAR_BAR1.cat == rec.main, true)
-        h.eq(rec.headers, { "Action bars", "Quality of life", "Windows" })
+        h.eq(rec.headers, { "Profiles", "Action bars", "Quality of life", "Windows" })
         h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == rec.main, true)
         h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == rec.main, true)
         h.eq(rec.registered, 1)
@@ -721,7 +721,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Windows" })
+    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -820,7 +820,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 8)
+    h.eq(#made, 9)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -840,7 +840,7 @@ h.test("a fold-out section draws with AnotherHUD's template", function()
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     h.eq(made[1].frameTemplate, "AnotherHUDSettingsSectionTemplate")
-    h.eq(made[1].data.name, "NPC shortcuts")
+    h.eq(made[1].data.name, "Profiles")
   end)
 end)
 
@@ -951,4 +951,78 @@ end)
 
 h.test("pageOf sorts the request switches into qol", function()
   h.eq(npcNs().UI.Settings.pageOf("qolduel"), "qol")
+end)
+
+-- Profiles section ----------------------------------------------------------
+
+local function profileNs()
+  local ns = load()
+  ns.db.profiles.Alpha = { modules = {} }
+  ns.said = {}
+  ns.Util.say = function(msg) ns.said[#ns.said + 1] = msg end
+  return ns
+end
+
+h.test("profileChoices lists the profiles, Default first", function()
+  h.eq(profileNs().UI.Settings.profileChoices(), { "Default", "Alpha" })
+end)
+
+h.test("pickProfile switches the character and says to reload", function()
+  local ns = profileNs()
+  h.eq(ns.UI.Settings.pickProfile("Alpha"), true)
+  h.eq(ns.chardb.profile, "Alpha")
+  h.eq(#ns.said, 1)
+  h.eq(ns.said[1]:find("/reload", 1, true) ~= nil, true)
+  h.eq(ns.UI.Settings.pickProfile("Nope"), false)
+  h.eq(ns.chardb.profile, "Alpha")
+end)
+
+h.test("pickProfile to the profile already in use says nothing", function()
+  local ns = profileNs()
+  h.eq(ns.UI.Settings.pickProfile("Default"), true)
+  h.eq(ns.said, {})
+end)
+
+h.test("newProfile copies the current profile and says to reload; a bad name changes nothing", function()
+  local ns = profileNs()
+  ns.db.profiles.Default.modules.player = { width = 250 }
+  h.eq(ns.UI.Settings.newProfile(" Raid "), true)
+  h.eq(ns.chardb.profile, "Raid")
+  h.eq(ns.db.profiles.Raid.modules.player.width, 250)
+  h.eq(ns.said[1]:find("/reload", 1, true) ~= nil, true)
+  ns.said = {}
+  h.eq(ns.UI.Settings.newProfile("alpha"), false)
+  h.eq(ns.UI.Settings.newProfile("   "), false)
+  h.eq(ns.chardb.profile, "Raid")
+  h.eq(#ns.said, 2)
+end)
+
+h.test("removeProfile deletes others and refuses Default and the active one", function()
+  local ns = profileNs()
+  h.eq(ns.UI.Settings.removeProfile("Alpha"), true)
+  h.eq(ns.db.profiles.Alpha, nil)
+  h.eq(ns.UI.Settings.removeProfile("Default"), false)
+  h.eq(ns.UI.Settings.removeProfile("Nope"), false)
+  h.eq(#ns.said, 3)
+end)
+
+h.test("the General page has a fold-out Profiles; without a button maker nothing breaks", function()
+  local ns = profileNs()
+  local globals, rec = foldApi()
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(rec.sections["Profiles"] ~= nil, true)
+  end)
+end)
+
+h.test("/ahud profile commands list, use, create and delete", function()
+  local ns = profileNs()
+  ns.UI.Settings.profileCommand("")
+  h.eq(#ns.said >= 1, true)
+  ns.UI.Settings.profileCommand("use Alpha")
+  h.eq(ns.chardb.profile, "Alpha")
+  ns.UI.Settings.profileCommand("new Raid Night")
+  h.eq(ns.chardb.profile, "Raid Night")
+  ns.UI.Settings.profileCommand("delete Alpha")
+  h.eq(ns.db.profiles.Alpha, nil)
 end)

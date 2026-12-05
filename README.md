@@ -110,7 +110,7 @@ Four switches on the options page, under "NPC shortcuts" on the Quality of life 
 - **Sell junk**: when a vendor window opens, every grey item in your bags is sold, and the chat says how much it brought.
 - **Auto repair**: when a vendor can repair, everything is repaired. Your guild pays when it allows you to and has enough; otherwise your own gold. The chat says the cost and who paid, or that you don't have enough gold.
 
-The bank and flight map shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling. Not checked in the client yet.
+The bank and flight map shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling.
 
 ## Known gaps
 

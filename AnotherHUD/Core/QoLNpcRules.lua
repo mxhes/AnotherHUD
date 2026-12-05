@@ -7,7 +7,7 @@ local QoLNpcRules = {}
 
 -- Icon file IDs of the gossip options that open the bank and the flight
 -- map; matched by icon so it works in every client language.
--- UNVERIFIED (check in client): Forever's banker and flight master options
+-- Checked in the client (2026-12-05): Forever's banker and flight master options
 -- carry these icons (retail's BankerGossipIcon / TaxiGossipIcon).
 QoLNpcRules.ICONS = { bank = 132050, taxi = 132057 }
 

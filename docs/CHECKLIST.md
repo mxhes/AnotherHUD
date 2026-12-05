@@ -83,14 +83,7 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 - [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.
 - [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
 
-NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`), not run in the client yet:
-
-- [ ] The options page's Quality of life page shows the "NPC shortcuts" header with Instant bank, Instant flight map, Sell junk and Auto repair (all off), between the switches and Windows; the Edit Mode box does not list them.
-- [ ] UNVERIFIED (check in client): banker and flight master gossip options carry icons 132050 / 132057 (`QoLNpcRules.ICONS`); with the switch on the bank / flight map opens without the chat window (a banker that is also an innkeeper too); `C_GossipInfo.SelectOption` opens them as a click does.
-- [ ] Holding Shift while talking shows the chat window; an NPC with a quest to pick up or hand in shows the chat window.
-- [ ] UNVERIFIED (check in client): guild-bank repair on Forever (`CanGuildBankRepair`, `GetGuildBankWithdrawMoney`, `GetGuildBankMoney`, `RepairAllItems(true)`): in a guild that allows it the chat says "(guild money)"; outside a guild own gold pays; with too little gold the "Not enough gold to repair" line shows.
-- [ ] UNVERIFIED (check in client): selling many grey items in one go (`C_Container.UseContainerItem` in a loop) sells them all, and the total in the chat matches the money gained (sell price from `C_Item.GetItemInfo`, 11th return); grey items without a sell value stay.
-- [ ] Turning a switch off stops it at once (no reload); a switch left on works after /reload and relog.
+NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
 
 ## Release steps
 

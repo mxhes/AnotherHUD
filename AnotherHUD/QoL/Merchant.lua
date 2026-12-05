@@ -20,7 +20,7 @@ local function money(n)
   return tostring(n)
 end
 
--- UNVERIFIED (check in client): CanGuildBankRepair,
+-- Checked in the client (2026-12-05): CanGuildBankRepair,
 -- GetGuildBankWithdrawMoney, GetGuildBankMoney and RepairAllItems(true)
 -- exist on Forever; without them the guild never pays.
 local function guildInfo()
@@ -32,7 +32,7 @@ local function guildInfo()
   return { can = can() and true or false, withdraw = withdraw(), bank = bank() }
 end
 
--- UNVERIFIED (check in client): CanMerchantRepair, GetRepairAllCost,
+-- Checked in the client (2026-12-05): CanMerchantRepair, GetRepairAllCost,
 -- RepairAllItems and GetMoney on Forever.
 local function repair()
   if not CanMerchantRepair() then return end
@@ -50,7 +50,7 @@ local function repair()
   end
 end
 
--- UNVERIFIED (check in client): C_Container.GetContainerNumSlots /
+-- Checked in the client (2026-12-05): C_Container.GetContainerNumSlots /
 -- GetContainerItemInfo / UseContainerItem and C_Item.GetItemInfo's sell
 -- price (11th return) on Forever; selling many items in one go is not
 -- throttled.

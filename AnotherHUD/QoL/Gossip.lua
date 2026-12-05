@@ -22,7 +22,7 @@ local function anyOn()
   return false
 end
 
--- UNVERIFIED (check in client): C_GossipInfo.GetOptions /
+-- Checked in the client (2026-12-05): C_GossipInfo.GetOptions /
 -- GetNumAvailableQuests / GetNumActiveQuests / SelectOption on Forever, and
 -- selecting the option opens the bank / flight map as a click does.
 function Gossip.onShow()

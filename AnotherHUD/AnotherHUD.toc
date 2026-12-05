@@ -69,6 +69,7 @@ Core/QoLWindowRules.lua
 Core/QoLNpcRules.lua
 Core/QoLLootRules.lua
 Core/QoLQuestRules.lua
+Core/QoLRequestRules.lua
 Core/QoLItemRules.lua
 Core/QoLMailRules.lua
 EditMode/Snap.lua
@@ -111,6 +112,7 @@ QoL/Gossip.lua
 QoL/Merchant.lua
 QoL/Loot.lua
 QoL/Quests.lua
+QoL/Requests.lua
 QoL/Items.lua
 QoL/Mail.lua
 UI/Settings.lua

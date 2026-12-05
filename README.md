@@ -132,6 +132,14 @@ A switch on the options page, in the "Mail" section of the Quality of life page,
 ### Auto-type DELETE
 
 A switch on the options page, in the "Items" section of the Quality of life page, off by default. When you destroy a good item or quest item, the game asks you to type a word before it lets you delete. With the switch on, the box is filled in for you. You still click Delete yourself. Junk and common items, which only ask "Are you sure?", are not touched.
+### Decline duels and guild invites
+
+Two switches on the options page, in the "Requests" section of the Quality of life page, each off by default:
+
+- **Decline duels**: a duel request is declined at once, without the popup.
+- **Decline guild invites**: a guild invite is declined at once.
+
+A request from a friend or from a member of your own guild is never declined; you get the popup as usual. Each decline leaves one line in the chat ("Declined a duel from ..."). Group invites and trade requests are not touched.
 
 ## Known gaps
 

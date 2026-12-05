@@ -51,6 +51,14 @@ h.test("entries follow module order and enabled state", function()
   h.eq(ns.EditMode.Checklist.entries()[2].checked, true)
 end)
 
+h.test("entries leave out the NPC shortcuts (group npc)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolbank", label = "Instant bank", kind = "misc", group = "npc", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+  h.eq(ns.EditMode.Checklist.entries()[1].id, "b")
+end)
+
 h.test("entries are empty without modules", function()
   h.eq(load().EditMode.Checklist.entries(), {})
 end)

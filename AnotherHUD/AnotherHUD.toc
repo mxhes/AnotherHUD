@@ -103,6 +103,7 @@ QoL/Systems.lua
 QoL/Screen.lua
 QoL/Windows.lua
 QoL/QoL.lua
+QoL/Gossip.lua
 UI/Settings.lua
 UI/RingButtons.lua
 UI/RingSetup.lua

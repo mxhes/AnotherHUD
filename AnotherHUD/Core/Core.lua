@@ -67,6 +67,8 @@ function Core.init()
   end
   -- the windows' boxes follow the switch; its watcher starts while it is on
   if ns.QoL and ns.QoL.Windows then ns.QoL.Windows.refreshAll() end
+  -- NPC shortcuts: listen while a switch is on
+  if ns.QoL and ns.QoL.Gossip then ns.QoL.Gossip.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

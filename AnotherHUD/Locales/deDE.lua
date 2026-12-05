@@ -313,6 +313,11 @@ ns.Locale.register("deDE", {
   -- the window boxes' Edit Mode panel button (QoL/QoL.lua)
   ["Move in Edit Mode"] = "Im Bearbeitungsmodus bewegen",
   ["Reset all windows"] = "Fenster zurücksetzen",
+  -- NPC shortcuts (QoL/Gossip.lua, QoL/Merchant.lua, UI/Settings.lua)
+  ["Instant bank"] = "Sofort zur Bank",
+  ["Talking to a banker opens the bank. Hold Shift for the chat."] = "Ein Gespräch mit einem Bankier öffnet die Bank. Umschalt halten für das Gespräch.",
+  ["Instant flight map"] = "Sofort zur Flugkarte",
+  ["Talking to a flight master opens the flight map. Hold Shift for the chat."] = "Ein Gespräch mit einem Flugmeister öffnet die Flugkarte. Umschalt halten für das Gespräch.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

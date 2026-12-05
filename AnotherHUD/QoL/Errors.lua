@@ -6,8 +6,8 @@ local ADDON, ns = ...
 -- UIErrorsFrame; every line that is not on the spam list
 -- (Core/QoLErrorRules.lua) is passed on with UIErrorsFrame:AddMessage, the
 -- spam is dropped. Switching off gives the event back to Blizzard's frame.
--- No Blizzard function is replaced and no Blizzard table written. Chat and
--- the error voice still plays for kept lines. A missing frame or call does nothing.
+-- No Blizzard function is replaced and no Blizzard table written. Chat is
+-- not touched; the error voice still plays for kept lines. A missing frame or call does nothing.
 -- UNVERIFIED (check in client): UI_ERROR_MESSAGE(errorType, message) on
 -- Forever, the message globals of QoLErrorRules.NAMES, UIErrorsFrame taking
 -- UnregisterEvent / RegisterEvent for it, UIErrorsFrame:TryDisplayMessage(

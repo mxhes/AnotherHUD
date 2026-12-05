@@ -337,6 +337,10 @@ ns.Locale.register("deDE", {
   ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
   ["Hand in quests"] = "Quests abgeben",
   ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
+  -- Quieter error text (QoL/Errors.lua, UI/Settings.lua)
+  ["Errors"] = "Fehler",
+  ["Quieter error text"] = "Weniger Fehlertext",
+  ["Hides red error lines like 'Not enough rage' or 'Ability is not ready yet'. Other errors still show."] = "Blendet rote Fehlerzeilen wie 'Nicht genug Wut' oder 'Fähigkeit noch nicht bereit' aus. Andere Fehler bleiben sichtbar.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

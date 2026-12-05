@@ -74,6 +74,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Loot then ns.QoL.Loot.refresh() end
   -- Quick quests: listen while a switch is on
   if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
+  -- Quieter error text: takes UI_ERROR_MESSAGE over while on
+  if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

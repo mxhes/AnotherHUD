@@ -5,7 +5,7 @@ local fakes = dofile("tests/fakes.lua")
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua",
+    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua",
     "EditMode/Checklist.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
@@ -696,6 +696,15 @@ local function npcNs()
     defaultEnabled = false, entry = { id = "character" } }
   ns.Modules.define{ id = "qolshot", label = "Hide UI for screenshots", kind = "misc", group = "screenshots",
     defaultEnabled = false, tooltip = "Hides the UI", onToggle = function() end }
+  ns.Modules.define{ id = "graphics", label = "Graphics", kind = "misc", group = "graphics",
+    defaults = { hdr = false, hdrFactor = "default", grass = "default", distance = "default", bloom = "default" },
+    settings = { { section = "Graphics", controls = {
+      { key = "hdr", type = "checkbox", label = "HDR output", tooltip = "t" },
+      { key = "hdrFactor", type = "dropdown", label = "HDR strength", tooltip = "t", values = { "default", "1.0", "1.3", "1.6", "2.0" } },
+      { key = "grass", type = "dropdown", label = "Grass density", tooltip = "t", values = { "default", "48", "80", "128", "256" } },
+      { key = "distance", type = "dropdown", label = "View distance", tooltip = "t", values = { "default", "5", "7", "9" } },
+      { key = "bloom", type = "dropdown", label = "Bloom", tooltip = "t", values = { "default", "off", "soft", "strong" } } } } },
+    apply = function() end }
   ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
     defaults = { follow = "default", calm = false },
     settings = { { section = "Camera", controls = {
@@ -731,7 +740,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Screenshots", "Windows" })
+    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Screenshots", "Graphics", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -803,7 +812,7 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looti
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Screenshots", "section:Windows" })
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Screenshots", "section:Graphics", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
     for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
@@ -894,6 +903,36 @@ h.test("the Screenshots fold-out has the switch, hidden until opened, and it tur
   end)
 end)
 
+h.test("the Graphics fold-out: a checkbox and four dropdowns, default until changed, saved in the Graphics options", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local globals, rec = foldApi()
+  local labels = { "HDR output", "HDR strength", "Grass density", "View distance", "Bloom" }
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    for _, label in ipairs(labels) do h.eq(shown(rec.boxes[label]), false, label) end
+    rec.sections["Graphics"].data.expanded = true
+    for _, label in ipairs(labels) do h.eq(shown(rec.boxes[label]), true, label) end
+    local S = rec.settings
+    local hdr, factor, grass, distance, bloom = S.ANOTHERHUD_GRAPHICS_HDR, S.ANOTHERHUD_GRAPHICS_HDRFACTOR,
+      S.ANOTHERHUD_GRAPHICS_GRASS, S.ANOTHERHUD_GRAPHICS_DISTANCE, S.ANOTHERHUD_GRAPHICS_BLOOM
+    h.eq({ hdr.get(), factor.get(), grass.get(), distance.get(), bloom.get() },
+      { false, "default", "default", "default", "default" })
+    h.eq(rec.dropdowns.ANOTHERHUD_GRAPHICS_GRASS[1], { "default", "Game default" })
+    h.eq(#rec.dropdowns.ANOTHERHUD_GRAPHICS_BLOOM, 4)
+    grass.set("999") -- not a choice: ignored
+    h.eq(ns.Options.get("graphics", "grass"), "default")
+    hdr.set(true)
+    factor.set("1.3")
+    grass.set("128")
+    distance.set("9")
+    bloom.set("soft")
+    local o = function(k) return ns.Options.get("graphics", k) end
+    h.eq({ o("hdr"), o("hdrFactor"), o("grass"), o("distance"), o("bloom") }, { true, "1.3", "128", "9", "soft" })
+    h.eq({ hdr.get(), factor.get(), grass.get(), distance.get(), bloom.get() }, { true, "1.3", "128", "9", "soft" })
+  end)
+end)
+
 h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
@@ -906,7 +945,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 12)
+    h.eq(#made, 13)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -970,7 +1009,7 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Screenshots", "header:Windows" })
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Screenshots", "header:Graphics", "header:Windows" })
       for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end

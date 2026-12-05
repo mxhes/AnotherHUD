@@ -337,6 +337,14 @@ ns.Locale.register("deDE", {
   ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
   ["Hand in quests"] = "Quests abgeben",
   ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
+  -- Decline duels and guild invites (QoL/Requests.lua, UI/Settings.lua)
+  ["Requests"] = "Anfragen",
+  ["Decline duels"] = "Duelle ablehnen",
+  ["Declines duel requests, except from friends and your guild."] = "Lehnt Duellanfragen ab, außer von Freunden und deiner Gilde.",
+  ["Decline guild invites"] = "Gildeneinl. ablehnen",
+  ["Declines guild invites, except from friends and your guild."] = "Lehnt Gildeneinladungen ab, außer von Freunden und deiner Gilde.",
+  ["Declined a duel from %s"] = "Duell von %s abgelehnt",
+  ["Declined a guild invite from %s (%s)"] = "Gildeneinladung von %s (%s) abgelehnt",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

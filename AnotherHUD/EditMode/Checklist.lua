@@ -20,10 +20,10 @@ function Checklist.entries()
   local out = {}
   for _, spec in ipairs(ns.Modules.list()) do
     -- children follow their parent; the action bars, the NPC shortcuts,
-    -- Fast loot and the quick quests (no frame in Edit Mode) switch on the
+    -- Fast loot, the quick quests and the request switches (no frame in Edit Mode) switch on the
     -- options page
     if not spec.parent and spec.group ~= "actionbars" and spec.group ~= "npc" and spec.group ~= "loot"
-      and spec.group ~= "quests" then
+      and spec.group ~= "quests" and spec.group ~= "requests" then
       out[#out + 1] = { id = spec.id, label = L[spec.label], checked = ns.Modules.isEnabled(spec.id) }
     end
   end

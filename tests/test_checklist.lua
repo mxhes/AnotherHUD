@@ -74,6 +74,13 @@ h.test("entries leave out the quick quests (group quests)", function()
   h.eq(#ns.EditMode.Checklist.entries(), 1)
 end)
 
+h.test("entries leave out the request switches (group requests)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolduel", label = "Decline duels", kind = "misc", group = "requests", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+end)
+
 h.test("entries are empty without modules", function()
   h.eq(load().EditMode.Checklist.entries(), {})
 end)

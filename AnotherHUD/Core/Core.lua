@@ -82,6 +82,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Requests then ns.QoL.Requests.refresh() end
   -- Quieter error text: takes UI_ERROR_MESSAGE over while on
   if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
+  -- Camera: sets the game's camera settings the rows ask for
+  if ns.QoL and ns.QoL.Camera then ns.QoL.Camera.refresh() end
   -- Accept summons: listens while on
   if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
   -- Tooltip unit info (class colors, target): hooks even with the Tooltip off

@@ -5,7 +5,7 @@ local fakes = dofile("tests/fakes.lua")
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
+    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua",
     "EditMode/Checklist.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
@@ -694,6 +694,13 @@ local function npcNs()
     tooltip = "Lets you move windows", onToggle = function() end }
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
     defaultEnabled = false, entry = { id = "character" } }
+  ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
+    defaults = { zoom = "default", follow = "default", calm = false },
+    settings = { { section = "Camera", controls = {
+      { key = "zoom", type = "dropdown", label = "Max zoom out", tooltip = "t", values = { "default", "150", "200", "260" } },
+      { key = "follow", type = "dropdown", label = "Camera follow", tooltip = "t", values = { "default", "smart", "always", "never" } },
+      { key = "calm", type = "checkbox", label = "Reduce camera motion", tooltip = "t" } } } },
+    apply = function() end }
   return ns
 end
 
@@ -723,7 +730,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Windows" })
+    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -747,7 +754,12 @@ local function foldApi(maker)
       rec.settings[var] = setting
       return setting
     end,
-    CreateDropdown = function() end,
+    CreateDropdown = function(_, setting, options)
+      local init = { label = setting.label, shown = {}, options = options }
+      function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
+      rec.boxes[setting.label] = init
+      return init
+    end,
     CreateCheckbox = function(_, setting)
       local init = { label = setting.label, shown = {} }
       function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
@@ -786,7 +798,7 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looti
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Windows" })
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
     for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
@@ -834,6 +846,31 @@ h.test("the Tooltip fold-out has Class colors and Show target, on by default, sa
   end)
 end)
 
+h.test("the Camera fold-out: two dropdowns and a checkbox, default until changed, saved in the Camera options", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local globals, rec = foldApi()
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    for _, label in ipairs({ "Max zoom out", "Camera follow", "Reduce camera motion" }) do
+      h.eq(shown(rec.boxes[label]), false, label)
+    end
+    rec.sections["Camera"].data.expanded = true
+    for _, label in ipairs({ "Max zoom out", "Camera follow", "Reduce camera motion" }) do
+      h.eq(shown(rec.boxes[label]), true, label)
+    end
+    local zoom, follow, calm = rec.settings.ANOTHERHUD_CAMERA_ZOOM, rec.settings.ANOTHERHUD_CAMERA_FOLLOW,
+      rec.settings.ANOTHERHUD_CAMERA_CALM
+    h.eq({ zoom.get(), follow.get(), calm.get() }, { "default", "default", false })
+    zoom.set("200")
+    follow.set("never")
+    calm.set(true)
+    h.eq({ ns.Options.get("camera", "zoom"), ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") },
+      { "200", "never", true })
+    h.eq({ zoom.get(), follow.get(), calm.get() }, { "200", "never", true })
+  end)
+end)
+
 h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
@@ -846,7 +883,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 10)
+    h.eq(#made, 11)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -910,7 +947,7 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Windows" })
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Windows" })
       for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end

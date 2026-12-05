@@ -47,7 +47,7 @@ end
 
 -- Whether the button's action is an equipped item (a trinket on the bar);
 -- nil when unknown (no action, no API, a secret answer).
--- UNVERIFIED (check in client): IsEquippedAction on Forever.
+-- Checked in the client (2026-12-05): IsEquippedAction on Forever.
 local function equippedNow(b)
   local action = b.action
   local api = rawget(_G, "C_ActionBar")

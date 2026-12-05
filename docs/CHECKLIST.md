@@ -16,16 +16,8 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
-Action bars, equipped item (APPROVED.md 12; `IsEquippedAction` UNVERIFIED; `<button>Border` hidden by hooks):
-
-- [ ] An equipped trinket on a bar (Modern): green edge and soft inner glow, lined up on all four sides; Blizzard's green frame gone, also after combat, a bar page switch and a /reload.
-- [ ] Hover turns the edge sky blue, leaving turns it green again; unequipping the trinket brings back the plain edge.
-- [ ] Classic: the round edge turns green; Blizzard skin: Blizzard's own green frame, unchanged.
-
-Action bars, Modern edge above the icon (`Skin/Base.lua`, `RoundedMask.tga`, APPROVED.md 11):
-
-- [ ] No dark strip between icon and edge on any side; the round corners show no icon tip outside the edge and no fill inside it (action buttons, pet / stance buttons, totem slots).
-- [ ] Hover turns the edge sky blue; cooldown swipe, hotkey and count look as before; Classic / Slate / Blizzard skins unchanged; padding 0 (framed bar) unchanged.
+Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon
+(APPROVED.md 11): all checked in the client (2026-12-05).
 
 Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
 

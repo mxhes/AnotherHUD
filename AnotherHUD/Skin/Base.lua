@@ -62,8 +62,7 @@ end
 -- Places `icon` in `rel` for the current skin: under the top edge it fills
 -- `rel`, cut by the rounded mask (made and added once); else `e` inside,
 -- without that mask.
--- UNVERIFIED (check in client): the mask's round corners line up with the
--- Rounded edge on 45 px action buttons and on smaller pet / stance buttons.
+-- Checked in the client (2026-12-05): no strip, clean corners.
 function Base.placeIcon(st, icon, rel, e)
   local Dr = D()
   if Base.iconUnderEdge(st) then

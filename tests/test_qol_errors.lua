@@ -107,12 +107,14 @@ end)
 h.test("a kept line goes through Blizzard's TryDisplayMessage (voice and sound stay) when it exists", function()
   local s = {}
   local g = errors(s)
-  g.UIErrorsFrame.TryDisplayMessage = function(_, kind, message) s.calls[#s.calls + 1] = "try:" .. kind .. ":" .. message end
+  g.UIErrorsFrame.TryDisplayMessage = function(_, kind, message, r, gr, b)
+    s.calls[#s.calls + 1] = "try:" .. kind .. ":" .. message .. ":" .. type(r) .. ":" .. type(gr) .. ":" .. type(b)
+  end
   with(g, function(ns, client)
     on(ns)
     s.calls = {}
     client.fire("UI_ERROR_MESSAGE", 3, "Inventory is full")
-    h.eq(s.calls, { "try:3:Inventory is full" })
+    h.eq(s.calls, { "try:3:Inventory is full:number:number:number" })
   end)
 end)
 
@@ -125,5 +127,17 @@ h.test("a single-argument event (message only) is treated as the message", funct
     h.eq(s.calls, {})
     client.fire("UI_ERROR_MESSAGE", "Inventory is full")
     h.eq(s.calls, { "add:Inventory is full:1:0.1:0.1:1:nil" })
+  end)
+end)
+
+h.test("a TryDisplayMessage that errors falls back to AddMessage", function()
+  local s = {}
+  local g = errors(s)
+  g.UIErrorsFrame.TryDisplayMessage = function() error("bad argument #2 to 'AddMessage'", 0) end
+  with(g, function(ns, client)
+    on(ns)
+    s.calls = {}
+    client.fire("UI_ERROR_MESSAGE", 3, "Inventory is full")
+    h.eq(s.calls, { "add:Inventory is full:1:0.1:0.1:1:3" })
   end)
 end)

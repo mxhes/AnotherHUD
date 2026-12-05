@@ -189,3 +189,24 @@ h.test("a summoner name with a realm tag still matches a bare group name", funct
     h.eq(s.calls, { "confirm", "hide:CONFIRM_SUMMON" })
   end)
 end)
+
+h.test("an event the client does not know (CONFIRM_SUMMON_CANCELLED on Forever) does not break switching on", function()
+  local s = { summoner = "Gina", party = { "Gina" } }
+  with(summons(s), function(ns, client)
+    local make = _G.CreateFrame
+    _G.CreateFrame = function(...)
+      local f = make(...)
+      local reg = f.RegisterEvent
+      f.RegisterEvent = function(self, e)
+        if e == "CONFIRM_SUMMON_CANCELLED" then error("Attempt to register unknown event", 0) end
+        return reg(self, e)
+      end
+      return f
+    end
+    on(ns)
+    client.fire("CONFIRM_SUMMON")
+    h.eq(#s.timers, 1)
+    s.timers[1].f()
+    h.eq(s.calls, { "confirm", "hide:CONFIRM_SUMMON" })
+  end)
+end)

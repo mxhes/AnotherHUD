@@ -502,4 +502,7 @@ ns.Locale.register("deDE", {
   ["Turns off camera bobbing and makes the camera turn more gently."] = "Schaltet das Wackeln der Kamera aus und lässt sie sanfter drehen.",
   ["Game default"] = "Spielstandard",
   ["Smart"] = "Intelligent",
+  ["Hide UI for screenshots"] = "Screenshots ohne UI",
+  ["Hides the whole interface while a screenshot is taken and shows it again right after."] = "Blendet die ganze Oberfläche während eines Screenshots aus und danach wieder ein.",
+  ["Screenshots"] = "Screenshots",
 })

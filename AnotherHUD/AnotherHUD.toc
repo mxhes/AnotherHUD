@@ -112,6 +112,7 @@ QoL/Merchant.lua
 QoL/Loot.lua
 QoL/Quests.lua
 QoL/Requests.lua
+QoL/Summons.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

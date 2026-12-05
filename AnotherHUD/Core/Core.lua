@@ -76,6 +76,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
   -- Decline duels / guild invites: listen while a switch is on
   if ns.QoL and ns.QoL.Requests then ns.QoL.Requests.refresh() end
+  -- Accept summons: listens while on
+  if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

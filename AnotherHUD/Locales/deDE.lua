@@ -346,6 +346,11 @@ ns.Locale.register("deDE", {
   ["Declined a duel from %s"] = "Duell von %s abgelehnt",
   ["Declined a guild invite from %s (%s)"] = "Gildeneinladung von %s (%s) abgelehnt",
   ["Declined a guild invite from %s"] = "Gildeneinladung von %s abgelehnt",
+  -- Accept summons (QoL/Summons.lua)
+  ["Accept summons"] = "Beschwörungen annehmen",
+  ["Accepts a summon from your group after 5 seconds, not in combat. Decline or accept yourself in that time."] = "Nimmt eine Beschwörung aus deiner Gruppe nach 5 Sekunden an, nicht im Kampf. Nimm sie in der Zeit selbst an oder lehne ab.",
+  ["Accepting summon from %s in %d seconds"] = "Beschwörung von %s wird in %d Sekunden angenommen",
+  ["Accepted summon from %s"] = "Beschwörung von %s angenommen",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

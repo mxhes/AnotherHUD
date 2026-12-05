@@ -5,7 +5,6 @@ Ideas not built yet.
 - Edit Mode grid snap: find a readable API for Blizzard's grid spacing; until then our frames don't snap to the grid (`opts.grid = nil` in `EditMode/Glue.lua`).
 - Quality of life: Graphics options (own QoL plan, design first).
 - Quality of life ideas (2026-12-05, from player wishlists; each decided case by case, design first):
-  - Quick quests: accept and hand in by itself, pick the reward when there is only one; Shift skips once.
   - Skip single gossip: pick an NPC's only option (never one that costs gold).
   - Auto-type DELETE when destroying an item.
   - Decline duels and guild invites silently (friends and guild excepted).

@@ -92,6 +92,8 @@ NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): al
 
 Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

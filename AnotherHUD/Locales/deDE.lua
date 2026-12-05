@@ -331,6 +331,12 @@ ns.Locale.register("deDE", {
   ["Looting"] = "Plündern",
   ["Fast loot"] = "Schnelles Plündern",
   ["Takes all loot at once while auto-loot is on."] = "Nimmt alle Beute auf einmal, solange automatisches Plündern an ist.",
+  -- Quick quests (QoL/Quests.lua, UI/Settings.lua)
+  ["Quests"] = "Quests",
+  ["Accept quests"] = "Quests annehmen",
+  ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
+  ["Hand in quests"] = "Quests abgeben",
+  ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

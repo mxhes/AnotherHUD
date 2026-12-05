@@ -332,9 +332,12 @@ local function pagesApi(opts)
   local function cat(n) return { GetID = function() return n end, n = n } end
   local main = cat(7)
   rec.main = main
+  rec.mainLayout = { name = "main", AddInitializer = function(_, init)
+    rec.headers[#rec.headers + 1] = init.text or init.name
+  end }
   local api = {
     VarType = { String = "string", Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function() return main, { name = "main" } end,
+    RegisterVerticalLayoutCategory = function() return main, rec.mainLayout end,
     RegisterProxySetting = function(c, var, _, label)
       rec.settings[var] = { cat = c, label = label }
       return var
@@ -345,11 +348,17 @@ local function pagesApi(opts)
     RegisterAddOnCategory = function(c) rec.registered = (rec.registered or 0) + 1; rec.registeredCat = c end,
     OpenToCategory = function(id) rec.opened[#rec.opened + 1] = id end,
   }
-  if opts.sub == "ok" then
+  if opts.sub == "nolayout" then
     api.RegisterVerticalLayoutSubcategory = function(parent, name)
       local c = cat(8 + #rec.subs)
       rec.subs[#rec.subs + 1] = { parent = parent, name = name, cat = c }
-      return c, { name = name }
+      return c, nil
+    end
+  elseif opts.sub == "ok" then
+    api.RegisterVerticalLayoutSubcategory = function(parent, name)
+      local c = cat(8 + #rec.subs)
+      rec.subs[#rec.subs + 1] = { parent = parent, name = name, cat = c }
+      return c, { name = name, AddInitializer = function(_, init) rec.headers[#rec.headers + 1] = init.text or init.name end }
     end
   elseif opts.sub == "throws" then
     api.RegisterVerticalLayoutSubcategory = function() error("boom") end
@@ -359,8 +368,8 @@ end
 
 local function pagesNs()
   local ns = qolNs()
-  ns.Modules.define{ id = "bar1", label = "Action Bar 1", kind = "misc", group = "actionbars" }
-  ns.Modules.define{ id = "totem", label = "Totem bar", kind = "misc", group = "actionbars" }
+  ns.Modules.define{ id = "bar1", label = "Action Bar 1", kind = "bar", group = "actionbars" }
+  ns.Modules.define{ id = "totem", label = "Totem bar", kind = "bar", group = "actionbars" }
   ns.Modules.define{ id = "bagbar", label = "Bag bar", kind = "misc", group = "actionbars" }
   ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
     tooltip = "Lets you move windows", onToggle = function() end }
@@ -410,7 +419,7 @@ h.test("with sub-pages: General on the main page, QoL and Windows on their own",
   end)
 end)
 
-for _, mode in ipairs({ "missing", "throws" }) do
+for _, mode in ipairs({ "missing", "throws", "nolayout" }) do
   h.test("without the subcategory call (" .. mode .. ") everything is on the main page", function()
     local ns = pagesNs()
     local api, rec = pagesApi({ sub = mode })
@@ -419,7 +428,10 @@ for _, mode in ipairs({ "missing", "throws" }) do
       CreateSettingsListSectionHeaderInitializer = function(text) headers[#headers + 1] = text return { text = text } end },
       function()
         ns.UI.Settings.register()
-        h.eq(#rec.subs, 0)
+        h.eq(#rec.subs, mode == "nolayout" and 2 or 0)
+        -- a subcategory without its layout: the whole page goes on the main one
+        h.eq(rec.settings.ANOTHERHUD_BAR_BAR1.cat == rec.main, true)
+        h.eq(rec.headers, { "Action bars", "Quality of life", "Windows" })
         h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == rec.main, true)
         h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == rec.main, true)
         h.eq(rec.registered, 1)
@@ -428,6 +440,123 @@ for _, mode in ipairs({ "missing", "throws" }) do
       end)
   end)
 end
+
+local function barsNs()
+  local ns = pagesNs()
+  ns.Modules.define{ id = "micromenu", label = "Micro menu", kind = "misc", group = "actionbars" }
+  return ns
+end
+
+h.test("bars lists the bar modules of the toc in order, not the micro menu, bag bar or rings", function()
+  local ns = {}
+  for _, file in ipairs(h.toc()) do
+    local chunk = assert(loadfile("AnotherHUD/" .. file))
+    chunk("AnotherHUD", ns)
+  end
+  local ids = {}
+  for i, b in ipairs(ns.UI.Settings.bars()) do
+    ids[i] = b.id
+    h.eq(type(b.label), "string", b.id)
+  end
+  h.eq(ids, { "bar1", "bar2", "bar3", "bar4", "bar5", "bar6", "bar7", "bar8", "stance", "petbar", "totem" })
+end)
+
+h.test("the Action bars page: a box per bar and the Rings button", function()
+  local ns = barsNs()
+  local api, rec = pagesApi({ sub = "ok" })
+  local boxes, args = {}, nil
+  local rings = 0
+  ns.UI.RingSetup = { open = function() rings = rings + 1 end }
+  api.RegisterProxySetting = function(c, var, vartype, label, default, get, set)
+    rec.settings[var] = { cat = c, label = label, type = vartype, default = default, get = get, set = set }
+    return var
+  end
+  api.CreateCheckbox = function(_, setting, tooltip) boxes[#boxes + 1] = { setting, tooltip } end
+  fakes.withGlobals({ Settings = api,
+    CreateSettingsButtonInitializer = function(...) args = { n = select("#", ...), ... }
+      return { name = "button", click = args[3] } end }, function()
+    ns.UI.Settings.register()
+    local bars = rec.subs[1].cat
+    for _, id in ipairs({ "BAR1", "TOTEM" }) do
+      local s = rec.settings["ANOTHERHUD_BAR_" .. id]
+      h.eq({ s.cat == bars, s.type, s.default }, { true, "boolean", true }, id)
+      h.eq(#s.label <= 24, true)
+      h.eq(s.get(), true)
+    end
+    h.eq(rec.settings.ANOTHERHUD_BAR_BAGBAR, nil)
+    h.eq(rec.settings.ANOTHERHUD_BAR_MICROMENU, nil)
+    for _, b in ipairs(boxes) do
+      if b[1] == "ANOTHERHUD_BAR_BAR1" then h.eq(b[2], "Turns this bar's look on or off") end
+    end
+    h.eq({ args.n, args[1], args[2], args[4], args[5] }, { 5, "Rings", "Rings...", "Opens the radial menu setup", true })
+    args[3]()
+    h.eq(rings, 1)
+    h.eq(rec.settings.ANOTHERHUD_BAR_BAR1.set ~= nil, true)
+  end)
+end)
+
+h.test("a throwing button maker leaves the Action bars page built and open() working", function()
+  local ns = barsNs()
+  local api, rec = pagesApi({ sub = "ok" })
+  fakes.withGlobals({ Settings = api, CreateSettingsButtonInitializer = function() error("assertion failed!") end },
+    function()
+      ns.UI.Settings.register()
+      h.eq(rec.settings.ANOTHERHUD_BAR_BAR1 ~= nil, true)
+      h.eq(rec.registered, 1)
+      ns.UI.Settings.open("bar1")
+      h.eq(rec.opened, { 8 })
+    end)
+end)
+
+h.test("toggleBar: off needs a reload, on creates the bar once and attaches its panel", function()
+  local ns = load()
+  local created, attached = 0, 0
+  local spec = ns.Modules.define{ id = "bar2", label = "Action Bar 2", kind = "bar", group = "actionbars",
+    blizzard = { "MultiBarBottomLeft" }, defaults = {}, settings = {},
+    create = function(s) created = created + 1; s.frame = {} end }
+  ns.EditMode = { System = { attachAll = function() attached = attached + 1 end } }
+  local S = ns.UI.Settings
+  spec.frame = {}
+  h.eq(S.toggleBar("bar2", false), true)
+  h.eq(ns.DB.profile().modules.bar2.enabled, false)
+  h.eq(S.toggleBar("bar2", true), false)
+  h.eq(created, 0, "an existing bar is not created again")
+  spec.frame = nil
+  h.eq(S.toggleBar("bar2", true), false)
+  h.eq(S.toggleBar("bar2", true), false)
+  h.eq(created, 1)
+  h.eq(attached, 3)
+  h.eq(ns.DB.profile().modules.bar2.enabled, true)
+end)
+
+h.test("toggleBar of a bar with a default position registers it with the Edit Mode glue", function()
+  local ns = load()
+  local registered = 0
+  ns.Modules.define{ id = "totem", label = "Totem bar", kind = "bar", group = "actionbars",
+    defaultPosition = { point = "BOTTOM", x = 0, y = 0 } }
+  ns.EditMode = { Glue = { registerAll = function() registered = registered + 1 end },
+    System = { attachAll = function() end } }
+  h.eq(ns.UI.Settings.toggleBar("totem", true), false)
+  h.eq(registered, 1)
+end)
+
+h.test("a bar box setter says the /reload line when the change needs one", function()
+  local ns = barsNs()
+  local api, rec = pagesApi({ sub = "ok" })
+  local said = {}
+  ns.Util.say = function(t) said[#said + 1] = t end
+  api.RegisterProxySetting = function(c, var, _, label, _, _, set)
+    rec.settings[var] = { cat = c, label = label, set = set }
+    return var
+  end
+  ns.Modules.get("bar1").blizzard = { "MainMenuBar" }
+  ns.Modules.get("bar1").frame = {}
+  fakes.withGlobals({ Settings = api }, function()
+    ns.UI.Settings.register()
+    rec.settings.ANOTHERHUD_BAR_BAR1.set(false)
+    h.eq(said, { "Type /reload to apply" })
+  end)
+end)
 
 h.test("open does nothing before register, for an unknown id, or without OpenToCategory", function()
   local ns = pagesNs()

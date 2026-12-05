@@ -150,7 +150,7 @@ local function setupGlue()
   local saved = FILES
   FILES = {}
   for _, f in ipairs(saved) do FILES[#FILES + 1] = f end
-  for _, f in ipairs({ "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "EditMode/Checklist.lua" }) do
+  for _, f in ipairs({ "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "EditMode/Checklist.lua", "UI/Settings.lua" }) do
     FILES[#FILES + 1] = f
   end
   local results = { setup() }
@@ -164,8 +164,8 @@ h.test("off then on keeps the one placed bar", function()
   ns.EditMode.Glue.registerAll()
   local first = ns.BarModules.Totem.state().holder
   h.eq(first ~= nil, true)
-  h.eq(ns.EditMode.Checklist.toggle("totem", false), true)
-  ns.EditMode.Checklist.toggle("totem", true)
+  h.eq(ns.UI.Settings.toggleBar("totem", false), true)
+  ns.UI.Settings.toggleBar("totem", true)
   h.eq(ns.BarModules.Totem.state().holder == first, true)
   cleanup()
 end)
@@ -175,7 +175,7 @@ h.test("off at load, then on: the bar is created and placed", function()
   ns.Modules.setEnabled("totem", false)
   ns.EditMode.Glue.registerAll()
   h.eq(ns.BarModules.Totem.state().holder, nil)
-  ns.EditMode.Checklist.toggle("totem", true)
+  ns.UI.Settings.toggleBar("totem", true)
   local holder = ns.BarModules.Totem.state().holder
   h.eq(holder ~= nil, true)
   local placed = false

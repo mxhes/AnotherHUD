@@ -80,10 +80,10 @@ h.test("the Settings button opens our window, guarded", function()
   attach(ns, g)
   local btn = lem.buttons[1].buttons[1]
   btn.click()
-  local opened = 0
-  ns.UI = { Settings = { open = function() opened = opened + 1 end } }
+  local opened = {}
+  ns.UI = { Settings = { open = function(id) opened[#opened + 1] = id end } }
   btn.click()
-  h.eq(opened, 1)
+  h.eq(opened, { "chat" })
 end)
 
 h.test("a missing Enum key is skipped without error", function()

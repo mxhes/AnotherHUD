@@ -190,25 +190,85 @@ end
 
 -- General: skin, font, outline, text shadow (all frames).
 local function generalPage(api, types, category)
-  dropdown(api, types, category, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames.",
+  dropdown(api, types, category, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames and bars. Blizzard needs a /reload for the bars.",
     Settings.skinChoices(), ns.Theme.skinChoices[1])
-  dropdown(api, types, category, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames.",
+  dropdown(api, types, category, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames and bars.",
     ns.Fonts.names, ns.Fonts.SKIN)
   dropdown(api, types, category, "ANOTHERHUD_OUTLINE", "fontOutline", "Outline",
-    "Dark edge around the letters of all frames.", ns.Fonts.outlineChoices, "Thin")
+    "Dark edge around the letters of all frames and bars.", ns.Fonts.outlineChoices, "Thin")
   -- Checked in the client: Settings.CreateCheckbox and
   -- Settings.VarType.Boolean on Forever.
   if type(api.CreateCheckbox) == "function" then
     local shadow = api.RegisterProxySetting(category, "ANOTHERHUD_SHADOW", types.Boolean or "boolean",
       L["Text shadow"], false, function() return Settings.current("fontShadow") end,
       function(v) Settings.setAll("fontShadow", v) end)
-    api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames."])
+    api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames and bars."])
   end
 end
 
--- Action bars: filled by the action bar options (plan 3, task 2). Empty
--- for now, so it adds no header either.
-local function barsPage() end
+-- The action bar modules (`group == "actionbars"`, `kind == "bar"`) in define
+-- order, for the Action bars page. The micro menu, bag bar and rings are
+-- `kind = "misc"` and have no box.
+function Settings.bars()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.group == "actionbars" and spec.kind == "bar" then
+      out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip }
+    end
+  end
+  return out
+end
+
+-- Turns a bar's look on (skinned now) or off. Returns true when the change
+-- needs a /reload (Blizzard's bar is hidden and can't be given back live).
+-- Turning on: a bar with its own frame (a default position) is created,
+-- placed and registered by the Edit Mode glue; a bar on a Blizzard panel is
+-- created once (guarded: it may exist already) and its settings go onto
+-- that panel (System.attachAll skips the attached ones).
+function Settings.toggleBar(id, on)
+  if not on then return ns.Modules.setEnabled(id, false) end
+  ns.Modules.setEnabled(id, true)
+  local spec = ns.Modules.get(id)
+  if spec and spec.defaultPosition and ns.EditMode and ns.EditMode.Glue then
+    ns.EditMode.Glue.registerAll()
+  elseif spec and spec.create then
+    ns.Combat.after("create:" .. id, function()
+      if not spec.frame then spec.create(spec) end
+    end)
+  end
+  if ns.EditMode and ns.EditMode.System then ns.EditMode.System.attachAll() end
+  return false
+end
+
+-- Action bars: a box per bar and the Rings... button. `sub` is true when
+-- the page has its own sub-page; else it sits on the main page under its
+-- own header. Nothing at all without bars.
+local function barsPage(api, types, category, layout, sub)
+  local bars = Settings.bars()
+  if #bars == 0 then return end
+  if not sub then header(api, layout, L["Action bars"]) end
+  if type(api.CreateCheckbox) == "function" then
+    for _, bar in ipairs(bars) do
+      local id = bar.id
+      local setting = api.RegisterProxySetting(category, "ANOTHERHUD_BAR_" .. id:upper(), types.Boolean or "boolean",
+        L[bar.label], true, function() return ns.Modules.isEnabled(id) end,
+        function(v) if Settings.toggleBar(id, v and true or false) then ns.Util.say(L["Type /reload to apply"]) end end)
+      api.CreateCheckbox(category, setting, L["Turns this bar's look on or off"])
+    end
+  end
+  -- "Rings...": the radial menu's setup window (UI/RingSetup.lua).
+  -- UNVERIFIED (check in client): the 5-argument form works on Forever (it
+  -- did in AnotherBars; AnotherHUD's Windows page found the same function
+  -- asserting on 2026-12-04), so the pcall keeps the page building.
+  pcall(function()
+    local button = rawget(_G, "CreateSettingsButtonInitializer")
+    if type(button) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+      layout:AddInitializer(button(L["Rings"], L["Rings..."], function()
+        if ns.UI.RingSetup then ns.UI.RingSetup.open() end
+      end, L["Opens the radial menu setup"], true))
+    end
+  end)
+end
 
 -- Quality of life: the switches and the Windows list.
 local function qolPage(api, types, category, layout)
@@ -217,15 +277,15 @@ local function qolPage(api, types, category, layout)
 end
 
 -- A sub-page of `parent` named `name`: category, layout; nil when the
--- client has no subcategory call or it fails (the page then goes onto the
--- main page). UNVERIFIED (check in client): Settings.
+-- client has no subcategory call, it fails or it gives no layout (the page
+-- then goes onto the main page, category and layout together). UNVERIFIED (check in client): Settings.
 -- RegisterVerticalLayoutSubcategory(parent, name) exists on Forever and
 -- returns the subcategory and its layout; a subcategory needs no
 -- RegisterAddOnCategory of its own.
 local function subPage(api, parent, name)
   if type(api.RegisterVerticalLayoutSubcategory) ~= "function" then return end
   local ok, sub, layout = pcall(api.RegisterVerticalLayoutSubcategory, parent, name)
-  if ok and sub then return sub, layout end
+  if ok and sub and layout then return sub, layout end
 end
 
 local categories -- page name -> registered category, for open()
@@ -237,7 +297,7 @@ function Settings.register()
   local types = api.VarType or {}
   generalPage(api, types, main, layout)
   local barsCat, barsLayout = subPage(api, main, L["Action bars"])
-  barsPage(api, types, barsCat or main, barsLayout or layout)
+  barsPage(api, types, barsCat or main, barsLayout or layout, barsCat ~= nil)
   local qolCat, qolLayout = subPage(api, main, L["Quality of life"])
   qolPage(api, types, qolCat or main, qolLayout or layout)
   api.RegisterAddOnCategory(main)

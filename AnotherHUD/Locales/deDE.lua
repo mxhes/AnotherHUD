@@ -57,7 +57,7 @@ ns.Locale.register("deDE", {
   ["Skin"] = "Design",
   ["Border and decoration style of the frame."] = "Rahmen- und Zierstil.",
   -- Options page (UI/Settings.lua)
-  ["Border and decoration style of all frames."] = "Rahmen- und Zierstil aller Rahmen.",
+  ["Border and decoration style of all frames and bars. Blizzard needs a /reload for the bars."] = "Rahmen- und Zierstil aller Rahmen und Leisten. Blizzard braucht für die Leisten ein /reload.",
   ["Modern"] = "Modern", -- same word in German (as in AnotherLedger)
   ["Classic"] = "Klassisch",
   ["Forge"] = "Schmiede",
@@ -214,9 +214,9 @@ ns.Locale.register("deDE", {
   ["Skin font"] = "Schrift des Skins",
   ["Thin"] = "Dünn",
   ["Thick"] = "Dick",
-  ["Font of the texts of all frames."] = "Schriftart der Texte aller Rahmen.",
-  ["Dark edge around the letters of all frames."] = "Dunkler Rand um die Buchstaben aller Rahmen.",
-  ["A soft shadow under the texts of all frames."] = "Ein weicher Schatten unter den Texten aller Rahmen.",
+  ["Font of the texts of all frames and bars."] = "Schriftart der Texte aller Rahmen und Leisten.",
+  ["Dark edge around the letters of all frames and bars."] = "Dunkler Rand um die Buchstaben aller Rahmen und Leisten.",
+  ["A soft shadow under the texts of all frames and bars."] = "Ein weicher Schatten unter den Texten aller Rahmen und Leisten.",
   -- Quality of life, Hide in Edit Mode (QoL/QoL.lua, Core/QoLCatalog.lua, Core/QoLDiscover.lua)
   ["Quality of life"] = "Komfort",
   ["Action bars"] = "Aktionsleisten",

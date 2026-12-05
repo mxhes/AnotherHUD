@@ -53,7 +53,7 @@ local function attachOne(lem, spec, system, index)
   attachedIds[spec.id] = true
   if type(lem.AddSystemSettingsButtons) == "function" then
     lem:AddSystemSettingsButtons(system, { { text = ns.L["Settings"], click = function()
-      if ns.UI and ns.UI.Settings then ns.UI.Settings.open() end
+      if ns.UI and ns.UI.Settings then ns.UI.Settings.open(spec.id) end
     end } }, index)
   end
 end

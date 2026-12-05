@@ -30,7 +30,7 @@ local function with(opts, fn)
   local client = fakes.client{}
   local lem = not opts.noLem and fakeLem(opts.active or "Modern") or nil
   local ok, err = pcall(fakes.withGlobals, { LibStub = fakes.libstub({ LibEditMode = lem }) }, function()
-    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua" })
     ns.db, ns.chardb = ns.DB.init(nil, nil)
     fn(ns, lem, client)
@@ -309,7 +309,7 @@ h.test("works without LibEditMode", function()
   -- and without LibStub at all
   local client = fakes.client{}
   local ok, err = pcall(fakes.withGlobals, { LibStub = fakes.NIL }, function()
-    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua" })
     ns.db, ns.chardb = ns.DB.init(nil, nil)
     local a = define(ns, "a")
@@ -322,7 +322,7 @@ end)
 
 h.test("Core.init loads saved state and registers", function()
   with({}, function(ns, lem)
-    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "Core/Core.lua" })
     define(core, "a")
     local db, chardb
@@ -551,7 +551,7 @@ end)
 
 h.test("Core.init goes on when the options page throws (reported)", function()
   with({}, function(ns, lem)
-    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua",
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua",
       "Core/Combat.lua", "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua",
       "Core/Core.lua" })
     define(core, "a")
@@ -585,7 +585,7 @@ end)
 
 h.test("Core.init creates enabled system modules once and skips disabled ones", function()
   with({}, function(_, lem)
-    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+    local core = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
       "Core/Options.lua", "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "Core/Core.lua" })
     local made = { bar1 = 0, bar2 = 0 }
     for id in pairs(made) do

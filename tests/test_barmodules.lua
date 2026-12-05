@@ -1,7 +1,7 @@
 local h = ...
 local fakes = dofile("tests/fakes.lua")
 
-local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
+local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/BarsCopy.lua", "Core/Modules.lua", "Core/Combat.lua",
   "Core/Options.lua", "Core/BarList.lua", "Core/Grid.lua", "Core/Layout.lua", "Core/Look.lua",
   "Skin/Blizzard.lua", "Skin/Draw.lua",
   "Skin/Glow.lua", "Skin/Base.lua", "Skin/Button.lua", "Skin/Autocast.lua", "Core/Art.lua", "Skin/Art.lua", "Skin/BarFrame.lua", "Core/Fade.lua", "Skin/Fade.lua",

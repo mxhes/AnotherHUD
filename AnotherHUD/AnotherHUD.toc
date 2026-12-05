@@ -7,7 +7,7 @@
 ## X-Curse-Project-ID: 1821061
 ## SavedVariables: AnotherHUDDB
 ## SavedVariablesPerCharacter: AnotherHUDCharDB
-## OptionalDeps: LibStub, CallbackHandler-1.0, LibEditMode
+## OptionalDeps: AnotherBars, LibStub, CallbackHandler-1.0, LibEditMode
 
 embeds.xml
 Core/Util.lua
@@ -16,6 +16,7 @@ Locales/deDE.lua
 Core/Theme.lua
 Core/Fonts.lua
 Core/DB.lua
+Core/BarsCopy.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua

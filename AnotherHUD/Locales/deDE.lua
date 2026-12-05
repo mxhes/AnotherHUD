@@ -413,4 +413,5 @@ ns.Locale.register("deDE", {
   ["Rings..."] = "Ringe...",
   ["Opens the radial menu setup"] = "Öffnet die Einrichtung des Ringmenüs",
   ["version %s"] = "Version %s",
+  ["AnotherBars settings copied: disable AnotherBars and /reload"] = "AnotherBars-Einstellungen kopiert: AnotherBars deaktivieren und /reload",
 })

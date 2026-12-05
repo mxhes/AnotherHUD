@@ -61,6 +61,7 @@ PowerShell; nothing here is done by the build.
 | `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger); palettes per skin (`Theme.palettes.leather` is `Theme.colors`, `polaris` the Modern colors), `Theme.colorsOf(skin)`, `Theme.fontOf(skin)`, `Theme.ringShades(skin)`, `Theme.skinChoices` (the Skin dropdown values) |
 | `Core/Fonts.lua` | text options: the Font list (`Fonts.names`, one shared table filled in place by `Fonts.refresh`: Skin font, Inter, game fonts, LibSharedMedia fonts when loaded), `Fonts.style(skin, face, outline, shadow)` (pure) and `Fonts.apply(fs, style, size)`, which every text on our frames goes through |
 | `Core/DB.lua`, `Core/Options.lua`, `Core/Profiles.lua` | saved state, settings, profiles |
+| `Core/BarsCopy.lua` | the one-time copy of the AnotherBars saved settings into ours (`BarsCopy.run`, `BarsCopy.ID_MAP`); pure, called by `Core.init`; loads right after `Core/DB.lua` |
 | `Core/Modules.lua` | module registry |
 | `Core/Combat.lua` | combat-lockdown queue |
 | `Core/UnitText.lua`, `Core/UnitColor.lua`, `Core/UnitState.lua` | pure unit frame rules: bar / level texts, health / ring / power / cast colors, fading, visibility conditions |
@@ -733,6 +734,26 @@ Windows (`qolwindows`, "Windows", off by default, `qol = true`, no reload) are g
   version-1 data: in every profile each module with a Skin setting gets
   `skin = "Classic"` where none (or a removed one) was stored, so nobody's
   look changes; then version 2. Saved data without a version counts as 1.
+- One-time copy (`Core/BarsCopy.lua`): AnotherBars is part of AnotherHUD, so
+  its saved settings move in once. `Core.init` calls `BarsCopy.run(ns.db,
+  ns.chardb, AnotherBarsDB, AnotherBarsCharDB)` right after `keepClassic`
+  and before any module creates a frame, so a copied `enabled = false`
+  keeps that bar off at once. Copied: every profile's `modules[id]` (the
+  AnotherBars profile `X` fills our profile `X`, created if missing; the
+  logged-in character's active AnotherBars profile also fills the missing
+  settings of its active profile here), `positions[layout][id]` and
+  `rings[charName]`. The id map is `{ pet = "petbar" }` (our `pet` is the
+  Pet unit frame); every other id keeps its name. Our own values win (only
+  missing keys are filled, deeply, with copies); skin, `lastLayout` and
+  `version` are not copied; the old tables are never changed. The flag
+  `db.barsCopied = true` stops a second copy; it is set only when
+  `AnotherBarsDB` is a table (an empty one sets it and says nothing), so
+  with AnotherBars disabled nothing happens and enabling both later still
+  copies. `AnotherBars` is in the `.toc`'s `OptionalDeps` so the client
+  loads it (and fills `AnotherBarsDB`) before AnotherHUD; the saved
+  variable exists only while AnotherBars is enabled. One chat line
+  (`AnotherBars settings copied: disable AnotherBars and /reload`) when
+  something was copied.
 
 ## Skins and palettes
 

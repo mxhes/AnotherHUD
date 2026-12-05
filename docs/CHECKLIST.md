@@ -8,6 +8,13 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
+
+- [ ] With AnotherBars and AnotherHUD both enabled and `AnotherBarsDB` filled, the first login prints "AnotherBars settings copied: disable AnotherBars and /reload"; the bars keep their padding, fade, totem bar position and the rings.
+- [ ] The second login prints nothing.
+- [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
+- [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
+
 Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
 
 - [x] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).

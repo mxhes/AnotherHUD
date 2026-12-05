@@ -7,6 +7,8 @@ local ADDON, ns = ...
 --                              taken from it when LibEditMode is missing)
 --   panelOpen[moduleId][section] = true | false   (Edit Mode panel folds)
 --   rings[charName] = { list = { ring, ... } }   (Core/RingStore.lua)
+--   barsCopied = true   (set once the AnotherBars settings were copied in,
+--                        Core/BarsCopy.lua; no default: unset until then)
 -- Character (AnotherHUDCharDB):
 --   profile = "Default"                                  (active profile name)
 -- DB.init works on the tables it is given and touches no globals; Boot

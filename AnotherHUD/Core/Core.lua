@@ -30,6 +30,12 @@ function Core.init()
     if spec.defaults and spec.defaults.skin ~= nil then skinned[#skinned + 1] = spec.id end
   end
   ns.DB.keepClassic(ns.db, skinned, ns.Theme.skinChoices)
+  -- AnotherBars is part of AnotherHUD now: its saved settings are copied in
+  -- once, before any module creates a frame (a copied enabled = false keeps
+  -- that bar off from the start)
+  if ns.BarsCopy.run(ns.db, ns.chardb, rawget(_G, "AnotherBarsDB"), rawget(_G, "AnotherBarsCharDB")) then
+    ns.Util.say(ns.L["AnotherBars settings copied: disable AnotherBars and /reload"])
+  end
   -- the Font list: game fonts now, other addons' fonts again at login
   ns.Fonts.refresh()
   Core.watchFonts()

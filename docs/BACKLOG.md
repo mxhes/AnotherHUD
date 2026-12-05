@@ -3,7 +3,7 @@
 Ideas not built yet.
 
 - Edit Mode grid snap: find a readable API for Blizzard's grid spacing; until then our frames don't snap to the grid (`opts.grid = nil` in `EditMode/Glue.lua`).
-- Quality of life: Graphics options (own QoL plan, design first).
+- Quality of life: more Graphics settings (fog, sharpening, latency, the HDR brightness overrides, a raid variant); the first five are built.
 - Quality of life ideas (2026-12-05, from player wishlists; each decided case by case, design first):
   - Release spirit in battlegrounds by itself (check in client).
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.

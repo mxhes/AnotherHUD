@@ -5,7 +5,7 @@ local fakes = dofile("tests/fakes.lua")
 -- game's own value saved first and restored when a row goes back to default.
 
 local FILES = { "Core/Util.lua", "Core/Locale.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
-  "Core/Options.lua", "Core/QoLCameraRules.lua", "EditMode/Checklist.lua", "QoL/Camera.lua" }
+  "Core/Options.lua", "Core/CVarApply.lua", "Core/QoLCameraRules.lua", "EditMode/Checklist.lua", "QoL/Camera.lua" }
 
 -- cvars: { name = value text }; sets: ordered list of "name=value"
 local function with(cvars, fn, extra)

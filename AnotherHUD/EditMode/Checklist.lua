@@ -24,7 +24,8 @@ function Checklist.entries()
     -- Edit Mode) switch on the options page
     if not spec.parent and spec.group ~= "actionbars" and spec.group ~= "npc" and spec.group ~= "loot"
       and spec.group ~= "quests" and spec.group ~= "mail" and spec.group ~= "items" and spec.group ~= "requests"
-      and spec.group ~= "errors" and spec.group ~= "camera" and spec.group ~= "screenshots" then
+      and spec.group ~= "errors" and spec.group ~= "camera" and spec.group ~= "screenshots"
+      and spec.group ~= "graphics" then
       out[#out + 1] = { id = spec.id, label = L[spec.label], checked = ns.Modules.isEnabled(spec.id) }
     end
   end

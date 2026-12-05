@@ -86,6 +86,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Camera then ns.QoL.Camera.listen() end
   -- Clean screenshots: listens while on
   if ns.QoL and ns.QoL.Screenshot then ns.QoL.Screenshot.refresh() end
+  -- Graphics: applies the rows at PLAYER_ENTERING_WORLD
+  if ns.QoL and ns.QoL.Graphics then ns.QoL.Graphics.listen() end
   -- Accept summons: listens while on
   if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
   -- Tooltip unit info (class colors, target): hooks even with the Tooltip off

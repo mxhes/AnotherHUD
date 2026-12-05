@@ -75,8 +75,10 @@ Core/QoLItemRules.lua
 Core/QoLMailRules.lua
 Core/QoLErrorRules.lua
 Core/QoLSummonRules.lua
+Core/CVarApply.lua
 Core/QoLCameraRules.lua
 Core/QoLShotRules.lua
+Core/QoLGraphicsRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -124,6 +126,7 @@ QoL/Errors.lua
 QoL/Summons.lua
 QoL/Camera.lua
 QoL/Screenshot.lua
+QoL/Graphics.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

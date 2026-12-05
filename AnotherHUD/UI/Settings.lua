@@ -262,11 +262,12 @@ end
 -- Reduce camera motion (checkbox); options of the `camera` module
 -- (QoL/Camera.lua), all at their default until changed. Nothing when the
 -- module is not defined.
-local function cameraDropdown(api, types, category, fold, key, label, tooltip, choices)
-  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_CAMERA_" .. key:upper(),
+local function cameraDropdown(api, types, category, fold, key, label, tooltip, choices, module)
+  module = module or "camera"
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_" .. module:upper() .. "_" .. key:upper(),
     types.String or "string", L[label], "default",
-    function() return ns.Options.get("camera", key) end,
-    function(v) ns.Options.set("camera", key, v) end)
+    function() return ns.Options.get(module, key) end,
+    function(v) ns.Options.set(module, key, v) end)
   fold(api.CreateDropdown(category, setting, function()
     local c = api.CreateControlTextContainer()
     for _, choice in ipairs(choices) do c:Add(choice[1], L[choice[2]]) end
@@ -285,6 +286,31 @@ local function cameraSection(api, types, category, layout)
     function() return ns.Options.get("camera", "calm") == true end,
     function(v) ns.Options.set("camera", "calm", v and true or false) end)
   fold(api.CreateCheckbox(category, setting, L["Turns off camera bobbing and makes the camera turn more gently."]))
+end
+
+-- The "Graphics" fold-out: HDR output (checkbox) and HDR strength, Grass
+-- density, View distance and Bloom (dropdowns); options of the `graphics`
+-- module (QoL/Graphics.lua), all at their default until changed. Nothing
+-- when the module is not defined.
+local function graphicsSection(api, types, category, layout)
+  if not ns.Modules.get("graphics") or type(api.CreateCheckbox) ~= "function"
+    or type(api.CreateDropdown) ~= "function" then return end
+  local R = ns.QoLGraphicsRules
+  local fold = section(api, layout, L["Graphics"])
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_GRAPHICS_HDR", types.Boolean or "boolean",
+    L["HDR output"], false,
+    function() return ns.Options.get("graphics", "hdr") == true end,
+    function(v) ns.Options.set("graphics", "hdr", v and true or false) end)
+  fold(api.CreateCheckbox(category, setting, L["Needs HDR switched on in Windows and a monitor that supports it."]))
+  local rows = {
+    { "hdrFactor", "HDR strength", "How strongly HDR lighting can exceed normal white.", R.hdrFactorChoices() },
+    { "grass", "Grass density", "How much grass and small ground clutter is drawn.", R.grassChoices() },
+    { "distance", "View distance", "How far terrain and objects are drawn.", R.distanceChoices() },
+    { "bloom", "Bloom", "How strong the glow around bright light is.", R.bloomChoices() },
+  }
+  for _, row in ipairs(rows) do
+    cameraDropdown(api, types, category, fold, row[1], row[2], row[3], row[4], "graphics")
+  end
 end
 
 -- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
@@ -335,7 +361,7 @@ function Settings.pageOf(id)
   if spec and spec.group == "actionbars" then return "bars" end
   if (spec and (spec.qol == true or spec.group == "npc" or spec.group == "loot"
     or spec.group == "quests" or spec.group == "mail" or spec.group == "items"
-    or spec.group == "requests" or spec.group == "errors" or spec.group == "camera" or spec.group == "screenshots")) or string.sub(id, 1, 4) == "qol:" then
+    or spec.group == "requests" or spec.group == "errors" or spec.group == "camera" or spec.group == "screenshots" or spec.group == "graphics")) or string.sub(id, 1, 4) == "qol:" then
     return "qol"
   end
   return "general"
@@ -537,7 +563,7 @@ local function barsPage(api, types, category, layout, sub)
 end
 
 -- Quality of life: the plain switches, then the NPC shortcuts, Looting,
--- Quests, Mail, Items, Requests, Errors, Tooltip, Camera, Screenshots and Windows fold-outs. `sub`: the page is its own sub-page.
+-- Quests, Mail, Items, Requests, Errors, Tooltip, Camera, Screenshots, Graphics and Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "npc", "NPC shortcuts")
@@ -550,6 +576,7 @@ local function qolPage(api, types, category, layout, sub)
   tooltipSection(api, types, category, layout)
   cameraSection(api, types, category, layout)
   groupSection(api, types, category, layout, "screenshots", "Screenshots")
+  graphicsSection(api, types, category, layout)
   windowsSection(api, types, category, layout)
 end
 

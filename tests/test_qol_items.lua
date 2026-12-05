@@ -22,8 +22,9 @@ end
 -- names the edit box field the popup frame carries; fills land in
 -- `state.filled`.
 local function popups(state)
-  state.filled = {}
-  local box = { SetText = function(_, text) state.filled[#state.filled + 1] = text end }
+  state.filled, state.cleared = {}, 0
+  local box = { SetText = function(_, text) state.filled[#state.filled + 1] = text end,
+    ClearFocus = function() state.cleared = state.cleared + 1 end }
   local frame = {}
   if state.box == "EditBox" or state.box == nil then frame.EditBox = box end
   if state.box == "editBox" then frame.editBox = box end
@@ -131,5 +132,38 @@ end)
 h.test("without StaticPopup_Show or hooksecurefunc: switching on is no error", function()
   with({ StaticPopup_Show = fakes.NIL }, function(ns)
     ns.EditMode.Checklist.toggle("qolautodelete", true)
+  end)
+end)
+
+h.test("after the fill the box gives up the cursor, so Enter cannot delete", function()
+  local state = {}
+  with(popups(state), function(ns)
+    ns.EditMode.Checklist.toggle("qolautodelete", true)
+    StaticPopup_Show("DELETE_GOOD_ITEM")
+    h.eq({ state.filled, state.cleared }, { { "DELETE" }, 1 })
+    StaticPopup_Show("DELETE_ITEM")
+    h.eq(state.cleared, 1)
+  end)
+end)
+
+h.test("a popup frame without an edit box: no error", function()
+  local state = {}
+  local g = popups(state)
+  g.StaticPopup1 = {}
+  with(g, function(ns)
+    ns.EditMode.Checklist.toggle("qolautodelete", true)
+    StaticPopup_Show("DELETE_GOOD_ITEM")
+    h.eq(state.filled, {})
+  end)
+end)
+
+h.test("a box without ClearFocus is still filled", function()
+  local state = {}
+  local g = popups(state)
+  g.StaticPopup1 = { EditBox = { SetText = function(_, t) state.filled[#state.filled + 1] = t end } }
+  with(g, function(ns)
+    ns.EditMode.Checklist.toggle("qolautodelete", true)
+    StaticPopup_Show("DELETE_GOOD_ITEM")
+    h.eq(state.filled, { "DELETE" })
   end)
 end)

@@ -98,6 +98,7 @@ Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI
 
 - [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.
 - [ ] Destroying a good (rare or better) item: the box is filled with the word and the Delete button is usable without typing (popup `DELETE_GOOD_ITEM`, `StaticPopup_Visible`, the box as `EditBox` / `editBox` / `StaticPopup1EditBox`, `DELETE_ITEM_CONFIRM_STRING`); you click Delete.
+- [ ] Pressing Enter after the fill does not delete (the box lost the cursor, `ClearFocus`); only a click on Delete does.
 - [ ] A good quest item (`DELETE_GOOD_QUEST_ITEM`) the same.
 - [ ] A common or grey item (plain "Are you sure?") is untouched; other popups too.
 - [ ] Turned off: the box stays empty (no reload needed).

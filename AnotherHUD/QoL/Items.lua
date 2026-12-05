@@ -3,8 +3,8 @@ local ADDON, ns = ...
 -- Auto-type DELETE (`qolautodelete`, group "items", off by default): when
 -- the game shows its typing confirmation for destroying a good item or quest
 -- item (Core/QoLItemRules.lua isTypedDelete), the edit box is filled with
--- the word the game expects. Only the box is filled: the player clicks
--- Delete. The hook is a hooksecurefunc on StaticPopup_Show, installed once
+-- the word the game expects and loses the cursor (Enter would delete). Only
+-- the box is filled: the player clicks Delete. The hook is a hooksecurefunc on StaticPopup_Show, installed once
 -- on the first switch-on and never removed; it does nothing while the
 -- switch is off. Nothing is written into Blizzard's tables. No client calls
 -- at load; a call missing on Forever does nothing.
@@ -36,7 +36,12 @@ function Items.onShow(which)
   local word = rawget(_G, "DELETE_ITEM_CONFIRM_STRING")
   if type(word) ~= "string" or word == "" then return end
   local box = editBox(which)
-  if box then box:SetText(word) end
+  if box then
+    box:SetText(word)
+    -- the popup puts the cursor in the box and Enter deletes once Delete is
+    -- enabled: give the cursor up so only a click deletes
+    if type(box.ClearFocus) == "function" then box:ClearFocus() end
+  end
 end
 
 -- Installs the hook on the first switch-on (Core.init and the switch).

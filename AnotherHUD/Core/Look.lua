@@ -162,13 +162,19 @@ function Look.framed(ownPadding, padding)
   return ownPadding == true and padding == 0 and not Look.native()
 end
 
--- The edge lines of a button: { inset, color } outside in, on the active
--- palette's panelBorder, or on buttonEdgeHover while hovered. Rounded has
--- none (the backdrop edge draws it).
-function Look.edges(border, hover)
+-- A button edge's base color: buttonEdgeHover while hovered, else the
+-- equipped green (APPROVED.md §12) on an equipped item, else panelBorder.
+function Look.edgeColor(hover, equipped)
+  if hover then return Look.colors().buttonEdgeHover end
+  if equipped then return ns.Theme.button.equipped end
+  return Look.colors().panelBorder
+end
+
+-- The edge lines of a button: { inset, color } outside in, on
+-- Look.edgeColor. Rounded has none (the backdrop edge draws it).
+function Look.edges(border, hover, equipped)
   local T = ns.Theme
-  local C = Look.colors()
-  local base = hover and C.buttonEdgeHover or C.panelBorder
+  local base = Look.edgeColor(hover, equipped)
   local out = {}
   if border == "round" then
     for i, k in ipairs(ROUND_SHADES) do out[i] = { inset = i - 1, color = T.scaleColor(base, k) } end

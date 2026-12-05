@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 12: equipped item frame</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin: 14px 0 24px; }
+  .cell { text-align: center; color: #c9d1e6; font: 13px Inter, sans-serif; max-width: 260px; }
+  .cell b { display: block; margin-bottom: 6px; color: #fff; }
+  .cell i { display: block; margin-top: 6px; font-style: normal; color: #9aa4bf; }
+  canvas { image-rendering: pixelated; background: #3b2a18; }
+</style></head>
+<body>
+<h1>Mockup 12: equipped item frame</h1>
+<p class="lead">An equipped item on a bar (a trinket) gets a green frame drawn by AnotherHUD on the button's own edge, so it lines up at any scale and follows the skin's corners. Blizzard's green art is hidden. Each picture: a plain button, the equipped trinket, the trinket under the mouse. Zoomed 4x, then real size. Pick one of the three.</p>
+
+<div id="out"></div>
+
+<div class="pick" id="pick"><b>Approved (2026-12-05):</b> 2, green edge with the soft inner glow.</div>
+
+<script>
+const S = 45;
+const EDGE = '#3a4566', FILL = '#1c2234', HOVER = '#80d1ff', GREEN = '#4fd96b';
+function icon(ctx, x, y, w, h, hue) {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, `hsl(${hue},20%,55%)`); g.addColorStop(1, `hsl(${hue},20%,12%)`);
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(230,230,230,.8)';
+  ctx.fillRect(x + w * .3, y + h * .15, w * .35, h * .12);
+  ctx.fillRect(x + w * .2, y + h * .35, w * .6, h * .5);
+  ctx.fillStyle = `hsl(${hue},10%,25%)`; ctx.fillRect(x + w * .27, y + h * .42, w * .46, h * .36);
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+// variant: 'line' (edge green), 'glow' (edge green + soft inner glow), 'thick' (2 px green edge)
+function button(ctx, ox, oy, hue, equipped, hover, variant) {
+  ctx.save(); ctx.translate(ox, oy);
+  rr(ctx, 0, 0, S, S, 4); ctx.fillStyle = FILL; ctx.fill();
+  ctx.save(); rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.clip(); icon(ctx, 0, 0, S, S, hue);
+  if (equipped && variant === 'glow') {
+    for (let i = 0; i < 4; i++) {
+      rr(ctx, 1.5 + i, 1.5 + i, S - 3 - 2 * i, S - 3 - 2 * i, Math.max(1, 3 - i));
+      ctx.strokeStyle = `rgba(79,217,107,${0.55 - i * 0.13})`; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  ctx.restore();
+  let col = hover ? HOVER : equipped ? GREEN : EDGE;
+  rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+  if (equipped && variant === 'thick') {
+    ctx.save(); rr(ctx, .5, .5, S - 1, S - 1, 4); ctx.clip();
+    rr(ctx, 1.5, 1.5, S - 3, S - 3, 3); ctx.strokeStyle = hover ? HOVER : GREEN; ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
+function cell(parent, title, note, variant, zoom) {
+  const d = document.createElement('div'); d.className = 'cell';
+  d.innerHTML = `<b>${title}</b>`;
+  const gap = 4, w = 3 * S + 2 * gap + 8, h = S + 8;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.style.width = (w * zoom) + 'px'; c.style.height = (h * zoom) + 'px';
+  const ctx = c.getContext('2d');
+  button(ctx, 4, 4, 30, false, false, variant);
+  button(ctx, 4 + S + gap, 4, 210, true, false, variant);
+  button(ctx, 4 + 2 * (S + gap), 4, 210, true, true, variant);
+  d.appendChild(c);
+  if (note) d.insertAdjacentHTML('beforeend', `<i>${note}</i>`);
+  parent.appendChild(d);
+}
+const out = document.getElementById('out');
+const V = [
+  ['1. Green edge', 'the 1 px edge turns green; quietest', 'line'],
+  ['2. Green edge + inner glow', 'the edge turns green, a soft 4 px glow inside it (closest to Blizzard\'s look)', 'glow'],
+  ['3. Green 2 px edge', 'the edge and the line inside it turn green', 'thick'],
+];
+for (const [t, n, v] of V) {
+  const row = document.createElement('div'); row.className = 'row';
+  cell(row, t, n, v, 3); cell(row, 'real size', '', v, 1);
+  out.appendChild(row);
+}
+</script>
+<p class="lead">Hover keeps priority: under the mouse the edge is sky blue as on every button. Other skins: the same green on their own edge lines (Classic, Slate), Blizzard skin unchanged (Blizzard's own art).</p>
+</body></html>

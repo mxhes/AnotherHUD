@@ -417,15 +417,58 @@ local function maskWith(t, file)
   end
 end
 
-h.test("the equipped-item border stays and spans the whole button", function()
+-- Runs fn with IsEquippedAction answering `equipped` (a table: slot -> bool).
+local function withEquipped(equipped, fn)
+  fakes.withGlobals({ IsEquippedAction = function(a) return equipped[a] == true end }, fn)
+end
+
+h.test("equipped (Modern): the edge turns green with the inner glow; hover wins the edge", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local equipped = { [1] = true }
+  withEquipped(equipped, function()
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(shownCount(st.equipGlow), 4)
+    h.eq(hexOf(ns, st.edge._borderColor), "4fd96b")
+    b._scripts.OnEnter(b)
+    h.eq(hexOf(ns, st.edge._borderColor), "80d1ff")
+    h.eq(shownCount(st.equipGlow), 4)
+    b._scripts.OnLeave(b)
+    h.eq(hexOf(ns, st.edge._borderColor), "4fd96b")
+    -- taken off: back to the plain edge, no glow
+    equipped[1] = false
+    ns.Skin.Button.refresh(b)
+    h.eq(shownCount(st.equipGlow), 0)
+    h.eq(hexOf(ns, st.edge._borderColor), "3a4566")
+  end)
+  cleanup()
+end)
+
+h.test("equipped (Classic): the skin's own edge lines turn green", function()
+  local ns, _, cleanup = setup()
+  withEquipped({ [1] = true }, function()
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(hexOf(ns, st.back._borderColor), "4fd96b")
+    h.eq(shownCount(st.equipGlow), 4)
+  end)
+  cleanup()
+end)
+
+h.test("Blizzard's equipped art stays hidden when Blizzard shows it again", function()
   local ns, _, cleanup = setup()
   ns.DB.profile().skin = "modern"; ns.Look.refresh()
   local b = button("ActionButton1")
   b.Border = fakes.frame()
   ns.Skin.Button.skin(b, OPTS)
-  h.eq(firstPoint(b.Border, "TOPLEFT"), { 0, 0 })
-  h.eq(firstPoint(b.Border, "BOTTOMRIGHT"), { 0, 0 })
-  h.eq(b.Border._alpha ~= 0, true, "not hidden")
+  h.eq(b.Border._shown, false)
+  b.Border:Show()
+  h.eq(b.Border._shown, false)
+  b.Border:SetAlpha(1)
+  h.eq(b.Border._shown, false)
   cleanup()
 end)
 

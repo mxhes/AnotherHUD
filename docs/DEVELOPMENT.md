@@ -87,7 +87,7 @@ PowerShell; nothing here is done by the build.
 | `Skin/Glow.lua` | the proc glow: one halo picture (`Theme.textures.halo`) cut into nine parts, breathing in brightness |
 | `Skin/ProcFlipbook.lua` | the Blizzard skin's proc glow: Blizzard's own loop flipbook on a frame of ours |
 | `Skin/Base.lua` | the shared base of the button look: panel fill, edge lines, shading (buttons and totem slots); Modern: the Rounded edge on its own frame above the icon and `placeIcon` (icon under it, cut by `RoundedMask`) |
-| `Skin/Button.lua` | the action button look on a Blizzard button: our own frames over it, the texts through `Look.setFont`, hooks in a weak table |
+| `Skin/Button.lua` | the action button look on a Blizzard button: our own frames over it, the texts through `Look.setFont`, hooks in a weak table; an equipped item (`IsEquippedAction`) gets the green edge (`Look.edgeColor`) and inner glow, Blizzard's `<button>Border` is hidden after every Show / SetAlpha |
 | `Skin/Autocast.lua` | the pet autocast badge: ring lines, panel fill, breathing dot |
 | `Skin/TotemSlot.lua` | one totem slot: a secure button that destroys its totem on right-click, time left and drain bar |
 | `Skin/RingView.lua` | one radial menu ring on screen: slots on a circle, centre badge, aimed slot name and wedge |

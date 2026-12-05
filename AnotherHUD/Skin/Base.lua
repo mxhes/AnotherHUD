@@ -90,10 +90,9 @@ end
 function Base.paintEdges(st)
   local border = st.border
   if st.framed then return end
-  local edges = ns.Look.edges(border, st.hover)
+  local edges = ns.Look.edges(border, st.hover, st.equipped)
   if border == "round" or border == "rounded" then
-    local C = ns.Look.colors()
-    local c = st.hover and C.buttonEdgeHover or C.panelBorder
+    local c = ns.Look.edgeColor(st.hover, st.equipped)
     st.back:SetBackdropBorderColor(c[1], c[2], c[3], 1)
     if st.edge then st.edge:SetBackdropBorderColor(c[1], c[2], c[3], 1) end
     return

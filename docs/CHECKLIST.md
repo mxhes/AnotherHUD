@@ -16,9 +16,11 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
-Action bars, equipped item (`Skin/Blizzard.lua` finds `<button>Border` by its global name, `Skin/Button.lua` stretches it over the button):
+Action bars, equipped item (APPROVED.md 12; `IsEquippedAction` UNVERIFIED; `<button>Border` hidden by hooks):
 
-- [ ] An equipped trinket on a bar (Modern skin): the green frame lines up with the button on all four sides; the Blizzard skin still shows Blizzard's own art.
+- [ ] An equipped trinket on a bar (Modern): green edge and soft inner glow, lined up on all four sides; Blizzard's green frame gone, also after combat, a bar page switch and a /reload.
+- [ ] Hover turns the edge sky blue, leaving turns it green again; unequipping the trinket brings back the plain edge.
+- [ ] Classic: the round edge turns green; Blizzard skin: Blizzard's own green frame, unchanged.
 
 Action bars, Modern edge above the icon (`Skin/Base.lua`, `RoundedMask.tga`, APPROVED.md 11):
 

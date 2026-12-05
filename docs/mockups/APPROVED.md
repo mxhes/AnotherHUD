@@ -237,3 +237,15 @@ Approved 2026-12-05.
 - The hover edge (sky blue) is that same edge, above the icon too. Cooldown
   swipe, hotkey, count and macro text stay where they were. Other skins
   are unchanged.
+
+## 12. Equipped item frame (`12-equipped.html`)
+
+Approved 2026-12-05: choice 2.
+
+- An equipped item on a bar (a trinket): the button's own edge turns green
+  (#4fd96b) and a soft green glow fades 4 px inward from it (55 % at the
+  edge). Drawn by AnotherHUD, so it lines up at any scale and follows the
+  skin's corners; Blizzard's green art is hidden.
+- Hover keeps priority: under the mouse the edge is sky blue (Modern) or
+  the skin's hover color, the glow stays. Classic and Slate: the same green
+  on their own edge lines. Blizzard skin: Blizzard's own art, unchanged.

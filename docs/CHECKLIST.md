@@ -94,6 +94,14 @@ Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Setti
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`, Requests section in `UI/Settings.lua`):
+
+- [ ] The "Requests" fold-out shows both switches and opens and closes.
+- [ ] A duel request from a stranger (`DUEL_REQUESTED`, `CancelDuel`) is declined, the popup goes away, one chat line says who.
+- [ ] A duel request from a friend (`C_FriendList.GetFriendInfo`) and from a guild member (`IsInGuild`, `GetNumGuildMembers`, `GetGuildRosterInfo`) shows the popup as usual. Does a Battle.net friend's character count as a friend?
+- [ ] A guild invite from a stranger (`GUILD_INVITE_REQUEST`, `DeclineGuild`) is declined, the popup closes (else `StaticPopup_Hide("GUILD_INVITE")` is needed), one chat line says who and the guild.
+- [ ] Each switch handles only its own request; turned off, requests show as usual (no reload).
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

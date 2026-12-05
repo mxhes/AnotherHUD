@@ -125,6 +125,15 @@ Two switches on the options page, in the "Quests" section of the Quality of life
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
 
+### Decline duels and guild invites
+
+Two switches on the options page, in the "Requests" section of the Quality of life page, each off by default:
+
+- **Decline duels**: a duel request is declined at once, without the popup.
+- **Decline guild invites**: a guild invite is declined at once.
+
+A request from a friend or from a member of your own guild is never declined; you get the popup as usual. Each decline leaves one line in the chat ("Declined a duel from ..."). Group invites and trade requests are not touched.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

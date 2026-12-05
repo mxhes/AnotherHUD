@@ -412,4 +412,5 @@ ns.Locale.register("deDE", {
   -- Radial menu (AnotherBars' UI/Settings.lua; the Action bars page, Plan 3)
   ["Rings..."] = "Ringe...",
   ["Opens the radial menu setup"] = "Öffnet die Einrichtung des Ringmenüs",
+  ["version %s"] = "Version %s",
 })

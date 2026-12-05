@@ -176,12 +176,13 @@ local function windowsSection(api, types, category, layout)
 end
 
 -- The options page a module id belongs to: "bars" (an action bar module,
--- `group == "actionbars"`), "qol" (a QoL module or a `qol:` window) or
+-- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module or a `qol:` window) or
 -- "general" (everything else, nil and unknown ids too). A page name passes
 -- through as is.
 function Settings.pageOf(id)
   if id == "general" or id == "bars" or id == "qol" then return id end
   if type(id) ~= "string" then return "general" end
+  if string.sub(id, 1, 5) == "ring:" then return "bars" end
   local spec = ns.Modules.get(id)
   if spec and spec.group == "actionbars" then return "bars" end
   if (spec and spec.qol == true) or string.sub(id, 1, 4) == "qol:" then return "qol" end
@@ -330,7 +331,7 @@ function Settings.barsCommand(msg)
   else
     local addons = rawget(_G, "C_AddOns")
     local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
-    ns.Util.say("version " .. (type(v) == "string" and v or "dev"))
+    ns.Util.say(string.format(L["version %s"], type(v) == "string" and v or "dev"))
   end
 end
 

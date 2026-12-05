@@ -160,7 +160,7 @@ A "Camera" section on the Quality of life page, with two rows that both start at
 
 ### Hide UI for screenshots
 
-A switch on the options page, in the "Screenshots" section of the Quality of life page, off by default. While it is on, pressing the screenshot key hides the whole interface for the shot and shows it again right after (a few seconds at most). Nothing is hidden in combat, and an interface you hid yourself with Alt+Z stays hidden.
+A switch on the options page, in the "Screenshots" section of the Quality of life page, off by default. While it is on, pressing the screenshot key hides the interface windows and bars for the shot and shows them again right after (a few seconds at most). Name plates and floating combat text are not hidden. Nothing is hidden in combat or while Edit Mode is open, an interface you hid yourself with Alt+Z stays hidden, and if combat starts before it comes back, it returns when the fight ends.
 
 ## Known gaps
 

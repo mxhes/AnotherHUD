@@ -5,8 +5,9 @@ local ADDON, ns = ...
 -- box). While on, SCREENSHOT_STARTED hides UIParent (every frame of ours and
 -- Blizzard's hangs under it) and SCREENSHOT_SUCCEEDED / SCREENSHOT_FAILED
 -- show it again; a 3 second timer shows it if neither comes. The rule is in
--- Core/QoLShotRules.lua: nothing is hidden in combat or when the UI is
--- already hidden (Alt+Z), and only a UI we hid is shown. One event frame,
+-- Core/QoLShotRules.lua: nothing is hidden in combat, while Edit Mode is
+-- open or when the UI is already hidden (Alt+Z), and only a UI we hid is
+-- shown (in combat the Show waits for the end of it). One event frame,
 -- created on the first switch-on, listens only while on. No client calls at
 -- load; every call is guarded and in a pcall.
 -- UNVERIFIED (check in client): SCREENSHOT_STARTED / SCREENSHOT_SUCCEEDED /
@@ -34,12 +35,22 @@ local function inCombat()
   return type(f) == "function" and f() and true or false
 end
 
+-- Shows the UI again; in combat the Show waits for the end of it (it is a
+-- protected change), and the UI stays ours (hidByUs) until it really ran.
 local function restore()
   if ns.QoLShotRules.onDone({ hidByUs = hidByUs }) ~= "show" then return end
-  hidByUs = false
   run = run + 1
-  local p = uiParent()
-  if p and type(p.Show) == "function" then pcall(p.Show, p) end
+  ns.Combat.after("qolshot:show", function()
+    if not hidByUs then return end
+    local p = uiParent()
+    if p and type(p.Show) == "function" and pcall(p.Show, p) then hidByUs = false end
+  end)
+end
+
+-- Edit Mode open: hiding UIParent would run the hide handlers of its panels.
+local function editModeOpen()
+  local f = rawget(_G, "EditModeManagerFrame")
+  return type(f) == "table" and type(f.IsShown) == "function" and f:IsShown() and true or false
 end
 
 local function started()
@@ -47,7 +58,7 @@ local function started()
   if not p or type(p.IsShown) ~= "function" or type(p.Hide) ~= "function" then return end
   local ok, visible = pcall(p.IsShown, p)
   if not ok then return end
-  local state = { visible = visible == true, inCombat = inCombat(), hidByUs = hidByUs }
+  local state = { visible = visible == true, inCombat = inCombat() or editModeOpen(), hidByUs = hidByUs }
   if ns.QoLShotRules.onStarted(state) ~= "hide" then return end
   if not pcall(p.Hide, p) then return end
   hidByUs = true

@@ -136,7 +136,9 @@ Clean screenshots (`QoL/Screenshot.lua`, `Core/QoLShotRules.lua`):
 
 - [ ] The Quality of life page has a "Screenshots" fold-out (after Camera, before Windows) with "Hide UI for screenshots", off by default; it is not in the Edit Mode checklist.
 - [ ] Switch on, press the screenshot key out of combat: the UI disappears for the shot and returns right after; the saved picture has no UI (UNVERIFIED: `SCREENSHOT_STARTED` / `SCREENSHOT_SUCCEEDED` / `SCREENSHOT_FAILED` exist on Forever and fire before the picture is taken; `UIParent:Hide()` / `Show()` from addon code).
-- [ ] In combat: the shot is taken with the UI, nothing breaks.
+- [ ] In combat: the shot is taken with the UI, nothing breaks. A fight starting right after a shot (before the UI is back): the UI returns when the fight ends, no "blocked" popup.
+- [ ] With Edit Mode open: the shot keeps the UI and Edit Mode stays open. After shots, with `/console taintLog 1`, no blocked action in a fight (hiding `UIParent` from addon code might taint).
+- [ ] Name plates and floating combat text still show in the shot (they are not under the UI).
 - [ ] Hide the UI with Alt+Z first, then take a shot: the UI stays hidden afterwards.
 - [ ] A hidden UI never stays hidden (the 3 s fallback); switching the option off while it is hidden brings it back.
 

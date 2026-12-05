@@ -15,7 +15,7 @@ local function with(s, fn, extra)
     UIParent = {
       IsShown = function() return s.shown end,
       Hide = function() s.calls[#s.calls + 1] = "hide"; if s.hideError then error("protected") end; s.shown = false end,
-      Show = function() s.calls[#s.calls + 1] = "show"; s.shown = true end,
+      Show = function() s.calls[#s.calls + 1] = "show"; if s.showError then error("protected") end; s.shown = true end,
     },
     InCombatLockdown = function() return s.combat == true end,
     C_Timer = { After = function(_, f) s.timers[#s.timers + 1] = f end },
@@ -23,7 +23,7 @@ local function with(s, fn, extra)
       local f = { events = {} }
       function f:RegisterEvent(e) self.events[e] = true end
       function f:UnregisterEvent(e) self.events[e] = nil end
-      function f:SetScript() end
+      function f:SetScript(_, fn) s.regen = fn end
       s.frames[#s.frames + 1] = f
       return f
     end,
@@ -164,4 +164,62 @@ h.test("clean screenshots: missing client calls raise nothing", function()
     ns.QoL.Screenshot.onEvent("SCREENSHOT_SUCCEEDED")
     h.eq(true, true)
   end, { UIParent = fakes.NIL, C_Timer = fakes.NIL, InCombatLockdown = fakes.NIL })
+end)
+
+h.test("clean screenshots: combat between hide and restore: the Show waits for combat to end", function()
+  local s = {}
+  with(s, function(ns)
+    on(ns)
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_STARTED")
+    s.combat = true
+    s.timers[1]() -- the fallback fires in combat
+    h.eq(s.calls, { "hide" })
+    h.eq(s.shown, false)
+    h.eq(ns.Combat.pending(), 1)
+    s.combat = false
+    s.regen() -- PLAYER_REGEN_ENABLED
+    h.eq(s.calls, { "hide", "show" })
+    h.eq(s.shown, true)
+  end)
+end)
+
+h.test("clean screenshots: a Show that fails keeps the UI ours for the next try", function()
+  local s = {}
+  with(s, function(ns)
+    on(ns)
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_STARTED")
+    s.showError = true
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_SUCCEEDED")
+    h.eq(s.shown, false)
+    s.showError = false
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_SUCCEEDED")
+    h.eq(s.shown, true)
+  end)
+end)
+
+h.test("clean screenshots: Edit Mode open: nothing is hidden", function()
+  local s = {}
+  with(s, function(ns)
+    on(ns)
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_STARTED")
+    h.eq(s.calls, { "hide" })
+  end, {})
+  local t = {}
+  with(t, function(ns)
+    on(ns)
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_STARTED")
+    h.eq(t.calls, {})
+    h.eq(t.shown, true)
+  end, { EditModeManagerFrame = { IsShown = function() return true end } })
+end)
+
+h.test("clean screenshots: a throwing Hide starts no timer and nothing is shown afterwards", function()
+  local s = { hideError = true }
+  with(s, function(ns)
+    on(ns)
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_STARTED")
+    ns.QoL.Screenshot.onEvent("SCREENSHOT_SUCCEEDED")
+    h.eq(s.calls, { "hide" })
+    h.eq(#s.timers, 0)
+  end)
 end)

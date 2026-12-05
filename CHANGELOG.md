@@ -6,9 +6,13 @@
 - Quality of life: a "Screen elements" switch (off by default) gives ten frames Edit Mode leaves out (raid manager, vehicle seat, zone text, error messages, top center widgets, alerts, ready check, role poll, Battle.net toasts, GM ticket) an Edit Mode box to move, scale and hide them.
 - Quality of life: a "Windows" switch (off by default, no reload) lets you move nineteen Blizzard windows (Character, Bags, Spellbook (with talents), World map, Bank, Mail and more) in Edit Mode or by dragging the title bar, with Scale, Reset Position and Reset all windows. Only Character and Bags are checked in the client so far.
 - Quality of life: NPC shortcuts (each off by default): Instant bank and Instant flight map skip the chat window (not when the NPC has a quest; hold Shift for the chat), Sell junk sells grey items at vendors, Auto repair repairs there with guild money first.
+- Quality of life: Skip single gossip (off by default, with the NPC shortcuts) picks the only option of an NPC window; not with a quest at the NPC, once per conversation, Shift for the chat.
 - Quality of life: Fast loot (off by default) takes all loot at once while auto-loot is on.
 - Quality of life: Accept quests and Hand in quests (each off by default) skip the quest windows at NPCs; grey quests, quests shared by a party member and reward choices are left alone, Shift skips.
+- Quality of life: Open all mail (off by default) adds an Open all button to the mailbox that takes all gold and items; cash-on-delivery letters are left alone.
+- Quality of life: Auto-type DELETE (off by default) fills in the word the game asks for when you destroy a good item; you still click Delete.
 - Quality of life: Decline duels and Decline guild invites (each off by default) decline requests from strangers with a chat line; friends and your guild get through.
+- Quality of life: Quieter error text (off by default) hides spam error lines (not enough resource, ability not ready, out of range, not facing, no target) from the red on-screen text; other errors still show.
 - Quality of life: Accept summons (off by default) accepts a summon from your group after 5 seconds, not in combat.
 - Action bars: AnotherBars' bars (Action Bars 1-8, Stance, Pet, totem bar, radial menu rings, micro menu and bag bar options) are now part of AnotherHUD and follow its skin and fonts.
 - Action bars (Modern): the edge is drawn above the icon, so no dark strip shows between icon and edge at any UI scale.

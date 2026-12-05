@@ -90,10 +90,36 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 
 NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
 
+Skip single gossip (`qolsingle` in `QoL/Gossip.lua`, `QoLNpcRules.pickSingle`):
+
+- [ ] Shows in the NPC shortcuts fold-out; an NPC with one option (an innkeeper, a trainer) is picked at once.
+- [ ] A locked / greyed-out option beside one selectable option: the selectable one is picked (`C_GossipInfo.GetOptions` `status`, 0 selectable).
+- [ ] A conversation chain: only the first single option is picked, also when `GOSSIP_CLOSED` fires between pages (its `interactionIsContinuing` argument); after the conversation ends the next NPC is picked again.
+- [ ] An NPC Blizzard already picks for (`selectOptionWhenOnlyOption`) or that wants its window (`C_GossipInfo.ForceGossip`) is not picked twice; the option is selected once.
+- [ ] Shift held and an NPC with a quest: the window shows as usual.
+- [ ] An option that costs gold still asks the game's own confirmation.
+
 Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Settings.lua`):
+
+- [ ] The "Mail" fold-out shows Open all mail; with it on the inbox shows "Open all" at its bottom left, not over other buttons (`MAIL_SHOW`, `InboxFrame`, `UIPanelButtonTemplate`).
+- [ ] A click empties several letters, gold then items, and says the total (`GetInboxNumItems`, `GetInboxHeaderInfo`, `GetInboxItem`, `TakeInboxMoney`, `TakeInboxItem`); no "busy" errors with 0.3 s between takes.
+- [ ] A cash-on-delivery letter stays; full bags stop the run with "bags full" (`C_Container.GetContainerNumFreeSlots`).
+- [ ] Stop mid-run and closing the mailbox mid-run stop it (`MAIL_CLOSED`).
+- [ ] With Windows on, the button moves with the mail window.
+- [ ] Does Forever's inbox already show Blizzard's own "Open All" button (`OpenAllMail`, retail since Legion)? If so, ours doubles it: decide with the player (hide ours, or drop the feature).
+- [ ] A unique item already owned is passed over and the next letters are emptied; auction letters that delete themselves do not stop the run.
+Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`):
+
+- [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.
+- [ ] Destroying a good (rare or better) item: the box is filled with the word and the Delete button is usable without typing (popup `DELETE_GOOD_ITEM`, `StaticPopup_Visible`, the box as `EditBox` / `editBox` / `StaticPopup1EditBox`, `DELETE_ITEM_CONFIRM_STRING`); you click Delete.
+- [ ] Pressing Enter after the fill does not delete (the box lost the cursor, `ClearFocus`); only a click on Delete does.
+- [ ] A good quest item (`DELETE_GOOD_QUEST_ITEM`) the same.
+- [ ] A common or grey item (plain "Are you sure?") is untouched; other popups too.
+- [ ] Turned off: the box stays empty (no reload needed).
 Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`, Requests section in `UI/Settings.lua`):
 
 - [ ] The "Requests" fold-out shows both switches and opens and closes.
@@ -104,6 +130,14 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 - [ ] Guild roster names: do they carry a realm tag on Forever (`GetGuildRosterInfo`)? A guild member is still not declined (names compared without it).
 - [ ] The roster loads after login (`C_GuildInfo.GuildRoster`, `GUILD_ROSTER_UPDATE`); right after login a guild member is not declined.
 - [ ] After `DeclineGuild()` the `GuildInviteFrame` closes; after `CancelDuel()` the duel popup closes (`StaticPopup_Hide("DUEL_REQUESTED")`).
+Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`):
+
+- [ ] The "Errors" fold-out shows Quieter error text and opens and closes.
+- [ ] With it on, "Not enough rage / energy / mana", "Ability is not ready yet" and "Out of range" no longer show on screen; other errors (inventory full, stunned) still do, in red.
+- [ ] `UI_ERROR_MESSAGE(errorType, message)` has those arguments on Forever; which of `QoLErrorRules.NAMES` exist as globals (a missing one only means that line is not hidden).
+- [ ] Turned off: all errors show again at once, no reload (`UIErrorsFrame:RegisterEvent` after `UnregisterEvent`).
+- [ ] No taint message appears in combat after turning it on and off.
+- [ ] A kept error still plays its voice line (inventory full) and a repeated error replaces its line instead of stacking (`UIErrorsFrame:TryDisplayMessage` exists on Forever, else the `AddMessage` fallback with the error type as id).
 
 Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`):
 

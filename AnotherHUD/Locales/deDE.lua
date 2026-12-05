@@ -319,6 +319,8 @@ ns.Locale.register("deDE", {
   ["Talking to a banker opens the bank. Hold Shift for the chat."] = "Ein Gespräch mit einem Bankier öffnet die Bank. Umschalt halten für das Gespräch.",
   ["Instant flight map"] = "Sofort zur Flugkarte",
   ["Talking to a flight master opens the flight map. Hold Shift for the chat."] = "Ein Gespräch mit einem Flugmeister öffnet die Flugkarte. Umschalt halten für das Gespräch.",
+  ["Skip single gossip"] = "Einzige Option wählen",
+  ["Picks the only option of an NPC window. Hold Shift for the chat."] = "Wählt die einzige Option eines NSC-Fensters. Umschalt halten für das Gespräch.",
   ["Sell junk"] = "Plunder verkaufen",
   ["Sells grey items when a vendor window opens."] = "Verkauft graue Gegenstände, sobald ein Händlerfenster aufgeht.",
   ["Auto repair"] = "Automatisch reparieren",
@@ -337,6 +339,18 @@ ns.Locale.register("deDE", {
   ["Accepts quests from NPCs, grey ones not. Hold Shift to read them."] = "Nimmt Quests von NSCs an, graue nicht. Umschalt halten, um sie zu lesen.",
   ["Hand in quests"] = "Quests abgeben",
   ["Hands in finished quests; with several rewards you choose. Hold Shift to skip."] = "Gibt fertige Quests ab; bei mehreren Belohnungen wählst du. Umschalt halten zum Überspringen.",
+  -- Open all mail (QoL/Mail.lua, UI/Settings.lua)
+  ["Open all mail"] = "Alle Post öffnen",
+  ["Adds an Open all button to the mailbox that takes all gold and items."] = "Fügt dem Briefkasten einen Knopf Alles nehmen hinzu, der alles Gold und alle Gegenstände nimmt.",
+  ["Open all"] = "Alles nehmen",
+  ["Stop"] = "Stopp",
+  ["Mail: took %s and %d items"] = "Post: %s und %d Gegenstände genommen",
+  [" – bags full"] = " – Taschen voll",
+  ["Mail: nothing to take"] = "Post: nichts zu nehmen",
+  [" – some could not be taken"] = " – manches ließ sich nicht nehmen",
+  -- Auto-type DELETE (QoL/Items.lua, UI/Settings.lua)
+  ["Auto-type DELETE"] = "LÖSCHEN eintippen",
+  ["Fills in the word the game asks for when you destroy a good item. You still click Delete."] = "Trägt das Wort ein, nach dem das Spiel beim Zerstören eines guten Gegenstands fragt. Du klickst weiterhin auf Löschen.",
   -- Decline duels and guild invites (QoL/Requests.lua, UI/Settings.lua)
   ["Requests"] = "Anfragen",
   ["Decline duels"] = "Duelle ablehnen",
@@ -346,6 +360,10 @@ ns.Locale.register("deDE", {
   ["Declined a duel from %s"] = "Duell von %s abgelehnt",
   ["Declined a guild invite from %s (%s)"] = "Gildeneinladung von %s (%s) abgelehnt",
   ["Declined a guild invite from %s"] = "Gildeneinladung von %s abgelehnt",
+  -- Quieter error text (QoL/Errors.lua, UI/Settings.lua)
+  ["Errors"] = "Fehler",
+  ["Quieter error text"] = "Weniger Fehlertext",
+  ["Hides red error lines like 'Not enough rage' or 'Ability is not ready yet'. Other errors still show."] = "Blendet rote Fehlerzeilen wie 'Nicht genug Wut' oder 'Fähigkeit noch nicht bereit' aus. Andere Fehler bleiben sichtbar.",
   -- Accept summons (QoL/Summons.lua)
   ["Accept summons"] = "Beschwörungen annehmen",
   ["Accepts a summon from your group after 5 seconds, not in combat. Decline or accept yourself in that time."] = "Nimmt eine Beschwörung aus deiner Gruppe nach 5 Sekunden an, nicht im Kampf. Nimm sie in der Zeit selbst an oder lehne ab.",

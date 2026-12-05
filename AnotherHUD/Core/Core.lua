@@ -74,8 +74,14 @@ function Core.init()
   if ns.QoL and ns.QoL.Loot then ns.QoL.Loot.refresh() end
   -- Quick quests: listen while a switch is on
   if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
+  -- Auto-type DELETE: hooks the popup once the switch is on
+  if ns.QoL and ns.QoL.Items then ns.QoL.Items.refresh() end
+  -- Open all mail: listens and shows its button while the switch is on
+  if ns.QoL and ns.QoL.Mail then ns.QoL.Mail.refresh() end
   -- Decline duels / guild invites: listen while a switch is on
   if ns.QoL and ns.QoL.Requests then ns.QoL.Requests.refresh() end
+  -- Quieter error text: takes UI_ERROR_MESSAGE over while on
+  if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
   -- Accept summons: listens while on
   if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
   if em.Glue.lib() then

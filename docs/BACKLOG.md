@@ -5,10 +5,7 @@ Ideas not built yet.
 - Edit Mode grid snap: find a readable API for Blizzard's grid spacing; until then our frames don't snap to the grid (`opts.grid = nil` in `EditMode/Glue.lua`).
 - Quality of life: Graphics options (own QoL plan, design first).
 - Quality of life ideas (2026-12-05, from player wishlists; each decided case by case, design first):
-  - Skip single gossip: pick an NPC's only option (never one that costs gold).
-  - Auto-type DELETE when destroying an item.
   - Release spirit in battlegrounds by itself (check in client).
-  - Open all mail: one button takes gold and items.
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.
   - Durability warning: small figure that turns yellow / red.
   - Richer tooltips: class colors, guild rank, target of the unit, optional item / spell ID.
@@ -17,7 +14,6 @@ Ideas not built yet.
   - Camera: further max zoom out, gentler follow (game settings).
   - Clean screenshots: UI hidden while taking one.
   - AFK screen: slow camera spin with name, clock, time played (mockup first).
-  - Quieter error text: hide resource spam in combat, keep the rest.
   - Copy game settings to alts (auto-loot, camera, ...).
 - Radial menu in combat: rings that open and work in combat too, through restricted secure snippets (approach C in `docs/superpowers/specs/2026-11-29-radial-menu-design.md` of the old AnotherBars repo).
 

@@ -17,6 +17,8 @@ Theme.textures = {
   -- 4 unit round corners, white, tinted with the border color (AnotherLedger
   -- tools/render_skins.py rounded()).
   skinRounded = "Interface\\AddOns\\AnotherHUD\\Media\\Skins\\Rounded",
+  -- Modern: the icon's rounded corners under the edge (tools/render_masks.py)
+  iconMaskRounded = "Interface\\AddOns\\AnotherHUD\\Media\\Skins\\RoundedMask",
   resizeGrip = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up",
   -- Bronze buttons: a thin 1 px edge (tinted per state) and the icon glyphs.
   buttonEdge = "Interface\\Buttons\\WHITE8X8",
@@ -211,6 +213,11 @@ Theme.button = {
   activeEdge = 2,
   activeGlow = 6,
   activeGlowAlpha = 0.6,
+  -- an equipped item on the bar (APPROVED.md §12): green edge, a glow fading
+  -- `equippedGlow` px inward from `equippedGlowAlpha` at the edge
+  equipped = { 0.31, 0.85, 0.42, 1 },
+  equippedGlow = 4,
+  equippedGlowAlpha = 0.55,
   roundEdgeSize = 8,
   -- the padding-0 bar frame's round edge: 5 px corners (APPROVED.md §6)
   barRoundEdgeSize = 10,

@@ -42,6 +42,22 @@ local function showState(st)
   if st.pressed then st.pressedFill:Show() else st.pressedFill:Hide() end
   if st.isEmpty then st.empty:Show() else st.empty:Hide() end
   D().showAll(st.emptyShadow, st.isEmpty)
+  D().showAll(st.equipGlow, st.equipped and not st.isEmpty)
+end
+
+-- Whether the button's action is an equipped item (a trinket on the bar);
+-- nil when unknown (no action, no API, a secret answer).
+-- Checked in the client (2026-12-05): IsEquippedAction on Forever.
+local function equippedNow(b)
+  local action = b.action
+  local api = rawget(_G, "C_ActionBar")
+  local f = rawget(_G, "IsEquippedAction") or (type(api) == "table" and api.IsEquippedAction) or nil
+  if type(action) ~= "number" or type(f) ~= "function" then return nil end
+  local ok, v = pcall(f, action)
+  if not ok then return nil end
+  v = ns.Util.plain(v)
+  if v == nil then return nil end
+  return v and true or false
 end
 
 local function tintIcon(b, st)
@@ -87,6 +103,11 @@ local function onUpdate(b)
   local icon = st.regions.icon
   local shown = icon and ns.Util.plain(icon:IsShown())
   if shown ~= nil then st.isEmpty = not shown end
+  local equipped = equippedNow(b)
+  if equipped ~= nil and equipped ~= st.equipped then
+    st.equipped = equipped
+    paintEdges(st)
+  end
   showState(st)
   tintIcon(b, st)
 end
@@ -164,6 +185,7 @@ local function build(b)
   st.pressedFill = D().tile(front, "ARTWORK", 3)
   st.hoverFill = D().tile(front, "ARTWORK", 4)
   st.hoverEdge = D().rect(front, "OVERLAY", 2) -- padding 0: hover's inner gold edge
+  st.equipGlow = D().strips(front, "ARTWORK", 1) -- equipped item: green inner glow
   st.glow = ns.Skin.Glow.attachFor(b)
   return st
 end
@@ -178,6 +200,14 @@ end
 local function wire(b, native)
   local B = ns.Skin.Blizzard
   if not native then
+    -- Blizzard shows its equipped frame again on updates (and resets its
+    -- alpha, seen 2026-12-05): hide it after each Show / SetAlpha
+    local border = state[b] and state[b].regions.border
+    if border then
+      local function hide() border:Hide() end
+      B.hookOnce(border, "Show", hide)
+      B.hookOnce(border, "SetAlpha", hide)
+    end
     B.onUpdate(b, onUpdate)
     B.onChecked(b, onChecked)
     B.onPressed(b, onPressed)
@@ -227,11 +257,16 @@ local function layout(b, st, opts)
   -- icon and cooldown inside the edge
   local icon = st.regions.icon
   if icon then
-    Dr.inset(icon, b, e)
+    ns.Skin.Base.placeIcon(st, icon, b, e)
     local c = B.iconCrop
     icon:SetTexCoord(c, 1 - c, c, 1 - c)
     if st.regions.mask and icon.RemoveMaskTexture then pcall(icon.RemoveMaskTexture, icon, st.regions.mask) end
   end
+  -- Blizzard's green equipped-item frame: hidden, our green edge and glow
+  -- stand in (APPROVED.md §12)
+  if st.regions.border then st.regions.border:Hide() end
+  Dr.placeStrips(st.equipGlow, st.front, e, B.equippedGlow, B.equipped, B.equippedGlowAlpha, true)
+
   local sizes = ns.Look.fontSizes(opts.fontSize)
   local cd = st.regions.cooldown
   if cd then

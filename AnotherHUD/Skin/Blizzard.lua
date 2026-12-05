@@ -47,7 +47,15 @@ function Blizzard.regions(b)
   add(method(b, "GetHighlightTexture"))
   add(method(b, "GetPushedTexture"))
   add(method(b, "GetCheckedTexture"))
-  for _, k in ipairs({ "Flash", "Border", "NewActionTexture", "SpellHighlightTexture", "SlotBackground", "SlotArt" }) do add(field(b, k)) end
+  -- by key, else by global name: on Forever the equipped-item border is only
+  -- <button>Border (seen with /fstack 2026-12-05). It stays (the green frame
+  -- on an equipped item); the skin only stretches it over the button.
+  local name = type(b.GetName) == "function" and b:GetName() or nil
+  local function find(k) return field(b, k) or (name and region(rawget(_G, name .. k))) or nil end
+  out.border = find("Border")
+  for _, k in ipairs({ "Flash", "NewActionTexture", "SpellHighlightTexture", "SlotBackground", "SlotArt" }) do
+    add(find(k))
+  end
   for _, k in ipairs({ "AutoCastOverlay", "AutoCastable", "AutoCastShine" }) do
     local t = field(b, k)
     if t then out.autocast[#out.autocast + 1] = t end

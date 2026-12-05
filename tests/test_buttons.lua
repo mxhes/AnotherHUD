@@ -410,6 +410,125 @@ h.test("Modern: rounded backdrop, Inter, sky blue hover, amber active and glow",
   cleanup()
 end)
 
+-- The mask on `t` with this texture file, if any.
+local function maskWith(t, file)
+  for _, m in ipairs(t._masks or {}) do
+    if m._texture == file then return m end
+  end
+end
+
+-- Runs fn with IsEquippedAction answering `equipped` (a table: slot -> bool).
+local function withEquipped(equipped, fn)
+  fakes.withGlobals({ IsEquippedAction = function(a) return equipped[a] == true end }, fn)
+end
+
+h.test("equipped (Modern): the edge turns green with the inner glow; hover wins the edge", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local equipped = { [1] = true }
+  withEquipped(equipped, function()
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(shownCount(st.equipGlow), 4)
+    h.eq(hexOf(ns, st.edge._borderColor), "4fd96b")
+    b._scripts.OnEnter(b)
+    h.eq(hexOf(ns, st.edge._borderColor), "80d1ff")
+    h.eq(shownCount(st.equipGlow), 4)
+    b._scripts.OnLeave(b)
+    h.eq(hexOf(ns, st.edge._borderColor), "4fd96b")
+    -- taken off: back to the plain edge, no glow
+    equipped[1] = false
+    ns.Skin.Button.refresh(b)
+    h.eq(shownCount(st.equipGlow), 0)
+    h.eq(hexOf(ns, st.edge._borderColor), "3a4566")
+  end)
+  cleanup()
+end)
+
+h.test("equipped (Classic): the skin's own edge lines turn green", function()
+  local ns, _, cleanup = setup()
+  withEquipped({ [1] = true }, function()
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(hexOf(ns, st.back._borderColor), "4fd96b")
+    h.eq(shownCount(st.equipGlow), 4)
+  end)
+  cleanup()
+end)
+
+h.test("Blizzard's equipped art stays hidden when Blizzard shows it again", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local b = button("ActionButton1")
+  b.Border = fakes.frame()
+  ns.Skin.Button.skin(b, OPTS)
+  h.eq(b.Border._shown, false)
+  b.Border:Show()
+  h.eq(b.Border._shown, false)
+  b.Border:SetAlpha(1)
+  h.eq(b.Border._shown, false)
+  cleanup()
+end)
+
+h.test("Modern: the edge sits above the icon, the icon fills the button under a rounded mask", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local b = button("ActionButton1")
+  b._level = 3
+  ns.Skin.Button.skin(b, OPTS)
+  local st = ns.Skin.Button.state(b)
+  -- the edge: its own frame above the front overlays, the Rounded strip, no fill
+  h.eq(st.edge._backdrop.edgeFile, ns.Theme.textures.skinRounded)
+  h.eq(st.edge._backdrop.bgFile, nil)
+  h.eq(st.edge._shown, true)
+  h.eq(st.edge._level > st.front._level, true)
+  h.eq(hexOf(ns, st.edge._borderColor), "3a4566")
+  -- the icon reaches the button's edge, cut by the rounded mask
+  h.eq(firstPoint(b.icon, "TOPLEFT"), { 0, 0 })
+  h.eq(maskWith(b.icon, ns.Theme.textures.iconMaskRounded) ~= nil, true)
+  -- the cooldown keeps its place inside the edge
+  h.eq(firstPoint(b.cooldown, "TOPLEFT"), { 1, -1 })
+  -- hover paints the edge above the icon
+  st.hover = true
+  ns.Skin.Base.paintEdges(st)
+  h.eq(hexOf(ns, st.edge._borderColor), "80d1ff")
+  cleanup()
+end)
+
+h.test("leaving Modern hides the top edge and takes the mask off; back again adds it once", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, OPTS)
+  local st = ns.Skin.Button.state(b)
+  ns.DB.profile().skin = "slate"; ns.Look.refresh()
+  ns.Skin.Button.skin(b, OPTS)
+  h.eq(st.edge._shown, false)
+  h.eq(maskWith(b.icon, ns.Theme.textures.iconMaskRounded), nil)
+  h.eq(firstPoint(b.icon, "TOPLEFT"), { 2, -2 })
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  ns.Skin.Button.skin(b, OPTS)
+  ns.Skin.Button.skin(b, OPTS)
+  local n = 0
+  for _, m in ipairs(b.icon._masks) do if m._texture == ns.Theme.textures.iconMaskRounded then n = n + 1 end end
+  h.eq(n, 1)
+  h.eq(st.edge._shown, true)
+  cleanup()
+end)
+
+h.test("Modern framed (padding 0): no top edge, no mask, the bar frame draws the edge", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, FRAMED)
+  local st = ns.Skin.Button.state(b)
+  h.eq(st.edge == nil or st.edge._shown == false, true)
+  h.eq(maskWith(b.icon, ns.Theme.textures.iconMaskRounded), nil)
+  cleanup()
+end)
+
 h.test("a skin switch repaints the glow and the texts", function()
   local ns, _, cleanup = setup()
   local b = button("ActionButton1")

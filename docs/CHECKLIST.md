@@ -16,6 +16,9 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
+Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon
+(APPROVED.md 11): all checked in the client (2026-12-05).
+
 Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and 2026-12-04):
 
 - [x] Blizzard's Edit Mode list is read: with the switch on, Hide shows on Damage Meter, Cooldown Manager, Raid Frames, Status Bar 2 and other frames outside the first list (`QoL.discover`, `Core/QoLDiscover.lua`).

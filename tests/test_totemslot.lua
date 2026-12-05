@@ -149,6 +149,21 @@ h.test("Modern: the time text in Inter and amber", function()
   cleanup()
 end)
 
+h.test("Modern totem slot: the icon fills the slot under the top edge and its rounded mask", function()
+  local ns, holder, inner, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local S = ns.Skin.TotemSlot
+  local st = S.create(holder, inner, 1)
+  S.layout(st, {})
+  h.eq(st.edge._shown, true)
+  h.eq(st.edge._level > st.art._level, true)
+  local tl
+  for _, p in ipairs(st.icon._points or {}) do if p[1] == "TOPLEFT" then tl = { p[4], p[5] } end end
+  h.eq(tl, { 0, 0 })
+  h.eq(st.icon._masks[1]._texture, ns.Theme.textures.iconMaskRounded)
+  cleanup()
+end)
+
 h.test("Blizzard totem slot: icon frame atlas, no drain bar, time under the icon", function()
   local ns, holder, inner, _, cleanup = setup()
   ns.DB.profile().skin = "blizzard"; ns.Look.refresh()

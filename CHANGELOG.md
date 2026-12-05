@@ -7,6 +7,8 @@
 - Quality of life: a "Windows" switch (off by default, no reload) lets you move nineteen Blizzard windows (Character, Bags, Spellbook (with talents), World map, Bank, Mail and more) in Edit Mode or by dragging the title bar, with Scale, Reset Position and Reset all windows. Only Character and Bags are checked in the client so far.
 - Quality of life: NPC shortcuts (each off by default): Instant bank and Instant flight map skip the chat window (not when the NPC has a quest; hold Shift for the chat), Sell junk sells grey items at vendors, Auto repair repairs there with guild money first.
 - Action bars: AnotherBars' bars (Action Bars 1-8, Stance, Pet, totem bar, radial menu rings, micro menu and bag bar options) are now part of AnotherHUD and follow its skin and fonts.
+- Action bars (Modern): the edge is drawn above the icon, so no dark strip shows between icon and edge at any UI scale.
+- Action bars: an equipped item on a bar (a trinket) gets a green edge with a soft inner glow that lines up with the button; it replaces Blizzard's green frame, which sat out of line.
 - The options page (/ahud) has three pages: General, Action bars and Quality of life; /abars opens the Action bars page, /abars rings the ring setup.
 - If you used AnotherBars, AnotherHUD copies its saved settings (bar settings, positions, rings) once on the first login with both on; then turn AnotherBars off and /reload.
 

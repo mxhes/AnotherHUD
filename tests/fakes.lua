@@ -59,6 +59,11 @@ record("AddMaskTexture", function(self, m)
   self._masks = self._masks or {}
   self._masks[#self._masks + 1] = m
 end)
+record("RemoveMaskTexture", function(self, m)
+  for i, v in ipairs(self._masks or {}) do
+    if v == m then table.remove(self._masks, i); break end
+  end
+end)
 -- GetPoint(i) answers the i-th anchor; without an index it answers the last
 -- SetPoint's arguments (nil before any).
 function methods.GetPoint(self, i)

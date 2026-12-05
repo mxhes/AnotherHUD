@@ -13,7 +13,7 @@ local ADDON, ns = ...
 -- One event frame, created on the first switch-on, listens only while a
 -- switch is on. No client calls at load; a call missing on Forever does
 -- nothing.
--- UNVERIFIED (check in client): C_GossipInfo.GetActiveQuests /
+-- Checked in the client (2026-12-05): C_GossipInfo.GetActiveQuests /
 -- GetAvailableQuests (questID, isComplete, isTrivial) / SelectActiveQuest /
 -- SelectAvailableQuest, the QUEST_GREETING calls GetNumActiveQuests,
 -- GetActiveTitle, GetNumAvailableQuests, GetAvailableQuestInfo,

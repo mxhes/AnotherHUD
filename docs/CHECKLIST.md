@@ -92,15 +92,7 @@ NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): al
 
 Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
-Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`):
-
-- [ ] The "Quests" fold-out shows Accept quests and Hand in quests, and opens and closes.
-- [ ] Accept quests: an NPC with one new quest gives it without the window (`GOSSIP_SHOW`, `C_GossipInfo.GetAvailableQuests` / `SelectAvailableQuest`, `QUEST_DETAIL`, `AcceptQuest`); a grey quest is not taken (`isTrivial`).
-- [ ] Hand in quests: a finished quest with one reward or none is handed in (`GetActiveQuests` `isComplete`, `SelectActiveQuest`, `QUEST_PROGRESS`, `IsQuestCompletable`, `CompleteQuest`, `QUEST_COMPLETE`, `GetNumQuestChoices`, `GetQuestReward`); with two rewards the window stays.
-- [ ] Accept window left alone: a grey quest at a one-quest NPC (`GetQuestID`, `C_QuestLog.IsQuestTrivial`), a quest shared by a party member (`UnitIsPlayer("npc")`), a quest the game accepts by itself (`QuestGetAutoAccept`).
-- [ ] An older NPC with a quest list (`QUEST_GREETING`, `GetActiveTitle`, `GetAvailableQuestInfo`) works the same.
-- [ ] Shift held: every window shows as usual. A quest asking for gold stays (`GetQuestMoneyToGet`).
-- [ ] An NPC with several quests: all handled one after another; Instant bank / flight map still step aside while quests are there.
+Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 ## Release steps
 

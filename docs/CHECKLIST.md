@@ -124,6 +124,8 @@ Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
 - [ ] Class colors: a player's name in the tooltip takes their class color; a creature's name stays as it is. Which hook runs on Forever (`TooltipDataProcessor.AddTooltipPostCall` or `OnTooltipSetUnit`), `GameTooltip:GetUnit()` giving a unit token, `UnitClass`'s second return, `RAID_CLASS_COLORS`.
 - [ ] Show target: a mob attacking someone shows "Targeting: name"; one attacking you shows "Targeting: you" in a warm color; a unit without a target adds no line. The line stays after the tooltip resizes (`AddDoubleLine`, `Show`).
 - [ ] Hovering a fighting mob or player for several seconds: exactly one "Targeting:" line, never two (the post call runs again when the tooltip refreshes).
+- [ ] Show guild rank: a guilded player's second line reads `<Guild> - Rank` (UNVERIFIED: `GetGuildInfo(unit)` giving guild and rank, the guild line being `GameTooltipTextLeft2` with exactly `<Guild>`, `SetText` keeping the tooltip's width); an unguilded player and a creature are unchanged.
+- [ ] Show item / spell IDs (off by default): with it ticked, item, spell and aura tooltips end in a dim "ID n" line, once per hover (UNVERIFIED: `Enum.TooltipDataType.Item` / `.Spell` post calls and `data.id` on Forever); off, no line. The Quality of life fold-out and the Edit Mode panel show the same four boxes.
 - [ ] Both options off: the tooltip is as before. The Tooltip module off (Edit Mode checklist) leaves the two options working; with the options off too, the tooltip is Blizzard's.
 - [ ] No error or taint line when mousing over units in combat, in a raid and on secret units (names that are secret values).
 

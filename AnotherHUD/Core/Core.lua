@@ -80,6 +80,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Mail then ns.QoL.Mail.refresh() end
   -- Decline duels / guild invites: listen while a switch is on
   if ns.QoL and ns.QoL.Requests then ns.QoL.Requests.refresh() end
+  -- Quieter error text: takes UI_ERROR_MESSAGE over while on
+  if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

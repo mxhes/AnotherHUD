@@ -130,6 +130,14 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 - [ ] Guild roster names: do they carry a realm tag on Forever (`GetGuildRosterInfo`)? A guild member is still not declined (names compared without it).
 - [ ] The roster loads after login (`C_GuildInfo.GuildRoster`, `GUILD_ROSTER_UPDATE`); right after login a guild member is not declined.
 - [ ] After `DeclineGuild()` the `GuildInviteFrame` closes; after `CancelDuel()` the duel popup closes (`StaticPopup_Hide("DUEL_REQUESTED")`).
+Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`):
+
+- [ ] The "Errors" fold-out shows Quieter error text and opens and closes.
+- [ ] With it on, "Not enough rage / energy / mana", "Ability is not ready yet" and "Out of range" no longer show on screen; other errors (inventory full, stunned) still do, in red.
+- [ ] `UI_ERROR_MESSAGE(errorType, message)` has those arguments on Forever; which of `QoLErrorRules.NAMES` exist as globals (a missing one only means that line is not hidden).
+- [ ] Turned off: all errors show again at once, no reload (`UIErrorsFrame:RegisterEvent` after `UnregisterEvent`).
+- [ ] No taint message appears in combat after turning it on and off.
+- [ ] A kept error still plays its voice line (inventory full) and a repeated error replaces its line instead of stacking (`UIErrorsFrame:TryDisplayMessage` exists on Forever, else the `AddMessage` fallback with the error type as id).
 
 ## Release steps
 

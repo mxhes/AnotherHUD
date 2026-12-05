@@ -72,6 +72,7 @@ Core/QoLQuestRules.lua
 Core/QoLRequestRules.lua
 Core/QoLItemRules.lua
 Core/QoLMailRules.lua
+Core/QoLErrorRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -115,6 +116,7 @@ QoL/Quests.lua
 QoL/Requests.lua
 QoL/Items.lua
 QoL/Mail.lua
+QoL/Errors.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

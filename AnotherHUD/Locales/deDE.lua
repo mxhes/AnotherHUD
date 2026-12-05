@@ -360,6 +360,10 @@ ns.Locale.register("deDE", {
   ["Declined a duel from %s"] = "Duell von %s abgelehnt",
   ["Declined a guild invite from %s (%s)"] = "Gildeneinladung von %s (%s) abgelehnt",
   ["Declined a guild invite from %s"] = "Gildeneinladung von %s abgelehnt",
+  -- Quieter error text (QoL/Errors.lua, UI/Settings.lua)
+  ["Errors"] = "Fehler",
+  ["Quieter error text"] = "Weniger Fehlertext",
+  ["Hides red error lines like 'Not enough rage' or 'Ability is not ready yet'. Other errors still show."] = "Blendet rote Fehlerzeilen wie 'Nicht genug Wut' oder 'Fähigkeit noch nicht bereit' aus. Andere Fehler bleiben sichtbar.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

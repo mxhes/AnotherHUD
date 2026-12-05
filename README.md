@@ -140,6 +140,9 @@ Two switches on the options page, in the "Requests" section of the Quality of li
 - **Decline guild invites**: a guild invite is declined at once.
 
 A request from a friend or from a member of your own guild is never declined; you get the popup as usual. Each decline leaves one line in the chat ("Declined a duel from ..."). Group invites and trade requests are not touched.
+### Quieter error text
+
+A switch on the options page, in the "Errors" section of the Quality of life page, off by default. It hides the red error lines in the middle of the screen that only repeat what the action bar shows: not enough rage, energy or mana, ability not ready, out of range, not facing the target, no target. All other errors still show. Chat is not touched, and the error voice still plays for the lines that stay (hidden lines are silent). Turning it off needs no reload.
 
 ## Known gaps
 

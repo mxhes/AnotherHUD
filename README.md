@@ -62,7 +62,7 @@ The action bars of AnotherBars are now part of AnotherHUD: Action Bars 1-8, the 
 
 ## Options
 
-The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. Its Skin dropdown gives every frame the same skin at once; picking Blizzard there also gives every frame the Blizzard bar texture (each frame can still pick another one in Edit Mode). Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
+The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anotherhud) and the Settings button in a frame's Edit Mode panel open it. /abars (or /anotherbars) opens its Action bars page, /abars rings the ring setup. Its Skin dropdown gives every frame the same skin at once; picking Blizzard there also gives every frame the Blizzard bar texture (each frame can still pick another one in Edit Mode). Afterwards each frame can still get a skin of its own in Edit Mode; the dropdown then shows the skin you picked there last.
 
 The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
 

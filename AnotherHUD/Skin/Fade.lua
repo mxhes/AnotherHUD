@@ -114,7 +114,7 @@ local function fmt(v)
   return string.format("%.2f", v)
 end
 
--- Lines for a fade report (its slash command arrives with Plan 3): the
+-- Lines for a fade report (/abars fade says them): the
 -- shared state, then each bar's driver.
 function SkinFade.report()
   local lines = { "combat=" .. tostring(shared.combat) .. " editMode=" .. tostring(shared.editMode) }

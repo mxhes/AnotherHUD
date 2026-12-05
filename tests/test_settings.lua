@@ -154,6 +154,80 @@ h.test("/ahud and /anotherhud open the page", function()
   end)
 end)
 
+h.test("/abars and /anotherbars open the Action bars page", function()
+  local ns = load()
+  local list = {}
+  fakes.withGlobals({ SlashCmdList = list, SLASH_ANOTHERHUD1 = fakes.NIL, SLASH_ANOTHERHUD2 = fakes.NIL,
+    SLASH_ANOTHERBARS1 = fakes.NIL, SLASH_ANOTHERBARS2 = fakes.NIL }, function()
+    ns.UI.Settings.registerSlash()
+    h.eq({ _G.SLASH_ANOTHERHUD1, _G.SLASH_ANOTHERHUD2 }, { "/ahud", "/anotherhud" })
+    h.eq({ _G.SLASH_ANOTHERBARS1, _G.SLASH_ANOTHERBARS2 }, { "/abars", "/anotherbars" })
+    h.eq(type(list.ANOTHERHUD), "function")
+    h.eq(type(list.ANOTHERBARS), "function")
+    local opened = {}
+    ns.UI.Settings.open = function(id) opened[#opened + 1] = id or "general" end
+    list.ANOTHERBARS("")
+    h.eq(opened, { "bars" })
+    list.ANOTHERHUD("")
+    h.eq(opened, { "bars", "general" })
+  end)
+end)
+
+local function bars()
+  local ns = load()
+  local said = {}
+  ns.Util.say = function(msg) said[#said + 1] = msg end
+  local opened = {}
+  ns.UI.Settings.open = function(id) opened[#opened + 1] = id end
+  return ns, said, opened
+end
+
+h.test("/abars rings opens the ring setup", function()
+  local ns, said, opened = bars()
+  local n = 0
+  ns.UI.RingSetup = { open = function() n = n + 1 end }
+  ns.UI.Settings.barsCommand("rings")
+  ns.UI.Settings.barsCommand("  RINGS ")
+  h.eq(n, 2)
+  h.eq(#said + #opened, 0)
+  ns.UI.RingSetup = nil
+  ns.UI.Settings.barsCommand("rings")
+end)
+
+h.test("/abars fade says one line per report line", function()
+  local ns, said = bars()
+  ns.Skin = { Fade = { report = function() return { "a", "b" } end } }
+  ns.UI.Settings.barsCommand("fade")
+  h.eq(said, { "a", "b" })
+  ns.Skin = nil
+  ns.UI.Settings.barsCommand("fade")
+  ns.Skin = {}
+  ns.UI.Settings.barsCommand("fade")
+  h.eq(#said, 2)
+end)
+
+h.test("/abars version, unknown words and nothing", function()
+  local ns, said, opened = bars()
+  fakes.withGlobals({ C_AddOns = { GetAddOnMetadata = function(name, field)
+    h.eq({ name, field }, { "AnotherHUD", "Version" })
+    return "1.2.3"
+  end } }, function()
+    ns.UI.Settings.barsCommand("version")
+    ns.UI.Settings.barsCommand("unknown stuff")
+  end)
+  h.eq(said, { "version 1.2.3", "version 1.2.3" })
+  fakes.withGlobals({ C_AddOns = fakes.NIL }, function()
+    ns.UI.Settings.barsCommand("version")
+  end)
+  h.eq(said[3], "version dev")
+  fakes.withGlobals({ C_AddOns = { GetAddOnMetadata = function() return nil end } }, function()
+    ns.UI.Settings.barsCommand("version")
+  end)
+  h.eq(said[4], "version dev")
+  ns.UI.Settings.barsCommand(nil)
+  h.eq(opened, { "bars" })
+end)
+
 h.test("setAll gives every frame a text option; bad values are refused", function()
   local ns = load()
   local S = ns.UI.Settings

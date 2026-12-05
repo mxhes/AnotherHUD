@@ -314,11 +314,34 @@ function Settings.open(id)
   api.OpenToCategory(target:GetID())
 end
 
--- /ahud and /anotherhud open the page.
+-- /abars <word>: "" opens the Action bars page, "rings" the ring setup,
+-- "fade" says the fade report, "version" (and any other word) the version.
+function Settings.barsCommand(msg)
+  local word = string.lower(string.match(tostring(msg or ""), "^%s*(%S*)") or "")
+  if word == "" then
+    Settings.open("bars")
+  elseif word == "rings" then
+    if ns.UI.RingSetup and ns.UI.RingSetup.open then ns.UI.RingSetup.open() end
+  elseif word == "fade" then
+    local fade = ns.Skin and ns.Skin.Fade
+    if fade and fade.report then
+      for _, line in ipairs(fade.report()) do ns.Util.say(line) end
+    end
+  else
+    local addons = rawget(_G, "C_AddOns")
+    local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
+    ns.Util.say("version " .. (type(v) == "string" and v or "dev"))
+  end
+end
+
+-- /ahud and /anotherhud open the page; /abars and /anotherbars the Action
+-- bars page (barsCommand).
 function Settings.registerSlash()
   if type(rawget(_G, "SlashCmdList")) ~= "table" then return end
   _G.SLASH_ANOTHERHUD1, _G.SLASH_ANOTHERHUD2 = "/ahud", "/anotherhud"
   _G.SlashCmdList.ANOTHERHUD = function() Settings.open() end
+  _G.SLASH_ANOTHERBARS1, _G.SLASH_ANOTHERBARS2 = "/abars", "/anotherbars"
+  _G.SlashCmdList.ANOTHERBARS = function(msg) Settings.barsCommand(msg) end
 end
 
 ns.UI.Settings = Settings

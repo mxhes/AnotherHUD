@@ -132,6 +132,14 @@ Camera (`QoL/Camera.lua`, `Core/QoLCameraRules.lua`):
 - [ ] Reduce camera motion: bobbing is off and turning is gentler (`cameraBobbing`, `cameraYawSmoothSpeed`, `cameraPitchSmoothSpeed`; the calm values 0 / 90 / 90 are UNVERIFIED); unticking restores the old values.
 - [ ] After a /reload, a relog and opening the game's own camera options, the settings are still ours (`PLAYER_ENTERING_WORLD` re-applies them; the game's own values are only read then, after its synced settings are in: going back to default must give the value you had before, also on a second PC); a missing CVar leaves no error.
 
+Clean screenshots (`QoL/Screenshot.lua`, `Core/QoLShotRules.lua`):
+
+- [ ] The Quality of life page has a "Screenshots" fold-out (after Camera, before Windows) with "Hide UI for screenshots", off by default; it is not in the Edit Mode checklist.
+- [ ] Switch on, press the screenshot key out of combat: the UI disappears for the shot and returns right after; the saved picture has no UI (UNVERIFIED: `SCREENSHOT_STARTED` / `SCREENSHOT_SUCCEEDED` / `SCREENSHOT_FAILED` exist on Forever and fire before the picture is taken; `UIParent:Hide()` / `Show()` from addon code).
+- [ ] In combat: the shot is taken with the UI, nothing breaks.
+- [ ] Hide the UI with Alt+Z first, then take a shot: the UI stays hidden afterwards.
+- [ ] A hidden UI never stays hidden (the 3 s fallback); switching the option off while it is hidden brings it back.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

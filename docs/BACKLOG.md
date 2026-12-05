@@ -5,7 +5,6 @@ Ideas not built yet.
 - Edit Mode grid snap: find a readable API for Blizzard's grid spacing; until then our frames don't snap to the grid (`opts.grid = nil` in `EditMode/Glue.lua`).
 - Quality of life: Graphics options (own QoL plan, design first).
 - Quality of life ideas (2026-12-05, from player wishlists; each decided case by case, design first):
-  - Auto-type DELETE when destroying an item.
   - Decline duels and guild invites silently (friends and guild excepted).
   - Release spirit in battlegrounds by itself (check in client).
   - Accept summons after a short delay (the call may be protected: check in client first).

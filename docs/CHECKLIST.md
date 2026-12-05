@@ -112,6 +112,14 @@ Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Sett
 - [ ] With Windows on, the button moves with the mail window.
 - [ ] Does Forever's inbox already show Blizzard's own "Open All" button (`OpenAllMail`, retail since Legion)? If so, ours doubles it: decide with the player (hide ours, or drop the feature).
 - [ ] A unique item already owned is passed over and the next letters are emptied; auction letters that delete themselves do not stop the run.
+Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`):
+
+- [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.
+- [ ] Destroying a good (rare or better) item: the box is filled with the word and the Delete button is usable without typing (popup `DELETE_GOOD_ITEM`, `StaticPopup_Visible`, the box as `EditBox` / `editBox` / `StaticPopup1EditBox`, `DELETE_ITEM_CONFIRM_STRING`); you click Delete.
+- [ ] Pressing Enter after the fill does not delete (the box lost the cursor, `ClearFocus`); only a click on Delete does.
+- [ ] A good quest item (`DELETE_GOOD_QUEST_ITEM`) the same.
+- [ ] A common or grey item (plain "Are you sure?") is untouched; other popups too.
+- [ ] Turned off: the box stays empty (no reload needed).
 
 ## Release steps
 

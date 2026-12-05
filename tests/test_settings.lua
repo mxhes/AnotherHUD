@@ -694,6 +694,8 @@ local function npcNs()
     tooltip = "Lets you move windows", onToggle = function() end }
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
     defaultEnabled = false, entry = { id = "character" } }
+  ns.Modules.define{ id = "qolshot", label = "Hide UI for screenshots", kind = "misc", group = "screenshots",
+    defaultEnabled = false, tooltip = "Hides the UI", onToggle = function() end }
   ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
     defaults = { follow = "default", calm = false },
     settings = { { section = "Camera", controls = {
@@ -729,7 +731,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Windows" })
+    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Screenshots", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -801,7 +803,7 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looti
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Windows" })
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Screenshots", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
     for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
@@ -875,6 +877,23 @@ h.test("the Camera fold-out: a dropdown and a checkbox, default until changed, s
   end)
 end)
 
+h.test("the Screenshots fold-out has the switch, hidden until opened, and it turns the module on", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local globals, rec = foldApi()
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(shown(rec.boxes["Hide UI for screenshots"]), false)
+    rec.sections["Screenshots"].data.expanded = true
+    h.eq(shown(rec.boxes["Hide UI for screenshots"]), true)
+    local s = rec.settings.ANOTHERHUD_QOL_QOLSHOT
+    h.eq(s.get(), false)
+    s.set(true)
+    h.eq(ns.Modules.isEnabled("qolshot"), true)
+    h.eq(ns.UI.Settings.pageOf("qolshot"), "qol")
+  end)
+end)
+
 h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
@@ -887,7 +906,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 11)
+    h.eq(#made, 12)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -951,7 +970,7 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Windows" })
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Screenshots", "header:Windows" })
       for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end

@@ -335,7 +335,7 @@ function Settings.pageOf(id)
   if spec and spec.group == "actionbars" then return "bars" end
   if (spec and (spec.qol == true or spec.group == "npc" or spec.group == "loot"
     or spec.group == "quests" or spec.group == "mail" or spec.group == "items"
-    or spec.group == "requests" or spec.group == "errors" or spec.group == "camera")) or string.sub(id, 1, 4) == "qol:" then
+    or spec.group == "requests" or spec.group == "errors" or spec.group == "camera" or spec.group == "screenshots")) or string.sub(id, 1, 4) == "qol:" then
     return "qol"
   end
   return "general"
@@ -537,7 +537,7 @@ local function barsPage(api, types, category, layout, sub)
 end
 
 -- Quality of life: the plain switches, then the NPC shortcuts, Looting,
--- Quests, Mail, Items, Requests, Errors, Tooltip, Camera and Windows fold-outs. `sub`: the page is its own sub-page.
+-- Quests, Mail, Items, Requests, Errors, Tooltip, Camera, Screenshots and Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "npc", "NPC shortcuts")
@@ -549,6 +549,7 @@ local function qolPage(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "errors", "Errors")
   tooltipSection(api, types, category, layout)
   cameraSection(api, types, category, layout)
+  groupSection(api, types, category, layout, "screenshots", "Screenshots")
   windowsSection(api, types, category, layout)
 end
 

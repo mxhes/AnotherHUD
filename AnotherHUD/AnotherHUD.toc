@@ -66,6 +66,7 @@ Core/QoLCatalog.lua
 Core/QoLDiscover.lua
 Core/QoLScreenRules.lua
 Core/QoLWindowRules.lua
+Core/QoLNpcRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -102,6 +103,8 @@ QoL/Systems.lua
 QoL/Screen.lua
 QoL/Windows.lua
 QoL/QoL.lua
+QoL/Gossip.lua
+QoL/Merchant.lua
 UI/Settings.lua
 UI/RingButtons.lua
 UI/RingSetup.lua

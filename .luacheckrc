@@ -52,4 +52,7 @@ read_globals = {
   -- the action bars: totem bar, rings and their setup window
   "GetTotemInfo", "SetOverrideBindingClick", "ClearOverrideBindings", "ClearCursor", "GetCursorInfo",
   "GetBindingAction", "GetBindingName", "StaticPopup_Show",
+  -- NPC shortcuts (QoL/Gossip.lua, QoL/Merchant.lua)
+  "IsShiftKeyDown", "CanMerchantRepair", "GetRepairAllCost", "RepairAllItems", "GetMoney",
+  "C_Container", "C_Item",
 }

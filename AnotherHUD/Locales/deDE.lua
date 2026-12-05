@@ -313,6 +313,20 @@ ns.Locale.register("deDE", {
   -- the window boxes' Edit Mode panel button (QoL/QoL.lua)
   ["Move in Edit Mode"] = "Im Bearbeitungsmodus bewegen",
   ["Reset all windows"] = "Fenster zurücksetzen",
+  -- NPC shortcuts (QoL/Gossip.lua, QoL/Merchant.lua, UI/Settings.lua)
+  ["NPC shortcuts"] = "NSC-Abkürzungen",
+  ["Instant bank"] = "Sofort zur Bank",
+  ["Talking to a banker opens the bank. Hold Shift for the chat."] = "Ein Gespräch mit einem Bankier öffnet die Bank. Umschalt halten für das Gespräch.",
+  ["Instant flight map"] = "Sofort zur Flugkarte",
+  ["Talking to a flight master opens the flight map. Hold Shift for the chat."] = "Ein Gespräch mit einem Flugmeister öffnet die Flugkarte. Umschalt halten für das Gespräch.",
+  ["Sell junk"] = "Plunder verkaufen",
+  ["Sells grey items when a vendor window opens."] = "Verkauft graue Gegenstände, sobald ein Händlerfenster aufgeht.",
+  ["Auto repair"] = "Automatisch reparieren",
+  ["Repairs at vendors, with guild money first."] = "Repariert bei Händlern, zuerst mit Gildengold.",
+  ["Repaired for %s"] = "Repariert für %s",
+  ["Repaired for %s (guild money)"] = "Repariert für %s (Gildengold)",
+  ["Not enough gold to repair"] = "Nicht genug Gold zum Reparieren",
+  ["Sold junk for %s"] = "Plunder verkauft für %s",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

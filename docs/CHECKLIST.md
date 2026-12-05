@@ -83,6 +83,8 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 - [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.
 - [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
 
+NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

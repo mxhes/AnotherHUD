@@ -101,6 +101,17 @@ Good to know:
 - After you turn the switch off, only the Settings button stays on Blizzard's panels until a /reload.
 - Hiding the Player frame does not hide a detached cast bar or resource bar. Each has its own Hide. The resource bar's Hide works only while it is detached.
 
+### NPC shortcuts
+
+Four switches on the options page, under "NPC shortcuts" on the Quality of life page, each on its own and off by default:
+
+- **Instant bank**: talking to a banker opens the bank right away, without the chat window.
+- **Instant flight map**: talking to a flight master opens the flight map right away.
+- **Sell junk**: when a vendor window opens, every grey item in your bags is sold, and the chat says how much it brought.
+- **Auto repair**: when a vendor can repair, everything is repaired. Your guild pays when it allows you to and has enough; otherwise your own gold. The chat says the cost and who paid, or that you don't have enough gold.
+
+The bank and flight map shortcuts never skip the chat window when the NPC has a quest for you (to pick up or to hand in). Hold Shift while you talk to the NPC to get the chat window anyway. At a vendor, repairing comes first, then selling.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

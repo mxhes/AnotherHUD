@@ -141,6 +141,31 @@ local function qolSection(api, types, category, layout)
   end
 end
 
+-- The NPC shortcuts (`group == "npc"`, QoL/Gossip.lua, QoL/Merchant.lua) in
+-- define order.
+function Settings.npcShortcuts()
+  local out = {}
+  for _, spec in ipairs(ns.Modules.list()) do
+    if spec.group == "npc" then out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip } end
+  end
+  return out
+end
+
+-- The "NPC shortcuts" section: a header and one checkbox per shortcut that
+-- turns its module on or off (off by default).
+local function npcSection(api, types, category, layout)
+  local list = Settings.npcShortcuts()
+  if #list == 0 or type(api.CreateCheckbox) ~= "function" then return end
+  header(api, layout, L["NPC shortcuts"])
+  for _, item in ipairs(list) do
+    local id = item.id
+    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
+      L[item.label], false, function() return ns.Modules.isEnabled(id) end,
+      function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
+    api.CreateCheckbox(category, setting, L[item.tooltip])
+  end
+end
+
 -- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
 function Settings.qolWindows()
   local out = {}
@@ -176,7 +201,7 @@ local function windowsSection(api, types, category, layout)
 end
 
 -- The options page a module id belongs to: "bars" (an action bar module,
--- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module or a `qol:` window) or
+-- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module, an NPC shortcut or a `qol:` window) or
 -- "general" (everything else, nil and unknown ids too). A page name passes
 -- through as is.
 function Settings.pageOf(id)
@@ -185,7 +210,7 @@ function Settings.pageOf(id)
   if string.sub(id, 1, 5) == "ring:" then return "bars" end
   local spec = ns.Modules.get(id)
   if spec and spec.group == "actionbars" then return "bars" end
-  if (spec and spec.qol == true) or string.sub(id, 1, 4) == "qol:" then return "qol" end
+  if (spec and (spec.qol == true or spec.group == "npc")) or string.sub(id, 1, 4) == "qol:" then return "qol" end
   return "general"
 end
 
@@ -271,9 +296,10 @@ local function barsPage(api, types, category, layout, sub)
   end)
 end
 
--- Quality of life: the switches and the Windows list.
+-- Quality of life: the switches, the NPC shortcuts and the Windows list.
 local function qolPage(api, types, category, layout)
   qolSection(api, types, category, layout)
+  npcSection(api, types, category, layout)
   windowsSection(api, types, category, layout)
 end
 

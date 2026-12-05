@@ -69,6 +69,7 @@ Core/QoLWindowRules.lua
 Core/QoLNpcRules.lua
 Core/QoLLootRules.lua
 Core/QoLQuestRules.lua
+Core/QoLMailRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua

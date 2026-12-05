@@ -264,3 +264,63 @@ h.test("unit info texts have German entries", function()
     h.eq(type(strings[key]), "string", key)
   end
 end)
+
+h.test("secret values: a secret class file does not recolor, a secret target name still reaches the widget", function()
+  local secret = fakes.secret
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = secret("name") } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Options.set("tooltip", "showTarget", true)
+    _G.UnitClass = function() return "Mage", secret("class") end
+    ns.Tooltip.onUnit(tip)
+    h.eq(colors, {}, "a secret class file is dropped")
+    h.eq(#lines, 1, "the secret name went to AddDoubleLine unread")
+  end)
+end)
+
+h.test("secret values: a secret unit token or secret booleans change nothing and raise nothing", function()
+  local secret = fakes.secret
+  withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", true)
+    ns.Options.set("tooltip", "showTarget", true)
+    function tip:GetUnit() return "Name", secret("unit") end
+    ns.Tooltip.onUnit(tip)
+    function tip:GetUnit() return "Name", "mouseover" end
+    _G.UnitIsPlayer = function() return secret("b") end
+    _G.UnitExists = function() return secret("b") end
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+    h.eq(colors, {})
+  end)
+end)
+
+h.test("a target without a readable name adds no line", function()
+  withUnit({ target = { exists = true, name = nil } }, function(ns, tip, lines)
+    ns.Options.set("tooltip", "showTarget", true)
+    ns.Tooltip.onUnit(tip)
+    h.eq(lines, {})
+  end)
+end)
+
+h.test("the unit hook goes to onUnit through HookScript when TooltipDataProcessor is missing", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 42,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local lem = fakeLem()
+  local tip = fakeTip("GameTooltip")
+  local hooked = {}
+  function tip:HookScript(name, f) hooked[#hooked + 1] = { name, f } end
+  local globals = { LibStub = fakes.libstub({ LibEditMode = lem }), AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL, GameTooltip = tip, TooltipDataProcessor = fakes.NIL,
+    GameTooltip_SetDefaultAnchor = function() end }
+  for _, name in ipairs(BLIZZARD) do globals[name] = fakes.frame(name) end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    h.eq(#hooked, 1)
+    h.eq(hooked[1][1], "OnTooltipSetUnit")
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)

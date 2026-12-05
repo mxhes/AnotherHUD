@@ -12,10 +12,11 @@ local ADDON, ns = ...
 -- does nothing and the scale goes back to 1, no /reload needed.
 -- Unit info (both options off by default, only while the module is on): a
 -- player's name line in their class color, and a "Targeting:" line for the
--- unit's target. Names and class files are only handed to widgets
--- (SetTextColor, AddDoubleLine), never compared or formatted (they may be
--- secret values); the whole handler runs in a pcall so a client difference
--- can never break a tooltip.
+-- unit's target. The unit token, class file and flags are read through
+-- Util.plain / plainString (a secret value is dropped unread); the target's
+-- name is only handed to the widget (AddDoubleLine), never compared or
+-- formatted; the whole handler runs in a pcall as a backstop so a client
+-- difference can never break a tooltip.
 -- UNVERIFIED (check in client): TooltipDataProcessor.AddTooltipPostCall with
 -- Enum.TooltipDataType.Unit (else GameTooltip:HookScript("OnTooltipSetUnit")),
 -- GameTooltip:GetUnit() giving a unit token in the hook, UnitClass's second
@@ -64,22 +65,29 @@ local function unitInfo(tip)
   if tip ~= tooltip() or not ns.Modules.isEnabled(ID) then return end
   local classColor, showTarget = opt("classColor"), opt("showTarget")
   if not (classColor or showTarget) or type(tip.GetUnit) ~= "function" then return end
-  local _, unit = tip:GetUnit()
-  if unit == nil then return end
+  -- the unit token and every flag are read through Util.plain / plainString:
+  -- a secret value is dropped unread (comparing or indexing it would raise)
+  local _, token = tip:GetUnit()
+  local unit = ns.Util.plainString(token)
+  if not unit then return end
   local isPlayer, unitClass = fn("UnitIsPlayer"), fn("UnitClass")
-  if classColor and isPlayer and unitClass and isPlayer(unit) then
+  if classColor and isPlayer and unitClass and ns.Util.plain(isPlayer(unit)) == true then
     local _, classFile = unitClass(unit)
-    local r, g, b = R.classColor(classFile, rawget(_G, "RAID_CLASS_COLORS"))
+    local file = ns.Util.plainString(classFile)
+    local r, g, b
+    if file then r, g, b = R.classColor(file, rawget(_G, "RAID_CLASS_COLORS")) end
     local left = rawget(_G, "GameTooltipTextLeft1")
     if r and type(left) == "table" and type(left.SetTextColor) == "function" then left:SetTextColor(r, g, b) end
   end
   local exists, isUnit, name = fn("UnitExists"), fn("UnitIsUnit"), fn("UnitName")
   if showTarget and exists and isUnit and name and type(tip.AddDoubleLine) == "function" then
     local target = unit .. "target"
-    local kind = R.targetKind(exists(target), isUnit(target, "player"))
-    if kind then
+    local kind = R.targetKind(ns.Util.plain(exists(target)), ns.Util.plain(isUnit(target, "player")))
+    -- the name goes to the widget as it is (it may be secret); no name, no line
+    local who = kind == "other" and name(target) or nil
+    if kind == "you" or who ~= nil then
       local c = TARGET_COLORS[kind]
-      tip:AddDoubleLine(L["Targeting:"], kind == "you" and L["you"] or name(target),
+      tip:AddDoubleLine(L["Targeting:"], kind == "you" and L["you"] or who,
         GREY[1], GREY[2], GREY[3], c[1], c[2], c[3])
       if type(tip.Show) == "function" then tip:Show() end
     end
@@ -103,8 +111,9 @@ local function hookUnit()
     unitHooked = true
     proc.AddTooltipPostCall(unitType, function(tip) Tooltip.onUnit(tip) end)
   elseif tooltip() and type(tooltip().HookScript) == "function" then
-    unitHooked = true
-    tooltip():HookScript("OnTooltipSetUnit", function(tip) Tooltip.onUnit(tip) end)
+    unitHooked = pcall(function()
+      tooltip():HookScript("OnTooltipSetUnit", function(tip) Tooltip.onUnit(tip) end)
+    end)
   end
 end
 

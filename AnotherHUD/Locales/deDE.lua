@@ -364,6 +364,11 @@ ns.Locale.register("deDE", {
   ["Errors"] = "Fehler",
   ["Quieter error text"] = "Weniger Fehlertext",
   ["Hides red error lines like 'Not enough rage' or 'Ability is not ready yet'. Other errors still show."] = "Blendet rote Fehlerzeilen wie 'Nicht genug Wut' oder 'Fähigkeit noch nicht bereit' aus. Andere Fehler bleiben sichtbar.",
+  -- Accept summons (QoL/Summons.lua)
+  ["Accept summons"] = "Beschwörungen annehmen",
+  ["Accepts a summon from your group after 5 seconds, not in combat. Decline or accept yourself in that time."] = "Nimmt eine Beschwörung aus deiner Gruppe nach 5 Sekunden an, nicht im Kampf. Nimm sie in der Zeit selbst an oder lehne ab.",
+  ["Accepting summon from %s in %d seconds"] = "Beschwörung von %s wird in %d Sekunden angenommen",
+  ["Accepted summon from %s"] = "Beschwörung von %s angenommen",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

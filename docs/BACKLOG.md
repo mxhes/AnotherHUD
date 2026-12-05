@@ -6,7 +6,6 @@ Ideas not built yet.
 - Quality of life: Graphics options (own QoL plan, design first).
 - Quality of life ideas (2026-12-05, from player wishlists; each decided case by case, design first):
   - Release spirit in battlegrounds by itself (check in client).
-  - Accept summons after a short delay (the call may be protected: check in client first).
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.
   - Durability warning: small figure that turns yellow / red.
   - Richer tooltips: class colors, guild rank, target of the unit, optional item / spell ID.

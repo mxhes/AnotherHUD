@@ -139,6 +139,14 @@ Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section i
 - [ ] No taint message appears in combat after turning it on and off.
 - [ ] A kept error still plays its voice line (inventory full) and a repeated error replaces its line instead of stacking (`UIErrorsFrame:TryDisplayMessage` exists on Forever, else the `AddMessage` fallback with the error type as id).
 
+Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`):
+
+- [ ] The "Requests" fold-out shows Accept summons.
+- [ ] A summon from a party member (`CONFIRM_SUMMON`, `C_SummonInfo.GetSummonConfirmSummoner`): a chat line says it is accepted in 5 seconds, then `C_SummonInfo.ConfirmSummon()` accepts it. **Is `ConfirmSummon()` blocked as protected on Forever? If so the module cannot work: drop it.**
+- [ ] Clicking Accept or Decline yourself within the 5 seconds: nothing happens afterwards (`CONFIRM_SUMMON_CANCELLED`, or the popup closing).
+- [ ] A summon from a stranger, and one while in combat: not accepted, the popup stays.
+- [ ] The popup closes after the accept (else `StaticPopup_Hide("CONFIRM_SUMMON")` is needed); `UnitInParty` / `UnitInRaid` work with the summoner's name (does `GetSummonConfirmSummoner` return a realm tag? the bare name is tried too); accepting by hand within the 5 seconds ends the automatic accept (no "Accepted" line); `GetSummonConfirmTimeLeft` exists.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

@@ -137,8 +137,8 @@ end
 -- and on the click), as Blizzard's keybindings page does with a template of
 -- its own. Ours: AnotherHUDSettingsSectionTemplate (UI/SettingsSection.xml,
 -- inherits SettingsExpandableSectionTemplate) with the mixin below; the
--- initializer answers SECTION_EXTENT. UNVERIFIED (check in client): the
--- template loads, the arrow turns and the rows fold.
+-- initializer answers SECTION_EXTENT. Checked in the client (2026-12-05):
+-- the template loads, the arrow turns and the rows fold.
 local SECTION_EXTENT = 25
 local SECTION_TEMPLATE = "AnotherHUDSettingsSectionTemplate"
 

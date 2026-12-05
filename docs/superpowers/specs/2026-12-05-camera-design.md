@@ -11,7 +11,7 @@ A "Camera" fold-out on the Quality of life page (after Tooltip, before
 Windows) with three rows. Each is off / "Game default" until the player
 changes it; the addon then sets the game's setting at login.
 
-- **Max zoom out:** a dropdown, Game default / Far / Farther / Farthest (factors 2.2 / 2.4 / 2.6, above the usual 1.9)
+- **Max zoom out:** a dropdown, Game default / Far / Farther / Farthest (factors 5 / 6 / 8, above Forever's own default of 4, reported by the player; whether larger values are accepted is unverified)
   (`cameraDistanceMaxZoomFactor`).
 - **Camera follow:** a dropdown, Game default / Smart / Always / Never
   (`cameraSmoothStyle`).

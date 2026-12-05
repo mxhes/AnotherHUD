@@ -7,7 +7,7 @@ local ADDON, ns = ...
 local QoLCameraRules = {}
 
 -- value -> CVar value text; "default" asks for nothing
-local ZOOM = { far = "2.2", farther = "2.4", farthest = "2.6" }
+local ZOOM = { far = "5", farther = "6", farthest = "8" }
 local FOLLOW = { smart = "1", always = "2", never = "0" }
 local CALM = { cameraBobbing = "0", cameraYawSmoothSpeed = "90", cameraPitchSmoothSpeed = "90" }
 

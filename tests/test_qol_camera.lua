@@ -51,7 +51,7 @@ h.test("camera: a changed row sets its game setting and saves the game's value f
   with(game(), function(ns, sets, cvars)
     ns.Options.set("camera", "zoom", "farthest")
     ns.QoL.Camera.refresh()
-    h.eq(sets, { "cameraDistanceMaxZoomFactor=2.6" })
+    h.eq(sets, { "cameraDistanceMaxZoomFactor=8" })
     h.eq(ns.db.cameraSaved, { cameraDistanceMaxZoomFactor = "1.9" })
     h.eq(cvars.cameraSmoothStyle, "0")
   end)
@@ -102,7 +102,7 @@ h.test("camera: a setting the game does not know is skipped without an error", f
     ns.Options.set("camera", "follow", "smart")
     ns.Options.set("camera", "zoom", "farther")
     ns.QoL.Camera.refresh()
-    h.eq(sets, { "cameraDistanceMaxZoomFactor=2.4" })
+    h.eq(sets, { "cameraDistanceMaxZoomFactor=6" })
   end)
 end)
 
@@ -142,7 +142,7 @@ h.test("camera: Blizzard resetting a setting is corrected at PLAYER_ENTERING_WOR
     h.eq(frames[1].events.PLAYER_ENTERING_WORLD, true)
     cvars.cameraDistanceMaxZoomFactor = "1.9" -- the game resets it
     frames[1].onEvent(frames[1], "PLAYER_ENTERING_WORLD")
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "2.4")
+    h.eq(cvars.cameraDistanceMaxZoomFactor, "6")
     h.eq(#sets, 2)
   end, { CreateFrame = CreateFrame })
 end)
@@ -160,7 +160,7 @@ h.test("camera: a restore the game refuses keeps the saved value for the next tr
     ns.Options.set("camera", "zoom", "farthest")
     refuse = true
     ns.Options.set("camera", "zoom", "default")
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "2.6")
+    h.eq(cvars.cameraDistanceMaxZoomFactor, "8")
     h.eq(ns.db.cameraSaved, { cameraDistanceMaxZoomFactor = "1.9" })
     refuse = false
     ns.QoL.Camera.refresh()
@@ -174,7 +174,7 @@ end)
 
 h.test("camera: the game's own setting is never taken from our value, floats compare as numbers", function()
   local cv = game()
-  cv.cameraDistanceMaxZoomFactor = "2.600000" -- already ours (saved data lost)
+  cv.cameraDistanceMaxZoomFactor = "8.000000" -- already ours (saved data lost)
   with(cv, function(ns, sets)
     ns.Options.set("camera", "zoom", "farthest")
     ns.QoL.Camera.refresh()

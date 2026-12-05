@@ -680,6 +680,8 @@ local function npcNs()
     tooltip = "Takes all loot", onToggle = function() end }
   ns.Modules.define{ id = "qolaccept", label = "Accept quests", kind = "misc", group = "quests", defaultEnabled = false,
     tooltip = "Accepts quests", onToggle = function() end }
+  ns.Modules.define{ id = "qolerrors", label = "Quieter error text", kind = "misc", group = "errors", defaultEnabled = false,
+    tooltip = "Hides spam errors", onToggle = function() end }
   ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
     tooltip = "Lets you move windows", onToggle = function() end }
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
@@ -713,7 +715,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Quality of life", "NPC shortcuts", "Looting", "Quests", "Windows" })
+    h.eq(headers, { "Quality of life", "NPC shortcuts", "Looting", "Quests", "Errors", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -772,7 +774,7 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looti
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Windows" })
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Errors", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
     for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
@@ -803,7 +805,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 4)
+    h.eq(#made, 5)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -867,7 +869,7 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Windows" })
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Errors", "header:Windows" })
       for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end
@@ -914,6 +916,10 @@ h.test("the Looting box turns Fast loot on", function()
     box.set(true)
     h.eq(ns.Modules.isEnabled("qolfastloot"), true)
   end)
+end)
+
+h.test("pageOf sorts Quieter error text into qol", function()
+  h.eq(npcNs().UI.Settings.pageOf("qolerrors"), "qol")
 end)
 
 h.test("pageOf sorts the quick quests into qol", function()

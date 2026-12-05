@@ -227,7 +227,7 @@ end
 -- A group's fold-out titled `title`: one checkbox per switch that turns its
 -- module on or off (off by default); nothing when the group is empty.
 -- NPC shortcuts ("npc"), Looting ("loot", QoL/Loot.lua) and Quests
--- ("quests", QoL/Quests.lua).
+-- ("quests", QoL/Quests.lua), Errors ("errors", QoL/Errors.lua).
 local function groupSection(api, types, category, layout, group, title)
   local list = Settings.groupModules(group)
   if #list == 0 or type(api.CreateCheckbox) ~= "function" then return end
@@ -284,7 +284,7 @@ function Settings.pageOf(id)
   local spec = ns.Modules.get(id)
   if spec and spec.group == "actionbars" then return "bars" end
   if (spec and (spec.qol == true or spec.group == "npc" or spec.group == "loot"
-    or spec.group == "quests")) or string.sub(id, 1, 4) == "qol:" then
+    or spec.group == "quests" or spec.group == "errors")) or string.sub(id, 1, 4) == "qol:" then
     return "qol"
   end
   return "general"
@@ -373,12 +373,13 @@ local function barsPage(api, types, category, layout, sub)
 end
 
 -- Quality of life: the plain switches, then the NPC shortcuts, Looting,
--- Quests and Windows fold-outs. `sub`: the page is its own sub-page.
+-- Quests, Errors and Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "npc", "NPC shortcuts")
   groupSection(api, types, category, layout, "loot", "Looting")
   groupSection(api, types, category, layout, "quests", "Quests")
+  groupSection(api, types, category, layout, "errors", "Errors")
   windowsSection(api, types, category, layout)
 end
 

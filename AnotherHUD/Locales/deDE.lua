@@ -494,4 +494,14 @@ ns.Locale.register("deDE", {
   ["Opens the radial menu setup"] = "Öffnet die Einrichtung des Ringmenüs",
   ["version %s"] = "Version %s",
   ["AnotherBars settings copied: disable AnotherBars and /reload"] = "AnotherBars-Einstellungen kopiert: AnotherBars deaktivieren und /reload",
+  -- Camera
+  ["Camera"] = "Kamera",
+  ["Max zoom out"] = "Maximale Entfernung",
+  ["How far the camera can zoom out."] = "Wie weit die Kamera herauszoomen kann.",
+  ["Camera follow"] = "Kamera folgt",
+  ["How the camera follows you while you move."] = "Wie die Kamera dir folgt, während du dich bewegst.",
+  ["Reduce camera motion"] = "Weniger Kamerabewegung",
+  ["Turns off camera bobbing and makes the camera turn more gently."] = "Schaltet das Wackeln der Kamera aus und lässt sie sanfter drehen.",
+  ["Game default"] = "Spielstandard",
+  ["Smart"] = "Intelligent",
 })

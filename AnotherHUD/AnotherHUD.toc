@@ -121,6 +121,7 @@ QoL/Items.lua
 QoL/Mail.lua
 QoL/Errors.lua
 QoL/Summons.lua
+QoL/Camera.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

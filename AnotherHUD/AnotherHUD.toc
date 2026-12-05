@@ -126,6 +126,7 @@ QoL/Errors.lua
 QoL/Summons.lua
 QoL/Camera.lua
 QoL/Screenshot.lua
+QoL/Graphics.lua
 UI/Settings.lua
 UI/SettingsSection.xml
 UI/RingButtons.lua

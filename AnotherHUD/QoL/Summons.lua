@@ -9,7 +9,8 @@ local ADDON, ns = ...
 -- event frame, created on the first switch-on, listens only while on. No
 -- client calls at load; a call missing on Forever does nothing.
 -- If ConfirmSummon turns out to be protected the module cannot work.
--- UNVERIFIED (check in client): CONFIRM_SUMMON, CONFIRM_SUMMON_CANCELLED,
+-- Checked in the client: CONFIRM_SUMMON_CANCELLED does not exist on Forever.
+-- UNVERIFIED (check in client): CONFIRM_SUMMON,
 -- C_SummonInfo.GetSummonConfirmSummoner / GetSummonConfirmTimeLeft /
 -- ConfirmSummon (callable from addon code), UnitInParty / UnitInRaid with
 -- the summoner's name, StaticPopup_Hide("CONFIRM_SUMMON") needed or not.
@@ -88,8 +89,14 @@ function Summons.refresh()
     frame:SetScript("OnEvent", function(_, event) Summons.onEvent(event) end)
   end
   if not frame then return end
+  -- CONFIRM_SUMMON_CANCELLED does not exist on Forever (registering it
+  -- raised an error); the pcall keeps any event the client does not know from
+  -- breaking the switch. Without the event, accept() checks that the same
+  -- summon is still pending.
   for _, e in ipairs({ "CONFIRM_SUMMON", "CONFIRM_SUMMON_CANCELLED" }) do
-    if on then frame:RegisterEvent(e) else frame:UnregisterEvent(e) end
+    pcall(function()
+      if on then frame:RegisterEvent(e) else frame:UnregisterEvent(e) end
+    end)
   end
   if not on then run = run + 1 end
 end

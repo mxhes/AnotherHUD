@@ -82,7 +82,16 @@ function BarsCopy.run(db, chardb, barsDb, barsChar)
   if isTable(barsDb.rings) then
     if not isTable(db.rings) then db.rings = {} end
     for char, rings in pairs(barsDb.rings) do
-      if type(char) == "string" and fill(db.rings, char, rings) then copied = true end
+      -- a ring list is never merged index by index (rings would mix): the
+      -- copy happens only when ours has no list yet
+      local mine = db.rings[char]
+      local ours = isTable(mine) and isTable(mine.list) and next(mine.list) ~= nil
+      if type(char) == "string" and not ours and isTable(rings) and isTable(rings.list)
+        and next(rings.list) ~= nil then
+        if not isTable(mine) then mine = {}; db.rings[char] = mine end
+        mine.list = ns.Util.copy(rings.list)
+        copied = true
+      end
     end
   end
 

@@ -742,7 +742,8 @@ Windows (`qolwindows`, "Windows", off by default, `qol = true`, no reload) are g
   AnotherBars profile `X` fills our profile `X`, created if missing; the
   logged-in character's active AnotherBars profile also fills the missing
   settings of its active profile here), `positions[layout][id]` and
-  `rings[charName]`. The id map is `{ pet = "petbar" }` (our `pet` is the
+  `rings[charName]` (a character's ring list only when ours has none, never
+  merged into an existing one). The id map is `{ pet = "petbar" }` (our `pet` is the
   Pet unit frame); every other id keeps its name. Our own values win (only
   missing keys are filled, deeply, with copies); skin, `lastLayout` and
   `version` are not copied; the old tables are never changed. The flag

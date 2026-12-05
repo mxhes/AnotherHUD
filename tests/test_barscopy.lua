@@ -64,9 +64,12 @@ h.test("barscopy: skin, lastLayout and version are not copied", function()
   local db, chardb = hud()
   db.profiles.Default.skin = "modern"
   local bars = { version = 3, lastLayout = "Modern",
-    profiles = { Default = { skin = "classic", modules = { bar1 = { padding = 4 } } } } }
+    profiles = { Default = { skin = "classic", modules = { bar1 = { padding = 4 } } },
+      Raid = { skin = "classic", modules = { bar1 = { padding = 1 } } } } }
   ns.BarsCopy.run(db, chardb, bars, nil)
   h.eq(db.profiles.Default.skin, "modern")
+  h.eq(db.profiles.Raid.skin, nil)
+  h.eq(db.profiles.Raid.modules.bar1, { padding = 1 })
   h.eq(db.lastLayout, nil)
   h.eq(db.version, nil)
 end)
@@ -130,15 +133,37 @@ h.test("barscopy: copied tables are copies, not shared", function()
   local ns = load()
   local db, chardb = hud()
   local bars = {
-    profiles = { Default = { modules = { bar1 = { fade = { alpha = 0.5 } } } } },
+    profiles = { Default = { modules = { bar1 = { fade = { alpha = 0.5 } } } },
+      Raid = { modules = { bar1 = { fade = { alpha = 0.25 } } } } },
     positions = { Modern = { totem = { "TOP", 1, 2 } } },
     rings = { Ash = { list = { { name = "r" } } } },
   }
   ns.BarsCopy.run(db, chardb, bars, nil)
   db.profiles.Default.modules.bar1.fade.alpha = 1
+  db.profiles.Raid.modules.bar1.fade.alpha = 1
   db.positions.Modern.totem[2] = 99
   db.rings.Ash.list[1].name = "changed"
   h.eq(bars.profiles.Default.modules.bar1.fade.alpha, 0.5)
+  h.eq(bars.profiles.Raid.modules.bar1.fade.alpha, 0.25)
   h.eq(bars.positions.Modern.totem[2], 1)
   h.eq(bars.rings.Ash.list[1].name, "r")
+end)
+
+h.test("barscopy: a ring list in the HUD is never mixed with the copied one", function()
+  local ns = load()
+  local db, chardb = hud()
+  db.rings.Wren = { list = { { name = "A" } } }
+  db.rings.Ash = { list = {} }
+  db.rings.Elm = {}
+  local bars = { rings = {
+    Wren = { list = { { name = "X", icon = 1 }, { name = "Y" } } },
+    Ash = { list = { { name = "P" } } },
+    Elm = { list = { { name = "Q" } } },
+    Oak = { list = { { name = "R" } } },
+  } }
+  h.eq(ns.BarsCopy.run(db, chardb, bars, nil), true)
+  h.eq(db.rings.Wren, { list = { { name = "A" } } })
+  h.eq(db.rings.Ash.list, { { name = "P" } })
+  h.eq(db.rings.Elm.list, { { name = "Q" } })
+  h.eq(db.rings.Oak.list, { { name = "R" } })
 end)

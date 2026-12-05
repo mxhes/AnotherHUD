@@ -6,7 +6,8 @@ local ADDON, ns = ...
 -- Core/QoLQuestRules.lua. Nothing happens with Shift held.
 --   GOSSIP_SHOW / QUEST_GREETING: select the next quest (finished first,
 --     then a non-grey new one); the game opens its quest window.
---   QUEST_DETAIL: accept (Accept quests).
+--   QUEST_DETAIL: accept (Accept quests), not a grey quest, one shared by
+--     a party member or one the game accepts by itself.
 --   QUEST_PROGRESS: complete when completable and no gold is asked.
 --   QUEST_COMPLETE: take the reward when there is one or none.
 -- One event frame, created on the first switch-on, listens only while a
@@ -18,7 +19,9 @@ local ADDON, ns = ...
 -- GetActiveTitle, GetNumAvailableQuests, GetAvailableQuestInfo,
 -- SelectActiveQuest, SelectAvailableQuest, and AcceptQuest,
 -- IsQuestCompletable, GetQuestMoneyToGet, CompleteQuest, GetNumQuestChoices,
--- GetQuestReward on Forever.
+-- GetQuestReward, and for the accept window GetQuestID,
+-- C_QuestLog.IsQuestTrivial, UnitIsPlayer("npc") (a shared quest) and
+-- QuestGetAutoAccept on Forever.
 ns.QoL = ns.QoL or {}
 local Quests = {}
 
@@ -84,6 +87,15 @@ local function greeting(o)
   if pick.kind == "active" then c.SelectActiveQuest(pick.id) else c.SelectAvailableQuest(pick.id) end
 end
 
+-- The quest in the accept window, as QoLQuestRules.acceptDetail takes it.
+local function detail()
+  local log = rawget(_G, "C_QuestLog")
+  local id = call("GetQuestID")
+  local trivial = id and type(log) == "table" and type(log.IsQuestTrivial) == "function" and log.IsQuestTrivial(id)
+  return { trivial = trivial and true or false, shared = call("UnitIsPlayer", "npc") and true or false,
+    autoAccept = call("QuestGetAutoAccept") and true or false }
+end
+
 function Quests.onEvent(event)
   local o = opts()
   if o.shift then return end
@@ -92,7 +104,7 @@ function Quests.onEvent(event)
   elseif event == "QUEST_GREETING" then
     greeting(o)
   elseif event == "QUEST_DETAIL" then
-    if o.accept then call("AcceptQuest") end
+    if o.accept and ns.QoLQuestRules.acceptDetail(detail()) then call("AcceptQuest") end
   elseif event == "QUEST_PROGRESS" then
     if o.turnin and ns.QoLQuestRules.canComplete(call("IsQuestCompletable"), call("GetQuestMoneyToGet")) then
       call("CompleteQuest")

@@ -120,7 +120,7 @@ A switch on the options page, in the "Looting" section of the Quality of life pa
 
 Two switches on the options page, in the "Quests" section of the Quality of life page, each off by default:
 
-- **Accept quests**: a quest an NPC offers is accepted without the quest window. Grey (low-level) quests are skipped. A quest started from an item in your bags is accepted too.
+- **Accept quests**: a quest an NPC offers is accepted without the quest window. Grey (low-level) quests are skipped, also when the NPC opens the quest straight away. A quest started from an item in your bags is accepted too.
 - **Hand in quests**: a finished quest is handed in at once. If it gives one reward or none, that is taken; with two or more rewards the window stays open so you choose. A quest that asks for gold is left to you.
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.

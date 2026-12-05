@@ -41,4 +41,12 @@ function QoLQuestRules.canComplete(completable, money)
   return completable == true and (money or 0) == 0
 end
 
+-- The quest in the accept window may be accepted: not grey, not shared by
+-- a party member, not one the game accepts by itself.
+-- info = { trivial, shared, autoAccept }.
+function QoLQuestRules.acceptDetail(info)
+  info = info or {}
+  return not (info.trivial or info.shared or info.autoAccept)
+end
+
 ns.QoLQuestRules = QoLQuestRules

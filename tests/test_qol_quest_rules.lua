@@ -55,3 +55,11 @@ h.test("canComplete: completable and no gold asked", function()
   h.eq({ R.canComplete(true, 0), R.canComplete(true, nil), R.canComplete(true, 50), R.canComplete(false, 0) },
     { true, true, false, false })
 end)
+
+h.test("acceptDetail: grey, shared and auto-accept quests are left alone", function()
+  local R = rules()
+  h.eq(R.acceptDetail({}), true)
+  h.eq(R.acceptDetail({ trivial = true }), false)
+  h.eq(R.acceptDetail({ shared = true }), false)
+  h.eq(R.acceptDetail({ autoAccept = true }), false)
+end)

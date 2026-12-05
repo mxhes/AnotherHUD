@@ -43,6 +43,10 @@ local function quests(state)
     GetNumQuestChoices = function() return state.choices or 0 end,
     GetQuestReward = rec("reward"),
     IsShiftKeyDown = function() return state.shift and true or false end,
+    GetQuestID = function() return 42 end,
+    C_QuestLog = { IsQuestTrivial = function(id) return id == 42 and state.trivial == true end },
+    UnitIsPlayer = function(unit) return unit == "npc" and state.shared == true end,
+    QuestGetAutoAccept = function() return state.autoAccept == true end,
   }
 end
 
@@ -158,5 +162,18 @@ h.test("missing client calls: no error", function()
     for _, e in ipairs({ "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE" }) do
       client.fire(e)
     end
+  end)
+end)
+
+h.test("QUEST_DETAIL leaves grey, shared and auto-accept quests to the player", function()
+  local state = {}
+  with(quests(state), function(ns, client)
+    on(ns, "qolaccept")
+    for _, k in ipairs({ "trivial", "shared", "autoAccept" }) do
+      state[k] = true
+      client.fire("QUEST_DETAIL")
+      state[k] = nil
+    end
+    h.eq(state.calls, {})
   end)
 end)

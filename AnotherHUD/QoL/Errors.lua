@@ -39,10 +39,16 @@ function Errors.onEvent(event, errorType, message)
   if ns.QoLErrorRules.isSpam(message, list) then return end
   local f = blizzard()
   if not f then return end
+  -- Forever's TryDisplayMessage takes the color as three numbers (r, g, b);
+  -- if it errors anyway, AddMessage shows the line (without the voice).
+  local shown = false
   if type(f.TryDisplayMessage) == "function" and errorType ~= nil then
+    local r, g, b = 1, 0.125, 0.125
     local red = rawget(_G, "RED_FONT_COLOR")
-    f:TryDisplayMessage(errorType, message, type(red) == "table" and red or { r = 1, g = 0.1, b = 0.1 })
-  elseif type(f.AddMessage) == "function" then
+    if type(red) == "table" and type(red.GetRGB) == "function" then r, g, b = red:GetRGB() end
+    shown = pcall(f.TryDisplayMessage, f, errorType, message, r, g, b)
+  end
+  if not shown and type(f.AddMessage) == "function" then
     f:AddMessage(message, 1, 0.1, 0.1, 1, errorType)
   end
 end

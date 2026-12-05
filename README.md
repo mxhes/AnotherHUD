@@ -116,6 +116,15 @@ The bank and flight map shortcuts never skip the chat window when the NPC has a 
 
 A switch on the options page, in the "Looting" section of the Quality of life page, off by default. While the game's auto-loot is on, all loot goes into your bags at once instead of through the loot window. Holding Shift swaps auto-loot as usual, so with Shift held nothing changes. Items you must confirm (bind on pickup), loot rolls and whatever does not fit into full bags stay in the loot window as before.
 
+### Quick quests
+
+Two switches on the options page, in the "Quests" section of the Quality of life page, each off by default:
+
+- **Accept quests**: a quest an NPC offers is accepted without the quest window. Grey (low-level) quests are skipped. A quest started from an item in your bags is accepted too.
+- **Hand in quests**: a finished quest is handed in at once. If it gives one reward or none, that is taken; with two or more rewards the window stays open so you choose. A quest that asks for gold is left to you.
+
+At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

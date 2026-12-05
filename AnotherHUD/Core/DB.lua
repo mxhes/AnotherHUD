@@ -50,8 +50,9 @@ function DB.init(saved, charSaved)
   if type(db.profiles[DB.DEFAULT_PROFILE]) ~= "table" then
     db.profiles[DB.DEFAULT_PROFILE] = newProfile()
   end
+  -- a profile that no longer exists (deleted from another character) falls back
   if type(db.profiles[chardb.profile]) ~= "table" then
-    db.profiles[chardb.profile] = newProfile()
+    chardb.profile = DB.DEFAULT_PROFILE
   end
   for _, profile in pairs(db.profiles) do
     if type(profile.modules) ~= "table" then profile.modules = {} end
@@ -86,6 +87,46 @@ end
 -- The active profile table (ns.db / ns.chardb, set by Boot after DB.init).
 function DB.profile()
   return ns.db.profiles[ns.chardb.profile]
+end
+
+-- Profile names, Default first, the rest sorted (case-insensitive).
+function DB.profileNames()
+  local names = {}
+  for name in pairs(ns.db.profiles) do
+    if name ~= DB.DEFAULT_PROFILE then names[#names + 1] = name end
+  end
+  table.sort(names, function(a, b)
+    local x, y = a:lower(), b:lower()
+    if x == y then return a < b end
+    return x < y
+  end)
+  table.insert(names, 1, DB.DEFAULT_PROFILE)
+  return names
+end
+
+-- Makes `name` this character's profile; false when it does not exist.
+function DB.setProfile(name)
+  if type(name) ~= "string" or type(ns.db.profiles[name]) ~= "table" then return false end
+  ns.chardb.profile = name
+  return true
+end
+
+-- Copies the active profile (deeply) under `newName` and switches this
+-- character to it; false when the name is not usable (ProfileRules.validName).
+function DB.copyProfile(newName)
+  local name = ns.ProfileRules.validName(newName, DB.profileNames())
+  if not name then return false end
+  ns.db.profiles[name] = ns.Util.copy(DB.profile())
+  ns.chardb.profile = name
+  return true
+end
+
+-- Deletes a profile; false for Default, the active profile and unknown names.
+function DB.deleteProfile(name)
+  if not ns.ProfileRules.canDelete(name, ns.chardb.profile) then return false end
+  if type(ns.db.profiles[name]) ~= "table" then return false end
+  ns.db.profiles[name] = nil
+  return true
 end
 
 ns.DB = DB

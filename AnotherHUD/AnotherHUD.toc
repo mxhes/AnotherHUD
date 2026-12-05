@@ -15,6 +15,7 @@ Core/Locale.lua
 Locales/deDE.lua
 Core/Theme.lua
 Core/Fonts.lua
+Core/ProfileRules.lua
 Core/DB.lua
 Core/BarsCopy.lua
 Core/Modules.lua

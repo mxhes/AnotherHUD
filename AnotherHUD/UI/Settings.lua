@@ -293,7 +293,119 @@ function Settings.pageOf(id)
 end
 
 -- General: skin, font, outline, text shadow (all frames).
-local function generalPage(api, types, category)
+-- Profiles ------------------------------------------------------------------
+-- A profile holds the look and options of the frames, bars and QoL switches
+-- (account-wide); each character remembers its own (ns.chardb.profile). A
+-- switch needs a /reload; nothing re-applies live.
+
+function Settings.profileChoices() return ns.DB.profileNames() end
+
+-- Makes `name` this character's profile; false for an unknown one. Says to
+-- reload unless it already is the one in use.
+function Settings.pickProfile(name)
+  local before = ns.DB.chosenProfile()
+  if not ns.DB.setProfile(name) then return false end
+  if name ~= before then ns.Util.say(string.format(L["Profile %s: type /reload to apply"], name)) end
+  return true
+end
+
+-- Creates a profile as a copy of the current one and switches to it; false
+-- (and a chat line) for a name that is empty, too long or taken.
+function Settings.newProfile(name)
+  local clean = ns.ProfileRules.validName(name, ns.DB.profileNames())
+  if not clean or not ns.DB.copyProfile(clean) then
+    ns.Util.say(L["Not a usable profile name (1 to 24 characters, not taken)"])
+    return false
+  end
+  ns.Util.say(string.format(L["Profile %s: type /reload to apply"], clean))
+  return true
+end
+
+-- Deletes a profile (not Default, not the one in use, not an unknown one).
+function Settings.removeProfile(name)
+  if not ns.DB.deleteProfile(name) then
+    ns.Util.say(L["Can't delete that profile (Default, the one in use, or unknown)"])
+    return false
+  end
+  ns.Util.say(string.format(L["Profile %s deleted"], name))
+  return true
+end
+
+-- /ahud profile [use|new|delete <name>]: the same through chat (the buttons
+-- and popups below are UNVERIFIED on Forever).
+function Settings.profileCommand(msg)
+  local word, arg = string.match(tostring(msg or ""), "^%s*(%S*)%s*(.-)%s*$")
+  word = string.lower(word or "")
+  if word == "use" then
+    if not Settings.pickProfile(ns.DB.findProfile(arg)) then
+      ns.Util.say(string.format(L["No profile named %s"], arg))
+    end
+  elseif word == "new" then
+    Settings.newProfile(arg)
+  elseif word == "delete" then
+    Settings.removeProfile(ns.DB.findProfile(arg) or arg)
+  else
+    ns.Util.say(string.format(L["Profiles: %s (in use: %s)"], table.concat(ns.DB.profileNames(), ", "), ns.DB.chosenProfile()))
+  end
+end
+
+-- UNVERIFIED (check in client): StaticPopupDialogs entries with an edit box
+-- (hasEditBox; the box is self.editBox / self.EditBox) on Forever.
+local function profileDialogs()
+  local all = rawget(_G, "StaticPopupDialogs")
+  if type(all) ~= "table" or all.ANOTHERHUD_PROFILE_NEW then return end
+  local function box(self)
+    if type(self) ~= "table" then return nil end
+    return self.editBox or self.EditBox or (type(self.GetEditBox) == "function" and self:GetEditBox()) or nil
+  end
+  local function dialog(text, accept)
+    return { text = text, button1 = rawget(_G, "ACCEPT") or L["OK"], button2 = rawget(_G, "CANCEL") or L["Cancel"],
+      hasEditBox = 1, maxLetters = ns.ProfileRules.MAX,
+      OnAccept = function(self) local b = box(self); if b then accept(b:GetText()) end end,
+      EditBoxOnEnterPressed = function(self)
+        local parent = self:GetParent()
+        accept(self:GetText())
+        if parent and parent.Hide then parent:Hide() end
+      end,
+      timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3 }
+  end
+  all.ANOTHERHUD_PROFILE_NEW = dialog(L["Name of the new profile (a copy of this one):"], Settings.newProfile)
+  all.ANOTHERHUD_PROFILE_DELETE = dialog(L["Type the name of the profile to delete (characters using it fall back to Default):"], Settings.removeProfile)
+end
+
+local function showProfileDialog(which)
+  profileDialogs()
+  local show = rawget(_G, "StaticPopup_Show")
+  if type(show) == "function" then show(which) end
+end
+
+-- The "Profiles" fold-out of the General page: the dropdown, and the New
+-- profile / Delete profile buttons (the 5-argument button form can assert on
+-- Forever, hence the pcall; /ahud profile does the same by chat).
+local function profilesSection(api, types, category, layout)
+  if type(api.CreateDropdown) ~= "function" then return end
+  local fold = section(api, layout, L["Profiles"])
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_PROFILE", types.String or "string", L["Profile"],
+    ns.DB.DEFAULT_PROFILE, function() return ns.DB.chosenProfile() end, function(v) Settings.pickProfile(v) end)
+  fold(api.CreateDropdown(category, setting, function()
+    local c = api.CreateControlTextContainer()
+    for _, name in ipairs(Settings.profileChoices()) do c:Add(name, name) end
+    return c:GetData()
+  end, L["The profile this character uses. Changing it needs a /reload."]))
+  pcall(function()
+    local button = rawget(_G, "CreateSettingsButtonInitializer")
+    if type(button) ~= "function" or type(layout) ~= "table" or type(layout.AddInitializer) ~= "function" then return end
+    local function add(text, which, tip)
+      local init = button(L["Profiles"], text, function() showProfileDialog(which) end, tip, true)
+      layout:AddInitializer(init)
+      fold(init)
+    end
+    add(L["New profile..."], "ANOTHERHUD_PROFILE_NEW", L["Creates a profile as a copy of this one"])
+    add(L["Delete profile..."], "ANOTHERHUD_PROFILE_DELETE", L["Deletes a profile you are not using"])
+  end)
+end
+
+local function generalPage(api, types, category, layout)
   dropdown(api, types, category, "ANOTHERHUD_SKIN", "skin", "Skin", "Border and decoration style of all frames and bars. Blizzard needs a /reload for the bars.",
     Settings.skinChoices(), ns.Theme.skinChoices[1])
   dropdown(api, types, category, "ANOTHERHUD_FONT", "fontFace", "Font", "Font of the texts of all frames and bars.",
@@ -308,6 +420,7 @@ local function generalPage(api, types, category)
       function(v) Settings.setAll("fontShadow", v) end)
     api.CreateCheckbox(category, shadow, L["A soft shadow under the texts of all frames and bars."])
   end
+  profilesSection(api, types, category, layout)
 end
 
 -- The action bar modules (`group == "actionbars"`, `kind == "bar"`) in define
@@ -451,7 +564,10 @@ end
 function Settings.registerSlash()
   if type(rawget(_G, "SlashCmdList")) ~= "table" then return end
   _G.SLASH_ANOTHERHUD1, _G.SLASH_ANOTHERHUD2 = "/ahud", "/anotherhud"
-  _G.SlashCmdList.ANOTHERHUD = function() Settings.open() end
+  _G.SlashCmdList.ANOTHERHUD = function(msg)
+    local rest = string.match(tostring(msg or ""), "^%s*[Pp][Rr][Oo][Ff][Ii][Ll][Ee]%s*(.*)$")
+    if rest then Settings.profileCommand(rest) else Settings.open() end
+  end
   _G.SLASH_ANOTHERBARS1, _G.SLASH_ANOTHERBARS2 = "/abars", "/anotherbars"
   _G.SlashCmdList.ANOTHERBARS = function(msg) Settings.barsCommand(msg) end
 end

@@ -26,13 +26,15 @@ h.test("init does not overwrite a chosen profile", function()
   h.eq(chardb.profile, "Raid")
 end)
 
-h.test("profile returns the active profile and creates a missing one", function()
+h.test("a profile that no longer exists falls back to Default", function()
   local ns = load()
   local db, chardb = ns.DB.init(nil, { profile = "Gone" })
   ns.db, ns.chardb = db, chardb
+  h.eq(chardb.profile, "Default")
   local p = ns.DB.profile()
   h.eq(type(p.modules), "table")
-  h.eq(db.profiles.Gone, p)
+  h.eq(db.profiles.Default, p)
+  h.eq(db.profiles.Gone, nil)
 end)
 
 h.test("merge fills missing keys deeply and never overwrites", function()
@@ -97,4 +99,91 @@ h.test("init keeps rings: empty by default, a non-table replaced, saved kept", f
   h.eq((ns.DB.init({ rings = 5 }, nil)).rings, {})
   local saved = { Me = { list = { { id = 1 } } } }
   h.eq((ns.DB.init({ rings = saved }, nil)).rings, saved)
+end)
+
+local function withProfiles()
+  local ns = h.load({ "Core/Util.lua", "Core/ProfileRules.lua", "Core/DB.lua" })
+  local saved = { profiles = {
+    Default = { modules = { player = { width = 250 } } },
+    Zeta = { modules = {} }, Alpha = { modules = {} } } }
+  ns.db, ns.chardb = ns.DB.init(saved, { profile = "Default" })
+  return ns
+end
+
+h.test("profileNames: Default first, the rest sorted", function()
+  h.eq(withProfiles().DB.profileNames(), { "Default", "Alpha", "Zeta" })
+end)
+
+h.test("setProfile picks an existing profile for the next load only", function()
+  local ns = withProfiles()
+  h.eq(ns.DB.setProfile("Alpha"), true)
+  h.eq(ns.chardb.profile, "Default") -- the running one does not change
+  h.eq(ns.DB.chosenProfile(), "Alpha")
+  h.eq(ns.DB.profile(), ns.db.profiles.Default)
+  h.eq(ns.DB.setProfile("Nope"), false)
+  h.eq(ns.DB.chosenProfile(), "Alpha")
+  h.eq(ns.DB.setProfile("Default"), true)
+  h.eq(ns.DB.chosenProfile(), "Default")
+end)
+
+h.test("init applies the picked profile and clears the pick", function()
+  local ns = withProfiles()
+  ns.DB.setProfile("Alpha")
+  local db, chardb = ns.DB.init(ns.db, ns.chardb)
+  h.eq(chardb.profile, "Alpha")
+  h.eq(chardb.pending, nil)
+  h.eq(db.profiles.Alpha ~= nil, true)
+end)
+
+h.test("a picked profile that was deleted meanwhile is ignored at init", function()
+  local ns = withProfiles()
+  ns.chardb.pending = "Gone"
+  local _, chardb = ns.DB.init(ns.db, ns.chardb)
+  h.eq(chardb.profile, "Default")
+  h.eq(chardb.pending, nil)
+end)
+
+h.test("findProfile matches ignoring case", function()
+  local ns = withProfiles()
+  h.eq(ns.DB.findProfile("alpha"), "Alpha")
+  h.eq(ns.DB.findProfile("ZETA"), "Zeta")
+  h.eq(ns.DB.findProfile("nope"), nil)
+  h.eq(ns.DB.findProfile(5), nil)
+end)
+
+h.test("copyProfile makes an independent copy and picks it for the next load", function()
+  local ns = withProfiles()
+  h.eq(ns.DB.copyProfile("Raid"), true)
+  h.eq(ns.chardb.profile, "Default")
+  h.eq(ns.DB.chosenProfile(), "Raid")
+  h.eq(ns.db.profiles.Raid.modules.player.width, 250)
+  ns.db.profiles.Raid.modules.player.width = 300
+  h.eq(ns.db.profiles.Default.modules.player.width, 250)
+end)
+
+h.test("copyProfile refuses a taken or invalid name", function()
+  local ns = withProfiles()
+  h.eq(ns.DB.copyProfile("alpha"), false)
+  h.eq(ns.DB.copyProfile("  "), false)
+  h.eq(ns.chardb.profile, "Default")
+end)
+
+h.test("deleteProfile removes others, never Default or the active one", function()
+  local ns = withProfiles()
+  h.eq(ns.DB.deleteProfile("Zeta"), true)
+  h.eq(ns.db.profiles.Zeta, nil)
+  h.eq(ns.DB.deleteProfile("Default"), false)
+  ns.DB.setProfile("Alpha") -- picked for the next load: not deletable either
+  h.eq(ns.DB.deleteProfile("Alpha"), false)
+  ns.DB.setProfile("Default")
+  ns.chardb.profile = "Alpha" -- running
+  h.eq(ns.DB.deleteProfile("Alpha"), false)
+  h.eq(ns.DB.deleteProfile("Missing"), false)
+end)
+
+h.test("a character whose profile was deleted falls back at init", function()
+  local ns = withProfiles()
+  local db, chardb = ns.DB.init({ profiles = { Default = { modules = {} } } }, { profile = "Gone" })
+  h.eq(chardb.profile, "Default")
+  h.eq(db.profiles.Gone, nil)
 end)

@@ -10,9 +10,11 @@ local ADDON, ns = ...
 -- and tooltips anchored elsewhere are left alone. Scale sets GameTooltip's
 -- scale. Nothing of Blizzard's is replaced or hidden: module off, the hook
 -- does nothing and the scale goes back to 1, no /reload needed.
--- Unit info (both options off by default, only while the module is on): a
--- player's name line in their class color, and a "Targeting:" line for the
--- unit's target. The unit token, class file and flags are read through
+-- Unit info (own switches, on by default except the IDs, independent of the
+-- module's switch): a player's name line in their class color, a "Targeting:"
+-- line for the unit's target, the guild line as "<Guild> - Rank", and (off by
+-- default) a dim "ID n" line on item and spell tooltips. The IDs need
+-- TooltipDataProcessor (not the OnTooltipSetUnit fallback). The unit token, class file and flags are read through
 -- Util.plain / plainString (a secret value is dropped unread); the target's
 -- name is only handed to the widget (AddDoubleLine), never compared or
 -- formatted; the whole handler runs in a pcall as a backstop so a client
@@ -91,7 +93,13 @@ local function unitInfo(tip)
       guild, rank = ns.Util.plainString(guild), ns.Util.plainString(rank)
       local text = guild and ns.Util.plainString(left2:GetText())
       local line = guild and R.guildLine(guild, rank)
-      if line and text == "<" .. guild .. ">" then left2:SetText(line) end
+      -- UNVERIFIED (check in client): GetGuildInfo(unit) giving guild and rank,
+      -- GameTooltipTextLeft2 being the guild line with exactly "<Guild>"; Show
+      -- makes the tooltip fit the longer line
+      if line and text == "<" .. guild .. ">" then
+        left2:SetText(line)
+        if type(tip.Show) == "function" then tip:Show() end
+      end
     end
   end
   local exists, isUnit, name = fn("UnitExists"), fn("UnitIsUnit"), fn("UnitName")

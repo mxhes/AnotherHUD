@@ -368,19 +368,22 @@ local function withGuild(u, lineText, fn)
     ns.Options.set("tooltip", "showTarget", false)
     local line = guildLine(lineText)
     local info = u.noGuild and function() return nil end or function() return "Nova", "Officer", 1 end
-    fakes.withGlobals({ GameTooltipTextLeft2 = line, GetGuildInfo = info }, function() fn(ns, tip, line, colors) end)
+    fakes.withGlobals({ GameTooltipTextLeft2 = line, GetGuildInfo = info }, function() fn(ns, tip, line, colors, lines) end)
   end)
 end
 
 h.test("guild rank: the guild line gets the rank", function()
-  withGuild({}, "<Nova>", function(ns, tip, line)
+  withGuild({}, "<Nova>", function(ns, tip, line, _, lines)
     ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova> - Officer")
+    h.eq(lines.shown, true, "the tooltip is resized for the longer line")
+    ns.Tooltip.onUnit(tip) -- the post call runs again: no second rewrite
     h.eq(line.text, "<Nova> - Officer")
   end)
 end)
 
 h.test("guild rank: no change for a creature, no guild, another line text, or the option off", function()
-  withGuild({ player = false }, "<Nova>", function(ns, tip, line)
+  withGuild({}, "<Nova>", function(ns, tip, line)
     _G.UnitIsPlayer = function() return false end
     ns.Tooltip.onUnit(tip)
     h.eq(line.text, "<Nova>")
@@ -409,9 +412,11 @@ h.test("guild rank: secret values and missing calls change nothing and raise not
     ns.Tooltip.onUnit(tip)
     h.eq(line.text, "<Nova>")
   end)
-  withGuild({}, secret("t"), function(ns, tip)
+  withGuild({}, secret("t"), function(ns, tip, line, _, lines)
+    local before = line.text
     ns.Tooltip.onUnit(tip)
-    h.eq(true, true)
+    h.eq(line.text == before, true, "a secret line text is left alone")
+    h.eq(lines.shown, nil)
   end)
   withGuild({}, "<Nova>", function(ns, tip, line)
     _G.GetGuildInfo = nil

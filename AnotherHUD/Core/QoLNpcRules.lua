@@ -31,12 +31,14 @@ end
 -- gossip), or nil: nil with Shift, with any quest at the NPC, after a pick
 -- in this conversation (`used`), and unless exactly one option is
 -- selectable (status 0 or no status; locked or greyed-out ones are not).
+-- An option flagged `selectOptionWhenOnlyOption` is left to Blizzard, which
+-- selects it itself.
 function QoLNpcRules.pickSingle(options, numQuests, shift, used)
   if shift or used or (numQuests or 0) > 0 or type(options) ~= "table" then return nil end
   local found
   for _, option in ipairs(options) do
     if type(option) == "table" and (option.status == nil or option.status == 0) then
-      if found then return nil end
+      if found or option.selectOptionWhenOnlyOption then return nil end
       found = option.gossipOptionID
     end
   end

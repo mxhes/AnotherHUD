@@ -30,6 +30,7 @@ local function gossip(state)
       GetNumAvailableQuests = function() return state.available or 0 end,
       GetNumActiveQuests = function() return state.active or 0 end,
       SelectOption = function(id) state.selected[#state.selected + 1] = id end,
+      ForceGossip = function() return state.force and true or false end,
     },
     IsShiftKeyDown = function() return state.shift and true or false end,
   }
@@ -325,5 +326,52 @@ h.test("skip single with Instant bank: a banker with one option is selected once
     state.options = { bankOption(ns) }
     client.fire("GOSSIP_SHOW")
     h.eq(state.selected, { 7 })
+  end)
+end)
+
+h.test("skip single: leaves the option to Blizzard when it selects it itself or the NPC forces the window", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { { gossipOptionID = 4, selectOptionWhenOnlyOption = true } }
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, {})
+    state.options = { { gossipOptionID = 4 } }
+    state.force = true
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, {})
+    state.force = false
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4 })
+  end)
+end)
+
+h.test("skip single: GOSSIP_CLOSED while the interaction continues keeps the conversation", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { { gossipOptionID = 4 } }
+    client.fire("GOSSIP_SHOW")
+    client.fire("GOSSIP_CLOSED", true)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4 })
+    client.fire("GOSSIP_CLOSED", false)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4, 4 })
+  end)
+end)
+
+h.test("skip single: switched off picks nothing and a new switch-on starts a fresh conversation", function()
+  local state = {}
+  with(gossip(state), function(ns, client)
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    state.options = { { gossipOptionID = 4 } }
+    client.fire("GOSSIP_SHOW")
+    ns.EditMode.Checklist.toggle("qolsingle", false)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4 })
+    ns.EditMode.Checklist.toggle("qolsingle", true)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, { 4, 4 })
   end)
 end)

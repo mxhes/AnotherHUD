@@ -107,7 +107,7 @@ Five switches on the options page, in the "NPC shortcuts" section of the Quality
 
 - **Instant bank**: talking to a banker opens the bank right away, without the chat window.
 - **Instant flight map**: talking to a flight master opens the flight map right away.
-- **Skip single gossip**: when an NPC's window offers exactly one option (and no quest), that option is picked right away. A greyed-out option does not count. It acts once per conversation, so a chain of single options stops after the first.
+- **Skip single gossip**: when an NPC's window offers exactly one option (and no quest), that option is picked right away. A greyed-out option does not count. It acts once per conversation, so a chain of single options stops after the first. Hold Shift to read an NPC's window first, for example before a teleport or a scripted event.
 - **Sell junk**: when a vendor window opens, every grey item in your bags is sold, and the chat says how much it brought.
 - **Auto repair**: when a vendor can repair, everything is repaired. Your guild pays when it allows you to and has enough; otherwise your own gold. The chat says the cost and who paid, or that you don't have enough gold.
 

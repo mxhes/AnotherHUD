@@ -10,8 +10,13 @@ local ADDON, ns = ...
 -- nothing, once per conversation (`used`, cleared on GOSSIP_CLOSED). One
 -- event frame, created on the first switch-on, listens only while a switch
 -- is on. No client calls at load.
--- UNVERIFIED (check in client): the option's `status` field (0 selectable)
--- and GOSSIP_CLOSED on Forever.
+-- Left to Blizzard: an option flagged selectOptionWhenOnlyOption and an NPC
+-- that wants its window (C_GossipInfo.ForceGossip). GOSSIP_CLOSED with
+-- interactionIsContinuing true (a later page of the same conversation) keeps
+-- `used`.
+-- UNVERIFIED (check in client): the option's `status` and
+-- `selectOptionWhenOnlyOption` fields, C_GossipInfo.ForceGossip and
+-- GOSSIP_CLOSED's argument on Forever.
 ns.QoL = ns.QoL or {}
 local Gossip = {}
 
@@ -51,7 +56,8 @@ function Gossip.onShow()
     end
   end
   if ns.Modules.isEnabled(SINGLE) then
-    local id = ns.QoLNpcRules.pickSingle(options, quests, shift, used)
+    local force = type(api.ForceGossip) == "function" and api.ForceGossip() and true or false
+    local id = ns.QoLNpcRules.pickSingle(options, quests, shift or force, used)
     if id then
       used = true
       api.SelectOption(id)
@@ -64,8 +70,12 @@ function Gossip.refresh()
   if anyOn() then
     if not frame then
       frame = CreateFrame("Frame")
-      frame:SetScript("OnEvent", function(_, event)
-        if event == "GOSSIP_CLOSED" then used = false else Gossip.onShow() end
+      frame:SetScript("OnEvent", function(_, event, continuing)
+        if event == "GOSSIP_CLOSED" then
+          if continuing ~= true then used = false end
+        else
+          Gossip.onShow()
+        end
       end)
     end
     frame:RegisterEvent("GOSSIP_SHOW")

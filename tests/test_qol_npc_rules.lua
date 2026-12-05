@@ -77,3 +77,9 @@ h.test("pickSingle: nothing with a quest, Shift or after a pick in this conversa
   h.eq(R.pickSingle(one, 0, true, false), nil)
   h.eq(R.pickSingle(one, 0, false, true), nil)
 end)
+
+h.test("pickSingle: an option Blizzard selects itself is left alone", function()
+  local R = rules()
+  h.eq(R.pickSingle({ { gossipOptionID = 4, selectOptionWhenOnlyOption = true } }, 0, false, false), nil)
+  h.eq(R.pickSingle({ { gossipOptionID = 4, selectOptionWhenOnlyOption = false } }, 0, false, false), 4)
+end)

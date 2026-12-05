@@ -5,7 +5,7 @@ local fakes = dofile("tests/fakes.lua")
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
+    "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua",
     "EditMode/Checklist.lua", "UI/Settings.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
@@ -694,6 +694,12 @@ local function npcNs()
     tooltip = "Lets you move windows", onToggle = function() end }
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
     defaultEnabled = false, entry = { id = "character" } }
+  ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
+    defaults = { follow = "default", calm = false },
+    settings = { { section = "Camera", controls = {
+      { key = "follow", type = "dropdown", label = "Camera follow", tooltip = "t", values = { "default", "smart", "always", "never" } },
+      { key = "calm", type = "checkbox", label = "Reduce camera motion", tooltip = "t" } } } },
+    apply = function() end }
   return ns
 end
 
@@ -723,7 +729,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Windows" })
+    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -737,7 +743,7 @@ end)
 -- records the Quality of life page's initializers in order; every checkbox
 -- initializer keeps its shown predicates.
 local function foldApi(maker)
-  local rec = { qol = {}, boxes = {}, sections = {}, settings = {} }
+  local rec = { qol = {}, boxes = {}, sections = {}, settings = {}, dropdowns = {} }
   local function cat(n) return { GetID = function() return n end } end
   local api = {
     VarType = { Boolean = "boolean" },
@@ -747,7 +753,13 @@ local function foldApi(maker)
       rec.settings[var] = setting
       return setting
     end,
-    CreateDropdown = function() end,
+    CreateDropdown = function(_, setting, options)
+      local init = { label = setting.label, shown = {}, options = options }
+      rec.dropdowns[setting.var] = options()
+      function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
+      rec.boxes[setting.label] = init
+      return init
+    end,
     CreateCheckbox = function(_, setting)
       local init = { label = setting.label, shown = {} }
       function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
@@ -755,7 +767,10 @@ local function foldApi(maker)
       rec.qolLast = init
       return init
     end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    CreateControlTextContainer = function()
+      local data = {}
+      return { Add = function(_, v, t) data[#data + 1] = { v, t } end, GetData = function() return data end }
+    end,
     RegisterAddOnCategory = function() end,
   }
   api.RegisterVerticalLayoutSubcategory = function(_, name)
@@ -786,7 +801,7 @@ h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looti
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
     -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Windows" })
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
     for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
@@ -834,6 +849,32 @@ h.test("the Tooltip fold-out has Class colors and Show target, on by default, sa
   end)
 end)
 
+h.test("the Camera fold-out: a dropdown and a checkbox, default until changed, saved in the Camera options", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local globals, rec = foldApi()
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
+      h.eq(shown(rec.boxes[label]), false, label)
+    end
+    rec.sections["Camera"].data.expanded = true
+    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
+      h.eq(shown(rec.boxes[label]), true, label)
+    end
+    local follow, calm = rec.settings.ANOTHERHUD_CAMERA_FOLLOW, rec.settings.ANOTHERHUD_CAMERA_CALM
+    h.eq({ follow.get(), calm.get() }, { "default", false })
+    h.eq(rec.dropdowns.ANOTHERHUD_CAMERA_FOLLOW, { { "default", "Game default" }, { "smart", "Smart" },
+      { "always", "Always" }, { "never", "Never" } })
+    follow.set("999") -- not a choice: ignored
+    h.eq(ns.Options.get("camera", "follow"), "default")
+    follow.set("never")
+    calm.set(true)
+    h.eq({ ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") }, { "never", true })
+    h.eq({ follow.get(), calm.get() }, { "never", true })
+  end)
+end)
+
 h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
@@ -846,7 +887,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 10)
+    h.eq(#made, 11)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -910,7 +951,7 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Windows" })
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Windows" })
       for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end

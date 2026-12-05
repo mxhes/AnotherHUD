@@ -258,6 +258,35 @@ local function tooltipSection(api, types, category, layout)
   end
 end
 
+-- The "Camera" fold-out: Camera follow (dropdown) and
+-- Reduce camera motion (checkbox); options of the `camera` module
+-- (QoL/Camera.lua), all at their default until changed. Nothing when the
+-- module is not defined.
+local function cameraDropdown(api, types, category, fold, key, label, tooltip, choices)
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_CAMERA_" .. key:upper(),
+    types.String or "string", L[label], "default",
+    function() return ns.Options.get("camera", key) end,
+    function(v) ns.Options.set("camera", key, v) end)
+  fold(api.CreateDropdown(category, setting, function()
+    local c = api.CreateControlTextContainer()
+    for _, choice in ipairs(choices) do c:Add(choice[1], L[choice[2]]) end
+    return c:GetData()
+  end, L[tooltip]))
+end
+
+local function cameraSection(api, types, category, layout)
+  if not ns.Modules.get("camera") or type(api.CreateCheckbox) ~= "function"
+    or type(api.CreateDropdown) ~= "function" then return end
+  local fold = section(api, layout, L["Camera"])
+  cameraDropdown(api, types, category, fold, "follow", "Camera follow",
+    "How the camera follows you while you move.", ns.QoLCameraRules.followChoices())
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_CAMERA_CALM", types.Boolean or "boolean",
+    L["Reduce camera motion"], false,
+    function() return ns.Options.get("camera", "calm") == true end,
+    function(v) ns.Options.set("camera", "calm", v and true or false) end)
+  fold(api.CreateCheckbox(category, setting, L["Turns off camera bobbing and makes the camera turn more gently."]))
+end
+
 -- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
 function Settings.qolWindows()
   local out = {}
@@ -306,7 +335,7 @@ function Settings.pageOf(id)
   if spec and spec.group == "actionbars" then return "bars" end
   if (spec and (spec.qol == true or spec.group == "npc" or spec.group == "loot"
     or spec.group == "quests" or spec.group == "mail" or spec.group == "items"
-    or spec.group == "requests" or spec.group == "errors")) or string.sub(id, 1, 4) == "qol:" then
+    or spec.group == "requests" or spec.group == "errors" or spec.group == "camera")) or string.sub(id, 1, 4) == "qol:" then
     return "qol"
   end
   return "general"
@@ -508,7 +537,7 @@ local function barsPage(api, types, category, layout, sub)
 end
 
 -- Quality of life: the plain switches, then the NPC shortcuts, Looting,
--- Quests, Mail, Items, Requests, Errors, Tooltip and Windows fold-outs. `sub`: the page is its own sub-page.
+-- Quests, Mail, Items, Requests, Errors, Tooltip, Camera and Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "npc", "NPC shortcuts")
@@ -519,6 +548,7 @@ local function qolPage(api, types, category, layout, sub)
   groupSection(api, types, category, layout, "requests", "Requests")
   groupSection(api, types, category, layout, "errors", "Errors")
   tooltipSection(api, types, category, layout)
+  cameraSection(api, types, category, layout)
   windowsSection(api, types, category, layout)
 end
 

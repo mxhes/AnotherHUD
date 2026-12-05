@@ -11,7 +11,6 @@ Ideas not built yet.
   - Richer tooltips, the rest: guild rank, optional item / spell ID (class colors and target are built).
   - Coordinates on the world map (player and cursor).
   - Chat tidy: class-colored names, copyable links, hidden chat buttons.
-  - Camera: further max zoom out, gentler follow (game settings).
   - Clean screenshots: UI hidden while taking one.
   - AFK screen: slow camera spin with name, clock, time played (mockup first).
 - Radial menu in combat: rings that open and work in combat too, through restricted secure snippets (approach C in `docs/superpowers/specs/2026-11-29-radial-menu-design.md` of the old AnotherBars repo).

@@ -126,6 +126,10 @@ Two switches on the options page, in the "Quests" section of the Quality of life
 
 At an NPC with several quests they are handled one after another. Hold Shift while you talk to the NPC to read the quest windows as usual. Quests shared by a party member are left to you.
 
+### Open all mail
+
+A switch on the options page, in the "Mail" section of the Quality of life page, off by default. With it on, the mailbox inbox gets an "Open all" button. One click takes the gold and items from your letters, one after another with a short pause; while it runs the button reads "Stop". It stops by itself when the inbox is empty or your bags are full, and the chat says what it took. An item the game won't give you (a unique item you already have) is passed over. Cash-on-delivery letters are left to you. The game shows at most 50 letters at a time; with more, open the mailbox again for the rest.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

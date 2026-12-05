@@ -9,7 +9,6 @@ Ideas not built yet.
   - Decline duels and guild invites silently (friends and guild excepted).
   - Release spirit in battlegrounds by itself (check in client).
   - Accept summons after a short delay (the call may be protected: check in client first).
-  - Open all mail: one button takes gold and items.
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.
   - Durability warning: small figure that turns yellow / red.
   - Richer tooltips: class colors, guild rank, target of the unit, optional item / spell ID.

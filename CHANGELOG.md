@@ -9,6 +9,7 @@
 - Quality of life: Skip single gossip (off by default, with the NPC shortcuts) picks the only option of an NPC window; not with a quest at the NPC, once per conversation, Shift for the chat.
 - Quality of life: Fast loot (off by default) takes all loot at once while auto-loot is on.
 - Quality of life: Accept quests and Hand in quests (each off by default) skip the quest windows at NPCs; grey quests, quests shared by a party member and reward choices are left alone, Shift skips.
+- Quality of life: Open all mail (off by default) adds an Open all button to the mailbox that takes all gold and items; cash-on-delivery letters are left alone.
 - Action bars: AnotherBars' bars (Action Bars 1-8, Stance, Pet, totem bar, radial menu rings, micro menu and bag bar options) are now part of AnotherHUD and follow its skin and fonts.
 - Action bars (Modern): the edge is drawn above the icon, so no dark strip shows between icon and edge at any UI scale.
 - Action bars: an equipped item on a bar (a trinket) gets a green edge with a soft inner glow that lines up with the button; it replaces Blizzard's green frame, which sat out of line.

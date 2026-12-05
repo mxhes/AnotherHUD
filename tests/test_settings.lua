@@ -391,8 +391,8 @@ h.test("the Windows list has one checkbox per window and no button; the checkbox
       CreateSettingsButtonInitializer = function() error("assertion failed!") end }, function()
       ns.UI.Settings.register()
     end)
-    h.eq(inits, { "box:Text shadow", "header:Quality of life", "box:Edit Mode frames", "box:Windows",
-      "header:Windows", "box:Character", "box:Bags" })
+    h.eq(inits, { "box:Text shadow", "header:Quality of life", "box:Edit Mode frames",
+      "header:Windows", "box:Windows", "box:Character", "box:Bags" })
     local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
     h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
       { "boolean", "Character", false, "checkbox", "Move in Edit Mode" })
@@ -717,6 +717,153 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
     h.eq(ns.Modules.isEnabled("qolbank"), true)
     h.eq(made.ANOTHERHUD_QOL_QOLREPAIR.label, "Auto repair")
   end)
+end)
+
+-- A fake Settings API with sub-pages and Blizzard's fold-out section maker:
+-- records the Quality of life page's initializers in order; every checkbox
+-- initializer keeps its shown predicates.
+local function foldApi(maker)
+  local rec = { qol = {}, boxes = {}, sections = {} }
+  local function cat(n) return { GetID = function() return n end } end
+  local api = {
+    VarType = { Boolean = "boolean" },
+    RegisterVerticalLayoutCategory = function() return cat(7), { AddInitializer = function() end } end,
+    RegisterProxySetting = function(_, var, _, label) return { var = var, label = label } end,
+    CreateDropdown = function() end,
+    CreateCheckbox = function(_, setting)
+      local init = { label = setting.label, shown = {} }
+      function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
+      rec.boxes[setting.label] = init
+      rec.qolLast = init
+      return init
+    end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+  }
+  api.RegisterVerticalLayoutSubcategory = function(_, name)
+    return cat(8), { AddInitializer = function(_, init)
+      if name == "Quality of life" then rec.qol[#rec.qol + 1] = init.text or init.title end
+    end }
+  end
+  local globals = { Settings = api,
+    CreateSettingsListSectionHeaderInitializer = function(text) return { text = "header:" .. text } end,
+    CreateSettingsExpandableSectionInitializer = maker or function(title)
+      local s = { title = "section:" .. title, data = { expanded = false } }
+      rec.sections[title] = s
+      return s
+    end }
+  return globals, rec
+end
+
+-- Whether a checkbox initializer is shown (all its predicates true).
+local function shown(init)
+  for _, fn in ipairs(init.shown) do if not fn() then return false end end
+  return true
+end
+
+h.test("Quality of life page: plain switches, then fold-out NPC shortcuts and Windows", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local globals, rec = foldApi()
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    -- no heading repeating the page title; two sections, closed
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Windows" })
+    h.eq(shown(rec.boxes["Edit Mode frames"]), true)
+    for _, label in ipairs({ "Instant bank", "Auto repair", "Windows", "Character" }) do
+      h.eq(shown(rec.boxes[label]), false, label)
+    end
+    rec.sections["NPC shortcuts"].data.expanded = true
+    h.eq(shown(rec.boxes["Instant bank"]), true)
+    h.eq(shown(rec.boxes["Windows"]), false)
+    rec.sections["Windows"].data.expanded = true
+    h.eq(shown(rec.boxes["Windows"]), true)
+    h.eq(shown(rec.boxes["Character"]), true)
+  end)
+end)
+
+h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local made = {}
+  local globals = foldApi(function(title)
+    local s = { title = "section:" .. title, data = {},
+      GetExtent = function() error("Implement GetExtent") end }
+    made[#made + 1] = s
+    return s
+  end)
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(#made, 2)
+    for _, s in ipairs(made) do
+      local ok, extent = pcall(s.GetExtent, s)
+      h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
+    end
+  end)
+end)
+
+h.test("a fold-out section draws with AnotherHUD's template", function()
+  local ns = npcNs()
+  ns.QoL = { Windows = { setChecked = function() end } }
+  local made = {}
+  local globals = foldApi(function(title)
+    local s = { title = "section:" .. title, data = { name = title }, frameTemplate = "SettingsExpandableSectionTemplate" }
+    made[#made + 1] = s
+    return s
+  end)
+  fakes.withGlobals(globals, function()
+    ns.UI.Settings.register()
+    h.eq(made[1].frameTemplate, "AnotherHUDSettingsSectionTemplate")
+    h.eq(made[1].data.name, "NPC shortcuts")
+  end)
+end)
+
+-- A fake section frame of the template: Button.Right records its atlas.
+local function sectionFrame(init)
+  local f = { Button = { Right = {} } }
+  function f.Button.Right:SetAtlas(a) self.atlas = a end
+  function f:GetElementData() return init end
+  function f:SetHeight(v) self.height = v end
+  return f
+end
+
+h.test("the section template: height, arrow and a list redraw on a click", function()
+  load()
+  local M = _G.AnotherHUDSettingsSectionMixin
+  local init = { data = { name = "Windows", expanded = false } }
+  local f = sectionFrame(init)
+  for k, v in pairs(M) do f[k] = v end
+  local repaired, parentInit = 0, 0
+  fakes.withGlobals({
+    SettingsInbound = { RepairDisplay = function() repaired = repaired + 1 end },
+    SettingsExpandableSectionMixin = { Init = function(self, i) parentInit = parentInit + 1; self.inited = i end },
+  }, function()
+    h.eq(f:CalculateHeight(), 25)
+    f:Init(init)
+    h.eq({ parentInit, f.inited == init, f.Button.Right.atlas }, { 1, true, "Options_ListExpand_Right" })
+    init.data.expanded = true
+    f:OnExpandedChanged(true)
+    h.eq(f.Button.Right.atlas, "Options_ListExpand_Right_Expanded")
+    h.eq(repaired, 1)
+  end)
+  -- without the redraw call: no error
+  fakes.withGlobals({ SettingsInbound = fakes.NIL }, function() f:OnExpandedChanged(false) end)
+  h.eq(f.Button.Right.atlas, "Options_ListExpand_Right")
+end)
+
+h.test("a missing or throwing fold-out maker leaves plain headers with every row shown", function()
+  for _, maker in ipairs({ fakes.NIL, function() error("assertion failed!") end }) do
+    local ns = npcNs()
+    ns.QoL = { Windows = { setChecked = function() end } }
+    local globals, rec = foldApi(maker)
+    fakes.withGlobals(globals, function()
+      ns.UI.Settings.register()
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Windows" })
+      for _, label in ipairs({ "Instant bank", "Windows", "Character" }) do
+        h.eq(shown(rec.boxes[label]), true, label)
+      end
+    end)
+  end
 end)
 
 h.test("pageOf sorts the NPC shortcuts into qol", function()

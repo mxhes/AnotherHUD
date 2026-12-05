@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+	<!-- The options window's fold-out section (UI/Settings.lua `section`):
+	     Blizzard's expandable section plus AnotherHUDSettingsSectionMixin
+	     (height, arrow, list redraw), as Blizzard's keybindings page does. -->
+	<EventFrame name="AnotherHUDSettingsSectionTemplate" inherits="SettingsExpandableSectionTemplate" mixin="AnotherHUDSettingsSectionMixin" virtual="true">
+		<Size y="25"/>
+	</EventFrame>
+</Ui>

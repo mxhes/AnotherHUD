@@ -126,18 +126,86 @@ local function header(api, layout, text)
   end
 end
 
--- The "Quality of life" section: a header (when the API has it) and one
--- checkbox per QoL group that turns the module on or off.
-local function qolSection(api, types, category, layout)
-  local groups = Settings.qolGroups()
+-- A fold-out section titled `text`: returns fold(init), which makes a
+-- checkbox initializer of the section show only while it is open (closed
+-- on every opening of the window). Without Blizzard's maker, or when it
+-- fails, the section is a plain header and fold does nothing (every row
+-- shown, the look before fold-outs).
+-- Seen in the client (2026-12-05): CreateSettingsExpandableSectionInitializer
+-- exists on Forever, but its initializer and template leave GetExtent,
+-- CalculateHeight and OnExpandedChanged to the user (errors while drawing
+-- and on the click), as Blizzard's keybindings page does with a template of
+-- its own. Ours: AnotherHUDSettingsSectionTemplate (UI/SettingsSection.xml,
+-- inherits SettingsExpandableSectionTemplate) with the mixin below; the
+-- initializer answers SECTION_EXTENT. Checked in the client (2026-12-05):
+-- the template loads, the arrow turns and the rows fold.
+local SECTION_EXTENT = 25
+local SECTION_TEMPLATE = "AnotherHUDSettingsSectionTemplate"
+
+-- The section frame's mixin (a global: the XML template names it). Only our
+-- own frames of our template get it.
+local Section = {}
+local function arrow(frame, expanded)
+  local right = frame.Button and frame.Button.Right
+  if right and right.SetAtlas then
+    right:SetAtlas(expanded and "Options_ListExpand_Right_Expanded" or "Options_ListExpand_Right", true)
+  end
+end
+function Section:Init(initializer)
+  local base = rawget(_G, "SettingsExpandableSectionMixin")
+  if type(base) == "table" and type(base.Init) == "function" then base.Init(self, initializer) end
+  arrow(self, type(initializer) == "table" and type(initializer.data) == "table" and initializer.data.expanded == true)
+end
+function Section:CalculateHeight() return SECTION_EXTENT end
+-- After a click: the arrow, then Blizzard's list re-reads every row's shown
+-- predicate (SettingsInbound.RepairDisplay, the panel's own public call).
+function Section:OnExpandedChanged(expanded)
+  arrow(self, expanded)
+  local inbound = rawget(_G, "SettingsInbound")
+  if type(inbound) == "table" and type(inbound.RepairDisplay) == "function" then inbound.RepairDisplay() end
+end
+_G.AnotherHUDSettingsSectionMixin = Section
+
+local function section(api, layout, text)
+  local make = rawget(_G, "CreateSettingsExpandableSectionInitializer")
+  if type(make) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    local ok, sec = pcall(make, text)
+    if ok and type(sec) == "table" then
+      sec.frameTemplate = SECTION_TEMPLATE
+      sec.GetExtent = function() return SECTION_EXTENT end
+      layout:AddInitializer(sec)
+      return function(init)
+        if type(init) == "table" and type(init.AddShownPredicate) == "function" then
+          init:AddShownPredicate(function() return type(sec.data) == "table" and sec.data.expanded == true end)
+        end
+      end
+    end
+  end
+  header(api, layout, text)
+  return function() end
+end
+
+-- One checkbox that turns QoL module `id` on or off (through the Edit Mode
+-- checklist's toggle); returns its initializer.
+local function moduleBox(api, types, category, id, label, tooltip)
+  local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
+    L[label], false, function() return ns.Modules.isEnabled(id) end,
+    function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
+  return api.CreateCheckbox(category, setting, L[tooltip])
+end
+
+-- The plain QoL switches at the top of the page (the Windows switch opens
+-- its own section). `sub`: the page is its own sub-page (no header
+-- repeating its title).
+local function qolSection(api, types, category, layout, sub)
+  local groups = {}
+  for _, g in ipairs(Settings.qolGroups()) do
+    if g.id ~= "qolwindows" then groups[#groups + 1] = g end
+  end
   if #groups == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  header(api, layout, L["Quality of life"])
+  if not sub then header(api, layout, L["Quality of life"]) end
   for _, group in ipairs(groups) do
-    local id = group.id
-    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
-      L[group.label], false, function() return ns.Modules.isEnabled(id) end,
-      function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
-    api.CreateCheckbox(category, setting, L[group.tooltip])
+    moduleBox(api, types, category, group.id, group.label, group.tooltip)
   end
 end
 
@@ -151,18 +219,14 @@ function Settings.npcShortcuts()
   return out
 end
 
--- The "NPC shortcuts" section: a header and one checkbox per shortcut that
--- turns its module on or off (off by default).
+-- The "NPC shortcuts" fold-out: one checkbox per shortcut that turns its
+-- module on or off (off by default).
 local function npcSection(api, types, category, layout)
   local list = Settings.npcShortcuts()
   if #list == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  header(api, layout, L["NPC shortcuts"])
+  local fold = section(api, layout, L["NPC shortcuts"])
   for _, item in ipairs(list) do
-    local id = item.id
-    local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_" .. id:upper(), types.Boolean or "boolean",
-      L[item.label], false, function() return ns.Modules.isEnabled(id) end,
-      function(v) ns.EditMode.Checklist.toggle(id, v and true or false) end)
-    api.CreateCheckbox(category, setting, L[item.tooltip])
+    fold(moduleBox(api, types, category, item.id, item.label, item.tooltip))
   end
 end
 
@@ -183,20 +247,22 @@ local function windowTicked(id)
   return type(saved) == "table" and saved.enabled == true
 end
 
--- The "Windows" list under Quality of life: a header, one checkbox per
--- window (QoL/Windows.lua setChecked). Reset all windows is on each window
+-- The "Windows" fold-out under Quality of life: the Windows switch first,
+-- then one checkbox per window (QoL/Windows.lua setChecked). Reset all windows is on each window
 -- box's Edit Mode panel instead: Forever's CreateSettingsButtonInitializer
 -- takes no click handler (checked in the client 2026-12-04, it asserted).
 local function windowsSection(api, types, category, layout)
   local windows = Settings.qolWindows()
-  if #windows == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  header(api, layout, L["Windows"])
+  local switch = ns.Modules.get("qolwindows")
+  if (#windows == 0 and not switch) or type(api.CreateCheckbox) ~= "function" then return end
+  local fold = section(api, layout, L["Windows"])
+  if switch then fold(moduleBox(api, types, category, switch.id, switch.label, switch.tooltip)) end
   for _, w in ipairs(windows) do
     local id = w.id
     local setting = api.RegisterProxySetting(category, "ANOTHERHUD_QOL_WINDOW_" .. w.entryId:upper(),
       types.Boolean or "boolean", L[w.label], false, function() return windowTicked(id) end,
       function(v) ns.QoL.Windows.setChecked(id, v and true or false) end)
-    api.CreateCheckbox(category, setting, L["Move in Edit Mode"])
+    fold(api.CreateCheckbox(category, setting, L["Move in Edit Mode"]))
   end
 end
 
@@ -296,9 +362,10 @@ local function barsPage(api, types, category, layout, sub)
   end)
 end
 
--- Quality of life: the switches, the NPC shortcuts and the Windows list.
-local function qolPage(api, types, category, layout)
-  qolSection(api, types, category, layout)
+-- Quality of life: the plain switches, then the NPC shortcuts and Windows
+-- fold-outs. `sub`: the page is its own sub-page.
+local function qolPage(api, types, category, layout, sub)
+  qolSection(api, types, category, layout, sub)
   npcSection(api, types, category, layout)
   windowsSection(api, types, category, layout)
 end
@@ -326,7 +393,7 @@ function Settings.register()
   local barsCat, barsLayout = subPage(api, main, L["Action bars"])
   barsPage(api, types, barsCat or main, barsLayout or layout, barsCat ~= nil)
   local qolCat, qolLayout = subPage(api, main, L["Quality of life"])
-  qolPage(api, types, qolCat or main, qolLayout or layout)
+  qolPage(api, types, qolCat or main, qolLayout or layout, qolCat ~= nil)
   api.RegisterAddOnCategory(main)
   -- only now: open() never sees a half-built page
   categories = { general = main, bars = barsCat or main, qol = qolCat or main }

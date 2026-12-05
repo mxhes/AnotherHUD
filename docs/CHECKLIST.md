@@ -16,6 +16,8 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
+Options window fold-out sections (`UI/Settings.lua` `section`, `UI/SettingsSection.xml`): all checked in the client (2026-12-05).
+
 Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon
 (APPROVED.md 11): all checked in the client (2026-12-05).
 

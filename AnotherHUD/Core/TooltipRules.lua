@@ -54,4 +54,18 @@ function TooltipRules.targetKind(hasTarget, isPlayer)
   return "other"
 end
 
+-- Returns "<" .. guild .. "> - " .. rank when both are non-empty strings, else nil.
+function TooltipRules.guildLine(guild, rank)
+  if type(guild) ~= "string" or guild == "" then return nil end
+  if type(rank) ~= "string" or rank == "" then return nil end
+  return "<" .. guild .. "> - " .. rank
+end
+
+-- Returns string.format("ID %d", id) for a positive whole number, formatted without decimals, else nil.
+function TooltipRules.idLine(id)
+  if not ns.Util.isNumber(id) then return nil end
+  if id <= 0 or id ~= math.floor(id) then return nil end
+  return string.format("ID %d", id)
+end
+
 ns.TooltipRules = TooltipRules

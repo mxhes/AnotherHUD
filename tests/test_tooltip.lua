@@ -189,7 +189,9 @@ h.test("unit info options are on by default and in the Tooltip panel", function(
         for _, c in ipairs(sec.controls) do found[#found + 1] = c.key .. ":" .. c.type end
       end
     end
-    h.eq(found, { "classColor:checkbox", "showTarget:checkbox" })
+    h.eq(found, { "classColor:checkbox", "showTarget:checkbox", "guildRank:checkbox", "showIds:checkbox" })
+    h.eq(ns.Options.get("tooltip", "guildRank"), true)
+    h.eq(ns.Options.get("tooltip", "showIds"), false)
   end)
 end)
 
@@ -347,4 +349,154 @@ h.test("the unit hook is installed even with the Tooltip module off", function()
   units.restore()
   client.restore()
   if not ok then error(err, 0) end
+end)
+
+-- Guild rank and item / spell IDs ----------------------------------------------
+
+local function guildLine(text)
+  local line = { text = text }
+  function line:GetText() return self.text end
+  function line:SetText(t) self.text = t end
+  return line
+end
+
+-- Runs fn(ns, tip, line) as a player with the guild "Nova", rank "Officer".
+local function withGuild(u, lineText, fn)
+  u.player = true
+  withUnit(u, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", false)
+    ns.Options.set("tooltip", "showTarget", false)
+    local line = guildLine(lineText)
+    local info = u.noGuild and function() return nil end or function() return "Nova", "Officer", 1 end
+    fakes.withGlobals({ GameTooltipTextLeft2 = line, GetGuildInfo = info }, function() fn(ns, tip, line, colors, lines) end)
+  end)
+end
+
+h.test("guild rank: the guild line gets the rank", function()
+  withGuild({}, "<Nova>", function(ns, tip, line, _, lines)
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova> - Officer")
+    h.eq(lines.shown, true, "the tooltip is resized for the longer line")
+    ns.Tooltip.onUnit(tip) -- the post call runs again: no second rewrite
+    h.eq(line.text, "<Nova> - Officer")
+  end)
+end)
+
+h.test("guild rank: no change for a creature, no guild, another line text, or the option off", function()
+  withGuild({}, "<Nova>", function(ns, tip, line)
+    _G.UnitIsPlayer = function() return false end
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova>")
+  end)
+  withGuild({ noGuild = true }, "<Nova>", function(ns, tip, line)
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova>")
+  end)
+  withGuild({}, "<Other>", function(ns, tip, line)
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Other>")
+  end)
+  withGuild({}, "<Nova>", function(ns, tip, line)
+    ns.Options.set("tooltip", "guildRank", false)
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova>")
+  end)
+end)
+
+h.test("guild rank: secret values and missing calls change nothing and raise nothing", function()
+  local secret = fakes.secret
+  withGuild({}, "<Nova>", function(ns, tip, line)
+    _G.GetGuildInfo = function() return secret("g"), "Officer" end
+    ns.Tooltip.onUnit(tip)
+    _G.GetGuildInfo = function() return "Nova", secret("r") end
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova>")
+  end)
+  withGuild({}, secret("t"), function(ns, tip, line, _, lines)
+    local before = line.text
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text == before, true, "a secret line text is left alone")
+    h.eq(lines.shown, nil)
+  end)
+  withGuild({}, "<Nova>", function(ns, tip, line)
+    _G.GetGuildInfo = nil
+    ns.Tooltip.onUnit(tip)
+    _G.GetGuildInfo = function() return "Nova", "Officer" end
+    _G.GameTooltipTextLeft2 = nil
+    ns.Tooltip.onUnit(tip)
+    h.eq(line.text, "<Nova>")
+  end)
+end)
+
+local function withIds(fn)
+  withTooltip(function(ns, tip)
+    local lines = {}
+    function tip:AddLine(text, r, g, b) lines[#lines + 1] = { text, r, g, b } end
+    function tip:Show() lines.shown = true end
+    fn(ns, tip, lines)
+  end)
+end
+
+h.test("IDs: a dim ID line on item and spell tooltips, only with the option on", function()
+  withIds(function(ns, tip, lines)
+    ns.Tooltip.onId(tip, { id = 12345 })
+    h.eq(lines, {})
+    ns.Options.set("tooltip", "showIds", true)
+    ns.Tooltip.onId(tip, { id = 12345 })
+    h.eq(lines, { { "ID 12345", 0.6, 0.6, 0.6 }, shown = true })
+  end)
+end)
+
+h.test("IDs: no data, no id, a bad id or a secret id adds nothing and raises nothing", function()
+  withIds(function(ns, tip, lines)
+    ns.Options.set("tooltip", "showIds", true)
+    for _, data in ipairs({ {}, { id = 0 }, { id = 1.5 }, { id = "7" }, { id = fakes.secret("id") } }) do
+      ns.Tooltip.onId(tip, data)
+    end
+    ns.Tooltip.onId(tip, nil)
+    ns.Tooltip.onId(tip, fakes.secret("data"))
+    ns.Tooltip.onId(nil, { id = 5 })
+    ns.Tooltip.onId({}, { id = 5 })
+    h.eq(lines, {})
+  end)
+end)
+
+h.test("IDs: the item and spell post calls are registered next to the unit one", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 42,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local tip = fakeTip("GameTooltip")
+  local calls = {}
+  local proc = { AddTooltipPostCall = function(kind, f) calls[kind] = f end }
+  local globals = { LibStub = fakes.libstub({ LibEditMode = fakeLem() }), AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL, GameTooltip = tip, TooltipDataProcessor = proc,
+    Enum = { TooltipDataType = { Unit = 1, Item = 2, Spell = 3 } }, GameTooltip_SetDefaultAnchor = function() end }
+  for _, name in ipairs(BLIZZARD) do globals[name] = fakes.frame(name) end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    h.eq(type(calls[1]), "function")
+    h.eq(type(calls[2]), "function")
+    h.eq(type(calls[3]), "function")
+    ns.Options.set("tooltip", "showIds", true)
+    local lines = {}
+    function tip:AddLine(text) lines[#lines + 1] = text end
+    function tip:Show() end
+    calls[3](tip, { id = 7 })
+    h.eq(lines, { "ID 7" })
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)
+
+h.test("tooltip guild rank and ID texts have German entries", function()
+  local strings
+  local fake = { Locale = { register = function(_, s) strings = s end } }
+  assert(loadfile("AnotherHUD/Locales/deDE.lua"))("AnotherHUD", fake)
+  for _, key in ipairs({ "Show guild rank", "Adds the guild rank to a player's guild line.",
+    "Show item / spell IDs", "Adds an ID line to item and spell tooltips." }) do
+    h.eq(type(strings[key]), "string", key)
+  end
 end)

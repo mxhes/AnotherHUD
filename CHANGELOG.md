@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tooltip: Show guild rank (on by default) turns a player's `<Guild>` line into `<Guild> - Rank`; Show item / spell IDs (off by default) adds a dim ID line to item and spell tooltips.
 - Quality of life: a "Hide in Edit Mode" switch (off by default) adds a Hide checkbox to every frame in Edit Mode, Blizzard's and AnotherHUD's own. Turning it off needs no reload.
 - Quality of life: a "Screen elements" switch (off by default) gives ten frames Edit Mode leaves out (raid manager, vehicle seat, zone text, error messages, top center widgets, alerts, ready check, role poll, Battle.net toasts, GM ticket) an Edit Mode box to move, scale and hide them.
 - Quality of life: a "Windows" switch (off by default, no reload) lets you move nineteen Blizzard windows (Character, Bags, Spellbook (with talents), World map, Bank, Mail and more) in Edit Mode or by dragging the title bar, with Scale, Reset Position and Reset all windows. Only Character and Bags are checked in the client so far.

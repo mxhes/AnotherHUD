@@ -244,6 +244,8 @@ end
 local TOOLTIP_BOXES = {
   { key = "classColor", label = "Class colors", tooltip = "Colors a player's name in the tooltip by their class." },
   { key = "showTarget", label = "Show target", tooltip = "Adds a line with the unit's target to the tooltip." },
+  { key = "guildRank", label = "Show guild rank", tooltip = "Adds the guild rank to a player's guild line." },
+  { key = "showIds", label = "Show item / spell IDs", tooltip = "Adds an ID line to item and spell tooltips." },
 }
 local function tooltipSection(api, types, category, layout)
   if not ns.Modules.get("tooltip") or type(api.CreateCheckbox) ~= "function" then return end

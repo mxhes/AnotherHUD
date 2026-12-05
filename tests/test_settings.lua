@@ -933,6 +933,10 @@ h.test("the Graphics fold-out: a checkbox and four dropdowns, default until chan
   end)
 end)
 
+h.test("pageOf sorts the Graphics module into qol", function()
+  h.eq(npcNs().UI.Settings.pageOf("graphics"), "qol")
+end)
+
 h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }

@@ -150,6 +150,8 @@ Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`)
 - [ ] Each game setting exists on Forever and takes effect (UNVERIFIED: `HDROutput`, `HDRFactor`, `groundEffectDensity`, `graphicsViewDistance`, `bloomEnable`, `bloomUserMult`; `/dump GetCVar("name")` before and after, and whether a loading screen or a restart is needed).
 - [ ] Grass density 256 and View distance 9 really reach beyond what the game's own graphics window allows (or are clamped back, as the camera zoom was).
 - [ ] HDR output on a monitor with HDR switched on in Windows: the picture changes; HDR strength changes the brightness; unticking returns to the old picture.
+- [ ] HDR output with a monitor that has no HDR: the game may force it back to 0, so it is set again at every loading screen; check there is no flicker or stall at loading screens, and untick it if there is.
+- [ ] Do Grass density and View distance overlap with the game's own graphics window (Ground Clutter, View Distance sliders)? If so, a row here is overwritten at the next loading screen when the game's slider is moved; note it in the README or drop the row.
 - [ ] Back to "Game default": the old value returns (also after a /reload); the game resetting a setting at login is corrected at the first loading screen.
 - [ ] A setting Forever does not have leaves no error.
 

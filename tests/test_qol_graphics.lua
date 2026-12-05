@@ -161,6 +161,20 @@ h.test("graphics: Blizzard resetting a setting is corrected at PLAYER_ENTERING_W
   end)
 end)
 
+h.test("graphics: PLAYER_ENTERING_WORLD in combat applies when combat ends", function()
+  with(game(), function(ns, s, cvars)
+    ns.Options.set("graphics", "grass", "128")
+    ns.QoL.Graphics.listen()
+    cvars.groundEffectDensity = "16" -- the game resets it
+    s.combat = true
+    s.frames[1].onEvent(s.frames[1], "PLAYER_ENTERING_WORLD")
+    h.eq(cvars.groundEffectDensity, "16")
+    s.combat = false
+    s.frames[#s.frames].onEvent() -- PLAYER_REGEN_ENABLED
+    h.eq(cvars.groundEffectDensity, "128")
+  end)
+end)
+
 h.test("graphics: in combat the change waits for the end of combat", function()
   with(game(), function(ns, s, cvars)
     s.combat = true

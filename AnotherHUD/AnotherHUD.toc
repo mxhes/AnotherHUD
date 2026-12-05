@@ -77,6 +77,7 @@ Core/QoLErrorRules.lua
 Core/QoLSummonRules.lua
 Core/QoLCameraRules.lua
 Core/QoLShotRules.lua
+Core/QoLGraphicsRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua

@@ -53,5 +53,6 @@ read_globals = {
   "GetTotemInfo", "SetOverrideBindingClick", "ClearOverrideBindings", "ClearCursor", "GetCursorInfo",
   "GetBindingAction", "GetBindingName", "StaticPopup_Show",
   -- NPC shortcuts (QoL/Gossip.lua, QoL/Merchant.lua)
-  "IsShiftKeyDown",
+  "IsShiftKeyDown", "CanMerchantRepair", "GetRepairAllCost", "RepairAllItems", "GetMoney",
+  "C_Container", "C_Item",
 }

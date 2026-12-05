@@ -104,6 +104,7 @@ QoL/Screen.lua
 QoL/Windows.lua
 QoL/QoL.lua
 QoL/Gossip.lua
+QoL/Merchant.lua
 UI/Settings.lua
 UI/RingButtons.lua
 UI/RingSetup.lua

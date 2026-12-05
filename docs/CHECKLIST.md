@@ -10,7 +10,8 @@ and remove both once it is confirmed.
 
 One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
 
-- [ ] With AnotherBars and AnotherHUD both enabled and `AnotherBarsDB` filled, the first login prints "AnotherBars settings copied: disable AnotherBars and /reload"; the bars keep their padding, fade, totem bar position and the rings.
+- [ ] With AnotherBars and AnotherHUD both enabled and `AnotherBarsDB` filled, the first login prints "AnotherBars settings copied: disable AnotherBars and /reload". Check the bars only after disabling AnotherBars and /reload (in the copy session both addons draw the bars, so looking at them there means nothing): they keep their padding, fade, totem bar position and the rings.
+- [ ] In the copy session with both addons on there is no Lua error (BugSack, or `/console scriptErrors 1`).
 - [ ] The second login prints nothing.
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.

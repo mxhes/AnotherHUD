@@ -84,6 +84,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
   -- Accept summons: listens while on
   if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
+  -- Tooltip unit info (class colors, target): hooks even with the Tooltip off
+  if ns.Tooltip then ns.Tooltip.hook() end
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end

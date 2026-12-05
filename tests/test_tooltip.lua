@@ -179,10 +179,10 @@ local function withUnit(u, fn)
   end)
 end
 
-h.test("unit info options are off by default and in the Tooltip panel", function()
+h.test("unit info options are on by default and in the Tooltip panel", function()
   withTooltip(function(ns)
-    h.eq(ns.Options.get("tooltip", "classColor"), false)
-    h.eq(ns.Options.get("tooltip", "showTarget"), false)
+    h.eq(ns.Options.get("tooltip", "classColor"), true)
+    h.eq(ns.Options.get("tooltip", "showTarget"), true)
     local found = {}
     for _, sec in ipairs(ns.Modules.get("tooltip").settings) do
       if sec.section == "Unit info" then
@@ -195,6 +195,8 @@ end)
 
 h.test("both options off: the unit tooltip is untouched", function()
   withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
+    ns.Options.set("tooltip", "classColor", false)
+    ns.Options.set("tooltip", "showTarget", false)
     ns.Tooltip.onUnit(tip)
     h.eq(lines, {})
     h.eq(colors, {})
@@ -232,14 +234,12 @@ h.test("show target adds a Targeting line, you for the player, nothing without a
   end)
 end)
 
-h.test("the Tooltip module off: nothing is added", function()
+h.test("the Tooltip module off: unit info still works (it is its own switch)", function()
   withUnit({ player = true, class = "MAGE", target = { exists = true, name = "Bob" } }, function(ns, tip, lines, colors)
-    ns.Options.set("tooltip", "classColor", true)
-    ns.Options.set("tooltip", "showTarget", true)
     ns.EditMode.Checklist.toggle("tooltip", false)
     ns.Tooltip.onUnit(tip)
-    h.eq(lines, {})
-    h.eq(colors, {})
+    h.eq(lines, { "Targeting: Bob", shown = true })
+    h.eq(colors, { { 0.25, 0.78, 0.92 } })
   end)
 end)
 
@@ -319,6 +319,30 @@ h.test("the unit hook goes to onUnit through HookScript when TooltipDataProcesso
     ns.Core.init()
     h.eq(#hooked, 1)
     h.eq(hooked[1][1], "OnTooltipSetUnit")
+  end)
+  units.restore()
+  client.restore()
+  if not ok then error(err, 0) end
+end)
+
+h.test("the unit hook is installed even with the Tooltip module off", function()
+  local client = fakes.client({})
+  local units = fakes.units({ player = { exists = true, name = "Me", class = "MAGE", level = 42,
+    health = 100, healthMax = 100, isPlayer = true } })
+  local tip = fakeTip("GameTooltip")
+  local hooked = {}
+  function tip:HookScript(name, f) hooked[#hooked + 1] = { name, f } end
+  local saved = { profiles = { Default = { modules = { tooltip = { enabled = false } } } } }
+  local globals = { LibStub = fakes.libstub({ LibEditMode = fakeLem() }), AnotherHUDDB = saved, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL, GameTooltip = tip, TooltipDataProcessor = fakes.NIL,
+    GameTooltip_SetDefaultAnchor = function() end }
+  for _, name in ipairs(BLIZZARD) do globals[name] = fakes.frame(name) end
+  local ok, err = pcall(fakes.withGlobals, globals, function()
+    local ns = h.load(h.toc())
+    ns.Util.say = function() end
+    ns.Core.init()
+    h.eq(ns.Modules.isEnabled("tooltip"), false)
+    h.eq(#hooked, 1)
   end)
   units.restore()
   client.restore()

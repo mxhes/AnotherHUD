@@ -62,7 +62,9 @@ local function fn(name)
 end
 
 local function unitInfo(tip)
-  if tip ~= tooltip() or not ns.Modules.isEnabled(ID) then return end
+  -- its own switches (Class colors, Show target), not the module's: the unit
+  -- info works with the move / scale part of the Tooltip off
+  if tip ~= tooltip() then return end
   local classColor, showTarget = opt("classColor"), opt("showTarget")
   if not (classColor or showTarget) or type(tip.GetUnit) ~= "function" then return end
   -- the unit token and every flag are read through Util.plain / plainString:
@@ -117,6 +119,9 @@ local function hookUnit()
   end
 end
 
+-- Called from Core.init: the unit info does not need the module's frame.
+function Tooltip.hook() hookUnit() end
+
 local function apply(spec)
   local frame = spec.frame
   if not frame then return end
@@ -133,7 +138,7 @@ end
 
 ns.Modules.define({
   id = ID, label = "Tooltip", kind = "misc",
-  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100, classColor = false, showTarget = false },
+  defaults = { pinCursor = false, cursorX = 16, cursorY = 4, scale = 100, classColor = true, showTarget = true },
   settings = {
     { section = "Position", controls = {
       { key = "pinCursor", type = "checkbox", label = "Pin to cursor",

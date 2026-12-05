@@ -118,11 +118,11 @@ Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settin
 
 Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
 
-- [ ] The Tooltip's Edit Mode panel shows a "Unit info" section with Class colors and Show target.
+- [ ] The Tooltip's Edit Mode panel shows a "Unit info" section with Class colors and Show target, both ticked on a fresh profile; the Quality of life page has a "Tooltip" fold-out (after Errors) with the same two boxes, and ticking one there changes the Edit Mode panel too.
 - [ ] Class colors: a player's name in the tooltip takes their class color; a creature's name stays as it is. Which hook runs on Forever (`TooltipDataProcessor.AddTooltipPostCall` or `OnTooltipSetUnit`), `GameTooltip:GetUnit()` giving a unit token, `UnitClass`'s second return, `RAID_CLASS_COLORS`.
 - [ ] Show target: a mob attacking someone shows "Targeting: name"; one attacking you shows "Targeting: you" in a warm color; a unit without a target adds no line. The line stays after the tooltip resizes (`AddDoubleLine`, `Show`).
 - [ ] Hovering a fighting mob or player for several seconds: exactly one "Targeting:" line, never two (the post call runs again when the tooltip refreshes).
-- [ ] Both options off, or the Tooltip module off: the tooltip is as before.
+- [ ] Both options off: the tooltip is as before. The Tooltip module off (Edit Mode checklist) leaves the two options working; with the options off too, the tooltip is Blizzard's.
 - [ ] No error or taint line when mousing over units in combat, in a raid and on secret units (names that are secret values).
 
 ## Release steps

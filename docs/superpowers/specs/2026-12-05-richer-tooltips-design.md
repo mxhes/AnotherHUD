@@ -55,3 +55,7 @@ Scale and Position).
 - Texts through `ns.L`, German in `Locales/deDE.lua`; README, DEVELOPMENT,
   CHANGELOG updated; the backlog line reduced to guild rank and item /
   spell IDs.
+
+## Update (2026-12-05, after the first client check)
+
+The player found no options page entry and no effect by default. Changed: both options are **on by default**, they no longer depend on the Tooltip module's own switch (the hook is installed from `Core.init`), and the Quality of life page has a "Tooltip" fold-out (after Errors, before Windows) with Class colors and Show target, next to the Edit Mode panel's Unit info section.

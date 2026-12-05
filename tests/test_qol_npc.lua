@@ -251,3 +251,15 @@ h.test("vendor switches off: nothing happens", function()
     h.eq(m.calls, {})
   end)
 end)
+
+h.test("a missing gossip function: no error, nothing selected", function()
+  local state = {}
+  local g = gossip(state)
+  g.C_GossipInfo.GetNumActiveQuests = nil
+  with(g, function(ns, client)
+    state.options = { bankOption(ns) }
+    ns.EditMode.Checklist.toggle("qolbank", true)
+    client.fire("GOSSIP_SHOW")
+    h.eq(state.selected, {})
+  end)
+end)

@@ -27,7 +27,11 @@ end
 -- selecting the option opens the bank / flight map as a click does.
 function Gossip.onShow()
   local api = rawget(_G, "C_GossipInfo")
+  -- a function missing on Forever: do nothing, no error on every NPC
   if type(api) ~= "table" then return end
+  for _, name in ipairs({ "GetNumAvailableQuests", "GetNumActiveQuests", "GetOptions", "SelectOption" }) do
+    if type(api[name]) ~= "function" then return end
+  end
   local quests = (api.GetNumAvailableQuests() or 0) + (api.GetNumActiveQuests() or 0)
   local options = api.GetOptions()
   local shift = IsShiftKeyDown() and true or false

@@ -28,6 +28,7 @@ local function requests(s)
     CancelDuel = rec("cancelDuel"),
     DeclineGuild = rec("declineGuild"),
     StaticPopup_Hide = rec("hide"),
+    C_GuildInfo = { GuildRoster = rec("guildRoster") },
     C_FriendList = { GetFriendInfo = function(name)
       for _, f in ipairs(s.friends) do if f == name then return { name = name } end end
     end },
@@ -66,7 +67,7 @@ h.test("a duel from a stranger is declined and said", function()
   with(requests(s), function(ns, client)
     on(ns, "qolduel")
     client.fire("DUEL_REQUESTED", "Xyz")
-    h.eq(s.calls, { "cancelDuel:nil" })
+    h.eq(s.calls, { "cancelDuel:nil", "hide:DUEL_REQUESTED" })
     h.eq(s.said, { "Declined a duel from Xyz" })
   end)
 end)
@@ -75,6 +76,7 @@ h.test("a duel from a friend, a guild member or nobody is not declined", functio
   local s = { friends = { "Fred" }, inGuild = true, roster = { "Gina" } }
   with(requests(s), function(ns, client)
     on(ns, "qolduel")
+    s.calls = {}
     client.fire("DUEL_REQUESTED", "Fred")
     client.fire("DUEL_REQUESTED", "Gina")
     client.fire("DUEL_REQUESTED")
@@ -97,6 +99,7 @@ h.test("a guild invite from a friend or a guild member is not declined", functio
   local s = { friends = { "Fred" }, inGuild = true, roster = { "Gina" } }
   with(requests(s), function(ns, client)
     on(ns, "qolguild")
+    s.calls = {}
     client.fire("GUILD_INVITE_REQUEST", "Fred", "G")
     client.fire("GUILD_INVITE_REQUEST", "Gina", "G")
     h.eq(s.calls, {})
@@ -122,7 +125,7 @@ h.test("not in a guild: the roster is not read and a stranger is declined", func
     on(ns, "qolduel")
     client.fire("DUEL_REQUESTED", "Xyz")
     h.eq(s.rosterReads, 0)
-    h.eq(s.calls, { "cancelDuel:nil" })
+    h.eq(s.calls, { "cancelDuel:nil", "hide:DUEL_REQUESTED" })
   end)
 end)
 
@@ -145,5 +148,50 @@ h.test("missing client calls: no error, nothing said", function()
     client.fire("DUEL_REQUESTED", "Xyz")
     client.fire("GUILD_INVITE_REQUEST", "Xyz", "G")
     h.eq(s.said, {})
+  end)
+end)
+
+h.test("roster names with a realm tag still match a bare sender, and the other way round", function()
+  local s = { inGuild = true, roster = { "Gina-Realm" } }
+  with(requests(s), function(ns, client)
+    on(ns, "qolduel")
+    s.calls = {}
+    client.fire("DUEL_REQUESTED", "Gina")
+    h.eq(s.calls, {})
+  end)
+  local t = { inGuild = true, roster = { "Gina", "Other" } }
+  with(requests(t), function(ns, client)
+    on(ns, "qolduel")
+    t.calls = {}
+    client.fire("DUEL_REQUESTED", "Gina-Realm")
+    h.eq(t.calls, {})
+  end)
+end)
+
+h.test("in a guild but the roster is empty: nobody is declined", function()
+  local s = { inGuild = true, roster = {} }
+  with(requests(s), function(ns, client)
+    on(ns, "qolduel", "qolguild")
+    s.calls = {}
+    client.fire("DUEL_REQUESTED", "Xyz")
+    client.fire("GUILD_INVITE_REQUEST", "Xyz", "G")
+    h.eq(s.calls, {})
+  end)
+end)
+
+h.test("switching on asks the game for the guild roster", function()
+  local s = { inGuild = true }
+  with(requests(s), function(ns)
+    on(ns, "qolduel")
+    h.eq(s.calls, { "guildRoster:nil" })
+  end)
+end)
+
+h.test("a guild invite without a guild name says so without empty parentheses", function()
+  local s = {}
+  with(requests(s), function(ns, client)
+    on(ns, "qolguild")
+    client.fire("GUILD_INVITE_REQUEST", "Xyz")
+    h.eq(s.said, { "Declined a guild invite from Xyz" })
   end)
 end)

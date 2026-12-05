@@ -101,6 +101,9 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 - [ ] A duel request from a friend (`C_FriendList.GetFriendInfo`) and from a guild member (`IsInGuild`, `GetNumGuildMembers`, `GetGuildRosterInfo`) shows the popup as usual. Does a Battle.net friend's character count as a friend?
 - [ ] A guild invite from a stranger (`GUILD_INVITE_REQUEST`, `DeclineGuild`) is declined, the popup closes (else `StaticPopup_Hide("GUILD_INVITE")` is needed), one chat line says who and the guild.
 - [ ] Each switch handles only its own request; turned off, requests show as usual (no reload).
+- [ ] Guild roster names: do they carry a realm tag on Forever (`GetGuildRosterInfo`)? A guild member is still not declined (names compared without it).
+- [ ] The roster loads after login (`C_GuildInfo.GuildRoster`, `GUILD_ROSTER_UPDATE`); right after login a guild member is not declined.
+- [ ] After `DeclineGuild()` the `GuildInviteFrame` closes; after `CancelDuel()` the duel popup closes (`StaticPopup_Hide("DUEL_REQUESTED")`).
 
 ## Release steps
 

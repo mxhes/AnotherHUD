@@ -345,6 +345,7 @@ ns.Locale.register("deDE", {
   ["Declines guild invites, except from friends and your guild."] = "Lehnt Gildeneinladungen ab, außer von Freunden und deiner Gilde.",
   ["Declined a duel from %s"] = "Duell von %s abgelehnt",
   ["Declined a guild invite from %s (%s)"] = "Gildeneinladung von %s (%s) abgelehnt",
+  ["Declined a guild invite from %s"] = "Gildeneinladung von %s abgelehnt",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

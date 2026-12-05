@@ -112,6 +112,7 @@ Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Sett
 - [ ] With Windows on, the button moves with the mail window.
 - [ ] Does Forever's inbox already show Blizzard's own "Open All" button (`OpenAllMail`, retail since Legion)? If so, ours doubles it: decide with the player (hide ours, or drop the feature).
 - [ ] A unique item already owned is passed over and the next letters are emptied; auction letters that delete themselves do not stop the run.
+
 Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`):
 
 - [ ] The "Items" fold-out shows Auto-type DELETE and opens and closes.
@@ -120,6 +121,7 @@ Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI
 - [ ] A good quest item (`DELETE_GOOD_QUEST_ITEM`) the same.
 - [ ] A common or grey item (plain "Are you sure?") is untouched; other popups too.
 - [ ] Turned off: the box stays empty (no reload needed).
+
 Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`, Requests section in `UI/Settings.lua`):
 
 - [ ] The "Requests" fold-out shows both switches and opens and closes.
@@ -130,6 +132,7 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 - [ ] Guild roster names: do they carry a realm tag on Forever (`GetGuildRosterInfo`)? A guild member is still not declined (names compared without it).
 - [ ] The roster loads after login (`C_GuildInfo.GuildRoster`, `GUILD_ROSTER_UPDATE`); right after login a guild member is not declined.
 - [ ] After `DeclineGuild()` the `GuildInviteFrame` closes; after `CancelDuel()` the duel popup closes (`StaticPopup_Hide("DUEL_REQUESTED")`).
+
 Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`):
 
 - [ ] The "Errors" fold-out shows Quieter error text and opens and closes.

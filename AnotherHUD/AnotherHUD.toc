@@ -70,6 +70,7 @@ Core/QoLNpcRules.lua
 Core/QoLLootRules.lua
 Core/QoLQuestRules.lua
 Core/QoLRequestRules.lua
+Core/QoLSummonRules.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua

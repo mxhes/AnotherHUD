@@ -1,6 +1,6 @@
 # AnotherHUD
 
-AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It is part of a small suite of addons together with AnotherLedger and AnotherBars (the action bars).
+AnotherHUD replaces the default unit frames of WoW Forever with its own, and plugs them into Blizzard's Edit Mode so you can move and size them the usual way. It also skins the action bars, and it is part of a small suite of addons together with AnotherLedger.
 
 ## Unit frames
 
@@ -58,7 +58,7 @@ Round maps sit in the skin's ring, like the portraits. Around the map: the zone 
 
 ## Action bars
 
-The action bars of AnotherBars are now part of AnotherHUD: Action Bars 1-8, the Stance Bar, the Pet Bar, the totem bar, the radial menu rings, and the Hide and Opacity options of the micro menu and bag bar. Their settings sit on Blizzard's own bar panels in Edit Mode (the totem bar is a frame of its own there). The bars follow the Skin, Font, Outline and Text shadow on the options page; in the Blizzard skin they keep Blizzard's own fonts. Switching the bars into or out of the Blizzard skin needs a /reload. The options page has an "Action bars" page with one box per bar (Action Bars 1-8, Stance Bar, Pet Bar, totem bar) and a Rings... button that opens the radial menu setup (or type /abars rings). A box turns that bar's look on or off: turned on it works at once and its Edit Mode panel gets its settings; turned off, Blizzard's own bar comes back after a /reload. If AnotherBars is still installed, turn it off: both would draw the same bars.
+AnotherHUD skins the action bars: Action Bars 1-8, the Stance Bar, the Pet Bar, the totem bar, the radial menu rings, and the Hide and Opacity options of the micro menu and bag bar. Their settings sit on Blizzard's own bar panels in Edit Mode (the totem bar is a frame of its own there). The bars follow the Skin, Font, Outline and Text shadow on the options page; in the Blizzard skin they keep Blizzard's own fonts. Switching the bars into or out of the Blizzard skin needs a /reload. The options page has three pages: General, Action bars and Quality of life. The Action bars page has one box per bar (Action Bars 1-8, Stance Bar, Pet Bar, totem bar) and a Rings... button that opens the radial menu setup; /abars opens the page and /abars rings the setup. A box turns that bar's look on or off: turned on it works at once and its Edit Mode panel gets its settings; turned off, Blizzard's own bar comes back after a /reload. If you used AnotherBars before, it is part of AnotherHUD now: AnotherHUD copies its saved settings (bar settings, positions and rings) once, on the first login with both addons on, and says so in the chat. Then turn AnotherBars off and /reload; both would draw the same bars. What AnotherHUD already has is kept, and AnotherBars' own data stays untouched. With AnotherBars off from the start nothing is copied.
 
 ## Options
 

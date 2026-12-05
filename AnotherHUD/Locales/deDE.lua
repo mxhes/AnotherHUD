@@ -349,7 +349,7 @@ ns.Locale.register("deDE", {
   ["Padding"] = "Abstand",
   ["Space between buttons; 0 joins the bar into one frame"] = "Abstand zwischen den Knöpfen; 0 fasst die Leiste in einen Rahmen",
   ["The Stance Bar re-lays out in combat; its gaps return to Blizzard's until combat ends"] = "Die Haltungsleiste ordnet sich im Kampf neu; bis zum Kampfende gelten dort Blizzards Abstände",
-  -- Settings window (AnotherBars' UI/Settings.lua; the Action bars page, Plan 3)
+  -- Settings window (moved in from AnotherBars' UI/Settings.lua; the Action bars page)
   ["Border and decoration style of all bars"] = "Rahmen und Verzierung aller Leisten",
   ["Turns this bar's look on or off"] = "Schaltet das Aussehen dieser Leiste ein oder aus",
   -- Totem bar (ActionBars/Totem.lua)
@@ -409,7 +409,7 @@ ns.Locale.register("deDE", {
   ["Add"] = "Hinzu",
   ["Nothing found."] = "Nichts gefunden.",
   ["Only what this character can use. Dragging works too."] = "Nur was dieser Charakter nutzen kann. Ziehen geht auch.",
-  -- Radial menu (AnotherBars' UI/Settings.lua; the Action bars page, Plan 3)
+  -- Radial menu (moved in from AnotherBars' UI/Settings.lua; the Action bars page)
   ["Rings..."] = "Ringe...",
   ["Opens the radial menu setup"] = "Öffnet die Einrichtung des Ringmenüs",
   ["version %s"] = "Version %s",

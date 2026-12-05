@@ -265,7 +265,7 @@ page switches those). Saved state gains `db.rings[charName] = { list = { ring,
 
 **Action bar modules** (`ActionBars/`, from AnotherBars v0.1.0): every spec
 has `group = "actionbars"`; `kind = "bar"` for Action Bars 1-8, Stance, Pet
-Bar and the totem bar (the on / off boxes of the Action bars page, Plan 3),
+Bar and the totem bar (the on / off boxes of the Action bars page),
 `kind = "misc"` for `rings`, `micromenu`, `bagbar`. None has a `skin`
 default (the options page's Skin scans those): the bars read the General
 skin and fonts through `Core/Look.lua`. Bar 1-8, Stance and Pet Bar sit on

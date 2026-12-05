@@ -87,7 +87,9 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs
    (Lua 5.1 and 5.4) and the `lint` job pass in GitHub Actions.
 2. The open checks above are done in the client, or knowingly left for a
-   later release.
+   later release. The bars merge ships as one combined release (Plans 1-4);
+   the old AnotherBars CurseForge project is the player's to delete or keep
+   (nothing here touches it).
 3. `## Interface:` in `AnotherHUD/AnotherHUD.toc` matches the client
    (`/dump select(4, GetBuildInfo())`, 16001 today).
 4. Run the CI workflow by hand on `main` (Actions > CI > Run workflow): the `package-dry-run` job's log lists one

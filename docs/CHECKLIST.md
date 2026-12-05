@@ -104,6 +104,8 @@ Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`,
 
 Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+- [ ] "Ability is not ready yet" (`ERR_ABILITY_COOLDOWN`, added 2026-12-05 after the player saw it still showing), "Spell is not ready yet" and "Item is not ready yet" are hidden too; other errors still show.
+
 Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settings.lua`):

@@ -417,6 +417,18 @@ local function maskWith(t, file)
   end
 end
 
+h.test("the equipped-item border stays and spans the whole button", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"; ns.Look.refresh()
+  local b = button("ActionButton1")
+  b.Border = fakes.frame()
+  ns.Skin.Button.skin(b, OPTS)
+  h.eq(firstPoint(b.Border, "TOPLEFT"), { 0, 0 })
+  h.eq(firstPoint(b.Border, "BOTTOMRIGHT"), { 0, 0 })
+  h.eq(b.Border._alpha ~= 0, true, "not hidden")
+  cleanup()
+end)
+
 h.test("Modern: the edge sits above the icon, the icon fills the button under a rounded mask", function()
   local ns, _, cleanup = setup()
   ns.DB.profile().skin = "modern"; ns.Look.refresh()

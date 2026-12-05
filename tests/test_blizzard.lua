@@ -35,14 +35,16 @@ h.test("regions lists a button's parts", function()
   h.eq(hide[b.Flash], true)
 end)
 
-h.test("regions hides the equipped-item border found only by its global name", function()
+h.test("regions keeps the equipped-item border, found only by its global name", function()
   local ns = load()
   local b = button("MultiBarBottomLeftButton3")
   local border = fakes.frame()
   fakes.withGlobals({ MultiBarBottomLeftButton3Border = border }, function()
+    local r = ns.Skin.Blizzard.regions(b)
+    h.eq(r.border, border)
     local hide = {}
-    for _, t in ipairs(ns.Skin.Blizzard.regions(b).hide) do hide[t] = true end
-    h.eq(hide[border], true)
+    for _, t in ipairs(r.hide) do hide[t] = true end
+    h.eq(hide[border], nil)
   end)
 end)
 

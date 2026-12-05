@@ -232,6 +232,15 @@ local function layout(b, st, opts)
     icon:SetTexCoord(c, 1 - c, c, 1 - c)
     if st.regions.mask and icon.RemoveMaskTexture then pcall(icon.RemoveMaskTexture, icon, st.regions.mask) end
   end
+  -- Blizzard's green equipped-item frame: sized for a smaller button and
+  -- anchored top left (seen 2026-12-05); stretched over the whole button.
+  local border = st.regions.border
+  if border then
+    border:ClearAllPoints()
+    border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+    border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
+  end
+
   local sizes = ns.Look.fontSizes(opts.fontSize)
   local cd = st.regions.cooldown
   if cd then

@@ -144,6 +144,15 @@ Clean screenshots (`QoL/Screenshot.lua`, `Core/QoLShotRules.lua`):
 - [ ] Hide the UI with Alt+Z first, then take a shot: the UI stays hidden afterwards.
 - [ ] A hidden UI never stays hidden (the 3 s fallback); switching the option off while it is hidden brings it back.
 
+Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`):
+
+- [ ] The Quality of life page has a "Graphics" fold-out (after Screenshots, before Windows) with HDR output, HDR strength, Grass density, View distance and Bloom, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
+- [ ] Each game setting exists on Forever and takes effect (UNVERIFIED: `HDROutput`, `HDRFactor`, `groundEffectDensity`, `graphicsViewDistance`, `bloomEnable`, `bloomUserMult`; `/dump GetCVar("name")` before and after, and whether a loading screen or a restart is needed).
+- [ ] Grass density 256 and View distance 9 really reach beyond what the game's own graphics window allows (or are clamped back, as the camera zoom was).
+- [ ] HDR output on a monitor with HDR switched on in Windows: the picture changes; HDR strength changes the brightness; unticking returns to the old picture.
+- [ ] Back to "Game default": the old value returns (also after a /reload); the game resetting a setting at login is corrected at the first loading screen.
+- [ ] A setting Forever does not have leaves no error.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

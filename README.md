@@ -162,6 +162,10 @@ A "Camera" section on the Quality of life page, with two rows that both start at
 
 A switch on the options page, in the "Screenshots" section of the Quality of life page, off by default. While it is on, pressing the screenshot key hides the interface windows and bars for the shot and shows them again right after (a few seconds at most). Name plates and floating combat text are not hidden. Nothing is hidden in combat or while Edit Mode is open, an interface you hid yourself with Alt+Z stays hidden, and if combat starts before it comes back, it returns when the fight ends.
 
+### Graphics
+
+A "Graphics" section on the Quality of life page with settings that Blizzard's own graphics window does not show. Every row starts at "Game default" (or unticked): the addon changes nothing until you do. **HDR output** turns the game's HDR picture on (HDR must be switched on in Windows and your monitor must support it), **HDR strength** sets how bright HDR lights get, **Grass density** how much grass and small clutter is drawn, **View distance** how far the world is drawn and **Bloom** how strong the glow around bright lights is. Setting a row back to "Game default" (or unticking it) gives you the value the game had before. The settings are applied when you log in and after every loading screen. A setting the game does not have is skipped, and a few may need a loading screen or a restart to show.
+
 ## Known gaps
 
 - Totems and the extra power bar of some fights are not shown while the AnotherHUD Player frame is on. For totems, use the totem bar (see Action bars).

@@ -116,6 +116,14 @@ Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settin
 - [ ] Delete: refuses "Default" and the profile in use; a deleted profile used by another character falls back to "Default" at its next login.
 - [ ] `/ahud profile`, `use`, `new`, `delete` work in chat; `/ahud` alone still opens the page.
 
+Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
+
+- [ ] The Tooltip's Edit Mode panel shows a "Unit info" section with Class colors and Show target.
+- [ ] Class colors: a player's name in the tooltip takes their class color; a creature's name stays as it is. Which hook runs on Forever (`TooltipDataProcessor.AddTooltipPostCall` or `OnTooltipSetUnit`), `GameTooltip:GetUnit()` giving a unit token, `UnitClass`'s second return, `RAID_CLASS_COLORS`.
+- [ ] Show target: a mob attacking someone shows "Targeting: name"; one attacking you shows "Targeting: you" in a warm color; a unit without a target adds no line. The line stays after the tooltip resizes (`AddDoubleLine`, `Show`).
+- [ ] Both options off, or the Tooltip module off: the tooltip is as before.
+- [ ] No error or taint line when mousing over units in combat, in a raid and on secret units (names that are secret values).
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

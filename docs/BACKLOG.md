@@ -8,7 +8,7 @@ Ideas not built yet.
   - Release spirit in battlegrounds by itself (check in client).
   - Item level on gear: character and inspect panes, bags when no bag addon is in charge.
   - Durability warning: small figure that turns yellow / red.
-  - Richer tooltips: class colors, guild rank, target of the unit, optional item / spell ID.
+  - Richer tooltips, the rest: guild rank, optional item / spell ID (class colors and target are built).
   - Coordinates on the world map (player and cursor).
   - Chat tidy: class-colored names, copyable links, hidden chat buttons.
   - Camera: further max zoom out, gentler follow (game settings).

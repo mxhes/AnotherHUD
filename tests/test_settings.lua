@@ -325,6 +325,124 @@ h.test("the Windows list has one checkbox per window and no button; the checkbox
     h.eq(char.get(), false)
   end)
 
+-- A fake Settings API recording categories, subcategories and what went where.
+local function pagesApi(opts)
+  opts = opts or {}
+  local rec = { subs = {}, settings = {}, opened = {}, headers = {} }
+  local function cat(n) return { GetID = function() return n end, n = n } end
+  local main = cat(7)
+  rec.main = main
+  local api = {
+    VarType = { String = "string", Boolean = "boolean" },
+    RegisterVerticalLayoutCategory = function() return main, { name = "main" } end,
+    RegisterProxySetting = function(c, var, _, label)
+      rec.settings[var] = { cat = c, label = label }
+      return var
+    end,
+    CreateDropdown = function() end,
+    CreateCheckbox = function() end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function(c) rec.registered = (rec.registered or 0) + 1; rec.registeredCat = c end,
+    OpenToCategory = function(id) rec.opened[#rec.opened + 1] = id end,
+  }
+  if opts.sub == "ok" then
+    api.RegisterVerticalLayoutSubcategory = function(parent, name)
+      local c = cat(8 + #rec.subs)
+      rec.subs[#rec.subs + 1] = { parent = parent, name = name, cat = c }
+      return c, { name = name }
+    end
+  elseif opts.sub == "throws" then
+    api.RegisterVerticalLayoutSubcategory = function() error("boom") end
+  end
+  return api, rec
+end
+
+local function pagesNs()
+  local ns = qolNs()
+  ns.Modules.define{ id = "bar1", label = "Action Bar 1", kind = "misc", group = "actionbars" }
+  ns.Modules.define{ id = "totem", label = "Totem bar", kind = "misc", group = "actionbars" }
+  ns.Modules.define{ id = "bagbar", label = "Bag bar", kind = "misc", group = "actionbars" }
+  ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
+    tooltip = "Lets you move windows", onToggle = function() end }
+  ns.Modules.define{ id = "qol:chat", parent = "qolwindows", kind = "misc", label = "Chat",
+    defaultEnabled = false, entry = { id = "chat" } }
+  ns.QoL = { Windows = { setChecked = function() end } }
+  return ns
+end
+
+h.test("pageOf sorts a module id into its options page", function()
+  local ns = pagesNs()
+  local pageOf = ns.UI.Settings.pageOf
+  for _, id in ipairs({ "bar1", "totem", "bagbar" }) do h.eq(pageOf(id), "bars", id) end
+  h.eq(pageOf("qolsystems"), "qol")
+  h.eq(pageOf("qol:chat"), "qol")
+  h.eq(pageOf("qol:unknown"), "qol")
+  h.eq(pageOf("player"), "general")
+  h.eq(pageOf("nonsense"), "general")
+  h.eq(pageOf(nil), "general")
+  h.eq(pageOf("bars"), "bars")
+  h.eq(pageOf("qol"), "qol")
+  h.eq(pageOf("general"), "general")
+end)
+
+h.test("with sub-pages: General on the main page, QoL and Windows on their own", function()
+  local ns = pagesNs()
+  local api, rec = pagesApi({ sub = "ok" })
+  fakes.withGlobals({ Settings = api }, function()
+    ns.UI.Settings.register()
+    h.eq(#rec.subs, 2)
+    h.eq({ rec.subs[1].name, rec.subs[2].name }, { "Action bars", "Quality of life" })
+    h.eq(rec.subs[1].parent == rec.main and rec.subs[2].parent == rec.main, true)
+    h.eq(rec.registered, 1)
+    h.eq(rec.registeredCat == rec.main, true)
+    for _, var in ipairs({ "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW" }) do
+      h.eq(rec.settings[var].cat == rec.main, true, var)
+    end
+    local qol = rec.subs[2].cat
+    h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == qol, true)
+    h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == qol, true)
+    ns.UI.Settings.open("bar1")
+    ns.UI.Settings.open("qolsystems")
+    ns.UI.Settings.open("player")
+    ns.UI.Settings.open()
+    ns.UI.Settings.open("qol")
+    h.eq(rec.opened, { 8, 9, 7, 7, 9 })
+  end)
+end)
+
+for _, mode in ipairs({ "missing", "throws" }) do
+  h.test("without the subcategory call (" .. mode .. ") everything is on the main page", function()
+    local ns = pagesNs()
+    local api, rec = pagesApi({ sub = mode })
+    local headers = {}
+    fakes.withGlobals({ Settings = api,
+      CreateSettingsListSectionHeaderInitializer = function(text) headers[#headers + 1] = text return { text = text } end },
+      function()
+        ns.UI.Settings.register()
+        h.eq(#rec.subs, 0)
+        h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == rec.main, true)
+        h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == rec.main, true)
+        h.eq(rec.registered, 1)
+        ns.UI.Settings.open("bar1")
+        h.eq(rec.opened, { 7 })
+      end)
+  end)
+end
+
+h.test("open does nothing before register, for an unknown id, or without OpenToCategory", function()
+  local ns = pagesNs()
+  local api, rec = pagesApi({ sub = "ok" })
+  fakes.withGlobals({ Settings = api }, function()
+    ns.UI.Settings.open("nonsense")
+    ns.UI.Settings.open(nil)
+    h.eq(rec.opened, {})
+    ns.UI.Settings.register()
+    api.OpenToCategory = nil
+    ns.UI.Settings.open("bar1")
+    h.eq(rec.opened, {})
+  end)
+end)
+
 h.test("setAll tells the action bars' Style which option changed", function()
   local ns = load()
   local calls = {}

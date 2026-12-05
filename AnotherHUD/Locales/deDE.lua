@@ -219,6 +219,7 @@ ns.Locale.register("deDE", {
   ["A soft shadow under the texts of all frames."] = "Ein weicher Schatten unter den Texten aller Rahmen.",
   -- Quality of life, Hide in Edit Mode (QoL/QoL.lua, Core/QoLCatalog.lua, Core/QoLDiscover.lua)
   ["Quality of life"] = "Komfort",
+  ["Action bars"] = "Aktionsleisten",
   ["Hide in Edit Mode"] = "Rahmen ausblenden",
   ["Adds a Hide checkbox to the frames in Edit Mode"] = "Fügt den Rahmen im Bearbeitungsmodus ein Kästchen „Ausblenden“ hinzu",
   ["Hide"] = "Ausblenden",

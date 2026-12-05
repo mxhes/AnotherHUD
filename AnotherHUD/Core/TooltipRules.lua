@@ -43,13 +43,15 @@ function TooltipRules.classColor(classFile, colors)
   return c.r, c.g, c.b
 end
 
--- The "Targeting" line of a unit tooltip and its color kind ("you" when the
--- target is the player, else "other"); nil when there is no target name.
--- `L` holds the texts "Targeting: you" and "Targeting: %s".
-function TooltipRules.targetLine(targetName, isPlayer, L)
-  if isPlayer == true then return L["Targeting: you"], "you" end
-  if type(targetName) ~= "string" or targetName == "" then return nil end
-  return string.format(L["Targeting: %s"], targetName), "other"
+-- What a unit tooltip shows for the unit's target: nil without a target
+-- (`hasTarget` must be exactly true), "you" when the target is the player,
+-- else "other". Booleans only: the target's name is a client value that may
+-- be secret, so it is never compared or formatted here, only handed to the
+-- tooltip (Misc/Tooltip.lua).
+function TooltipRules.targetKind(hasTarget, isPlayer)
+  if hasTarget ~= true then return nil end
+  if isPlayer == true then return "you" end
+  return "other"
 end
 
 ns.TooltipRules = TooltipRules

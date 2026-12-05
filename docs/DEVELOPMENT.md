@@ -60,6 +60,7 @@ PowerShell; nothing here is done by the build.
 | `Core/Util.lua`, `Core/Locale.lua`, `Locales/deDE.lua` | helpers, texts |
 | `Core/Theme.lua` | colors, fonts, sizes, textures, skins (from AnotherLedger); palettes per skin (`Theme.palettes.leather` is `Theme.colors`, `polaris` the Modern colors), `Theme.colorsOf(skin)`, `Theme.fontOf(skin)`, `Theme.ringShades(skin)`, `Theme.skinChoices` (the Skin dropdown values) |
 | `Core/Fonts.lua` | text options: the Font list (`Fonts.names`, one shared table filled in place by `Fonts.refresh`: Skin font, Inter, game fonts, LibSharedMedia fonts when loaded), `Fonts.style(skin, face, outline, shadow)` (pure) and `Fonts.apply(fs, style, size)`, which every text on our frames goes through |
+| `Core/ProfileRules.lua` | pure rules of the profile picker: `MAX` (24), `validName(name, existing)` (trimmed name, or nil and "empty" / "long" / "taken", ignoring case), `canDelete(name, active)` (not Default, not the active one) |
 | `Core/DB.lua`, `Core/Options.lua` | saved state, settings, profiles |
 | `Core/BarsCopy.lua` | the one-time copy of the AnotherBars saved settings into ours (`BarsCopy.run`, `BarsCopy.ID_MAP`); pure, called by `Core.init`; loads right after `Core/DB.lua` |
 | `Core/Modules.lua` | module registry |
@@ -759,6 +760,7 @@ Windows (`qolwindows`, "Windows", off by default, `qol = true`, no reload) are g
 - `AnotherHUDDB` (account): profiles (module settings, look), positions per
   Edit Mode layout.
 - `AnotherHUDCharDB` (character): chosen profile.
+- Profiles: `DB.profileNames()` (Default first, the rest sorted), `DB.setProfile(name)`, `DB.copyProfile(newName)` (deep copy of the active profile, then this character uses it), `DB.deleteProfile(name)` (not Default, not the active one); `DB.init` sets a character's profile back to Default when the saved one no longer exists. The General page's "Profiles" fold-out (`UI/Settings.lua`: `profileChoices`, `pickProfile`, `newProfile`, `removeProfile`, `profileCommand`, popups `ANOTHERHUD_PROFILE_NEW` / `ANOTHERHUD_PROFILE_DELETE`) and `/ahud profile ...` call them; a switch is applied by a /reload (nothing re-applies live). Spec: `docs/superpowers/specs/2026-12-05-profile-picker-design.md`.
 - `profile.skin`: the last skin picked on the options page; the dropdown
   shows it while the frames' skins differ (else the shared skin).
 - `Options.get` reads a saved dropdown value that is no longer one of the

@@ -66,6 +66,10 @@ The game's Options window has an AnotherHUD page under AddOns; /ahud (or /anothe
 
 The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
 
+### Profiles
+
+The General options page has a "Profiles" section. A profile holds the look and options of the frames, bars and Quality of life switches. Every character starts on "Default" and each remembers its own pick, so an alt can look different. Pick a profile in the dropdown, create one with "New profile..." (a copy of the profile you use now; you give it a name of up to 24 characters), or remove one you are not using with "Delete profile...". After a switch type /reload. Edit Mode positions and rings are not part of a profile. `/ahud profile` lists the profiles; `/ahud profile use <name>`, `new <name>` and `delete <name>` do the same in chat. "Default" and the profile in use cannot be deleted; a character whose profile was deleted falls back to "Default".
+
 ## Tooltip
 
 The game tooltip that pops up at its usual spot (over units in the world, unit frames, bags, buffs and most buttons) can be moved: in Edit Mode drag the "Tooltip" frame where you want it. The tooltip grows away from the nearest screen edge, so near the top left it opens downwards and to the right. Turn on "Pin to cursor" and it follows the mouse instead; "Cursor offset X" and "Cursor offset Y" set how far right of and above the pointer it sits. "Scale" makes it smaller or bigger. Tooltips that an addon or Blizzard place somewhere on purpose (next to a talent, for example) stay where they are. Turned off in the AnotherHUD box, the tooltip goes back to Blizzard's spot and size at once.

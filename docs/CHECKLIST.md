@@ -106,6 +106,16 @@ Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section i
 
 Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settings.lua`):
+
+- [ ] The "Profiles" fold-out on the General page opens and shows the Profile dropdown listing "Default" and any others.
+- [ ] "New profile..." and "Delete profile..." buttons show (`CreateSettingsButtonInitializer` 5-argument form; it asserted on the Windows page, so the buttons may be missing: `/ahud profile` is the fallback) and their popups (`StaticPopupDialogs` with `hasEditBox`, the box as `editBox` / `EditBox`) take a name and Enter.
+- [ ] New profile: copies the current look, switches this character to it and says to /reload; after /reload the look is the copy's, and changing it leaves "Default" alone.
+- [ ] Picking another profile in the dropdown and /reload loads that profile's look and switches.
+- [ ] A second character on "Default" keeps it while the first uses another profile.
+- [ ] Delete: refuses "Default" and the profile in use; a deleted profile used by another character falls back to "Default" at its next login.
+- [ ] `/ahud profile`, `use`, `new`, `delete` work in chat; `/ahud` alone still opens the page.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

@@ -14,7 +14,6 @@ Ideas not built yet.
   - Camera: further max zoom out, gentler follow (game settings).
   - Clean screenshots: UI hidden while taking one.
   - AFK screen: slow camera spin with name, clock, time played (mockup first).
-  - Copy game settings to alts (auto-loot, camera, ...).
 - Radial menu in combat: rings that open and work in combat too, through restricted secure snippets (approach C in `docs/superpowers/specs/2026-11-29-radial-menu-design.md` of the old AnotherBars repo).
 
  (Not on Forever, so left out: Rogue charged combo points, Evoker empowered casts, anything for pet battles.)

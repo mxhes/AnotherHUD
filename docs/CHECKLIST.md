@@ -94,6 +94,14 @@ Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Setti
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Settings.lua`):
+
+- [ ] The "Mail" fold-out shows Open all mail; with it on the inbox shows "Open all" at its bottom left, not over other buttons (`MAIL_SHOW`, `InboxFrame`, `UIPanelButtonTemplate`).
+- [ ] A click empties several letters, gold then items, and says the total (`GetInboxNumItems`, `GetInboxHeaderInfo`, `GetInboxItem`, `TakeInboxMoney`, `TakeInboxItem`); no "busy" errors with 0.3 s between takes.
+- [ ] A cash-on-delivery letter stays; full bags stop the run with "bags full" (`C_Container.GetContainerNumFreeSlots`).
+- [ ] Stop mid-run and closing the mailbox mid-run stop it (`MAIL_CLOSED`).
+- [ ] With Windows on, the button moves with the mail window.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

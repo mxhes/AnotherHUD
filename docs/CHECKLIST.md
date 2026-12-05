@@ -127,8 +127,7 @@ Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
 
 Camera (`QoL/Camera.lua`, `Core/QoLCameraRules.lua`):
 
-- [ ] The Quality of life page has a "Camera" fold-out (after Tooltip, before Windows) with Max zoom out, Camera follow and Reduce camera motion, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
-- [ ] Max zoom out Far / Farther / Farthest (factors 5 / 6 / 8; Forever's own default is 4, checked 2026-12-05; UNVERIFIED: whether the game accepts factors above 4 or clamps them back, `/dump GetCVar("cameraDistanceMaxZoomFactor")` after picking Far)` before touching anything, must be below 2.2): the camera really zooms out further after the next loading screen (`GetCVar` / `SetCVar` of `cameraDistanceMaxZoomFactor` work on Forever; `/dump GetCVar("cameraDistanceMaxZoomFactor")`). Back to Game default: the old value returns.
+- [ ] The Quality of life page has a "Camera" fold-out (after Tooltip, before Windows) with Camera follow and Reduce camera motion, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
 - [ ] Camera follow: Smart / Always / Never change how the camera follows while moving (`cameraSmoothStyle` 1 / 2 / 0 is UNVERIFIED on Forever); back to default restores it.
 - [ ] Reduce camera motion: bobbing is off and turning is gentler (`cameraBobbing`, `cameraYawSmoothSpeed`, `cameraPitchSmoothSpeed`; the calm values 0 / 90 / 90 are UNVERIFIED); unticking restores the old values.
 - [ ] After a /reload, a relog and opening the game's own camera options, the settings are still ours (`PLAYER_ENTERING_WORLD` re-applies them; the game's own values are only read then, after its synced settings are in: going back to default must give the value you had before, also on a second PC); a missing CVar leaves no error.

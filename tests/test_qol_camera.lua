@@ -26,13 +26,12 @@ local function with(cvars, fn, extra)
 end
 
 local function game()
-  return { cameraDistanceMaxZoomFactor = "1.9", cameraSmoothStyle = "0", cameraBobbing = "1",
+  return { cameraSmoothStyle = "4", cameraBobbing = "1",
     cameraYawSmoothSpeed = "180", cameraPitchSmoothSpeed = "90" }
 end
 
 h.test("camera module: defined without a frame, all rows at default", function()
   with(game(), function(ns)
-    h.eq(ns.Options.get("camera", "zoom"), "default")
     h.eq(ns.Options.get("camera", "follow"), "default")
     h.eq(ns.Options.get("camera", "calm"), false)
     h.eq(ns.Modules.get("camera").group, "camera")
@@ -49,21 +48,21 @@ end)
 
 h.test("camera: a changed row sets its game setting and saves the game's value first", function()
   with(game(), function(ns, sets, cvars)
-    ns.Options.set("camera", "zoom", "farthest")
+    ns.Options.set("camera", "follow", "always")
     ns.QoL.Camera.refresh()
-    h.eq(sets, { "cameraDistanceMaxZoomFactor=8" })
-    h.eq(ns.db.cameraSaved, { cameraDistanceMaxZoomFactor = "1.9" })
-    h.eq(cvars.cameraSmoothStyle, "0")
+    h.eq(sets, { "cameraSmoothStyle=2" })
+    h.eq(ns.db.cameraSaved, { cameraSmoothStyle = "4" })
+    h.eq(cvars.cameraBobbing, "1") -- rows not asked for are left alone
   end)
 end)
 
 h.test("camera: back to default restores the game's value once", function()
   with(game(), function(ns, sets, cvars)
-    ns.Options.set("camera", "zoom", "farthest")
+    ns.Options.set("camera", "follow", "always")
     ns.QoL.Camera.refresh()
-    ns.Options.set("camera", "zoom", "default")
+    ns.Options.set("camera", "follow", "default")
     ns.QoL.Camera.refresh()
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "1.9")
+    h.eq(cvars.cameraSmoothStyle, "4")
     h.eq(ns.db.cameraSaved, {})
     local n = #sets
     ns.QoL.Camera.refresh()
@@ -73,14 +72,14 @@ end)
 
 h.test("camera: changing a row twice keeps the game's own value saved", function()
   with(game(), function(ns, _, cvars)
-    ns.Options.set("camera", "zoom", "far")
+    ns.Options.set("camera", "follow", "never")
     ns.QoL.Camera.refresh()
-    ns.Options.set("camera", "zoom", "farthest")
+    ns.Options.set("camera", "follow", "always")
     ns.QoL.Camera.refresh()
-    h.eq(ns.db.cameraSaved.cameraDistanceMaxZoomFactor, "1.9")
-    ns.Options.set("camera", "zoom", "default")
+    h.eq(ns.db.cameraSaved.cameraSmoothStyle, "4")
+    ns.Options.set("camera", "follow", "default")
     ns.QoL.Camera.refresh()
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "1.9")
+    h.eq(cvars.cameraSmoothStyle, "4")
   end)
 end)
 
@@ -100,20 +99,20 @@ h.test("camera: a setting the game does not know is skipped without an error", f
   cv.cameraSmoothStyle = nil
   with(cv, function(ns, sets)
     ns.Options.set("camera", "follow", "smart")
-    ns.Options.set("camera", "zoom", "farther")
+    ns.Options.set("camera", "calm", true)
     ns.QoL.Camera.refresh()
-    h.eq(sets, { "cameraDistanceMaxZoomFactor=6" })
+    h.eq(sets, { "cameraBobbing=0", "cameraYawSmoothSpeed=90" })
   end)
 end)
 
 h.test("camera: missing or throwing client calls raise nothing", function()
   with(game(), function(ns)
-    ns.Options.set("camera", "zoom", "farther")
+    ns.Options.set("camera", "follow", "smart")
     ns.QoL.Camera.refresh()
-    h.eq(ns.db.cameraSaved, { cameraDistanceMaxZoomFactor = "1.9" })
+    h.eq(ns.db.cameraSaved, { cameraSmoothStyle = "4" })
   end, { SetCVar = function() error("protected") end })
   with(game(), function(ns)
-    ns.Options.set("camera", "zoom", "farther")
+    ns.Options.set("camera", "follow", "smart")
     ns.QoL.Camera.refresh()
     h.eq(ns.db.cameraSaved, nil)
   end, { GetCVar = fakes.NIL, SetCVar = fakes.NIL })
@@ -121,7 +120,7 @@ end)
 
 h.test("camera: saved data with unknown values reads as default", function()
   with(game(), function(ns, sets)
-    ns.DB.profile().modules.camera = { zoom = "999", follow = 3, calm = "x" }
+    ns.DB.profile().modules.camera = { follow = 3, calm = "x" }
     ns.QoL.Camera.refresh()
     h.eq(sets, {})
   end)
@@ -137,12 +136,12 @@ h.test("camera: Blizzard resetting a setting is corrected at PLAYER_ENTERING_WOR
     return f
   end
   with(game(), function(ns, sets, cvars)
-    ns.Options.set("camera", "zoom", "farther")
+    ns.Options.set("camera", "follow", "smart")
     ns.QoL.Camera.listen()
     h.eq(frames[1].events.PLAYER_ENTERING_WORLD, true)
-    cvars.cameraDistanceMaxZoomFactor = "1.9" -- the game resets it
+    cvars.cameraSmoothStyle = "4" -- the game resets it
     frames[1].onEvent(frames[1], "PLAYER_ENTERING_WORLD")
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "6")
+    h.eq(cvars.cameraSmoothStyle, "1")
     h.eq(#sets, 2)
   end, { CreateFrame = CreateFrame })
 end)
@@ -157,14 +156,14 @@ h.test("camera: a restore the game refuses keeps the saved value for the next tr
   local refuse = false
   local cv = game()
   with(cv, function(ns, _, cvars)
-    ns.Options.set("camera", "zoom", "farthest")
+    ns.Options.set("camera", "follow", "always")
     refuse = true
-    ns.Options.set("camera", "zoom", "default")
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "8")
-    h.eq(ns.db.cameraSaved, { cameraDistanceMaxZoomFactor = "1.9" })
+    ns.Options.set("camera", "follow", "default")
+    h.eq(cvars.cameraSmoothStyle, "2")
+    h.eq(ns.db.cameraSaved, { cameraSmoothStyle = "4" })
     refuse = false
     ns.QoL.Camera.refresh()
-    h.eq(cvars.cameraDistanceMaxZoomFactor, "1.9")
+    h.eq(cvars.cameraSmoothStyle, "4")
     h.eq(ns.db.cameraSaved, {})
   end, { SetCVar = function(name, value)
     if refuse then error("protected") end
@@ -174,9 +173,9 @@ end)
 
 h.test("camera: the game's own setting is never taken from our value, floats compare as numbers", function()
   local cv = game()
-  cv.cameraDistanceMaxZoomFactor = "8.000000" -- already ours (saved data lost)
+  cv.cameraSmoothStyle = "2.000000" -- already ours (saved data lost)
   with(cv, function(ns, sets)
-    ns.Options.set("camera", "zoom", "farthest")
+    ns.Options.set("camera", "follow", "always")
     ns.QoL.Camera.refresh()
     h.eq(next(ns.db.cameraSaved or {}), nil)
     h.eq(sets, {})

@@ -258,7 +258,7 @@ local function tooltipSection(api, types, category, layout)
   end
 end
 
--- The "Camera" fold-out: Max zoom out and Camera follow (dropdowns) and
+-- The "Camera" fold-out: Camera follow (dropdown) and
 -- Reduce camera motion (checkbox); options of the `camera` module
 -- (QoL/Camera.lua), all at their default until changed. Nothing when the
 -- module is not defined.
@@ -278,8 +278,6 @@ local function cameraSection(api, types, category, layout)
   if not ns.Modules.get("camera") or type(api.CreateCheckbox) ~= "function"
     or type(api.CreateDropdown) ~= "function" then return end
   local fold = section(api, layout, L["Camera"])
-  cameraDropdown(api, types, category, fold, "zoom", "Max zoom out", "How far the camera can zoom out.",
-    ns.QoLCameraRules.zoomChoices())
   cameraDropdown(api, types, category, fold, "follow", "Camera follow",
     "How the camera follows you while you move.", ns.QoLCameraRules.followChoices())
   local setting = api.RegisterProxySetting(category, "ANOTHERHUD_CAMERA_CALM", types.Boolean or "boolean",

@@ -695,9 +695,8 @@ local function npcNs()
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
     defaultEnabled = false, entry = { id = "character" } }
   ns.Modules.define{ id = "camera", label = "Camera", kind = "misc", group = "camera",
-    defaults = { zoom = "default", follow = "default", calm = false },
+    defaults = { follow = "default", calm = false },
     settings = { { section = "Camera", controls = {
-      { key = "zoom", type = "dropdown", label = "Max zoom out", tooltip = "t", values = { "default", "far", "farther", "farthest" } },
       { key = "follow", type = "dropdown", label = "Camera follow", tooltip = "t", values = { "default", "smart", "always", "never" } },
       { key = "calm", type = "checkbox", label = "Reduce camera motion", tooltip = "t" } } } },
     apply = function() end }
@@ -850,32 +849,29 @@ h.test("the Tooltip fold-out has Class colors and Show target, on by default, sa
   end)
 end)
 
-h.test("the Camera fold-out: two dropdowns and a checkbox, default until changed, saved in the Camera options", function()
+h.test("the Camera fold-out: a dropdown and a checkbox, default until changed, saved in the Camera options", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
   local globals, rec = foldApi()
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    for _, label in ipairs({ "Max zoom out", "Camera follow", "Reduce camera motion" }) do
+    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
       h.eq(shown(rec.boxes[label]), false, label)
     end
     rec.sections["Camera"].data.expanded = true
-    for _, label in ipairs({ "Max zoom out", "Camera follow", "Reduce camera motion" }) do
+    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
       h.eq(shown(rec.boxes[label]), true, label)
     end
-    local zoom, follow, calm = rec.settings.ANOTHERHUD_CAMERA_ZOOM, rec.settings.ANOTHERHUD_CAMERA_FOLLOW,
-      rec.settings.ANOTHERHUD_CAMERA_CALM
-    h.eq({ zoom.get(), follow.get(), calm.get() }, { "default", "default", false })
-    h.eq(rec.dropdowns.ANOTHERHUD_CAMERA_ZOOM, { { "default", "Game default" }, { "far", "Far" },
-      { "farther", "Farther" }, { "farthest", "Farthest" } })
-    zoom.set("999") -- not a choice: ignored
-    h.eq(ns.Options.get("camera", "zoom"), "default")
-    zoom.set("farther")
+    local follow, calm = rec.settings.ANOTHERHUD_CAMERA_FOLLOW, rec.settings.ANOTHERHUD_CAMERA_CALM
+    h.eq({ follow.get(), calm.get() }, { "default", false })
+    h.eq(rec.dropdowns.ANOTHERHUD_CAMERA_FOLLOW, { { "default", "Game default" }, { "smart", "Smart" },
+      { "always", "Always" }, { "never", "Never" } })
+    follow.set("999") -- not a choice: ignored
+    h.eq(ns.Options.get("camera", "follow"), "default")
     follow.set("never")
     calm.set(true)
-    h.eq({ ns.Options.get("camera", "zoom"), ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") },
-      { "farther", "never", true })
-    h.eq({ zoom.get(), follow.get(), calm.get() }, { "farther", "never", true })
+    h.eq({ ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") }, { "never", true })
+    h.eq({ follow.get(), calm.get() }, { "never", true })
   end)
 end)
 

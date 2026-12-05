@@ -3,7 +3,9 @@
 **Why:** the game's camera limits zoom out further than many players want and
 its follow behavior and motion effects bother some. Picked from the
 2026-12-05 quality of life list (`docs/BACKLOG.md`: "Camera"); the player
-chose all three: zoom out, follow style, reduced camera motion.
+chose zoom out, follow style and reduced camera motion; the zoom row was
+dropped after the client check (2026-12-05): the game's own default factor is 4
+and anything above is clamped.
 
 ## What the player gets
 
@@ -11,7 +13,7 @@ A "Camera" fold-out on the Quality of life page (after Tooltip, before
 Windows) with three rows. Each is off / "Game default" until the player
 changes it; the addon then sets the game's setting at login.
 
-- **Max zoom out:** a dropdown, Game default / Far / Farther / Farthest (factors 5 / 6 / 8, above Forever's own default of 4, reported by the player; whether larger values are accepted is unverified)
+- ~~Max zoom out~~ (dropped, see above)
   (`cameraDistanceMaxZoomFactor`).
 - **Camera follow:** a dropdown, Game default / Smart / Always / Never
   (`cameraSmoothStyle`).

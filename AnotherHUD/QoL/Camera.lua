@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
--- Camera (`camera`): three rows on the Quality of life page (Max zoom out,
--- Camera follow, Reduce camera motion) that set the game's own camera
+-- Camera (`camera`): two rows on the Quality of life page
+-- (Camera follow, Reduce camera motion) that set the game's own camera
 -- settings (CVars; which ones: Core/QoLCameraRules.lua). A module without a
 -- frame or Edit Mode box (`group = "camera"`); its options are read with
 -- Options.get. The game's value of a setting is saved the first time a row
@@ -42,8 +42,7 @@ end
 function Camera.refresh()
   local get, set = fn("GetCVar"), fn("SetCVar")
   if not get or not set then return end
-  local plan = ns.QoLCameraRules.plan({ zoom = ns.Options.get(ID, "zoom"),
-    follow = ns.Options.get(ID, "follow"), calm = ns.Options.get(ID, "calm") })
+  local plan = ns.QoLCameraRules.plan({ follow = ns.Options.get(ID, "follow"), calm = ns.Options.get(ID, "calm") })
   local saved
   for _, name in ipairs(ns.QoLCameraRules.CVARS) do
     local wanted = plan[name]
@@ -83,9 +82,8 @@ end
 
 ns.Modules.define({
   id = ID, label = "Camera", kind = "misc", group = "camera",
-  defaults = { zoom = "default", follow = "default", calm = false },
+  defaults = { follow = "default", calm = false },
   settings = { { section = "Camera", controls = {
-    dropdown("zoom", "Max zoom out", "How far the camera can zoom out.", ns.QoLCameraRules.zoomChoices()),
     dropdown("follow", "Camera follow", "How the camera follows you while you move.", ns.QoLCameraRules.followChoices()),
     { key = "calm", type = "checkbox", label = "Reduce camera motion",
       tooltip = "Turns off camera bobbing and makes the camera turn more gently." },

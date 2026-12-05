@@ -125,6 +125,14 @@ Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
 - [ ] Both options off: the tooltip is as before. The Tooltip module off (Edit Mode checklist) leaves the two options working; with the options off too, the tooltip is Blizzard's.
 - [ ] No error or taint line when mousing over units in combat, in a raid and on secret units (names that are secret values).
 
+Camera (`QoL/Camera.lua`, `Core/QoLCameraRules.lua`):
+
+- [ ] The Quality of life page has a "Camera" fold-out (after Tooltip, before Windows) with Max zoom out, Camera follow and Reduce camera motion, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
+- [ ] Max zoom out 150 / 200 / 260 %: the camera really zooms out further after the next login (`GetCVar` / `SetCVar` of `cameraDistanceMaxZoomFactor` work on Forever; `/dump GetCVar("cameraDistanceMaxZoomFactor")`). Back to Game default: the old value returns.
+- [ ] Camera follow: Smart / Always / Never change how the camera follows while moving (`cameraSmoothStyle` 1 / 2 / 0 is UNVERIFIED on Forever); back to default restores it.
+- [ ] Reduce camera motion: bobbing is off and turning is gentler (`cameraBobbing`, `cameraYawSmoothSpeed`, `cameraPitchSmoothSpeed`; the calm values 0 / 90 / 90 are UNVERIFIED); unticking restores the old values.
+- [ ] After a /reload, a relog and opening the game's own camera options, the settings are still ours (`PLAYER_ENTERING_WORLD` re-applies them); a missing CVar leaves no error.
+
 ## Release steps
 
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs

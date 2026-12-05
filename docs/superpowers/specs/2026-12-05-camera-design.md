@@ -19,7 +19,7 @@ changes it; the addon then sets the game's setting at login.
   smooth speeds calmer).
 
 Going back to "Game default" / unticked restores the value the game had before
-the addon first changed it (saved in the profile as `saved`).
+the addon first changed it (saved account-wide in `ns.db.cameraSaved`, like the game settings themselves).
 
 ## Approaches
 
@@ -37,7 +37,7 @@ the addon first changed it (saved in the profile as `saved`).
   restore), `Rules.zoomChoices()`, `Rules.followChoices()` for the dropdowns.
   Unknown option values fall back to the default.
 - `QoL/Camera.lua` (client): `Camera.refresh()` reads `GetCVar`, saves the
-  game's value under `profile.modules.camera.saved[cvar]` the first time it
+  game's value under `ns.db.cameraSaved[cvar]` the first time it
   changes one, applies `plan` with `SetCVar` in a pcall, restores a saved value
   when a row goes back to default. A CVar `GetCVar` does not know is skipped.
   Called from `Core.init`, on `PLAYER_ENTERING_WORLD` (Blizzard may reset them)

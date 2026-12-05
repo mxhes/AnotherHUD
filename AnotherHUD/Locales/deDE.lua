@@ -319,6 +319,8 @@ ns.Locale.register("deDE", {
   ["Talking to a banker opens the bank. Hold Shift for the chat."] = "Ein Gespräch mit einem Bankier öffnet die Bank. Umschalt halten für das Gespräch.",
   ["Instant flight map"] = "Sofort zur Flugkarte",
   ["Talking to a flight master opens the flight map. Hold Shift for the chat."] = "Ein Gespräch mit einem Flugmeister öffnet die Flugkarte. Umschalt halten für das Gespräch.",
+  ["Skip single gossip"] = "Einzige Option wählen",
+  ["Picks the only option of an NPC window. Hold Shift for the chat."] = "Wählt die einzige Option eines NSC-Fensters. Umschalt halten für das Gespräch.",
   ["Sell junk"] = "Plunder verkaufen",
   ["Sells grey items when a vendor window opens."] = "Verkauft graue Gegenstände, sobald ein Händlerfenster aufgeht.",
   ["Auto repair"] = "Automatisch reparieren",

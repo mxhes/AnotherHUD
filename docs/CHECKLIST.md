@@ -90,6 +90,15 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 
 NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): all checked in the client (2026-12-05).
 
+Skip single gossip (`qolsingle` in `QoL/Gossip.lua`, `QoLNpcRules.pickSingle`):
+
+- [ ] Shows in the NPC shortcuts fold-out; an NPC with one option (an innkeeper, a trainer) is picked at once.
+- [ ] A locked / greyed-out option beside one selectable option: the selectable one is picked (`C_GossipInfo.GetOptions` `status`, 0 selectable).
+- [ ] A conversation chain: only the first single option is picked, also when `GOSSIP_CLOSED` fires between pages (its `interactionIsContinuing` argument); after the conversation ends the next NPC is picked again.
+- [ ] An NPC Blizzard already picks for (`selectOptionWhenOnlyOption`) or that wants its window (`C_GossipInfo.ForceGossip`) is not picked twice; the option is selected once.
+- [ ] Shift held and an NPC with a quest: the window shows as usual.
+- [ ] An option that costs gold still asks the game's own confirmation.
+
 Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
 
 Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).

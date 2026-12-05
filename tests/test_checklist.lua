@@ -59,6 +59,14 @@ h.test("entries leave out the NPC shortcuts (group npc)", function()
   h.eq(ns.EditMode.Checklist.entries()[1].id, "b")
 end)
 
+h.test("entries leave out Fast loot (group loot)", function()
+  local ns = load()
+  define(ns, "b")
+  ns.Modules.define{ id = "qolfastloot", label = "Fast loot", kind = "misc", group = "loot", defaultEnabled = false }
+  h.eq(#ns.EditMode.Checklist.entries(), 1)
+  h.eq(ns.EditMode.Checklist.entries()[1].id, "b")
+end)
+
 h.test("entries are empty without modules", function()
   h.eq(load().EditMode.Checklist.entries(), {})
 end)

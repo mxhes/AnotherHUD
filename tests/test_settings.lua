@@ -676,6 +676,8 @@ local function npcNs()
     tooltip = "Opens the bank", onToggle = function() end }
   ns.Modules.define{ id = "qolrepair", label = "Auto repair", kind = "misc", group = "npc", defaultEnabled = false,
     tooltip = "Repairs", onToggle = function() end }
+  ns.Modules.define{ id = "qolfastloot", label = "Fast loot", kind = "misc", group = "loot", defaultEnabled = false,
+    tooltip = "Takes all loot", onToggle = function() end }
   ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
     tooltip = "Lets you move windows", onToggle = function() end }
   ns.Modules.define{ id = "qol:character", parent = "qolwindows", label = "Character", kind = "misc",
@@ -709,7 +711,7 @@ h.test("register adds the NPC shortcuts header and boxes between the switches an
   fakes.withGlobals({ Settings = api,
     CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
     ns.UI.Settings.register()
-    h.eq(headers, { "Quality of life", "NPC shortcuts", "Windows" })
+    h.eq(headers, { "Quality of life", "NPC shortcuts", "Looting", "Windows" })
     local box = made.ANOTHERHUD_QOL_QOLBANK
     h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
     h.eq(box.get(), false)
@@ -761,18 +763,20 @@ local function shown(init)
   return true
 end
 
-h.test("Quality of life page: plain switches, then fold-out NPC shortcuts and Windows", function()
+h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looting and Windows", function()
   local ns = npcNs()
   ns.QoL = { Windows = { setChecked = function() end } }
   local globals, rec = foldApi()
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    -- no heading repeating the page title; two sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Windows" })
+    -- no heading repeating the page title; three sections, closed
+    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Windows" })
     h.eq(shown(rec.boxes["Edit Mode frames"]), true)
-    for _, label in ipairs({ "Instant bank", "Auto repair", "Windows", "Character" }) do
+    for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
       h.eq(shown(rec.boxes[label]), false, label)
     end
+    rec.sections["Looting"].data.expanded = true
+    h.eq(shown(rec.boxes["Fast loot"]), true)
     rec.sections["NPC shortcuts"].data.expanded = true
     h.eq(shown(rec.boxes["Instant bank"]), true)
     h.eq(shown(rec.boxes["Windows"]), false)
@@ -794,7 +798,7 @@ h.test("a fold-out section answers its height (Forever's maker leaves GetExtent 
   end)
   fakes.withGlobals(globals, function()
     ns.UI.Settings.register()
-    h.eq(#made, 2)
+    h.eq(#made, 3)
     for _, s in ipairs(made) do
       local ok, extent = pcall(s.GetExtent, s)
       h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
@@ -858,8 +862,8 @@ h.test("a missing or throwing fold-out maker leaves plain headers with every row
     local globals, rec = foldApi(maker)
     fakes.withGlobals(globals, function()
       ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Windows" })
-      for _, label in ipairs({ "Instant bank", "Windows", "Character" }) do
+      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Windows" })
+      for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
         h.eq(shown(rec.boxes[label]), true, label)
       end
     end)
@@ -868,4 +872,41 @@ end)
 
 h.test("pageOf sorts the NPC shortcuts into qol", function()
   h.eq(npcNs().UI.Settings.pageOf("qolbank"), "qol")
+end)
+
+h.test("groupModules lists a group in define order", function()
+  h.eq(npcNs().UI.Settings.groupModules("loot"), {
+    { id = "qolfastloot", label = "Fast loot", tooltip = "Takes all loot" },
+  })
+end)
+
+h.test("pageOf sorts Fast loot into qol", function()
+  h.eq(npcNs().UI.Settings.pageOf("qolfastloot"), "qol")
+end)
+
+h.test("the Looting box turns Fast loot on", function()
+  local ns = npcNs()
+  local made = {}
+  local api = {
+    VarType = { Boolean = "boolean" },
+    RegisterProxySetting = function(_, var, _, label, default, get, set)
+      made[var] = { label = label, default = default, get = get, set = set }
+      return var
+    end,
+    CreateDropdown = function() end,
+    CreateCheckbox = function() end,
+    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
+    RegisterAddOnCategory = function() end,
+  }
+  api.RegisterVerticalLayoutCategory = function()
+    return { GetID = function() return 7 end }, { AddInitializer = function() end }
+  end
+  fakes.withGlobals({ Settings = api,
+    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
+    ns.UI.Settings.register()
+    local box = made.ANOTHERHUD_QOL_QOLFASTLOOT
+    h.eq({ box.label, box.default, box.get() }, { "Fast loot", false, false })
+    box.set(true)
+    h.eq(ns.Modules.isEnabled("qolfastloot"), true)
+  end)
 end)

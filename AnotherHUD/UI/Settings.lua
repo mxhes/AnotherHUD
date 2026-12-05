@@ -209,22 +209,28 @@ local function qolSection(api, types, category, layout, sub)
   end
 end
 
--- The NPC shortcuts (`group == "npc"`, QoL/Gossip.lua, QoL/Merchant.lua) in
--- define order.
-function Settings.npcShortcuts()
+-- The switches of a group (`spec.group`) in define order.
+function Settings.groupModules(group)
   local out = {}
   for _, spec in ipairs(ns.Modules.list()) do
-    if spec.group == "npc" then out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip } end
+    if spec.group == group then out[#out + 1] = { id = spec.id, label = spec.label, tooltip = spec.tooltip } end
   end
   return out
 end
 
--- The "NPC shortcuts" fold-out: one checkbox per shortcut that turns its
--- module on or off (off by default).
-local function npcSection(api, types, category, layout)
-  local list = Settings.npcShortcuts()
+-- The NPC shortcuts (`group == "npc"`, QoL/Gossip.lua, QoL/Merchant.lua) in
+-- define order.
+function Settings.npcShortcuts()
+  return Settings.groupModules("npc")
+end
+
+-- A group's fold-out titled `title`: one checkbox per switch that turns its
+-- module on or off (off by default); nothing when the group is empty.
+-- NPC shortcuts ("npc") and Looting ("loot", QoL/Loot.lua).
+local function groupSection(api, types, category, layout, group, title)
+  local list = Settings.groupModules(group)
   if #list == 0 or type(api.CreateCheckbox) ~= "function" then return end
-  local fold = section(api, layout, L["NPC shortcuts"])
+  local fold = section(api, layout, L[title])
   for _, item in ipairs(list) do
     fold(moduleBox(api, types, category, item.id, item.label, item.tooltip))
   end
@@ -267,7 +273,7 @@ local function windowsSection(api, types, category, layout)
 end
 
 -- The options page a module id belongs to: "bars" (an action bar module,
--- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module, an NPC shortcut or a `qol:` window) or
+-- `group == "actionbars"` or a `ring:` button), "qol" (a QoL module, an NPC shortcut, Fast loot or a `qol:` window) or
 -- "general" (everything else, nil and unknown ids too). A page name passes
 -- through as is.
 function Settings.pageOf(id)
@@ -276,7 +282,9 @@ function Settings.pageOf(id)
   if string.sub(id, 1, 5) == "ring:" then return "bars" end
   local spec = ns.Modules.get(id)
   if spec and spec.group == "actionbars" then return "bars" end
-  if (spec and (spec.qol == true or spec.group == "npc")) or string.sub(id, 1, 4) == "qol:" then return "qol" end
+  if (spec and (spec.qol == true or spec.group == "npc" or spec.group == "loot")) or string.sub(id, 1, 4) == "qol:" then
+    return "qol"
+  end
   return "general"
 end
 
@@ -362,11 +370,12 @@ local function barsPage(api, types, category, layout, sub)
   end)
 end
 
--- Quality of life: the plain switches, then the NPC shortcuts and Windows
--- fold-outs. `sub`: the page is its own sub-page.
+-- Quality of life: the plain switches, then the NPC shortcuts, Looting and
+-- Windows fold-outs. `sub`: the page is its own sub-page.
 local function qolPage(api, types, category, layout, sub)
   qolSection(api, types, category, layout, sub)
-  npcSection(api, types, category, layout)
+  groupSection(api, types, category, layout, "npc", "NPC shortcuts")
+  groupSection(api, types, category, layout, "loot", "Looting")
   windowsSection(api, types, category, layout)
 end
 

@@ -97,6 +97,12 @@ function Core.init()
   if em.Glue.lib() then
     if em.Checklist then em.Checklist.attach() end
   end
+  -- the first-run setup: opens by itself on a fresh install; a failure here
+  -- is reported and init is done anyway
+  if ns.UI and ns.UI.SetupWizard then
+    local ok, err = pcall(ns.UI.SetupWizard.maybeOpen)
+    if not ok and geterrorhandler then geterrorhandler()(err) end
+  end
 end
 
 ns.Core = Core

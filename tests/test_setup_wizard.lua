@@ -9,10 +9,9 @@ local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Th
 
 local function with(fn, opts)
   opts = opts or {}
-  local client = fakes.client{}
+  local client = fakes.client{ inCombat = opts.combat == true }
   local special = {}
-  local globals = { UISpecialFrames = special, GameTooltip = fakes.frame("GameTooltip"),
-    InCombatLockdown = function() return opts.combat == true end }
+  local globals = { UISpecialFrames = special, GameTooltip = fakes.frame("GameTooltip") }
   local ok, err = pcall(fakes.withGlobals, globals, function()
     local ns = h.load(FILES)
     ns.db, ns.chardb = ns.DB.init(nil, nil)
@@ -31,7 +30,7 @@ local function with(fn, opts)
     ns.EditMode.Glue = { registerAll = function() end }
     ns.UI.OptionsWindow.reset()
     ns.UI.SetupWizard.reset()
-    fn(ns, ns.UI.SetupWizard, special)
+    fn(ns, ns.UI.SetupWizard, special, client)
   end)
   client.restore()
   if not ok then error(err, 0) end
@@ -189,4 +188,36 @@ h.test("the Edit Mode button shows on the last step only", function()
     W.next(); W.next(); W.next()
     h.eq(W.editButton()._shown, true)
   end)
+end)
+
+h.test("maybeOpen: a fresh setup opens on step 1; a saved step resumes; done does nothing", function()
+  with(function(ns, W)
+    W.maybeOpen()
+    h.eq(W.isShown(), true)
+    h.eq(W.step(), 1)
+    W.close()
+    ns.db.setup.done = false
+    ns.db.setup.step = 3
+    W.maybeOpen()
+    h.eq(W.step(), 3)
+    W.finish()
+    W.maybeOpen()
+    h.eq(W.isShown(), false)
+  end)
+end)
+
+h.test("maybeOpen in combat waits for the end of combat and opens once", function()
+  with(function(ns, W, _, client)
+    W.maybeOpen()
+    W.maybeOpen()
+    h.eq(W.isShown(), false)
+    h.eq(ns.Combat.pending(), 1)
+    client.setCombat(false)
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(W.isShown(), true)
+    W.close()
+    ns.db.setup.done = true
+    client.fire("PLAYER_REGEN_ENABLED")
+    h.eq(W.isShown(), false)
+  end, { combat = true })
 end)

@@ -320,6 +320,12 @@ function Settings.minimapCommand()
   if button and ns.db then button.setShown(ns.db.minimapButton == false) end
 end
 
+-- /ahud setup: the first-run setup again, from step 1.
+function Settings.setupCommand()
+  local wizard = ns.UI.SetupWizard
+  if wizard and wizard.open then wizard.open(1) end
+end
+
 -- /ahud and /anotherhud open the page; /abars and /anotherbars the Action
 -- bars page (barsCommand).
 function Settings.registerSlash()
@@ -331,6 +337,8 @@ function Settings.registerSlash()
       Settings.profileCommand(rest)
     elseif string.lower(string.match(tostring(msg or ""), "^%s*(%S*)") or "") == "minimap" then
       Settings.minimapCommand()
+    elseif string.lower(string.match(tostring(msg or ""), "^%s*(%S*)") or "") == "setup" then
+      Settings.setupCommand()
     else
       Settings.open()
     end

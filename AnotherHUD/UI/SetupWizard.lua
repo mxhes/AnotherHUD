@@ -378,6 +378,16 @@ function Wiz.open(n)
   show(n or ns.db.setup.step or 1)
 end
 
+-- Opens the wizard by itself while the setup is not done (a fresh install, or
+-- a /reload mid-way: it resumes on the saved step). In combat it waits for the
+-- end of combat (the queue keeps one entry).
+function Wiz.maybeOpen()
+  if not ns.db or not rules().shouldOpen(ns.db.setup, false) then return end
+  ns.Combat.after("setup", function()
+    if ns.db and rules().shouldOpen(ns.db.setup, false) and not Wiz.isShown() then Wiz.open() end
+  end)
+end
+
 function Wiz.close()
   closing = true
   if frame then frame:Hide() end

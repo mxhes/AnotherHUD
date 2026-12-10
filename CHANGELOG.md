@@ -1,14 +1,11 @@
 # AnotherHUD
 
-## Unreleased
-
-- The Quality of life page has five fold-outs (NPCs and mail, Loot and items, Requests and messages, Interface, Game settings) instead of twelve; the old groups are small headings inside.
-- Frame look: four rows on the General page (Bar texture, Border, Background, Background opacity) restyle every frame, bar, the minimap, the tooltip and the action bars on top of the skin; each frame's Edit Mode panel has the same rows and its own pick wins. Picking the Blizzard skin no longer sets the bar texture on every frame; frames follow the skin until you pick one.
-
 ## v0.2.0
 
 AnotherBars is now part of AnotherHUD (disable AnotherBars and /reload; its settings are copied in once).
 
+- The Quality of life page has five fold-outs (NPCs and mail, Loot and items, Requests and messages, Interface, Game settings) instead of twelve; the old groups are small headings inside.
+- Frame look: four rows on the General page (Bar texture, Border, Background, Background opacity) restyle every frame, bar, the minimap, the tooltip and the action bars on top of the skin; each frame's Edit Mode panel has the same rows and its own pick wins. Picking the Blizzard skin no longer sets the bar texture on every frame; frames follow the skin until you pick one.
 - Action bars: Action Bars 1-8, Stance, Pet, totem bar and the radial menu rings follow the AnotherHUD skin and fonts; an equipped item gets a green edge with a soft glow.
 - Options window of its own (minimap button, `/ahud`, or Edit Mode's Settings button) with General, Action bars, Quality of life, Profiles, Setup and About pages; it follows the skin. Each character can pick a profile there (`/ahud profile`).
 - Minimap button on the rim (left click: options, right click: menu, drag to move; `/ahud minimap` hides it); it goes into the addon container when that is on.

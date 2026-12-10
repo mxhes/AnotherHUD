@@ -68,7 +68,7 @@ The page also has the text options for all frames: Font, Outline (None, Thin or 
 
 ### First-run setup
 
-After a fresh install a short setup opens by itself, once: pick a look (Modern, Classic, Forge, Slate or Blizzard; your frames change as you click), choose which parts AnotherHUD draws (unit frames, resource and XP bars, action bars, minimap), switch on a few helpers (thanks for buffs, fast loot, sell junk, auto repair, accept quests, quieter error text), and learn where Edit Mode and the options window are. Every choice applies at once and can be changed later. Skip setup, Esc and Finish all end it. Turning a part off needs a /reload, which the last step reminds you of. Run it again from the Setup page or the Run setup again button of the options window, from the minimap button's menu, or with `/ahud setup`. Players who had AnotherHUD before the setup existed are not asked.
+After a fresh install a short setup opens by itself, once: pick a look (Modern, Classic, Forge, Slate or Blizzard, each shown as a small frame plus a preview of the one you picked; your frames change as you click), choose which parts AnotherHUD draws (unit frames, resource and XP bars, action bars, minimap), switch on a few helpers (thanks for buffs, fast loot, sell junk, auto repair, accept quests, quieter error text), and learn where Edit Mode and the options window are. Every choice applies at once and can be changed later. Skip setup, Esc and Finish all end it. Turning a part off needs a /reload, which the last step reminds you of. Run it again from the Setup page or the Run setup again button of the options window, from the minimap button's menu, or with `/ahud setup`. Players who had AnotherHUD before the setup existed are not asked.
 
 ### Frame look
 

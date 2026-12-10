@@ -1,5 +1,9 @@
 # AnotherHUD
 
+## Unreleased
+
+- Setup: the skin cards show a mini frame in their skin and a preview of the picked skin; the helper rows no longer overflow.
+
 ## v0.2.0
 
 AnotherBars is now part of AnotherHUD (disable AnotherBars and /reload; its settings are copied in once).

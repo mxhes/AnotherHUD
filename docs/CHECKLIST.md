@@ -8,6 +8,13 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+Setup skin preview (mockup 16), built 2026-12-10, not run in the client yet:
+
+- [ ] Step 1: each skin card shows a mini frame with that skin's border, ring and bar texture; the larger preview (Player frame with cast bar, Target frame, three buttons, map corner) follows the picked card and matches the real frames.
+- [ ] Blizzard card and preview: stone-dark fill, gold ring, the game's bar texture; Modern: rounded border, square map corner.
+- [ ] Clicking cards quickly never leaves a stale preview; Back to step 1 shows the current skin.
+- [ ] Step 3: every option row fits its hint line, in English and German.
+
 Look overrides (`Core/LookRules.lua`, mockup 15), built 2026-12-10, not run in the client yet:
 
 - [ ] The Frame look rows sit under the text rows of the General page; the slider drags, clicks and takes the wheel (`GetCursorPosition` with the rail's scale); the value shows as a percent.

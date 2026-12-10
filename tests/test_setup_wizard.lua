@@ -5,7 +5,7 @@ local fakes = dofile("tests/fakes.lua")
 local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
   "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
   "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua", "EditMode/Checklist.lua", "UI/Settings.lua",
-  "Core/OptionsPages.lua", "Core/SetupRules.lua", "UI/OptionsWindow.lua", "UI/SetupWizard.lua" }
+  "Core/OptionsPages.lua", "Units/Parts/Panel.lua", "Core/SetupRules.lua", "UI/OptionsWindow.lua", "UI/SetupWizard.lua" }
 
 local function with(fn, opts)
   opts = opts or {}
@@ -220,4 +220,41 @@ h.test("maybeOpen in combat waits for the end of combat and opens once", functio
     client.fire("PLAYER_REGEN_ENABLED")
     h.eq(W.isShown(), false)
   end, { combat = true })
+end)
+
+local function childCount(f) return #(f._children or {}) end
+
+h.test("skin preview: every card has a mini frame; the panel shows the picked skin", function()
+  with(function(ns, W)
+    W.open()
+    for _, label in ipairs(ns.Theme.skinChoices) do h.eq(W.card(label).mini ~= nil, true, label) end
+    h.eq(W.preview().skin, "Modern")
+    W.card("Blizzard").frame._scripts.OnMouseUp(W.card("Blizzard").frame, "LeftButton")
+    h.eq(W.preview().skin, "Blizzard")
+  end)
+end)
+
+h.test("skin preview: fast card clicks end on the last pick and add no frames", function()
+  with(function(ns, W)
+    W.open()
+    local before = childCount(W.preview().frame)
+    for _, label in ipairs({ "Slate", "Forge", "Classic", "Modern" }) do
+      W.card(label).frame._scripts.OnMouseUp(W.card(label).frame, "LeftButton")
+    end
+    h.eq(W.preview().skin, "Modern")
+    h.eq(childCount(W.preview().frame), before)
+  end)
+end)
+
+h.test("skin preview: Back and Next keep it on the current skin; a border None skin draws", function()
+  with(function(ns, W)
+    W.open()
+    ns.UI.Settings.setAll("skin", "Slate")
+    W.next(); W.back()
+    h.eq(W.preview().skin, "Slate")
+    ns.Theme.skins.slate.border = "none"
+    W.card("Slate").frame._scripts.OnMouseUp(W.card("Slate").frame, "LeftButton")
+    h.eq(W.preview().skin, "Slate")
+    ns.Theme.skins.slate.border = "thin"
+  end)
 end)

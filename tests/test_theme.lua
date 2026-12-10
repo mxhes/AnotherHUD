@@ -371,3 +371,21 @@ h.test("ringShades: a skin whose border has no lines (None) keeps a 1 px ring", 
   h.eq(Theme.ringShades({ border = "none" }), { 1 })
   h.eq(#Theme.ringShades({ border = "bevel" }) > 1, true)
 end)
+
+h.test("skinPreview: the real skin, palette and bar texture; unknown falls back to Modern", function()
+  local Theme = load().Theme
+  local b = Theme.skinPreview("Blizzard")
+  h.eq(b.skin.id, "blizzard")
+  h.eq(b.texture.file, Theme.barTextures.Blizzard.file)
+  h.eq(b.round, true)
+  h.eq(Theme.skinPreview("Modern").round, false)
+  h.eq(Theme.skinPreview("Slate").texture, Theme.barTextures.Smooth)
+  h.eq(Theme.skinPreview(nil).skin.id, "modern")
+  h.eq(Theme.skinPreview("Foo").skin.id, "modern")
+  for _, label in ipairs(Theme.skinChoices) do
+    local c = Theme.skinPreview(label).colors
+    h.eq(#c.panelTint >= 3, true, label)
+    h.eq(type(c.panelBorder), "table", label)
+  end
+  h.eq(Theme.setup.preview.height > 0, true)
+end)

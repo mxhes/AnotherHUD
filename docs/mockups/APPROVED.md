@@ -291,3 +291,10 @@ Look section of every Edit Mode panel.
   Stone, None; opacity 10 to 100 percent (fill only). "Reset to skin" button.
 - A frame's own pick wins over the global rows, which win over the skin; its
   first value is Follow look.
+
+## 16. Setup skin preview (`16-setup-skin-preview.html`)
+
+Approved 2026-12-10: step 1 of the setup. Each skin card shows a mini unit
+frame in that skin (border, ring, green health and blue power bar); below
+the cards a preview of the picked skin (Player frame with cast bar, Target
+frame, three buttons, minimap corner). Step 3's option rows are taller.

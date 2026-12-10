@@ -4,6 +4,18 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/DB.lua" })
 end
 
+h.test("setup: a fresh install has not done the setup, saved data from before has", function()
+  local ns = load()
+  local db = ns.DB.init(nil, nil)
+  h.eq(db.setup, { done = false, step = 1 })
+  local old = ns.DB.init({ profiles = { Default = { modules = {} } } }, nil)
+  h.eq(old.setup.done, true)
+  local kept = ns.DB.init({ profiles = {}, setup = { done = false, step = 3 } }, nil)
+  h.eq(kept.setup, { done = false, step = 3 })
+  local bad = ns.DB.init({ profiles = {}, setup = { done = false, step = 9 } }, nil)
+  h.eq(bad.setup.step, 1)
+end)
+
 h.test("init creates Default profile", function()
   local ns = load()
   local db, chardb = ns.DB.init(nil, nil)

@@ -74,13 +74,8 @@ function Settings.setAll(key, value)
   if not ok then return false end
   ns.DB.profile()[key] = value
   for _, id in ipairs(holders(key)) do ns.Options.set(id, key, value) end
-  -- A skin with its own bar texture (Blizzard) sets it on every frame too
-  -- (approved mockup 10); still changeable per frame afterwards.
-  if key == "skin" then
-    for _, skin in pairs(ns.Theme.skins) do
-      if skin.label == value and skin.barTexture then Settings.setAll("barTexture", skin.barTexture) end
-    end
-  end
+  -- A skin with its own bar texture (Blizzard) shows it on every frame that
+  -- follows the look (LookRules.textureOf), so nothing is pinned here.
   -- the action bars restyle (prints the /reload line itself when needed)
   if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
   -- an open options window shows the new value (and look); the minimap button follows the skin

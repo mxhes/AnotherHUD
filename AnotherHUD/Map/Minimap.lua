@@ -587,12 +587,16 @@ end
 
 local fontDefaults = {}
 local fontControls = ns.Fonts.controls(fontDefaults)
+-- Border, Background and Background opacity (the map has no bar fill)
+local lookDefaults = {}
+local lookControls = ns.LookRules.controls(lookDefaults)
 
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
   defaults = { size = ns.Theme.sizes.minimap.size, skin = "Modern", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
     showMail = true, showQueue = true, showTracking = true, showContainer = true,
+    border = lookDefaults.border, background = lookDefaults.background, opacity = lookDefaults.opacity,
     fontFace = fontDefaults.fontFace, fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow },
   settings = {
     { section = "Size", controls = {
@@ -601,6 +605,7 @@ ns.Modules.define({
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the frame.", ns.Theme.skinChoices),
       dropdown("shape", "Shape", "Square or round map.", { "Square", "Round" }),
+      lookControls[2], lookControls[3], lookControls[4],
       fontControls[1], fontControls[2], fontControls[3],
     } },
     { section = "Elements", controls = {

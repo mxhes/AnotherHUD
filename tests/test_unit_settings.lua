@@ -1,7 +1,7 @@
 local h = ...
 local fakes = dofile("tests/fakes.lua")
 
-local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
+local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/LookRules.lua",
   "Core/UnitText.lua", "Core/Options.lua", "Units/Settings.lua" }
 
 local function load(locale)
@@ -66,7 +66,8 @@ h.test("every control has a default, label and tooltip", function()
   h.eq(defaults.healthText, "Value")
   h.eq(defaults.powerText, "Percent")
   h.eq(defaults.skin, "Modern")
-  h.eq(defaults.barTexture, "Smooth")
+  h.eq(defaults.barTexture, "Follow look")
+  h.eq({ defaults.border, defaults.background, defaults.opacity }, { "Follow look", "Follow look", 100 })
   h.eq(defaults.castDetach, false)
   h.eq(defaults.outOfCombat, 100)
   h.eq(defaults.onlyMine, false)
@@ -290,4 +291,11 @@ h.test("show level only with level, role and crown only with roles", function()
   h.eq(set.showLeader.label, "Show leader crown")
   h.eq(defaults.showRole, true)
   h.eq(defaults.showLeader, true)
+end)
+
+h.test("the Look section has the four look controls once, after Skin", function()
+  local settings = load().Units.Settings.build({ "Look" }, {})
+  local keys = {}
+  for _, c in ipairs(settings[1].controls) do keys[#keys + 1] = c.key end
+  h.eq(keys, { "skin", "classColor", "barTexture", "border", "background", "opacity" })
 end)

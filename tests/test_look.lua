@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local function load(skin)
-  local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/Look.lua" })
+  local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/DB.lua", "Core/LookRules.lua", "Core/Look.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.DB.profile().skin = skin or "classic" -- these tests check the leather look
   return ns
@@ -245,4 +245,19 @@ h.test("native skin: no frame, no edge", function()
   ns.Look.refresh()
   h.eq(ns.Look.native(), false)
   h.eq(ns.Look.framed(true, 0), true)
+end)
+
+h.test("the bars' skin follows the global look rows", function()
+  local ns = load("modern")
+  h.eq(ns.Look.skin().border, "rounded")
+  ns.DB.profile().look = { border = "Thin", background = "Flat dark", opacity = 50 }
+  local s = ns.Look.skin()
+  h.eq(s.border, "thin")
+  h.eq(s.fillAlpha, 0.5)
+  h.eq(ns.Look.colors().panelTint[1], 0.063)
+  h.eq(ns.Look.edgeWidth(s.border), #ns.Theme.edgeRects("thin"))
+  ns.DB.profile().look = { border = "None" }
+  h.eq(ns.Look.edgeWidth(ns.Look.skin().border), 0)
+  ns.DB.profile().look = nil
+  h.eq(ns.Look.skin().border, "rounded")
 end)

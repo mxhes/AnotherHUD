@@ -98,12 +98,34 @@ local function isBoss(unit)
   return type(unit) == "string" and string.sub(unit, 1, 4) == "boss"
 end
 
-local function skinOf(frame)
+-- The frame's own look picks (Edit Mode: Bar texture, Border, Background,
+-- Background opacity); each is Follow look until the player picks.
+local function lookOf(frame)
+  return { barTexture = opt(frame, "barTexture"), border = opt(frame, "border"),
+    background = opt(frame, "background"), opacity = opt(frame, "opacity") }
+end
+
+local function baseSkin(frame)
   local id = opt(frame, "skin")
   local skins = ns.Theme.skins
   return (type(id) == "string" and skins[string.lower(id)]) or skins.classic
 end
+
+-- The frame's skin with its own look picks and the global Frame look rows
+-- laid over it (Core/LookRules.lua; the skin itself when nothing overrides).
+local function skinOf(frame)
+  local skin = baseSkin(frame)
+  local rules = ns.LookRules
+  return rules and rules.resolve(skin, lookOf(frame)) or skin
+end
 Base.skinOf = skinOf
+
+-- The bar texture name of the frame: its pick, the global row, the skin's own.
+function Base.textureOf(frame)
+  local rules = ns.LookRules
+  if rules then return rules.textureOf(lookOf(frame), baseSkin(frame)) end
+  return opt(frame, "barTexture")
+end
 
 -- The text style of a frame (its skin and its Font / Outline / Text shadow).
 local function textStyleOf(frame)
@@ -589,7 +611,7 @@ function Base.applyFrame(frame)
     frame:SetSize(w, h)
     frame.panel:layout({ skin = skin })
     frame.ring:layout(L, { skin = skin, text = text })
-    frame.bars:layout(L, { texture = opt(frame, "barTexture"), fontSize = opt(frame, "fontSize"),
+    frame.bars:layout(L, { texture = Base.textureOf(frame), fontSize = opt(frame, "fontSize"),
       showName = opt(frame, "showName"), mirror = frame.mirror, skin = skin, text = text })
     if frame.role then frame.role:layout(L, { skin = skin }) end
     if frame.dispel then frame.dispel:layout() end
@@ -598,7 +620,7 @@ function Base.applyFrame(frame)
     if cast then
       if castOn(frame) then
         cast:layout({ width = opt(frame, "castWidth"), height = opt(frame, "castHeight"),
-          icon = opt(frame, "castIcon"), skin = skin, texture = opt(frame, "barTexture"), text = text })
+          icon = opt(frame, "castIcon"), skin = skin, texture = Base.textureOf(frame), text = text })
         if frame.sampling and not cast.sampling then cast:sample(true) end
       else
         if cast.sampling then cast:sample(false) end

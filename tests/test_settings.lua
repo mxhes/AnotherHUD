@@ -188,7 +188,7 @@ h.test("current shows the shared value, else the last page pick, else the Player
   h.eq(S.current("fontFace"), "Inter")
 end)
 
-h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame", function()
+h.test("picking the Blizzard skin leaves each frame's own bar texture alone", function()
   local ns = load()
   ns.Modules.define{
     id = "bars", label = "bars", kind = "unit",
@@ -204,9 +204,8 @@ h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame",
   h.eq(ns.Options.get("bars", "barTexture"), "Smooth", "a skin without its own texture leaves it")
   h.eq(ns.UI.Settings.setSkin("Blizzard"), true)
   h.eq(ns.Options.get("bars", "skin"), "Blizzard")
-  h.eq(ns.Options.get("bars", "barTexture"), "Blizzard")
-  h.eq(ns.UI.Settings.current("barTexture"), "Blizzard")
-  -- still changeable per frame, and other skins keep it
+  h.eq(ns.Options.get("bars", "barTexture"), "Smooth", "frames follow the skin's texture through the look rules instead")
+  -- still changeable per frame
   ns.Options.set("bars", "barTexture", "Flat")
   h.eq(ns.Options.get("bars", "barTexture"), "Flat")
   h.eq(ns.UI.Settings.setAll("barTexture", "Nope"), false)

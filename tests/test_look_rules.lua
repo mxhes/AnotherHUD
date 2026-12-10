@@ -53,6 +53,7 @@ h.test("backgrounds: Flat dark, Stone, None", function()
   r = ns.LookRules.resolve(skin, { background = "Stone" })
   h.eq(r.panelArt, ns.Theme.textures.rock)
   h.eq(r.fillColor, nil)
+  h.eq(ns.Theme.colorsOf(r).panelArtTint[4], 0.94)
   r = ns.LookRules.resolve(skin, { background = "None" })
   h.eq({ r.fillAlpha, r.panelArt }, { 0, false })
 end)
@@ -104,4 +105,33 @@ h.test("no profile (before login): defaults, no error", function()
   h.eq(ns.LookRules.global(), ns.LookRules.defaults())
   local skin = ns.Theme.skins.modern
   h.eq(rawequal(ns.LookRules.resolve(skin, nil), skin), true)
+end)
+
+h.test("every frame with a Skin control has the look controls (the map without a bar texture)", function()
+  local fakes = dofile("tests/fakes.lua")
+  local client = fakes.client({})
+  local ok, err = pcall(fakes.withGlobals, { AnotherHUDDB = fakes.NIL, AnotherHUDCharDB = fakes.NIL,
+    EditModeManagerFrame = fakes.NIL }, function()
+    local ns = h.load(h.toc())
+    local function keysOf(id)
+      local set = {}
+      for _, section in ipairs(ns.Modules.get(id).settings or {}) do
+        for _, c in ipairs(section.controls or {}) do set[c.key] = (set[c.key] or 0) + 1 end
+      end
+      return set
+    end
+    local n = 0
+    for _, spec in ipairs(ns.Modules.list()) do
+      local keys = keysOf(spec.id)
+      if keys.skin and spec.group ~= "actionbars" then
+        n = n + 1
+        for _, k in ipairs({ "border", "background", "opacity" }) do h.eq(keys[k], 1, spec.id .. " " .. k) end
+        if spec.id ~= "minimap" then h.eq(keys.barTexture, 1, spec.id .. " barTexture") end
+        h.eq(spec.defaults.border, "Follow look", spec.id)
+      end
+    end
+    h.eq(n >= 8, true)
+  end)
+  client.restore()
+  if not ok then error(err, 0) end
 end)

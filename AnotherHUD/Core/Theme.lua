@@ -633,7 +633,8 @@ function Theme.colorsOf(skin)
   for k, v in pairs(base) do out[k] = v end
   local tint = base.panelTint
   out.panelTint = { fc and fc[1] or tint[1], fc and fc[2] or tint[2], fc and fc[3] or tint[3], (tint[4] or 1) * (fa or 1) }
-  local art = base.panelArtTint
+  -- stone art on a palette without a stone tint (Modern's): the game's dark tint
+  local art = base.panelArtTint or (skin.panelArt and { 0.42, 0.38, 0.34, 0.94 })
   if art then out.panelArtTint = { art[1], art[2], art[3], (art[4] or 1) * (fa or 1) } end
   derived[base][key] = out
   return out

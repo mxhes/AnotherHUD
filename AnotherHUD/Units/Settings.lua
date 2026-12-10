@@ -78,13 +78,14 @@ builders["Text"] = function(d, opts)
 end
 
 builders["Look"] = function(d)
-  d.skin, d.classColor, d.barTexture = "Modern", true, "Smooth"
-  return {
+  d.skin, d.classColor = "Modern", true
+  local controls = {
     dropdown("skin", "Skin", "Border and decoration style of the frame.",
       ns.Theme.skinChoices),
     checkbox("classColor", "Class colors", "Color the health bar by class."),
-    dropdown("barTexture", "Bar texture", "Look of the bar fill.", ns.Theme.barTextureChoices),
   }
+  for _, c in ipairs(ns.LookRules.controls(d)) do controls[#controls + 1] = c end
+  return controls
 end
 
 builders["Behaviour"] = function(d)

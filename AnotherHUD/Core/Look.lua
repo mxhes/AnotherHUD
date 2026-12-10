@@ -72,9 +72,15 @@ local function barSkin(id)
   return built[id]
 end
 
+-- (with the global Frame look rows laid over it, Core/LookRules.lua)
+local function withLook(skin)
+  local rules = ns.LookRules
+  return rules and rules.resolve(skin, nil) or skin
+end
+
 function Look.skin()
-  if pinned and ns.Theme.skins[pinned] then return barSkin(pinned) end
-  return barSkin(cached().id)
+  if pinned and ns.Theme.skins[pinned] then return withLook(barSkin(pinned)) end
+  return withLook(barSkin(cached().id))
 end
 
 -- Keeps Look.skin() on skin `id` for this session (nil: the cached skin).

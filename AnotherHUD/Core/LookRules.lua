@@ -81,7 +81,8 @@ function Rules.resolve(skin, frame)
   if background == "Flat dark" then
     out.fillColor, out.panelArt = { FLAT_DARK[1], FLAT_DARK[2], FLAT_DARK[3] }, false
   elseif background == "Stone" then
-    out.fillColor, out.panelArt = nil, ns.Theme.textures.rock
+    -- fillAlpha 1 makes Theme.colorsOf derive a palette with a stone tint
+    out.fillColor, out.panelArt, out.fillAlpha = nil, ns.Theme.textures.rock, 1
   elseif background == "None" then
     out.fillAlpha, out.panelArt = 0, false
   end

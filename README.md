@@ -66,6 +66,10 @@ AnotherHUD has its own options window. Open it with the minimap button, /ahud (o
 
 The page also has the text options for all frames: Font, Outline (None, Thin or Thick) and Text shadow. Each one sets every frame at once, like Skin. "Skin font" (the default) follows each frame's skin. The Font list holds AnotherHUD's fonts, the game's fonts and fonts other addons share through LibSharedMedia. The same three options sit in each frame's Edit Mode panel (in the Text section; the minimap's are in Look), so a frame can get its own; it keeps it until you use the page again. A font that is no longer there (its addon removed) falls back to the skin font.
 
+### First-run setup
+
+After a fresh install a short setup opens by itself, once: pick a look (Modern, Classic, Forge, Slate or Blizzard; your frames change as you click), choose which parts AnotherHUD draws (unit frames, resource and XP bars, action bars, minimap), switch on a few helpers (thanks for buffs, fast loot, sell junk, auto repair, accept quests, quieter error text), and learn where Edit Mode and the options window are. Every choice applies at once and can be changed later. Skip setup, Esc and Finish all end it. Turning a part off needs a /reload, which the last step reminds you of. Run it again from the Setup page or the Run setup again button of the options window, from the minimap button's menu, or with `/ahud setup`. Players who had AnotherHUD before the setup existed are not asked.
+
 ### Minimap button
 
 A small round button on the minimap rim (a tiny unit frame). Left click opens or closes the options window, right click opens a menu (Open options, Edit Mode, Hide this button), and you can drag it around the rim. `/ahud minimap` hides or shows it again. With the addon container on, the button sits in the container with the other addon buttons.

@@ -264,3 +264,18 @@ Approved 2026-12-10: icon A, window and menu as shown.
   with a gold center and two bars, green and blue). Left click opens or
   closes the window, right click opens the menu (Open options, Edit Mode,
   Run setup again, Hide this button), drag moves it around the rim.
+
+## 14. First-run setup (`14-setup-wizard.html`)
+
+Approved 2026-12-10: four steps in the options window's look (Modern, or
+Blizzard on the Blizzard skin), 560 x 380, Back / Next / Skip setup, a dot
+per step.
+
+- Step 1 Skin: five cards (Modern, Classic, Forge, Slate, Blizzard); a click
+  applies the skin at once and the window repaints.
+- Step 2 What AnotherHUD draws: Unit frames, Resource and XP bars, Action
+  bars, Minimap (all on).
+- Step 3 Small helpers: Thank buffs (on), Fast loot, Sell junk, Auto repair,
+  Accept quests, Quieter error text (off).
+- Step 4 Done: Edit Mode, the minimap button or /ahud, Run setup again; an
+  Edit Mode button next to Finish.

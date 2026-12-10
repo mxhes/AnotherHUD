@@ -525,17 +525,17 @@ local function place(f)
   end
 end
 
-local function paintFrame()
+local function paintFrame(f)
   local t = ns.Theme
   if look.border == "rounded" then
-    frame:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.skinRounded, edgeSize = t.sizes.roundedEdge,
+    f:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.skinRounded, edgeSize = t.sizes.roundedEdge,
       insets = { left = t.sizes.roundedInset, right = t.sizes.roundedInset, top = t.sizes.roundedInset, bottom = t.sizes.roundedInset } })
   else
-    frame:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.frameBorder, edgeSize = t.sizes.backdropEdge,
+    f:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.frameBorder, edgeSize = t.sizes.backdropEdge,
       insets = { left = 4, right = 4, top = 4, bottom = 4 } })
   end
-  frame:SetBackdropColor(c("panel"))
-  frame:SetBackdropBorderColor(c("edge"))
+  f:SetBackdropColor(c("panel"))
+  f:SetBackdropBorderColor(c("edge"))
 end
 
 function W.openEditMode()
@@ -567,6 +567,8 @@ W.kit = {
   text = function(parent, size, colorName, bold, justify) ensureLook() return text(parent, size, colorName, bold, justify) end,
   line = function(parent, colorName) ensureLook() return line(parent, colorName) end,
   makeButton = function(parent, label, width, onClick, row) ensureLook() return makeButton(parent, label, width, onClick, row) end,
+  -- the window background and edge (a BackdropTemplate frame), repainted on a skin change
+  panel = function(f) ensureLook() paints[#paints + 1] = function() paintFrame(f) end paintFrame(f) end,
   -- registers fn(look) to run now and on every refresh
   paint = function(fn) ensureLook() paints[#paints + 1] = fn fn(look) end,
 }
@@ -587,8 +589,8 @@ local function build()
     self:StopMovingOrSizing()
     savePosition(self)
   end)
-  paints[#paints + 1] = paintFrame
-  paintFrame()
+  paints[#paints + 1] = function() paintFrame(frame) end
+  paintFrame(frame)
 
   titleText = text(frame, 13, "text", true)
   titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", o.pad, -7)

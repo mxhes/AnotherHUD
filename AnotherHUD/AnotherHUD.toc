@@ -132,6 +132,7 @@ QoL/Graphics.lua
 UI/Settings.lua
 UI/OptionsWindow.lua
 UI/MinimapButton.lua
+UI/SetupWizard.lua
 UI/RingButtons.lua
 UI/RingSetup.lua
 UI/RingPicker.lua

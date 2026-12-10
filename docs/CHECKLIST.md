@@ -8,6 +8,17 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+Options window and minimap button (`UI/OptionsWindow.lua`, `Core/OptionsPages.lua`, `UI/MinimapButton.lua`, mockup 13), built 2026-12-10, not run in the client yet:
+
+- [ ] `/ahud`, the minimap button (left click) and an Edit Mode panel's Settings button open the window; Esc closes it; it can be dragged and reopens where it was left.
+- [ ] The window draws as in mockup 13: nav list with the accent bar, fold-out headers with an arrow that turns, checkboxes two to a line, thin scroll thumb, wheel scrolling (BackdropTemplate, ScrollFrame, UISpecialFrames, the ChatFrame expand arrow rotated).
+- [ ] Every option of the old page is there and works: Skin / Font / Outline / Text shadow, an Action bar switch (with the /reload line), the Rings button, every Quality of life switch and fold-out (NPC shortcuts, Looting, Quests, Mail, Items, Requests, Errors, Tooltip, Camera, Screenshots, Graphics, Windows), Profiles (pick, New, Delete popups).
+- [ ] A dropdown opens a list under it; a long one (Font) scrolls; a click picks and closes; a click elsewhere closes it.
+- [ ] Changing the skin with the window open repaints it (Blizzard look on the Blizzard skin, Modern otherwise) and the minimap button.
+- [ ] The window opens in combat (nothing secure is touched); the Edit Mode button says it cannot open in combat; out of combat it opens Edit Mode (`ShowUIPanel(EditModeManagerFrame)` without taint).
+- [ ] Options > AddOns > AnotherHUD shows one page with "Open AnotherHUD options" (`RegisterCanvasLayoutCategory`); the button opens the window.
+- [ ] The minimap button sits on the rim of the round and the square minimap at the saved angle, drags around the rim, is not collected into the addon container, shows the tooltip, and right click opens the menu below it; "Hide this button" hides it and `/ahud minimap` brings it back.
+
 One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
 
 - [ ] With AnotherBars and AnotherHUD both enabled and `AnotherBarsDB` filled, the first login prints "AnotherBars settings copied: disable AnotherBars and /reload". Check the bars only after disabling AnotherBars and /reload (in the copy session both addons draw the bars, so looking at them there means nothing): they keep their padding, fade, totem bar position and the rings.
@@ -16,7 +27,7 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
 
-Options window fold-out sections (`UI/Settings.lua` `section`, `UI/SettingsSection.xml`): all checked in the client (2026-12-05).
+Options window fold-out sections (the old Blizzard-page template): replaced by the own window below.
 
 Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon
 (APPROVED.md 11): all checked in the client (2026-12-05).

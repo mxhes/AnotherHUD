@@ -90,6 +90,8 @@ function Core.init()
   if ns.QoL and ns.QoL.Graphics then ns.QoL.Graphics.listen() end
   -- Accept summons: listens while on
   if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
+  -- Thank buffs: listens while on
+  if ns.QoL and ns.QoL.Thanks then ns.QoL.Thanks.refresh() end
   -- Tooltip unit info (class colors, target): hooks even with the Tooltip off
   if ns.Tooltip then ns.Tooltip.hook() end
   if em.Glue.lib() then

@@ -125,6 +125,7 @@ QoL/Items.lua
 QoL/Mail.lua
 QoL/Errors.lua
 QoL/Summons.lua
+QoL/Thanks.lua
 QoL/Camera.lua
 QoL/Screenshot.lua
 QoL/Graphics.lua

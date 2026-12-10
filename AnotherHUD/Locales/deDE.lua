@@ -397,6 +397,9 @@ ns.Locale.register("deDE", {
   ["Accepts a summon from your group after 5 seconds, not in combat. Decline or accept yourself in that time."] = "Nimmt eine Beschwörung aus deiner Gruppe nach 5 Sekunden an, nicht im Kampf. Nimm sie in der Zeit selbst an oder lehne ab.",
   ["Accepting summon from %s in %d seconds"] = "Beschwörung von %s wird in %d Sekunden angenommen",
   ["Accepted summon from %s"] = "Beschwörung von %s angenommen",
+  -- Thank buffs (QoL/Thanks.lua)
+  ["Thank buffs"] = "Danke für Buffs",
+  ["Says thanks with an emote when another player buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

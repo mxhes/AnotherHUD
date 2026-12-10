@@ -135,3 +135,11 @@ h.test("every frame with a Skin control has the look controls (the map without a
   client.restore()
   if not ok then error(err, 0) end
 end)
+
+h.test("a native skin (Blizzard's action bars) keeps its own border", function()
+  local ns = load({ border = "Bevel", barTexture = "Flat" })
+  local native = ns.Theme.barSkin("blizzard")
+  local r = ns.LookRules.resolve(native, nil)
+  h.eq(r.border, "native")
+  h.eq(r.barTexture, "Flat")
+end)

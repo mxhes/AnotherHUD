@@ -64,6 +64,8 @@ function Rules.resolve(skin, frame)
   if type(skin) ~= "table" then return skin end
   local f, g = frame or {}, Rules.global()
   local border = BORDER_IDS[pick(f.border, g.border)]
+  -- a native skin (Blizzard's action bar art) keeps its own edge
+  if skin.border == "native" then border = nil end
   local texture = pick(f.barTexture, g.barTexture)
   if texture ~= nil and not ns.Theme.barTextures[texture] then texture = nil end
   local background = pick(f.background, g.background)

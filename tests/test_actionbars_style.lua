@@ -121,3 +121,13 @@ h.test("other keys do nothing", function()
   h.eq(rec.say, {})
   client.restore()
 end)
+
+h.test("look: the bars restyle at once, no /reload line, the skin stays", function()
+  local client = fakes.client{}
+  local ns, rec = load({ skin = "Modern" })
+  h.eq(ns.ActionBars.Style.changed("look"), false)
+  h.eq(rec.relayout, PER_RESTYLE)
+  h.eq(rec.say, {})
+  h.eq(ns.Look.skin().id, "modern")
+  client.restore()
+end)

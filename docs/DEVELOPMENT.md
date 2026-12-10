@@ -816,6 +816,10 @@ Account `setup = { done, step }`: the first-run setup. `DB.init` sets `done = tr
   (`AnotherBars settings copied: disable AnotherBars and /reload`) when
   something was copied.
 
+## Setup skin preview
+
+`Theme.skinPreview(label)` returns the real skin table, its palette and bar texture (Modern for an unknown label). `UI/SetupWizard.lua` draws a mini frame per skin card and one larger preview panel with `Units.Parts.Panel` (the real border code), built once and repainted from `Settings.current("skin")` whenever a card refreshes. Sizes: `Theme.setup.preview`.
+
 ## Look overrides
 
 Bar texture, Border, Background and Background opacity: the global rows live in `profile.look` (`Settings.look / setLook / resetLook`, rows on the General page under "Frame look", a `slider` row type in `UI/OptionsWindow.lua`), a frame's own pick in its module options (`LookRules.controls(d)`, default Follow look; the map has no bar texture, the resource bar follows the Player frame). `Units.Base.skinOf(frame)` and `Look.skin()` call `LookRules.resolve`, so all drawing code reads the result as an ordinary skin; `Base.textureOf(frame)` gives the bar texture. `Theme.colorsOf(skin)` returns a derived palette (cached) for a skin with `fillColor` / `fillAlpha`. `setLook` re-applies every module with a frame and calls `ActionBars.Style.changed("look")`. Saved explicit `barTexture` values stay explicit; the Blizzard skin pick no longer writes `barTexture` to every frame.

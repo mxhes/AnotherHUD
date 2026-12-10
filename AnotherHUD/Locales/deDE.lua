@@ -468,6 +468,7 @@ ns.Locale.register("deDE", {
   ["Requests and messages"] = "Anfragen und Meldungen",
   ["Interface"] = "Oberfläche",
   ["Game settings"] = "Spieleinstellungen",
+  ["Frostbolt"] = "Frostblitz",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

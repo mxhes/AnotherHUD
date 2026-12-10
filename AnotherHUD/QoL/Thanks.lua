@@ -51,8 +51,8 @@ end
 -- another, friendly player; nil, false when anything cannot be read.
 local function bufferOf(aura)
   if type(aura) ~= "table" then return nil, false end
-  local helpful, source = aura.isHelpful, aura.sourceUnit
-  source = ns.Util.plainString(source)
+  -- a secret flag or source (a tainted aura event) cannot be read: skip it
+  local helpful, source = ns.Util.plain(aura.isHelpful), ns.Util.plainString(aura.sourceUnit)
   if helpful ~= true or not source then return nil, false end
   local isPlayer, isFriend, isUnit, unitName = fn("UnitIsPlayer"), fn("UnitIsFriend"), fn("UnitIsUnit"), fn("UnitName")
   if not (isPlayer and isFriend and isUnit and unitName) then return nil, false end
@@ -75,9 +75,12 @@ end
 function Thanks.onEvent(event, unit, updateInfo)
   if event ~= "UNIT_AURA" or unit ~= "player" then return end
   if not ns.Modules.isEnabled(ID) then return end
-  if type(updateInfo) ~= "table" or updateInfo.isFullUpdate then return end
-  local added = updateInfo.addedAuras
-  if type(added) ~= "table" then return end
+  if type(updateInfo) ~= "table" then return end
+  -- the update's fields can be secret values (execution tainted): reading one
+  -- in a condition raises an error, so such an update is skipped unread
+  local full, added = updateInfo.isFullUpdate, updateInfo.addedAuras
+  if ns.Util.isSecret(full) or ns.Util.isSecret(added) then return end
+  if full or type(added) ~= "table" then return end
   for _, aura in ipairs(added) do thank(aura) end
 end
 

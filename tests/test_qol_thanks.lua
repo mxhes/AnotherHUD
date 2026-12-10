@@ -160,3 +160,36 @@ h.test("missing client calls: no error", function()
     h.eq(s.calls, {})
   end)
 end)
+
+-- A table cannot make `if x then` raise, so the client's secret flags are
+-- stood in for by issecretvalue answering true for chosen values.
+local function secretly(values, fn)
+  fakes.withGlobals({ issecretvalue = function(v) return values[v] == true end }, fn)
+end
+
+h.test("secret update fields (tainted aura event) are skipped without an error", function()
+  local s = {}; gina(s)
+  with(thanks(s), function(ns, client)
+    ns.QoL.Thanks.refresh()
+    local flag, list = {}, { buff("party1") }
+    secretly({ [flag] = true, [list] = true }, function()
+      client.fire("UNIT_AURA", "player", { isFullUpdate = flag, addedAuras = { buff("party1") } })
+      client.fire("UNIT_AURA", "player", { isFullUpdate = false, addedAuras = list })
+    end)
+    h.eq(s.calls, {})
+  end)
+end)
+
+h.test("a secret field inside an aura is skipped without an error", function()
+  local s = {}; gina(s)
+  with(thanks(s), function(ns, client)
+    ns.QoL.Thanks.refresh()
+    local flag = {}
+    local aura = buff("party1")
+    aura.isHelpful = flag
+    secretly({ [flag] = true }, function()
+      client.fire("UNIT_AURA", "player", update(aura))
+    end)
+    h.eq(s.calls, {})
+  end)
+end)

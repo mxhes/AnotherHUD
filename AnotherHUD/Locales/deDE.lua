@@ -439,6 +439,9 @@ ns.Locale.register("deDE", {
   ["The minimap button, or /ahud, opens the options window."] = "Der Minimap-Button oder /ahud öffnet das Optionsfenster.",
   ["Run setup again, in the options window or the minimap button's menu, shows this setup once more."] = "\"Einrichtung wiederholen\" im Optionsfenster oder im Menü des Minimap-Buttons zeigt diese Einrichtung noch einmal.",
   ["Type /reload to apply your choices."] = "Tippe /reload, um deine Auswahl zu übernehmen.",
+  -- Thank buffs (QoL/Thanks.lua)
+  ["Thank buffs"] = "Danke für Buffs",
+  ["Says thanks with an emote when another player buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

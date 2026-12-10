@@ -158,6 +158,10 @@ A switch on the options page, in the "Errors" section of the Quality of life pag
 
 A switch on the options page, in the "Requests" section of the Quality of life page, off by default. When someone in your party or raid summons you, the summon is accepted 5 seconds later; a chat line tells you when it starts and when it is done. In those 5 seconds you can accept or decline yourself. A summon from someone outside your group is never accepted, and nothing is accepted while you are in combat (the popup stays).
 
+### Thank buffs
+
+A switch on the options page, in the "Requests" section of the Quality of life page, on by default. When another player puts a buff on you in the open world, you say thanks with the thank emote. It stays quiet in dungeons, raids, arenas and battlegrounds and while you are in combat, never thanks your own buffs, and thanks the same player at most once a minute.
+
 ### Camera
 
 A "Camera" section on the Quality of life page, with two rows that both start at the game's own setting: **Camera follow** (how the camera follows you while you move: smart, always or never) and **Reduce camera motion** (no camera bobbing, gentler turning). Setting a row back to "Game default" (or unticking the box) gives you the value the game had before. The settings are applied when you log in and after every loading screen. (There is no zoom option: the game already allows its maximum zoom out.)

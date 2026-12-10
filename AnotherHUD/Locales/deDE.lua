@@ -409,6 +409,9 @@ ns.Locale.register("deDE", {
   ["Right click: menu"] = "Rechtsklick: Menü",
   ["Drag: move the button"] = "Ziehen: Button verschieben",
   ["Open this window with the minimap button or /ahud. Edit Mode moves the frames and bars."] = "Dieses Fenster öffnest du mit dem Minimap-Button oder /ahud. Im Bearbeitungsmodus verschiebst du Rahmen und Leisten.",
+  -- Thank buffs (QoL/Thanks.lua)
+  ["Thank buffs"] = "Danke für Buffs",
+  ["Says thanks with an emote when another player buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

@@ -617,8 +617,27 @@ function Theme.numberFontOf(skin)
 end
 
 -- The palette of a skin (a Theme.skins entry); leather for nil or unknown.
+-- A skin with a fillColor / fillAlpha (Core/LookRules.lua: Background and
+-- opacity overrides) gets the palette with panelTint recoloured / scaled
+-- (and the stone's tint scaled), built once per palette and values.
+local derived = setmetatable({}, { __mode = "k" })
 function Theme.colorsOf(skin)
-  return (skin and Theme.palettes[skin.palette]) or Theme.colors
+  local base = (skin and Theme.palettes[skin.palette]) or Theme.colors
+  if not (skin and (skin.fillColor or skin.fillAlpha)) then return base end
+  local fc, fa = skin.fillColor, skin.fillAlpha
+  local key = table.concat({ fc and fc[1] or "", fc and fc[2] or "", fc and fc[3] or "", fa or "" }, "|")
+  derived[base] = derived[base] or {}
+  local hit = derived[base][key]
+  if hit then return hit end
+  local out = {}
+  for k, v in pairs(base) do out[k] = v end
+  local tint = base.panelTint
+  out.panelTint = { fc and fc[1] or tint[1], fc and fc[2] or tint[2], fc and fc[3] or tint[3], (tint[4] or 1) * (fa or 1) }
+  -- stone art on a palette without a stone tint (Modern's): the game's dark tint
+  local art = base.panelArtTint or (skin.panelArt and { 0.42, 0.38, 0.34, 0.94 })
+  if art then out.panelArtTint = { art[1], art[2], art[3], (art[4] or 1) * (fa or 1) } end
+  derived[base][key] = out
+  return out
 end
 
 -- The font file of a skin; the game font for nil or none.
@@ -700,6 +719,8 @@ function Theme.ringShades(skin)
   if skin.border == "round" then return Theme.ringRoundShades end
   local list = {}
   for i, r in ipairs(Theme.edgeRects(skin.border)) do list[i] = r.shade end
+  -- a border without lines (None) still keeps a 1 px portrait ring
+  if #list == 0 then list[1] = 1 end
   return list
 end
 

@@ -58,6 +58,34 @@ local function optionDropdown(module, key, label, tooltip, choices)
 end
 
 -- General -------------------------------------------------------------------
+-- The Frame look rows: the global Bar texture, Border, Background and
+-- Background opacity under every frame's own Edit Mode pick (Core/LookRules.lua).
+local function framelookSection()
+  local S = settings()
+  local R = ns.LookRules
+  local function lookDropdown(key, label, tooltip, list)
+    return { type = "dropdown", id = "look:" .. key, label = label, tooltip = tooltip,
+      get = function() return S.look(key) end,
+      set = function(v) S.setLook(key, v) end,
+      choices = function() return pairsOf(list) end }
+  end
+  return { id = "framelook", label = "Frame look", fold = false, rows = {
+    { type = "text", id = "look-title", label = "Frame look",
+      text = "applies to every frame, bar and window; a frame's own pick in Edit Mode wins" },
+    lookDropdown("barTexture", "Bar texture", "Look of the bar fill on all frames and bars.", R.textures),
+    lookDropdown("border", "Border", "Edge of all frames, bars and windows.", R.borders),
+    lookDropdown("background", "Background", "Fill behind all frames, bars and windows.", R.backgrounds),
+    { type = "slider", id = "look:opacity", label = "Background opacity",
+      tooltip = "How solid the fill behind all frames is; borders, bars and texts stay solid.",
+      min = R.OPACITY.min, max = R.OPACITY.max, step = R.OPACITY.step,
+      get = function() return S.look("opacity") end,
+      set = function(v) S.setLook("opacity", v) end },
+    { type = "button", id = "look-reset", label = "Reset to skin",
+      tooltip = "Sets the four Frame look rows back to Follow skin; a frame's own picks stay.",
+      click = function() S.resetLook() end },
+  } }
+end
+
 local function generalPage()
   local S = settings()
   local function allDropdown(key, label, tooltip, list)
@@ -76,7 +104,7 @@ local function generalPage()
       tooltip = "A soft shadow under the texts of all frames and bars.",
       get = function() return S.current("fontShadow") == true end,
       set = function(v) S.setAll("fontShadow", v and true or false) end },
-  } } } }
+  } }, framelookSection() } }
 end
 
 -- Action bars -----------------------------------------------------------------
@@ -98,11 +126,6 @@ local function barsPage()
 end
 
 -- Quality of life -------------------------------------------------------------
-local GROUPS = {
-  { "npc", "NPC shortcuts" }, { "loot", "Looting" }, { "quests", "Quests" }, { "mail", "Mail" },
-  { "items", "Items" }, { "requests", "Requests" }, { "errors", "Errors" },
-}
-
 local TOOLTIP_BOXES = {
   { "classColor", "Class colors", "Colors a player's name in the tooltip by their class." },
   { "showTarget", "Show target", "Adds a line with the unit's target to the tooltip." },
@@ -125,41 +148,40 @@ local function qolPage()
   end
   if #plain > 0 then sections[#sections + 1] = { id = "switches", label = "Quality of life", fold = false, rows = plain } end
 
-  local function group(key, title)
+  -- Five broad fold-outs; inside, a small heading names each old group.
+  local FOLDS = {
+    { id = "npcmail", label = "NPCs and mail" },
+    { id = "lootitems", label = "Loot and items" },
+    { id = "requests", label = "Requests and messages" },
+    { id = "interface", label = "Interface" },
+    { id = "game", label = "Game settings" },
+  }
+  local rowsOf = {}
+  local function add(fold, title, rows)
+    if #rows == 0 then return end
+    local list = rowsOf[fold] or {}
+    rowsOf[fold] = list
+    list[#list + 1] = { type = "text", id = "head:" .. fold .. ":" .. title, label = title, text = "" }
+    for _, r in ipairs(rows) do list[#list + 1] = r end
+  end
+  local function group(fold, key, title)
     local rows = {}
     for _, item in ipairs(S.groupModules(key)) do rows[#rows + 1] = moduleRow(item) end
-    if #rows > 0 then sections[#sections + 1] = { id = key, label = title, fold = true, rows = rows } end
+    add(fold, title, rows)
   end
-  for _, g in ipairs(GROUPS) do group(g[1], g[2]) end
+  group("npcmail", "npc", "NPC shortcuts")
+  group("npcmail", "quests", "Quests")
+  group("npcmail", "mail", "Mail")
+  group("lootitems", "loot", "Looting")
+  group("lootitems", "items", "Items")
+  group("requests", "requests", "Requests")
+  group("requests", "errors", "Errors")
 
   if ns.Modules.get("tooltip") then
     local rows = {}
     for _, b in ipairs(TOOLTIP_BOXES) do rows[#rows + 1] = optionBox("tooltip", b[1], b[2], b[3], true) end
-    sections[#sections + 1] = { id = "tooltip", label = "Tooltip", fold = true, rows = rows }
+    add("interface", "Tooltip", rows)
   end
-
-  if ns.Modules.get("camera") then
-    sections[#sections + 1] = { id = "camera", label = "Camera", fold = true, rows = {
-      optionDropdown("camera", "follow", "Camera follow", "How the camera follows you while you move.",
-        ns.QoLCameraRules.followChoices()),
-      optionBox("camera", "calm", "Reduce camera motion",
-        "Turns off camera bobbing and makes the camera turn more gently.", false),
-    } }
-  end
-
-  group("screenshots", "Screenshots")
-
-  if ns.Modules.get("graphics") then
-    local R = ns.QoLGraphicsRules
-    sections[#sections + 1] = { id = "graphics", label = "Graphics", fold = true, rows = {
-      optionBox("graphics", "hdr", "HDR output", "Needs HDR switched on in Windows and a monitor that supports it.", false),
-      optionDropdown("graphics", "hdrFactor", "HDR strength", "How strongly HDR lighting can exceed normal white.", R.hdrFactorChoices()),
-      optionDropdown("graphics", "grass", "Grass density", "How much grass and small ground clutter is drawn.", R.grassChoices()),
-      optionDropdown("graphics", "distance", "View distance", "How far terrain and objects are drawn.", R.distanceChoices()),
-      optionDropdown("graphics", "bloom", "Bloom", "How strong the glow around bright light is.", R.bloomChoices()),
-    } }
-  end
-
   local windows = S.qolWindows()
   local switch = ns.Modules.get("qolwindows")
   if #windows > 0 or switch then
@@ -172,7 +194,30 @@ local function qolPage()
         get = function() return windowTicked(id) end,
         set = function(v) ns.QoL.Windows.setChecked(id, v and true or false) end }
     end
-    sections[#sections + 1] = { id = "windows", label = "Windows", fold = true, rows = rows }
+    add("interface", "Windows", rows)
+  end
+  group("interface", "screenshots", "Screenshots")
+
+  if ns.Modules.get("camera") then
+    add("game", "Camera", {
+      optionDropdown("camera", "follow", "Camera follow", "How the camera follows you while you move.",
+        ns.QoLCameraRules.followChoices()),
+      optionBox("camera", "calm", "Reduce camera motion",
+        "Turns off camera bobbing and makes the camera turn more gently.", false),
+    })
+  end
+  if ns.Modules.get("graphics") then
+    local R = ns.QoLGraphicsRules
+    add("game", "Graphics", {
+      optionBox("graphics", "hdr", "HDR output", "Needs HDR switched on in Windows and a monitor that supports it.", false),
+      optionDropdown("graphics", "hdrFactor", "HDR strength", "How strongly HDR lighting can exceed normal white.", R.hdrFactorChoices()),
+      optionDropdown("graphics", "grass", "Grass density", "How much grass and small ground clutter is drawn.", R.grassChoices()),
+      optionDropdown("graphics", "distance", "View distance", "How far terrain and objects are drawn.", R.distanceChoices()),
+      optionDropdown("graphics", "bloom", "Bloom", "How strong the glow around bright light is.", R.bloomChoices()),
+    })
+  end
+  for _, f in ipairs(FOLDS) do
+    if rowsOf[f.id] then sections[#sections + 1] = { id = f.id, label = f.label, fold = true, rows = rowsOf[f.id] } end
   end
   return { id = "qol", label = "Quality of life", sections = sections }
 end

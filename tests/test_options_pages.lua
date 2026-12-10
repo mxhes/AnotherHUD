@@ -2,7 +2,7 @@ local h = ...
 
 -- The options window as data (Core/OptionsPages.lua).
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/LookRules.lua",
     "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
     "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua", "EditMode/Checklist.lua", "UI/Settings.lua",
     "Core/OptionsPages.lua" })
@@ -103,8 +103,7 @@ h.test("Quality of life: the plain switches, then the fold-outs in order", funct
   local p = page(ns, "qol")
   local ids = {}
   for _, s in ipairs(p.sections) do ids[#ids + 1] = s.id .. (s.fold and "+" or "") end
-  h.eq(ids, { "switches", "npc+", "loot+", "quests+", "mail+", "items+", "requests+", "errors+",
-    "tooltip+", "camera+", "screenshots+", "graphics+", "windows+" })
+  h.eq(ids, { "switches", "npcmail+", "lootitems+", "requests+", "interface+", "game+" })
   h.eq(#p.sections[1].rows, 1)
   h.eq(p.sections[1].rows[1].module, "qolsystems")
 end)
@@ -120,38 +119,40 @@ end)
 
 h.test("Tooltip rows are on by default and save in the Tooltip options", function()
   local ns = load()
-  local s = section(page(ns, "qol"), "tooltip")
-  h.eq(#s.rows, 4)
-  local r = s.rows[1]
+  local s = section(page(ns, "qol"), "interface")
+  h.eq(s.rows[1].type, "text")
+  h.eq(s.rows[1].label, "Tooltip")
+  local r = s.rows[2]
   h.eq({ r.label, r.get() }, { "Class colors", true })
   r.set(false)
   h.eq(ns.Options.get("tooltip", "classColor"), false)
-  h.eq(s.rows[4].get(), false)
+  h.eq(s.rows[5].get(), false)
 end)
 
 h.test("Camera and Graphics rows are default until changed", function()
   local ns = load()
-  local cam = section(page(ns, "qol"), "camera")
-  h.eq({ cam.rows[1].type, cam.rows[1].get(), cam.rows[2].type, cam.rows[2].get() }, { "dropdown", "default", "checkbox", false })
-  cam.rows[1].set("smart")
+  local g = section(page(ns, "qol"), "game")
+  local follow, calm = row(g, "camera:follow"), row(g, "camera:calm")
+  h.eq({ follow.type, follow.get(), calm.type, calm.get() }, { "dropdown", "default", "checkbox", false })
+  follow.set("smart")
   h.eq(ns.Options.get("camera", "follow"), "smart")
-  cam.rows[2].set(true)
+  calm.set(true)
   h.eq(ns.Options.get("camera", "calm"), true)
-  local g = section(page(ns, "qol"), "graphics")
-  h.eq(#g.rows, 5)
-  h.eq({ g.rows[1].id, g.rows[1].get(), g.rows[5].id, g.rows[5].get() }, { "graphics:hdr", false, "graphics:bloom", "default" })
-  g.rows[1].set(true)
+  h.eq(#g.rows, 9) -- two headings, two camera rows, five graphics rows
+  h.eq({ row(g, "graphics:hdr").get(), row(g, "graphics:bloom").get() }, { false, "default" })
+  row(g, "graphics:hdr").set(true)
   h.eq(ns.Options.get("graphics", "hdr"), true)
 end)
 
 h.test("Windows: the switch first, then a box per window that ticks the child", function()
   local ns = load()
-  local s = section(page(ns, "qol"), "windows")
-  h.eq({ s.rows[1].module, s.rows[2].id, s.rows[3].id }, { "qolwindows", "window:character", "window:bags" })
-  h.eq(s.rows[2].get(), false)
-  s.rows[2].set(true)
-  h.eq(s.rows[2].get(), true)
-  h.eq(s.rows[3].get(), false)
+  local s = section(page(ns, "qol"), "interface")
+  local sw, w1, w2 = row(s, "mod:qolwindows"), row(s, "window:character"), row(s, "window:bags")
+  h.eq({ sw.module, w1.module ~= nil, w2.module ~= nil }, { "qolwindows", true, true })
+  h.eq(w1.get(), false)
+  w1.set(true)
+  h.eq(w1.get(), true)
+  h.eq(w2.get(), false)
 end)
 
 h.test("Profiles: the dropdown, New and Delete", function()
@@ -225,4 +226,36 @@ h.test("sectionOf finds the page and section of a module switch", function()
   h.eq({ ns.OptionsPages.sectionOf("qolsummon") }, { "qol", "requests" })
   h.eq({ ns.OptionsPages.sectionOf("bar1") }, { "bars", "bars" })
   h.eq({ ns.OptionsPages.sectionOf("nonsense") }, {})
+end)
+
+h.test("General: the Frame look rows after the text rows", function()
+  local ns = load()
+  local s = page(ns, "general").sections[2]
+  h.eq(s.id, "framelook")
+  h.eq(s.fold, false)
+  local ids = {}
+  for _, r in ipairs(s.rows) do ids[#ids + 1] = r.id end
+  h.eq(ids, { "look-title", "look:barTexture", "look:border", "look:background", "look:opacity", "look-reset" })
+  h.eq(s.rows[1].type, "text")
+  local lists = { ["look:barTexture"] = ns.LookRules.textures, ["look:border"] = ns.LookRules.borders,
+    ["look:background"] = ns.LookRules.backgrounds }
+  for id, list in pairs(lists) do
+    local r = row(s, id)
+    h.eq(r.type, "dropdown", id)
+    h.eq(#r.choices(), #list, id)
+    h.eq(r.choices()[1], { "Follow skin", "Follow skin" }, id)
+    h.eq(r.get(), "Follow skin", id)
+    h.eq(#r.label <= 24, true, id)
+  end
+  local border = row(s, "look:border")
+  border.set("Bevel")
+  h.eq(border.get(), "Bevel")
+  h.eq(ns.DB.profile().look.border, "Bevel")
+  local o = row(s, "look:opacity")
+  h.eq({ o.type, o.min, o.max, o.step, o.get() }, { "slider", 10, 100, 5, 100 })
+  o.set(60)
+  h.eq(o.get(), 60)
+  row(s, "look-reset").click()
+  h.eq({ border.get(), o.get() }, { "Follow skin", 100 })
+  h.eq(row(s, "look-reset").type, "button")
 end)

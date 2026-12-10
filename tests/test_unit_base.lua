@@ -3,7 +3,7 @@ local fakes = dofile("tests/fakes.lua")
 
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
-    "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
+    "Core/DB.lua", "Core/LookRules.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
     "Core/UnitText.lua", "Core/UnitColor.lua", "Core/UnitState.lua", "Core/UnitLayout.lua",
     "Units/Settings.lua", "Units/Parts/Panel.lua", "Units/Parts/Ring.lua", "Units/Parts/Bars.lua",
     "Units/Parts/CastBar.lua", "Units/Parts/Auras.lua", "Units/Parts/Role.lua", "Units/Parts/Dispel.lua",
@@ -795,5 +795,51 @@ h.test("texts keep today's look by default", function()
       h.eq(fs._font[3], "OUTLINE", name)
       h.eq(fs._shadow[6], 0, name)
     end
+  end)
+end)
+
+h.test("skinOf: a frame's own look pick beats the global row, which beats the skin", function()
+  withUnits({}, {}, function(ns)
+    local spec = define(ns)
+    local frame = make(ns, spec)
+    local Base = ns.Units.Base
+    h.eq(Base.skinOf(frame).border, "rounded")
+    h.eq(rawequal(Base.skinOf(frame), ns.Theme.skins.modern), true)
+    ns.DB.profile().look = { border = "Bevel" }
+    h.eq(Base.skinOf(frame).border, "bevel")
+    ns.Options.set("target", "border", "Thin")
+    h.eq(Base.skinOf(frame).border, "thin")
+    ns.Options.set("target", "border", "Follow look")
+    ns.Options.set("target", "opacity", 60)
+    h.eq(Base.skinOf(frame).fillAlpha, 0.6)
+    h.eq(Base.skinOf(frame).palette, "polaris")
+  end)
+end)
+
+h.test("textureOf: the frame's pick, the global row, the skin, Smooth", function()
+  withUnits({}, {}, function(ns)
+    local spec = define(ns)
+    local frame = make(ns, spec)
+    local Base = ns.Units.Base
+    h.eq(Base.textureOf(frame), "Smooth")
+    ns.DB.profile().look = { barTexture = "Flat" }
+    h.eq(Base.textureOf(frame), "Flat")
+    ns.Options.set("target", "barTexture", "Gloss")
+    h.eq(Base.textureOf(frame), "Gloss")
+    ns.Options.set("target", "barTexture", "Follow look")
+    ns.DB.profile().look = nil
+    ns.Options.set("target", "skin", "Blizzard")
+    h.eq(Base.textureOf(frame), "Blizzard")
+    ns.Options.set("target", "skin", "Modern")
+    h.eq(Base.textureOf(frame), "Smooth")
+  end)
+end)
+
+h.test("a saved explicit bar texture stays explicit", function()
+  withUnits({}, {}, function(ns)
+    local spec = define(ns, "target", { barTexture = "Blizzard" })
+    local frame = make(ns, spec)
+    h.eq(ns.Units.Base.textureOf(frame), "Blizzard")
+    h.eq(ns.Options.get("target", "barTexture"), "Blizzard")
   end)
 end)

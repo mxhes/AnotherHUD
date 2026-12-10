@@ -3,7 +3,7 @@ local fakes = dofile("tests/fakes.lua")
 
 -- The options window (UI/OptionsWindow.lua): frame, nav, pages, fold-outs,
 -- rows. Fake client; clicks are the widgets' OnClick scripts.
-local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
+local FILES = { "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/LookRules.lua",
   "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
   "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua", "EditMode/Checklist.lua", "UI/Settings.lua",
   "Core/OptionsPages.lua", "UI/OptionsWindow.lua" }
@@ -302,5 +302,46 @@ h.test("the footer has Run setup again, which opens the wizard", function()
     h.eq(type(W.footerSetup()), "table")
     W.footerSetup()._scripts.OnMouseUp(W.footerSetup(), "LeftButton")
     h.eq(step, 1)
+  end)
+end)
+
+h.test("slider: drag fraction and wheel steps set the value, shown as a percent", function()
+  with(function(ns, W)
+    W.open()
+    local w = W.widget("look:opacity")
+    h.eq(w.value, 100)
+    h.eq(w.valueText._text, "100%")
+    w.setFraction(0)
+    h.eq(ns.UI.Settings.look("opacity"), 10)
+    h.eq(w.valueText._text, "10%")
+    w.setFraction(1)
+    h.eq(ns.UI.Settings.look("opacity"), 100)
+    w.setFraction(0.5)
+    h.eq(ns.UI.Settings.look("opacity"), 55)
+    w.track._scripts.OnMouseWheel(w.track, 1)
+    h.eq(ns.UI.Settings.look("opacity"), 60)
+    w.track._scripts.OnMouseWheel(w.track, -1)
+    w.track._scripts.OnMouseWheel(w.track, -1)
+    h.eq(ns.UI.Settings.look("opacity"), 50)
+    w.setFraction(5)
+    h.eq(ns.UI.Settings.look("opacity"), 100)
+  end)
+end)
+
+h.test("the Frame look dropdowns and Reset to skin work in the window", function()
+  with(function(ns, W)
+    W.open()
+    local b = W.widget("look:border")
+    b.control._scripts.OnMouseUp(b.control, "LeftButton")
+    local popup = W.popup()
+    h.eq(popup._shown, true)
+    h.eq(#popup.rows, 6)
+    popup.rows[4]._scripts.OnClick(popup.rows[4])
+    h.eq(ns.UI.Settings.look("border"), "Bevel")
+    W.widget("look:opacity").setFraction(0)
+    local reset = W.widget("look-reset").button
+    reset._scripts.OnMouseUp(reset, "LeftButton")
+    h.eq({ ns.UI.Settings.look("border"), ns.UI.Settings.look("opacity") }, { "Follow skin", 100 })
+    h.eq(W.widget("look:opacity").value, 100)
   end)
 end)

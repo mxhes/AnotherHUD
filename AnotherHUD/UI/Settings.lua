@@ -74,19 +74,66 @@ function Settings.setAll(key, value)
   if not ok then return false end
   ns.DB.profile()[key] = value
   for _, id in ipairs(holders(key)) do ns.Options.set(id, key, value) end
-  -- A skin with its own bar texture (Blizzard) sets it on every frame too
-  -- (approved mockup 10); still changeable per frame afterwards.
-  if key == "skin" then
-    for _, skin in pairs(ns.Theme.skins) do
-      if skin.label == value and skin.barTexture then Settings.setAll("barTexture", skin.barTexture) end
-    end
-  end
+  -- A skin with its own bar texture (Blizzard) shows it on every frame that
+  -- follows the look (LookRules.textureOf), so nothing is pinned here.
   -- the action bars restyle (prints the /reload line itself when needed)
   if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
   -- an open options window shows the new value (and look); the minimap button follows the skin
   if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   if ns.UI.MinimapButton and ns.UI.MinimapButton.repaint then ns.UI.MinimapButton.repaint() end
   return true
+end
+
+-- The global Frame look rows (Core/LookRules.lua): Bar texture, Border,
+-- Background, Background opacity of the active profile, under every frame's
+-- own Edit Mode pick.
+local LOOK_LISTS = { barTexture = "textures", border = "borders", background = "backgrounds" }
+
+function Settings.look(key)
+  return ns.LookRules.global()[key]
+end
+
+-- Re-applies every module that draws a frame (Options.set does the same per
+-- option) and restyles the action bars; out of combat only.
+local function lookChanged()
+  for _, spec in ipairs(ns.Modules.list()) do
+    if type(spec.apply) == "function" and spec.frame then
+      ns.Combat.after("apply:" .. spec.id, function() spec.apply(spec) end)
+    end
+  end
+  if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed("look") end
+  if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
+end
+
+-- Stores one row (false for an unknown row or a value it does not take).
+function Settings.setLook(key, value)
+  local rules = ns.LookRules
+  local value2 = value
+  if key == "opacity" then
+    if not ns.Util.isNumber(value) then return false end
+    local o = rules.OPACITY
+    value2 = ns.Util.clamp(o.min + math.floor((value - o.min) / o.step + 0.5) * o.step, o.min, o.max)
+  elseif LOOK_LISTS[key] then
+    local ok = false
+    for _, v in ipairs(rules[LOOK_LISTS[key]]) do
+      if v == value then ok = true end
+    end
+    if not ok then return false end
+  else
+    return false
+  end
+  local profile = ns.DB.profile()
+  if type(profile.look) ~= "table" then profile.look = {} end
+  profile.look[key] = value2
+  lookChanged()
+  return true
+end
+
+-- "Reset to skin": the four global rows back to Follow skin / 100; a
+-- frame's own picks stay.
+function Settings.resetLook()
+  ns.DB.profile().look = nil
+  lookChanged()
 end
 
 -- The Skin dropdown (kept for the callers and tests of before).

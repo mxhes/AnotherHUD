@@ -90,6 +90,7 @@ PowerShell; nothing here is done by the build.
 | `Core/CVarApply.lua` | the save / apply / restore loop shared by Camera and Graphics: `CVarApply.apply(plan, names, owner, key, get, set)` saves the game's value in `owner[key][name]` the first time a name is changed (never while a value equals the wanted one, as text or number), sets it, and restores and clears it when the plan no longer asks; a `get` that returns nil skips the name; `get` / `set` run in a pcall; a restore the game refuses keeps the saved value |
 | `Core/QoLRequestRules.lua` | pure rule of Decline duels / Decline guild invites: `declineRequest(name, isFriend, isGuildMember)` (true for a known sender who is neither; false for friends, guild members and a nil / empty / non-string name) |
 | `Core/QoLDiscover.lua` | pure: turns Blizzard's registered Edit Mode frames into catalog-shaped entries (`entries(frames, enum, catalog, isExcluded)`) plus the `EXCLUDE` rule list; everything comes in as arguments |
+| `Core/LookRules.lua` | the look overrides (pure but for `global()`): `FOLLOW_SKIN` / `FOLLOW`, choice lists `textures` / `borders` / `backgrounds`, `OPACITY`, `defaults()`, `global()` (the active profile's `look`), `resolve(skin, frame)` (frame pick > global row > skin; the skin itself when nothing overrides, else one cached table per combination; sets `border`, `barTexture`, `fillColor`, `fillAlpha`, `panelArt`; a native skin keeps its border), `textureOf(frame, skin)`, `controls(d)` (the four Edit Mode controls and their defaults) |
 | `Core/Look.lua` | the action bars' look (pure): the skin they draw in (`wantedId`: the options page's Skin, else the profile's, Modern when unknown; cached until `refresh`, `pin` until a /reload; `Theme.barSkin`), their text style (`style`, `setFont`, `fontKey`: the page's Font, Outline and Text shadow), edge lines, shading, icon tints, text sizes |
 | `Core/BarList.lua` | pure list of Blizzard's action bars (`bar1`..`bar8`, `stance`, `petbar`): frame, button prefix, count, Edit Mode system key (`ns.BarList`) |
 | `Core/Art.lua` | pure list of Blizzard's bar art that Hide Blizzard art hides |
@@ -814,6 +815,10 @@ Account `setup = { done, step }`: the first-run setup. `DB.init` sets `done = tr
   variable exists only while AnotherBars is enabled. One chat line
   (`AnotherBars settings copied: disable AnotherBars and /reload`) when
   something was copied.
+
+## Look overrides
+
+Bar texture, Border, Background and Background opacity: the global rows live in `profile.look` (`Settings.look / setLook / resetLook`, rows on the General page under "Frame look", a `slider` row type in `UI/OptionsWindow.lua`), a frame's own pick in its module options (`LookRules.controls(d)`, default Follow look; the map has no bar texture, the resource bar follows the Player frame). `Units.Base.skinOf(frame)` and `Look.skin()` call `LookRules.resolve`, so all drawing code reads the result as an ordinary skin; `Base.textureOf(frame)` gives the bar texture. `Theme.colorsOf(skin)` returns a derived palette (cached) for a skin with `fillColor` / `fillAlpha`. `setLook` re-applies every module with a frame and calls `ActionBars.Style.changed("look")`. Saved explicit `barTexture` values stay explicit; the Blizzard skin pick no longer writes `barTexture` to every frame.
 
 ## Skins and palettes
 

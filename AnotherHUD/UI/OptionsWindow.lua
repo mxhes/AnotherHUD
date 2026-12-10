@@ -315,6 +315,81 @@ function MAKE.dropdown(parent, row, width)
   return w
 end
 
+-- A slider: the label on the left, a rail with a thumb in the control column
+-- and the value as a percent on the right. Left drag or a click on the rail
+-- sets it, the wheel moves one step. `setFraction(f)` (0..1) and `step(n)` are
+-- what the mouse scripts call (tests call them too).
+function MAKE.slider(parent, row, width)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(width, O().row)
+  local label = text(holder, 12, "text")
+  label:SetPoint("LEFT", holder, "LEFT", 0, 0)
+  label:SetText(L[row.label] or row.label)
+  local valueText = text(holder, 11, "hint", false, "RIGHT")
+  valueText:SetPoint("RIGHT", holder, "RIGHT", 0, 0)
+  valueText:SetWidth(36)
+  local railW = O().control - 42
+  local track = CreateFrame("Frame", nil, holder)
+  track:SetSize(railW, 20)
+  track:SetPoint("RIGHT", holder, "RIGHT", -42, 0)
+  track:EnableMouse(true)
+  track:EnableMouseWheel(true)
+  local rail = line(track, "buttonEdge")
+  rail:SetPoint("LEFT", track, "LEFT", 0, 0)
+  rail:SetPoint("RIGHT", track, "RIGHT", 0, 0)
+  rail:SetHeight(3)
+  local fill = line(track, "accent")
+  fill:SetPoint("LEFT", track, "LEFT", 0, 0)
+  fill:SetHeight(3)
+  local thumb = flat(track, "text", "text")
+  thumb:SetSize(10, 12)
+  local w = { row = row, frame = holder, value = nil, height = O().row, track = track, valueText = valueText }
+  local function show()
+    local span = row.max - row.min
+    local f = span > 0 and (w.value - row.min) / span or 0
+    fill:SetWidth(math.max(1, f * railW))
+    thumb:ClearAllPoints()
+    thumb:SetPoint("CENTER", track, "LEFT", f * railW, 0)
+    valueText:SetText(string.format("%d%%", w.value))
+  end
+  function w.refresh()
+    w.value = row.get()
+    show()
+  end
+  local function commit(value)
+    value = ns.Util.clamp(value, row.min, row.max)
+    if value == w.value then return end
+    row.set(value)
+    w.refresh()
+  end
+  function w.setFraction(f)
+    f = ns.Util.clamp(f, 0, 1)
+    local raw = row.min + f * (row.max - row.min)
+    commit(row.min + math.floor((raw - row.min) / row.step + 0.5) * row.step)
+  end
+  function w.step(n) commit((w.value or row.min) + n * row.step) end
+  local dragging = false
+  -- UNVERIFIED (check in client): GetCursorPosition with the rail's scale
+  local function fromCursor()
+    local cx = select(1, GetCursorPosition())
+    local left, scale = track:GetLeft(), track:GetEffectiveScale()
+    if type(cx) == "number" and type(left) == "number" and type(scale) == "number" and scale > 0 then
+      w.setFraction((cx / scale - left) / railW)
+    end
+  end
+  track:SetScript("OnMouseDown", function(_, button)
+    if button ~= nil and button ~= "LeftButton" then return end
+    dragging = true
+    fromCursor()
+  end)
+  track:SetScript("OnMouseUp", function() dragging = false end)
+  track:SetScript("OnUpdate", function() if dragging then fromCursor() end end)
+  track:SetScript("OnMouseWheel", function(_, delta) w.step(delta > 0 and 1 or -1) end)
+  track:SetScript("OnEnter", function(self) showTip(self, row.label, row.tooltip) end)
+  track:SetScript("OnLeave", hideTip)
+  return w
+end
+
 function MAKE.button(parent, row, width)
   local holder = CreateFrame("Frame", nil, parent)
   holder:SetSize(width, O().row + 4)

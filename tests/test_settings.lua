@@ -4,7 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 -- The AnotherHUD page in Blizzard's Settings panel (UI/Settings.lua): the
 -- skin for all frames. Modules here are stand-ins with a Skin setting.
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/LookRules.lua",
     "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua",
     "EditMode/Checklist.lua", "UI/Settings.lua", "Core/OptionsPages.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
@@ -188,7 +188,7 @@ h.test("current shows the shared value, else the last page pick, else the Player
   h.eq(S.current("fontFace"), "Inter")
 end)
 
-h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame", function()
+h.test("picking the Blizzard skin leaves each frame's own bar texture alone", function()
   local ns = load()
   ns.Modules.define{
     id = "bars", label = "bars", kind = "unit",
@@ -204,9 +204,8 @@ h.test("picking the Blizzard skin sets the Blizzard bar texture on every frame",
   h.eq(ns.Options.get("bars", "barTexture"), "Smooth", "a skin without its own texture leaves it")
   h.eq(ns.UI.Settings.setSkin("Blizzard"), true)
   h.eq(ns.Options.get("bars", "skin"), "Blizzard")
-  h.eq(ns.Options.get("bars", "barTexture"), "Blizzard")
-  h.eq(ns.UI.Settings.current("barTexture"), "Blizzard")
-  -- still changeable per frame, and other skins keep it
+  h.eq(ns.Options.get("bars", "barTexture"), "Smooth", "frames follow the skin's texture through the look rules instead")
+  -- still changeable per frame
   ns.Options.set("bars", "barTexture", "Flat")
   h.eq(ns.Options.get("bars", "barTexture"), "Flat")
   h.eq(ns.UI.Settings.setAll("barTexture", "Nope"), false)
@@ -561,4 +560,58 @@ h.test("/ahud setup opens the setup on step 1", function()
     list.ANOTHERHUD("setup")
     h.eq(opened, 0)
   end)
+end)
+
+local function lookNs()
+  local ns = load()
+  ns.db.setup.done = true
+  ns.Modules.define{ id = "bars", label = "bars", kind = "unit", defaults = { skin = "Modern" },
+    settings = { { section = "Look", controls = {} } }, frame = {}, apply = function(spec) spec.applied = (spec.applied or 0) + 1 end }
+  ns.ActionBars = { Style = { changed = function(key) ns.styleKey = key end } }
+  return ns
+end
+
+h.test("look rows: defaults, setLook validates and stores, apply and restyle run", function()
+  local ns = lookNs()
+  local S = ns.UI.Settings
+  h.eq({ S.look("barTexture"), S.look("border"), S.look("background"), S.look("opacity") },
+    { "Follow skin", "Follow skin", "Follow skin", 100 })
+  h.eq(S.setLook("border", "Nope"), false)
+  h.eq(S.setLook("nonsense", "Thin"), false)
+  h.eq(ns.DB.profile().look, nil)
+  h.eq(S.setLook("border", "Thin"), true)
+  h.eq(ns.DB.profile().look.border, "Thin")
+  h.eq(S.look("border"), "Thin")
+  h.eq(ns.Modules.get("bars").applied, 1)
+  h.eq(ns.styleKey, "look")
+  h.eq(S.setLook("opacity", 47), true)
+  h.eq(S.look("opacity"), 45)
+  h.eq(S.setLook("opacity", 5), true)
+  h.eq(S.look("opacity"), 10)
+  h.eq(S.setLook("opacity", 500), true)
+  h.eq(S.look("opacity"), 100)
+  h.eq(S.setLook("opacity", "high"), false)
+end)
+
+h.test("resetLook clears the four rows and leaves a frame's own options alone", function()
+  local ns = lookNs()
+  local S = ns.UI.Settings
+  S.setLook("border", "Bevel")
+  S.setLook("opacity", 60)
+  ns.Options.set("bars", "skin", "Slate")
+  S.resetLook()
+  h.eq({ S.look("border"), S.look("opacity") }, { "Follow skin", 100 })
+  h.eq(ns.Options.get("bars", "skin"), "Slate")
+  h.eq(ns.Modules.get("bars").applied >= 3, true)
+end)
+
+h.test("look rows belong to the profile", function()
+  local ns = lookNs()
+  local S = ns.UI.Settings
+  S.setLook("border", "Thin")
+  ns.db.profiles.Other = { modules = {} }
+  ns.chardb.profile = "Other"
+  h.eq(S.look("border"), "Follow skin")
+  ns.chardb.profile = "Default"
+  h.eq(S.look("border"), "Thin")
 end)

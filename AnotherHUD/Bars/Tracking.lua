@@ -154,7 +154,7 @@ end
 -- The values into the bars (the rows already laid out).
 local function setValues(spec, d)
   local T = ns.Theme
-  local texture = opt("barTexture")
+  local texture = ns.Units.Base.textureOf(spec.frame)
   local x = d.xp
   if x then
     local row = spec.xp
@@ -211,7 +211,7 @@ local function apply(spec)
   frame:SetSize(w, n * hgt + (n - 1) * gap + 2 * e)
   spec.panel:layout({ skin = skin })
 
-  local texture = opt("barTexture")
+  local texture = ns.Units.Base.textureOf(frame)
   local file = (T.barTextures[texture] or T.barTextures.Smooth).file
   local iw = w - 2 * e
   local xr, xg, xb = T.barColor(T.trackingColors.xp, texture)
@@ -399,12 +399,15 @@ end
 local S = ns.Theme.sizes.tracking
 local fontDefaults = {}
 local fontControls = ns.Fonts.controls(fontDefaults)
+local lookDefaults = {}
+local lookControls = ns.LookRules.controls(lookDefaults)
 
 ns.Modules.define({
   id = ID, label = "XP / Reputation", kind = "bar",
   defaults = {
     width = S.width, height = S.height, text = "Hover", fontSize = S.textFont,
-    skin = "Modern", barTexture = "Smooth", showXP = true, showReputation = true, showHonor = false,
+    skin = "Modern", barTexture = lookDefaults.barTexture, border = lookDefaults.border,
+    background = lookDefaults.background, opacity = lookDefaults.opacity, showXP = true, showReputation = true, showHonor = false,
     outOfCombat = 100, mouseover = true, fontFace = fontDefaults.fontFace,
     fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow,
   },
@@ -420,7 +423,7 @@ ns.Modules.define({
     } },
     { section = "Look", controls = {
       dropdown("skin", "Skin", "Border and decoration style of the bars.", ns.Theme.skinChoices),
-      dropdown("barTexture", "Bar texture", "Look of the bar fill.", ns.Theme.barTextureChoices),
+      lookControls[1], lookControls[2], lookControls[3], lookControls[4],
     } },
     { section = "Behaviour", controls = {
       checkbox("showXP", "Show XP", "Show the experience bar while you can gain XP."),

@@ -46,6 +46,9 @@ function Style.changed(key)
     ns.Look.pin(nil)
     restyle()
     return false
+  elseif key == "look" then
+    restyle() -- the global Frame look rows: Look.skin() reads them on each call
+    return false
   elseif key == "fontFace" or key == "fontOutline" or key == "fontShadow" then
     ns.Look.refreshFonts() -- the skin the bars wear stays
     restyle()

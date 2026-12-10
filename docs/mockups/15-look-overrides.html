@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 15: look overrides</title>
+<style>
+  body { background:#12100d; color:#e8dcc4; font:13px/1.5 "Segoe UI",sans-serif; margin:0; padding:20px 28px 40px; }
+  h1 { color:#ffd100; margin:0 0 6px; font-size:22px; } h2 { color:#ffd100; font-size:16px; margin:26px 0 6px; }
+  .lead { max-width:980px; color:#b9ae9a; margin:0 0 14px; } .cap { color:#b9ae9a; font-size:12px; margin:0 0 6px; }
+  .row { display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; }
+  .win { --panel:#1c2234; --edge:#3a4566; --inset:#161b2a; --btn:#232a40; --btnedge:#2e3650; --sky:#80d1ff; --gold:#e6ba66; --hint:#9aa8bd; --div:#2e3650;
+    background:var(--panel); border:1px solid var(--edge); border-radius:6px; font:12px Inter,"Segoe UI",sans-serif; color:#fff; box-shadow:0 6px 24px rgba(0,0,0,.55); overflow:hidden; }
+  .win .title { height:26px; display:flex; align-items:center; padding:0 10px; border-bottom:1px solid var(--div); font-weight:600; font-size:13px; }
+  .win .title small { color:var(--hint); font-weight:400; margin-left:8px; }
+  .body { padding:10px 14px 14px; }
+  .sec { color:var(--gold); font-weight:600; margin:10px 0 6px; font-size:13px; }
+  .r { display:flex; align-items:center; height:24px; } .r .l { flex:1; } .r .hint { color:var(--hint); font-size:11px; margin-left:8px; }
+  .dd { width:150px; height:20px; line-height:18px; padding:0 8px; background:var(--btn); border:1px solid var(--btnedge); border-radius:3px; position:relative; }
+  .dd:after { content:"\25BE"; position:absolute; right:6px; color:var(--hint); }
+  .dd.new { border-color:var(--sky); }
+  .sl { width:150px; height:20px; position:relative; } .sl i { position:absolute; left:0; right:0; top:9px; height:3px; background:var(--btnedge); border-radius:2px; }
+  .sl b { position:absolute; left:0; width:70%; top:9px; height:3px; background:var(--sky); border-radius:2px; } .sl u { position:absolute; left:calc(70% - 5px); top:5px; width:10px; height:11px; border-radius:3px; background:#fff; }
+  .sl span { position:absolute; right:-34px; top:2px; color:var(--hint); font-size:11px; }
+  .em { width:250px; } .em .fold { color:var(--sky); margin:8px 0 4px; font-weight:600; }
+  .samples { display:flex; gap:14px; flex-wrap:wrap; margin:6px 0 4px; }
+  .scene { background:linear-gradient(120deg,#3b5a35 0%,#6b5a3a 40%,#2c3b5e 100%); padding:12px; border-radius:6px; display:flex; gap:14px; flex-wrap:wrap; }
+  .fr { width:150px; height:46px; position:relative; color:#fff; font:11px Inter,"Segoe UI",sans-serif; }
+  .fr .bars { position:absolute; left:8px; right:8px; top:9px; height:10px; background:#3fa34d; border-radius:2px; box-shadow:0 14px 0 -1px #3d7dd9; }
+  .fr .nm { position:absolute; left:10px; bottom:4px; text-shadow:0 1px 2px #000; }
+  .lab { text-align:center; color:#b9ae9a; font-size:11px; margin-top:4px; }
+  /* borders */
+  .b-skin { background:#1c2234; border:1px solid #3a4566; border-radius:4px; }
+  .b-rounded { background:#1c2234; border:2px solid #3a4566; border-radius:8px; }
+  .b-round { background:#2a2118; border:3px solid #8a7a50; border-radius:6px; box-shadow:0 0 0 1px #000, inset 0 0 6px #000; }
+  .b-bevel { background:#2a2118; border:1px solid #1a130c; box-shadow:inset 0 0 0 1px #c9a24a, inset 0 0 0 2px #7a5f2c, inset 0 0 0 3px #7a5f2c, inset 0 0 0 4px #1a130c; }
+  .b-thin { background:#232830; border:1px solid #11151a; box-shadow:inset 0 0 0 1px #9aa8bd; }
+  .b-none { background:#1c2234; border:0; }
+  /* backgrounds (on the Rounded border) */
+  .g-panel { background:#1c2234; } .g-flat { background:#101216; }
+  .g-stone { background:repeating-linear-gradient(45deg,#4a443c 0 3px,#554e44 3px 6px),#4a443c; } .g-none { background:transparent; }
+  .o100 { opacity:1; } .o70 { opacity:.7; } .o40 { opacity:.4; }
+  .rule { max-width:980px; padding:10px 12px; border:1px solid #3a2e1f; color:#b9ae9a; margin-top:10px; }
+</style></head>
+<body>
+<h1>Mockup 15: look overrides</h1>
+<p class="lead">Four new rows in the options window and in every Edit Mode panel: Bar texture, Border, Background and Background opacity. Each one has "Follow skin" (or, in a frame's panel, "Follow look") as its default value, so nothing changes until you pick. Order of precedence: a frame's own pick in Edit Mode, then the global Look rows, then the skin. The global rows reach everything that draws a skin: unit frames, resource and XP bars, minimap, tooltip, addon container and action bars. The skin's colours, fonts and rings stay as they are.</p>
+
+<div class="row">
+<div><p class="cap">Options window, General page (new rows outlined)</p>
+<div class="win" style="width:460px">
+  <div class="title">AnotherHUD<small>v0.2.0</small></div>
+  <div class="body">
+    <div class="sec">Look</div>
+    <div class="r"><span class="l">Skin</span><div class="dd">Modern</div></div>
+    <div class="r"><span class="l">Font</span><div class="dd">Expressway</div></div>
+    <div class="r"><span class="l">Outline</span><div class="dd">Thin</div></div>
+    <div class="r"><span class="l">Text shadow</span><span class="hint">on</span></div>
+    <div class="sec">Frame look <span style="color:var(--hint);font-weight:400;font-size:11px">- applies to every frame, bar and window; Edit Mode picks win</span></div>
+    <div class="r"><span class="l">Bar texture</span><div class="dd new">Follow skin</div></div>
+    <div class="r"><span class="l">Border</span><div class="dd new">Follow skin</div></div>
+    <div class="r"><span class="l">Background</span><div class="dd new">Follow skin</div></div>
+    <div class="r"><span class="l">Background opacity</span><div class="sl"><i></i><b></b><u></u><span>100%</span></div></div>
+    <div class="r"><span class="l"></span><span class="dd" style="width:auto;border-color:var(--btnedge)">Reset to skin</span></div>
+  </div>
+</div></div>
+
+<div><p class="cap">Edit Mode panel of one frame (the same four rows, folded section "Look")</p>
+<div class="win em" style="width:260px">
+  <div class="title">Target</div>
+  <div class="body">
+    <div class="fold">&#9662; Look</div>
+    <div class="r"><span class="l">Skin</span><div class="dd" style="width:110px">Modern</div></div>
+    <div class="r"><span class="l">Bar texture</span><div class="dd new" style="width:110px">Follow look</div></div>
+    <div class="r"><span class="l">Border</span><div class="dd new" style="width:110px">Bevel</div></div>
+    <div class="r"><span class="l">Background</span><div class="dd new" style="width:110px">Follow look</div></div>
+    <div class="r"><span class="l">Opacity</span><div class="sl" style="width:110px"><i></i><b style="width:100%"></b><u style="left:calc(100% - 10px)"></u><span style="right:-30px">Follow</span></div></div>
+    <div class="fold" style="color:var(--hint);font-weight:400;margin-top:10px">&#9656; Text</div>
+  </div>
+</div>
+<p class="cap" style="max-width:260px;margin-top:8px">"Follow look" means the global rows (or the skin when those say Follow skin). A pick here wins for this frame only.</p></div>
+</div>
+
+<h2>Border values (each shown on a sample unit frame)</h2>
+<div class="scene">
+  <div><div class="fr b-skin"><div class="bars"></div><div class="nm">Follow skin (Modern)</div></div><div class="lab">Follow skin</div></div>
+  <div><div class="fr b-rounded"><div class="bars"></div><div class="nm">Rounded</div></div><div class="lab">Rounded (Modern's edge)</div></div>
+  <div><div class="fr b-round"><div class="bars"></div><div class="nm">Round</div></div><div class="lab">Round (the game's tooltip edge)</div></div>
+  <div><div class="fr b-bevel"><div class="bars"></div><div class="nm">Bevel</div></div><div class="lab">Bevel (Forge)</div></div>
+  <div><div class="fr b-thin"><div class="bars"></div><div class="nm">Thin</div></div><div class="lab">Thin (Slate)</div></div>
+  <div><div class="fr b-none"><div class="bars"></div><div class="nm">None</div></div><div class="lab">None</div></div>
+</div>
+
+<h2>Background values (on the Rounded border)</h2>
+<div class="scene">
+  <div><div class="fr b-rounded g-panel"><div class="bars"></div><div class="nm">Skin panel</div></div><div class="lab">Follow skin / skin's panel colour</div></div>
+  <div><div class="fr b-rounded g-flat"><div class="bars"></div><div class="nm">Flat dark</div></div><div class="lab">Flat dark</div></div>
+  <div><div class="fr b-rounded g-stone"><div class="bars"></div><div class="nm">Stone</div></div><div class="lab">Stone (the game's panel art)</div></div>
+  <div><div class="fr b-rounded g-none"><div class="bars"></div><div class="nm">None</div></div><div class="lab">None</div></div>
+</div>
+
+<h2>Background opacity (the fill only; border, bars and text stay solid)</h2>
+<div class="scene">
+  <div><div class="fr b-rounded" style="background:rgba(28,34,52,1)"><div class="bars"></div><div class="nm">100%</div></div><div class="lab">100%</div></div>
+  <div><div class="fr b-rounded" style="background:rgba(28,34,52,.7)"><div class="bars"></div><div class="nm">70%</div></div><div class="lab">70%</div></div>
+  <div><div class="fr b-rounded" style="background:rgba(28,34,52,.4)"><div class="bars"></div><div class="nm">40%</div></div><div class="lab">40%</div></div>
+  <div><div class="fr b-rounded" style="background:rgba(28,34,52,.1)"><div class="bars"></div><div class="nm">10%</div></div><div class="lab">10% (slider minimum)</div></div>
+</div>
+
+<h2>Bar texture values</h2>
+<div class="scene">
+  <div><div style="width:150px;height:16px;background:linear-gradient(#5fcf70,#3fa34d 55%,#2f7d3a);border-radius:2px"></div><div class="lab">Smooth</div></div>
+  <div><div style="width:150px;height:16px;background:#3fa34d"></div><div class="lab">Flat</div></div>
+  <div><div style="width:150px;height:16px;background:linear-gradient(#8fe29b,#3fa34d 45%,#2a7133 50%,#3fa34d);border-radius:2px"></div><div class="lab">Gloss</div></div>
+  <div><div style="width:150px;height:16px;background:repeating-linear-gradient(90deg,#3fa34d 0 6px,#3a9a47 6px 12px);border-radius:1px"></div><div class="lab">Blizzard (the game's bar)</div></div>
+</div>
+
+<div class="rule"><b>Rules shown above:</b> every row defaults to Follow skin / Follow look, so existing looks do not change. "Reset to skin" on the General page sets the four global rows back to Follow skin (Edit Mode picks stay). A frame's panel shows the four rows under a folded "Look" section next to Skin. Opacity affects only the fill. None as Border or Background leaves the edge or fill out; the frame still works. Texts are English with German in the locale file.</div>
+<div class="rule"><b>To approve:</b> the four rows and their values, the "Frame look" section and "Reset to skin" on the General page, the folded "Look" section in Edit Mode panels, and the opacity range (10% to 100%).</div>
+</body></html>

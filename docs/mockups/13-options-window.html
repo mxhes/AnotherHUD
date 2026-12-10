@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 13: options window and minimap button</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Modern (Polaris) colors from AnotherLedger Theme.lua */
+  .win { --panel:#1c2234; --edge:#3a4566; --inset:#161b2a; --btn:#232a40; --btnedge:#2e3650; --sky:#80d1ff;
+    --gold:#e6ba66; --hint:#9aa8bd; --div:#2e3650; --text:#fff;
+    width: 660px; height: 420px; display: flex; flex-direction: column; background: var(--panel);
+    border: 1px solid var(--edge); border-radius: 6px; font: 12px Inter, "Segoe UI", sans-serif; color: var(--text);
+    box-shadow: 0 6px 24px rgba(0,0,0,.55); overflow: hidden; }
+  .win .title { height: 26px; display:flex; align-items:center; padding: 0 10px; border-bottom: 1px solid var(--div); font-weight:600; font-size:13px; }
+  .win .title small { color: var(--hint); font-weight:400; margin-left:8px; }
+  .win .title .x { margin-left:auto; color: var(--hint); font-size:14px; }
+  .win .body { flex:1; display:flex; min-height:0; }
+  .win .nav { width: 128px; padding: 8px 0; border-right: 1px solid var(--div); }
+  .win .nav div { position:relative; height:24px; line-height:24px; padding-left:12px; margin-bottom:2px; color: var(--hint); }
+  .win .nav div.on { color:#fff; background: rgba(128,209,255,.08); }
+  .win .nav div.on:before { content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background: var(--sky); }
+  .win .nav hr { border:0; border-top:1px solid var(--div); margin:8px 10px; }
+  .win .page { flex:1; padding: 10px 14px; overflow:hidden; }
+  .win h3 { margin:0 0 8px; font-size:13px; color: var(--gold); font-weight:600; }
+  .fold { border-top: 1px solid var(--div); padding: 6px 0; }
+  .fold .h { display:flex; align-items:center; height:22px; font-weight:600; }
+  .fold .h i { display:inline-block; width:12px; color: var(--sky); font-style:normal; }
+  .fold.closed .h { color: var(--hint); }
+  .fold.closed .h i { color: var(--hint); }
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 4px 0 4px 12px; }
+  .chk { display:flex; align-items:center; gap:7px; height:22px; }
+  .chk b { width:14px; height:14px; border-radius:3px; background: var(--inset); border:1px solid var(--btnedge); display:inline-block; position:relative; }
+  .chk.on b { border-color: var(--sky); }
+  .chk.on b:after { content:""; position:absolute; left:3px; top:0px; width:4px; height:8px; border: solid var(--sky); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+  .chk.new { color:#fff; } .chk.new span:after { content:" new"; color: var(--gold); font-size:10px; }
+  .win .foot { height:34px; border-top:1px solid var(--div); display:flex; align-items:center; gap:8px; padding: 0 10px; }
+  .btn { height:22px; line-height:20px; padding:0 12px; background: var(--btn); border:1px solid var(--btnedge); border-radius:4px; color:#fff; }
+  .btn.hot { border-color: var(--sky); }
+  .foot .hint { margin-left:auto; color: var(--hint); }
+
+  /* Blizzard skin: the game's own look */
+  .win.bliz { --panel:#1b1510; --edge:#6b5a33; --inset:#0b0907; --btn:#3a2a14; --btnedge:#8a6d2f; --sky:#ffd100;
+    --gold:#ffd100; --hint:#b9a97f; --div:#4a3b1f; font-family: "Friz Quadrata TT", "Palatino Linotype", Georgia, serif; border-radius:3px;
+    border: 2px solid #6b5a33; }
+  .win.bliz .nav div.on { background: rgba(255,209,0,.10); }
+
+  .gap { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; margin: 10px 0 26px; }
+  .cap { color:#b9ae9a; font-size:12px; margin-bottom:6px; }
+  /* minimap scene */
+  .mm { position:relative; width: 190px; height: 190px; }
+  .mm .map { position:absolute; inset: 12px; border-radius:50%; background: radial-gradient(circle at 40% 35%, #5d7a46, #35502f 60%, #243a24); border: 3px solid #3a4566; box-shadow: 0 0 0 2px #1c2234; }
+  .mm .map:after { content:""; position:absolute; left:50%; top:50%; width:9px; height:9px; margin:-5px; background:#fff; clip-path: polygon(50% 0,100% 100%,50% 75%,0 100%); }
+  .mbtn { position:absolute; width:31px; height:31px; border-radius:50%; background:#1c2234; border:1px solid #3a4566; display:flex; align-items:center; justify-content:center; }
+  .mbtn.hover { border-color:#80d1ff; box-shadow: 0 0 6px rgba(128,209,255,.6); }
+  .tip { background: rgba(10,14,24,.95); border:1px solid #3a4566; border-radius:4px; padding:6px 9px; font: 12px Inter, sans-serif; color:#fff; width: 215px; }
+  .tip b { color:#e6ba66; display:block; margin-bottom:3px; }
+  .tip span { display:block; color:#fff; }
+  .menu { background:#1c2234; border:1px solid #3a4566; border-radius:4px; padding:4px; font:12px Inter,sans-serif; color:#fff; width:170px; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .menu div { height:22px; line-height:22px; padding:0 8px; border-radius:3px; }
+  .menu div.sel { background: rgba(128,209,255,.14); }
+  .menu hr { border:0; border-top:1px solid #2e3650; margin:3px 2px; }
+  .pick { margin-top: 18px; padding:10px 12px; border:1px solid #3a2e1f; color:#b9ae9a; max-width:980px; }
+</style></head>
+<body>
+<h1>Mockup 13: options window and minimap button</h1>
+<p class="lead">AnotherHUD's own options window (replaces the Blizzard Settings page) in AnotherLedger's layout: title bar, category list on the left with the sky-blue bar on the chosen page, fold-out sections in the page, buttons in a footer. Same colors as AnotherLedger's Polaris palette; the Blizzard skin version uses the game's gold and brown.</p>
+
+<h2>1. Window, Modern skin (Quality of life page, Requests open)</h2>
+<div class="gap">
+<div class="win">
+  <div class="title">AnotherHUD<small>v0.2.0</small><span class="x">✕</span></div>
+  <div class="body">
+    <div class="nav">
+      <div>General</div><div>Action bars</div><div class="on">Quality of life</div><div>Profiles</div><hr><div>Setup</div><div>About</div>
+    </div>
+    <div class="page">
+      <h3>Quality of life</h3>
+      <div class="fold closed"><div class="h"><i>▸</i>NPC shortcuts</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Looting</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Quests</div></div>
+      <div class="fold"><div class="h"><i>▾</i>Requests</div>
+        <div class="cols">
+          <div class="chk on new"><b></b><span>Thank buffs</span></div>
+          <div class="chk"><b></b><span>Accept summons</span></div>
+          <div class="chk on"><b></b><span>Decline duels</span></div>
+          <div class="chk on"><b></b><span>Decline guild invites</span></div>
+        </div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Errors</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Tooltip</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Camera</div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn">Run setup again</span><span class="btn">Edit Mode</span><span class="hint">/ahud</span></div>
+</div>
+
+<div class="win bliz">
+  <div class="title">AnotherHUD<small>v0.2.0</small><span class="x">✕</span></div>
+  <div class="body">
+    <div class="nav">
+      <div>General</div><div>Action bars</div><div class="on">Quality of life</div><div>Profiles</div><hr><div>Setup</div><div>About</div>
+    </div>
+    <div class="page">
+      <h3>Quality of life</h3>
+      <div class="fold closed"><div class="h"><i>▸</i>NPC shortcuts</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Looting</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Quests</div></div>
+      <div class="fold"><div class="h"><i>▾</i>Requests</div>
+        <div class="cols">
+          <div class="chk on new"><b></b><span>Thank buffs</span></div>
+          <div class="chk"><b></b><span>Accept summons</span></div>
+          <div class="chk on"><b></b><span>Decline duels</span></div>
+          <div class="chk on"><b></b><span>Decline guild invites</span></div>
+        </div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Errors</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Tooltip</div></div>
+      <div class="fold closed"><div class="h"><i>▸</i>Camera</div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn">Run setup again</span><span class="btn">Edit Mode</span><span class="hint">/ahud</span></div>
+</div>
+</div>
+<p class="note">Left: Modern. Right: Blizzard skin. Pages: General (skin, fonts, profiles stay on their own page), Action bars, Quality of life, Profiles, then Setup (re-runs the first-run wizard) and About (version, links). The window is movable, closes with Esc, and opens the page that Edit Mode's Settings button asks for.</p>
+
+<h2>2. Minimap button</h2>
+<p class="note">31 px round button on the minimap rim like AnotherLedger's, drag to move around the rim. Pick the icon: A is a small unit frame (ring + two bars), B is a monogram.</p>
+<div class="gap">
+  <div><div class="cap">A: unit frame glyph</div>
+    <div class="mm"><div class="map"></div>
+      <div class="mbtn" style="left:20px;top:128px">
+        <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="7" cy="9" r="5" fill="none" stroke="#80d1ff" stroke-width="1.6"/><circle cx="7" cy="9" r="2" fill="#e6ba66"/><rect x="12" y="5" width="8" height="3" rx="1" fill="#73d959"/><rect x="12" y="10" width="8" height="3" rx="1" fill="#4db8ff"/></svg>
+      </div></div></div>
+  <div><div class="cap">B: monogram</div>
+    <div class="mm"><div class="map"></div>
+      <div class="mbtn" style="left:20px;top:128px;font:600 12px Inter,sans-serif;color:#80d1ff;letter-spacing:.5px">AH</div></div></div>
+  <div><div class="cap">Hover tooltip</div>
+    <div class="tip"><b>AnotherHUD</b><span>Left click: options</span><span>Right click: menu</span><span>Drag: move the button</span></div>
+    <div class="cap" style="margin-top:14px">Right click menu</div>
+    <div class="menu"><div class="sel">Open options</div><div>Edit Mode</div><div>Run setup again</div><hr><div>Hide this button</div></div></div>
+</div>
+<p class="note">Left click opens or closes the options window. "Hide this button" turns the option off; it comes back from the options window (General page) or `/ahud minimap`. The angle is saved per account. With the minimap container on, the button stays on the rim and is not collected into it.</p>
+
+<div class="pick"><b>Approved (2026-12-10):</b> icon A, window and menu as shown. The first-run wizard comes as its own mockup.</div>
+</body></html>

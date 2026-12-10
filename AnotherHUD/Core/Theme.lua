@@ -529,16 +529,22 @@ Theme.options = {
 }
 
 -- The first-run setup window (APPROVED.md §14, mockup 14). Sizes in px; the
--- swatches are the skin cards' fill and edge (hex), in Theme.skinChoices order.
+-- preview sizes are for the skin cards and the larger preview (Theme.skinPreview).
 Theme.setup = {
   width = 560, height = 380, title = 26, footer = 40, pad = 18, gap = 8,
-  cardHeight = 72, rowHeight = 40, rowHeightTall = 66, rowGap = 6,
+  cardHeight = 62, rowHeight = 40, rowHeightTall = 66, rowGap = 6,
 }
-Theme.skinSwatches = {
-  Modern = { fill = "1c2234", edge = "80d1ff" }, Classic = { fill = "261910", edge = "ffd100" },
-  Forge = { fill = "2a1c10", edge = "c9a24a" }, Slate = { fill = "232830", edge = "9aa8bd" },
-  Blizzard = { fill = "1a1612", edge = "ffd100" },
-}
+Theme.setup.preview = { height = 104, frameW = 170, frameH = 44, cardFrameH = 30 }
+
+-- The pieces the setup draws for a skin label: the real skin table, its
+-- palette, its bar texture and whether its border is the round one (ring and
+-- map shape). An unknown label gives Modern.
+function Theme.skinPreview(label)
+  local id = type(label) == "string" and string.lower(label) or "modern"
+  local skin = Theme.skins[id] or Theme.skins.modern
+  return { skin = skin, colors = Theme.colorsOf(skin), texture = Theme.barTextures[skin.barTexture or "Smooth"],
+    round = skin.border == "round" }
+end
 
 local OPTIONS_LOOKS = {
   modern = {

@@ -24,6 +24,7 @@ local options = {}       -- part / helper id -> { row, on, refresh }
 local cards = {}         -- skin label -> { frame, selected, refresh }
 local reloadNote = { shown = false }
 local reloadText
+local previewRec     -- the larger skin preview of step 1
 local step = 1
 local closing = false
 local needsReload = false
@@ -114,6 +115,100 @@ local function option(parent, id, x, y, w, rowHeight, title, hint, get, set)
 end
 
 -- The steps ----------------------------------------------------------------------
+-- A mini unit frame in a skin (the real Panel border code): a ring, a health
+-- and a power bar. `paint(label)` redraws it for another skin.
+local function miniFrame(parent, w, h, withText)
+  local k = kit()
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(w, h)
+  local panel = ns.Units.Parts.Panel.create(holder)
+  local top = CreateFrame("Frame", nil, holder)
+  top:SetAllPoints(holder)
+  local d = h - 12
+  local ring = top:CreateTexture(nil, "ARTWORK")
+  ring:SetTexture(ns.Theme.textures.disc)
+  ring:SetSize(d, d)
+  ring:SetPoint("LEFT", top, "LEFT", 6, 0)
+  local face = top:CreateTexture(nil, "OVERLAY")
+  face:SetTexture(ns.Theme.textures.disc)
+  face:SetSize(d - 4, d - 4)
+  face:SetPoint("CENTER", ring, "CENTER", 0, 0)
+  face:SetVertexColor(0.30, 0.42, 0.32)
+  local barW = w - d - 20
+  local hp = top:CreateTexture(nil, "ARTWORK")
+  hp:SetSize(barW * 0.78, math.max(4, math.floor(h * 0.22)))
+  local pw = top:CreateTexture(nil, "ARTWORK")
+  pw:SetSize(barW * 0.55, math.max(3, math.floor(h * 0.14)))
+  local name, value
+  if withText then
+    name = k.text(top, 10, "text")
+    name:SetPoint("TOPLEFT", ring, "TOPRIGHT", 6, 0)
+    value = k.text(top, 10, "text", false, "RIGHT")
+    value:SetPoint("TOPRIGHT", top, "TOPRIGHT", -6, -5)
+    hp:SetPoint("TOPLEFT", ring, "TOPRIGHT", 6, -14)
+  else
+    hp:SetPoint("TOPLEFT", ring, "TOPRIGHT", 6, -3)
+  end
+  pw:SetPoint("TOPLEFT", hp, "BOTTOMLEFT", 0, -3)
+  local rec = { frame = holder, name = name, value = value }
+  function rec.paint(label, hpColor)
+    local pv = ns.Theme.skinPreview(label)
+    panel:layout({ skin = pv.skin })
+    local edge = pv.colors.panelBorder
+    ring:SetVertexColor(edge[1], edge[2], edge[3], 1)
+    for _, bar in ipairs({ hp, pw }) do bar:SetTexture(pv.texture.file) end
+    local c = hpColor or { 0.25, 0.64, 0.30 }
+    hp:SetVertexColor(c[1], c[2], c[3], 1)
+    pw:SetVertexColor(0.24, 0.49, 0.85, 1)
+    if name then name:SetText(L["Wren"]) end
+    if value then value:SetText("5.2K") end
+  end
+  return rec
+end
+
+-- The larger preview of the picked skin, built once and repainted: a Player
+-- frame with a cast bar, a Target frame, three buttons and a map corner.
+local function buildPreview(body, y)
+  local t = T()
+  local k = kit()
+  local p = t.preview
+  local box = k.flat(body, "inset", "divider")
+  box:SetSize(t.width - 2 * t.pad, p.height)
+  box:SetPoint("TOPLEFT", body, "TOPLEFT", t.pad, -y)
+  local player = miniFrame(box, p.frameW, p.frameH, true)
+  player.frame:SetPoint("TOPLEFT", box, "TOPLEFT", 10, -10)
+  local cast = box:CreateTexture(nil, "ARTWORK")
+  cast:SetSize(p.frameW * 0.62, 10)
+  cast:SetPoint("TOPLEFT", player.frame, "BOTTOMLEFT", 0, -6)
+  cast:SetVertexColor(0.85, 0.63, 0.23, 1)
+  local castText = k.text(box, 10, "text")
+  castText:SetPoint("LEFT", cast, "LEFT", 4, 0)
+  castText:SetText(L["Frostbolt"])
+  local target = miniFrame(box, p.frameW, p.frameH, true)
+  target.frame:SetPoint("TOPLEFT", box, "TOPLEFT", 190, -10)
+  local buttons = {}
+  for i = 1, 3 do
+    local b = miniFrame(box, 26, 26, false)
+    b.frame:SetPoint("TOPLEFT", box, "TOPLEFT", 366 + (i - 1) * 30, -12)
+    buttons[i] = b
+  end
+  local map = miniFrame(box, 56, 56, false)
+  map.frame:SetPoint("TOPLEFT", box, "TOPLEFT", 458, -24)
+  local rec = { frame = box, skin = nil }
+  function rec.paint(label)
+    local pv = ns.Theme.skinPreview(label)
+    rec.skin = label
+    player.paint(label)
+    target.paint(label, { 0.77, 0.27, 0.27 })
+    target.name:SetText(L["Gruk"])
+    target.value:SetText("100%")
+    cast:SetTexture(pv.texture.file)
+    for _, b in ipairs(buttons) do b.paint(label) end
+    map.paint(label)
+  end
+  return rec
+end
+
 local function buildSkin(body)
   local t = T()
   local k = kit()
@@ -121,48 +216,26 @@ local function buildSkin(body)
     "Pick a look. It applies to all unit frames, bars and the minimap at once, and you can change it any time in the options window.")
   local choices = ns.Theme.skinChoices
   local cardW = (t.width - 2 * t.pad - (#choices - 1) * t.gap) / #choices
+  local preview
+  local function paintPreview() if preview then preview.paint(S().current("skin")) end end
   for i, skin in ipairs(choices) do
     local card = k.flat(body, "inset", "buttonEdge")
     card:SetSize(cardW, t.cardHeight)
     card:SetPoint("TOPLEFT", body, "TOPLEFT", t.pad + (i - 1) * (cardW + t.gap), -84)
     card:EnableMouse(true)
-    local sw = ns.Theme.skinSwatches[skin] or ns.Theme.skinSwatches.Modern
-    local swatch = CreateFrame("Frame", nil, card, "BackdropTemplate")
-    swatch:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    swatch:SetBackdropColor(ns.Theme.hexToRGB(sw.fill))
-    swatch:SetBackdropBorderColor(ns.Theme.hexToRGB(sw.edge))
-    swatch:SetPoint("TOPLEFT", card, "TOPLEFT", 6, -6)
-    swatch:SetPoint("TOPRIGHT", card, "TOPRIGHT", -6, -6)
-    swatch:SetHeight(38)
-    local ring = swatch:CreateTexture(nil, "ARTWORK")
-    ring:SetTexture(ns.Theme.textures.disc)
-    ring:SetVertexColor(ns.Theme.hexToRGB(sw.edge))
-    ring:SetSize(22, 22)
-    ring:SetPoint("LEFT", swatch, "LEFT", 6, 0)
-    local hole = swatch:CreateTexture(nil, "OVERLAY")
-    hole:SetTexture(ns.Theme.textures.disc)
-    hole:SetVertexColor(ns.Theme.hexToRGB(sw.fill))
-    hole:SetSize(16, 16)
-    hole:SetPoint("CENTER", ring, "CENTER", 0, 0)
-    local green = swatch:CreateTexture(nil, "ARTWORK")
-    green:SetTexture(WHITE)
-    green:SetVertexColor(0.25, 0.64, 0.30)
-    green:SetSize(36, 8)
-    green:SetPoint("TOPLEFT", ring, "TOPRIGHT", 6, -3)
-    local blue = swatch:CreateTexture(nil, "ARTWORK")
-    blue:SetTexture(WHITE)
-    blue:SetVertexColor(0.24, 0.49, 0.85)
-    blue:SetSize(36, 6)
-    blue:SetPoint("TOPLEFT", green, "BOTTOMLEFT", 0, -4)
+    local mini = miniFrame(card, cardW - 10, t.preview.cardFrameH, false)
+    mini.frame:SetPoint("TOPLEFT", card, "TOPLEFT", 5, -5)
+    mini.paint(skin)
     local label = k.text(card, 12, "text", false, "CENTER")
     label:SetPoint("BOTTOM", card, "BOTTOM", 0, 7)
     label:SetText(L[skin] or skin)
-    local rec = { frame = card, selected = false }
+    local rec = { frame = card, mini = mini, selected = false }
     function rec.refresh()
       rec.selected = S().current("skin") == skin
       card.edge = rec.selected and "accent" or "buttonEdge"
       card.repaint()
       label:SetTextColor(k.color(rec.selected and "text" or "hint"))
+      if rec.selected then paintPreview() end
     end
     k.paint(function() rec.refresh() end)
     card:SetScript("OnMouseUp", function(_, button)
@@ -172,13 +245,13 @@ local function buildSkin(body)
     end)
     cards[skin] = rec
   end
-  local note = k.flat(body, "panel", "divider")
-  note:SetPoint("TOPLEFT", body, "TOPLEFT", t.pad, -84 - t.cardHeight - 14)
-  note:SetPoint("TOPRIGHT", body, "TOPRIGHT", -t.pad, -84 - t.cardHeight - 14)
-  note:SetHeight(34)
-  local nt = k.text(note, 11, "hint")
-  nt:SetPoint("LEFT", note, "LEFT", 10, 0)
+  local y = 84 + t.cardHeight + 10
+  preview = buildPreview(body, y)
+  previewRec = preview
+  local nt = k.text(body, 11, "hint")
+  nt:SetPoint("TOPLEFT", body, "TOPLEFT", t.pad, -(y + t.preview.height + 8))
   nt:SetText(L["Your unit frames and bars change as you click a card, so you see the result right away."])
+  paintPreview()
 end
 
 local function buildParts(body)
@@ -400,6 +473,7 @@ function Wiz.isShown() return frame ~= nil and frame:IsShown() == true end
 function Wiz.step() return step end
 function Wiz.frame() return frame end
 function Wiz.card(skin) return cards[skin] end
+function Wiz.preview() return previewRec end
 function Wiz.box(id) return options[id] end
 function Wiz.reloadNote() return reloadNote end
 function Wiz.editButton() return editButton end
@@ -407,6 +481,7 @@ function Wiz.editButton() return editButton end
 function Wiz.reset()
   frame, titleCount, skipButton, backButton, nextButton, editButton, reloadText = nil, nil, nil, nil, nil, nil, nil
   bodies, dots, options, cards = {}, {}, {}, {}
+  previewRec = nil
   reloadNote = { shown = false }
   step, closing, needsReload = 1, false, false
 end

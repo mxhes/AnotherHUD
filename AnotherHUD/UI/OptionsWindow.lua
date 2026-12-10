@@ -1,0 +1,546 @@
+local ADDON, ns = ...
+
+-- The options window (APPROVED.md §13, mockup 13): a movable window with a
+-- category list on the left and one scrolling page on the right, drawing the
+-- page model of Core/OptionsPages.lua (rows are get / set pairs, so what the
+-- window shows is always what the option holds). Look: Theme.optionsLook
+-- (Blizzard skin -> Blizzard look, every other skin -> Modern look);
+-- W.refresh() re-reads every row and repaints. Widgets are adapted from
+-- AnotherLedger's UI/OptionsPanel.lua. Client-only; every client call sits
+-- inside a function. No secure frame is touched, so it also opens in combat.
+-- UNVERIFIED (check in client): BackdropTemplate frames with WHITE8X8 fill and
+-- edge, ScrollFrame with a mouse wheel, UISpecialFrames (Esc closes), the
+-- ChatFrameExpandArrow texture rotated by SetRotation.
+ns.UI = ns.UI or {}
+local W = {}
+ns.UI.OptionsWindow = W
+
+local L = ns.L
+
+local FRAME_NAME = "AnotherHUDOptions"
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+
+local frame, scroll, thumb, titleText, versionText
+local navItems = {}   -- page id -> nav button
+local pages = {}      -- page id -> page record (built on first select)
+local order = {}      -- page ids in window order
+local widgets = {}    -- row id -> widget record { row, frame, refresh }
+local paints = {}     -- functions (look) that repaint one thing
+local selected        -- the page id on show
+local look            -- the look in use
+
+local function O() return ns.Theme.options end
+
+local function currentSkin()
+  local S = ns.UI.Settings
+  return S and S.current and S.current("skin") or nil
+end
+
+local function c(name, alpha)
+  local col = look.colors[name]
+  return col[1], col[2], col[3], alpha or col[4] or 1
+end
+
+local function setFont(fs, size, bold)
+  fs:SetFont(bold and look.fontBold or look.font, size, "")
+end
+
+local function text(parent, size, colorName, bold, justify)
+  local fs = parent:CreateFontString(nil, "OVERLAY")
+  fs:SetJustifyH(justify or "LEFT")
+  paints[#paints + 1] = function()
+    setFont(fs, size, bold)
+    fs:SetTextColor(c(colorName))
+  end
+  paints[#paints](look)
+  return fs
+end
+
+local function line(parent, colorName)
+  local t = parent:CreateTexture(nil, "ARTWORK")
+  t:SetTexture(WHITE)
+  paints[#paints + 1] = function() t:SetVertexColor(c(colorName)) end
+  paints[#paints](look)
+  return t
+end
+
+-- A frame with a flat fill and a 1 px edge; `fill` and `edge` are color names
+-- (edge may be changed with box.setEdge).
+local function flat(parent, fill, edge)
+  local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+  f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+  f.fill, f.edge = fill, edge
+  local function paint()
+    f:SetBackdropColor(c(f.fill))
+    f:SetBackdropBorderColor(c(f.edge))
+  end
+  f.repaint = paint
+  paints[#paints + 1] = paint
+  paint()
+  return f
+end
+
+local function showTip(owner, label, tip)
+  if not GameTooltip then return end
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText(L[label] or label)
+  if tip then GameTooltip:AddLine(L[tip] or tip, 1, 1, 1, true) end
+  GameTooltip:Show()
+end
+
+local function hideTip()
+  if GameTooltip then GameTooltip:Hide() end
+end
+
+local function hoverTip(btn, row)
+  btn:SetScript("OnEnter", function(self)
+    if self.onEnter then self.onEnter() end
+    showTip(self, row.label or "", row.tooltip)
+  end)
+  btn:SetScript("OnLeave", function(self)
+    if self.onLeave then self.onLeave() end
+    hideTip()
+  end)
+end
+
+-- Widgets -------------------------------------------------------------------
+-- Each maker returns a widget record { frame, refresh, height }; the record
+-- is put in `widgets` by the caller. `width` is the room the row may use.
+local MAKE = {}
+
+function MAKE.checkbox(parent, row, width)
+  local btn = CreateFrame("Button", nil, parent)
+  btn:SetSize(width, O().row)
+  local box = flat(btn, "inset", "buttonEdge")
+  box:SetSize(O().box, O().box)
+  box:SetPoint("LEFT", btn, "LEFT", 0, 0)
+  local tick = box:CreateTexture(nil, "OVERLAY")
+  tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  tick:SetPoint("CENTER", box, "CENTER", 0, 0)
+  tick:SetSize(O().box + 6, O().box + 6)
+  paints[#paints + 1] = function() tick:SetVertexColor(c("accent")) end
+  paints[#paints](look)
+  local label = text(btn, 12, "text")
+  label:SetPoint("LEFT", btn, "LEFT", O().box + 7, 0)
+  label:SetText(L[row.label] or row.label)
+  local w = { row = row, frame = btn, value = false, height = O().row }
+  function w.refresh()
+    w.value = row.get() == true
+    if w.value then tick:Show() else tick:Hide() end
+    box.edge = w.value and "accent" or "buttonEdge"
+    box.repaint()
+  end
+  btn.onEnter = function() box.edge = "accent"; box.repaint() end
+  btn.onLeave = function() w.refresh() end
+  btn:SetScript("OnClick", function()
+    row.set(not w.value)
+    w.refresh()
+  end)
+  hoverTip(btn, row)
+  return w
+end
+
+function MAKE.text(parent, row, width)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(width, O().row)
+  local fs = text(holder, 12, row.label and "gold" or "hint", false)
+  fs:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -3)
+  fs:SetWidth(width)
+  if fs.SetWordWrap then fs:SetWordWrap(true) end
+  local w = { row = row, frame = holder, height = O().row }
+  function w.refresh()
+    local body = type(row.text) == "function" and row.text() or row.text
+    local shown = L[body] or body
+    if row.label then shown = (L[row.label] or row.label) .. "  " .. shown end
+    fs:SetText(shown)
+    local h = fs.GetStringHeight and fs:GetStringHeight()
+    w.height = (type(h) == "number" and h > 0 and h or 14) + 8
+    holder:SetHeight(w.height)
+  end
+  return w
+end
+
+-- Pages ---------------------------------------------------------------------
+local function pageWidth()
+  return O().width - O().nav - 1 - 2 * O().pagePad - O().scrollBar - 2
+end
+
+local function arrowRotation(open) return open and -math.pi / 2 or 0 end
+
+-- Places every header and row of a page under each other; closed fold-outs
+-- hide their rows. Checkboxes go two to a line.
+local function layout(pg)
+  local o = O()
+  local y = o.fold
+  local colGap = o.colGap
+  for _, sec in ipairs(pg.sections) do
+    sec.y = y
+    if sec.header then
+      sec.header.frame:ClearAllPoints()
+      sec.header.frame:SetPoint("TOPLEFT", pg.frame, "TOPLEFT", 0, -y)
+      sec.header.frame:Show()
+      sec.header.arrow:SetRotation(arrowRotation(pg.open[sec.data.id]))
+      y = y + o.fold
+    end
+    local show = not sec.data.fold or pg.open[sec.data.id] == true
+    local indent = sec.data.fold and 12 or 0
+    local colW = (pageWidth() - indent - colGap) / 2
+    local col = 0
+    for _, w in ipairs(sec.widgets) do
+      if not show then
+        w.frame:Hide()
+      else
+        w.frame:ClearAllPoints()
+        if w.row.type == "checkbox" then
+          w.frame:SetWidth(colW)
+          w.frame:SetPoint("TOPLEFT", pg.frame, "TOPLEFT", indent + col * (colW + colGap), -y)
+          col = col + 1
+          if col == 2 then col, y = 0, y + o.row end
+        else
+          if col ~= 0 then col, y = 0, y + o.row end
+          w.frame:SetPoint("TOPLEFT", pg.frame, "TOPLEFT", indent, -y)
+          y = y + w.height
+        end
+        w.frame:Show()
+      end
+    end
+    if show and col ~= 0 then y = y + o.row end
+    y = y + 4
+  end
+  pg.height = y
+  pg.frame:SetHeight(y)
+end
+
+local function foldHeader(pg, sec)
+  local o = O()
+  local btn = CreateFrame("Button", nil, pg.frame)
+  btn:SetSize(pageWidth(), o.fold)
+  local top = line(btn, "divider")
+  top:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+  top:SetPoint("TOPRIGHT", btn, "TOPRIGHT", 0, 0)
+  top:SetHeight(1)
+  local arrow = btn:CreateTexture(nil, "OVERLAY")
+  arrow:SetTexture(ns.Theme.textures.arrow)
+  arrow:SetSize(12, 12)
+  arrow:SetPoint("LEFT", btn, "LEFT", 0, 0)
+  paints[#paints + 1] = function() arrow:SetVertexColor(c("accent")) end
+  paints[#paints](look)
+  local label = text(btn, 12, "text", true)
+  label:SetPoint("LEFT", btn, "LEFT", 16, 0)
+  label:SetText(L[sec.data.label] or sec.data.label)
+  btn:SetScript("OnClick", function()
+    pg.open[sec.data.id] = not pg.open[sec.data.id]
+    layout(pg)
+    W.updateThumb()
+  end)
+  return { frame = btn, arrow = arrow }
+end
+
+local function buildPage(id, data)
+  local pg = { id = id, data = data, open = {}, sections = {} }
+  pg.frame = CreateFrame("Frame", nil, scroll)
+  pg.frame:SetSize(pageWidth(), O().height)
+  local title = text(pg.frame, 13, "gold", true)
+  title:SetPoint("TOPLEFT", pg.frame, "TOPLEFT", 0, 0)
+  title:SetText(L[data.label] or data.label)
+  for _, sdata in ipairs(data.sections) do
+    local sec = { data = sdata, widgets = {} }
+    if sdata.fold and sdata.label then sec.header = foldHeader(pg, sec) end
+    for _, row in ipairs(sdata.rows) do
+      local make = MAKE[row.type]
+      if make then
+        local w = make(pg.frame, row, pageWidth())
+        widgets[row.id] = w
+        sec.widgets[#sec.widgets + 1] = w
+        w.refresh()
+      end
+    end
+    pg.sections[#pg.sections + 1] = sec
+  end
+  layout(pg)
+  pg.frame:Hide()
+  return pg
+end
+
+-- The thumb of the thin scroll bar.
+function W.updateThumb()
+  if not thumb or not selected or not pages[selected] then return end
+  local pg = pages[selected]
+  local viewH = scroll:GetHeight() or O().height
+  local total = pg.height or viewH
+  if total <= viewH then thumb:Hide() return end
+  local cur = scroll:GetVerticalScroll() or 0
+  local h = math.max(20, viewH * viewH / total)
+  local travel = viewH - h
+  thumb:SetHeight(h)
+  thumb:ClearAllPoints()
+  thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", O().scrollBar + 2, -(travel * cur / math.max(1, total - viewH)))
+  thumb:Show()
+end
+
+local function scrollTo(value)
+  local pg = pages[selected]
+  local viewH = scroll:GetHeight() or O().height
+  local maxScroll = math.max(0, (pg and pg.height or 0) - viewH)
+  scroll:SetVerticalScroll(math.min(maxScroll, math.max(0, value)))
+  W.updateThumb()
+end
+
+-- Nav -------------------------------------------------------------------------
+local function paintNav()
+  for id, item in pairs(navItems) do
+    local on = id == selected
+    if on then item.bar:Show() item.fill:Show() else item.bar:Hide() item.fill:Hide() end
+    item.label:SetTextColor(c(on and "text" or "hint"))
+  end
+end
+
+function W.select(id)
+  if not frame then return false end
+  local data
+  for _, p in ipairs(ns.OptionsPages.pages()) do if p.id == id then data = p end end
+  if not data then return false end
+  if selected and pages[selected] then pages[selected].frame:Hide() end
+  selected = id
+  if not pages[id] then pages[id] = buildPage(id, data) end
+  local pg = pages[id]
+  scroll:SetScrollChild(pg.frame)
+  pg.frame:Show()
+  scroll:SetVerticalScroll(0)
+  paintNav()
+  W.updateThumb()
+  return true
+end
+
+local function buildNav(parent)
+  local o = O()
+  local y = o.title + 8
+  for _, p in ipairs(ns.OptionsPages.pages()) do
+    order[#order + 1] = p.id
+    local btn = CreateFrame("Button", nil, parent)
+    btn:SetSize(o.nav, o.navItem)
+    btn:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
+    local fill = btn:CreateTexture(nil, "BACKGROUND")
+    fill:SetTexture(WHITE)
+    fill:SetAllPoints(btn)
+    paints[#paints + 1] = function() fill:SetVertexColor(c("accent", 0.08)) end
+    paints[#paints](look)
+    local bar = btn:CreateTexture(nil, "OVERLAY")
+    bar:SetTexture(WHITE)
+    bar:SetPoint("TOPLEFT", btn, "TOPLEFT", 0, 0)
+    bar:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 0, 0)
+    bar:SetWidth(o.navBar)
+    paints[#paints + 1] = function() bar:SetVertexColor(c("accent")) end
+    paints[#paints](look)
+    local label = text(btn, 12, "hint")
+    label:SetPoint("LEFT", btn, "LEFT", 12, 0)
+    label:SetText(L[p.label] or p.label)
+    btn:SetScript("OnClick", function() W.select(p.id) end)
+    navItems[p.id] = { frame = btn, fill = fill, bar = bar, label = label }
+    y = y + o.navItem + o.navGap
+  end
+end
+
+-- The window ---------------------------------------------------------------------
+local function savePosition(f)
+  if not ns.db then return end
+  local fx, fy = f:GetCenter()
+  local ux, uy = UIParent:GetCenter()
+  if not (fx and fy and ux and uy) then return end
+  ns.db.optionsPosition = { x = fx - ux, y = fy - uy }
+end
+
+local function place(f)
+  local p = ns.db and ns.db.optionsPosition
+  f:ClearAllPoints()
+  if type(p) == "table" and ns.Util.isNumber(p.x) and ns.Util.isNumber(p.y) then
+    f:SetPoint("CENTER", UIParent, "CENTER", p.x, p.y)
+  else
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+  end
+end
+
+local function paintFrame()
+  local t = ns.Theme
+  if look.border == "rounded" then
+    frame:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.skinRounded, edgeSize = t.sizes.roundedEdge,
+      insets = { left = t.sizes.roundedInset, right = t.sizes.roundedInset, top = t.sizes.roundedInset, bottom = t.sizes.roundedInset } })
+  else
+    frame:SetBackdrop({ bgFile = WHITE, edgeFile = t.textures.frameBorder, edgeSize = t.sizes.backdropEdge,
+      insets = { left = 4, right = 4, top = 4, bottom = 4 } })
+  end
+  frame:SetBackdropColor(c("panel"))
+  frame:SetBackdropBorderColor(c("edge"))
+end
+
+-- A flat text button (footer, button rows, menus). Returns the frame.
+function W.makeButton(parent, label, width, onClick)
+  local b = flat(parent, "button", "buttonEdge")
+  b:SetSize(width, 22)
+  local fs = text(b, 12, "text")
+  fs:SetPoint("CENTER", b, "CENTER", 0, 0)
+  fs:SetText(L[label] or label)
+  b:EnableMouse(true)
+  b:SetScript("OnMouseUp", function(self, button)
+    if button == nil or button == "LeftButton" then onClick() end
+  end)
+  b:SetScript("OnEnter", function(self) self.edge = "accent"; self.repaint() end)
+  b:SetScript("OnLeave", function(self) self.edge = "buttonEdge"; self.repaint() end)
+  b.label = fs
+  return b
+end
+
+function W.openEditMode()
+  local combat = rawget(_G, "InCombatLockdown")
+  if type(combat) == "function" and combat() then
+    ns.Util.say(L["Edit Mode can't open in combat"])
+    return
+  end
+  -- UNVERIFIED (check in client): ShowUIPanel(EditModeManagerFrame) from addon
+  -- code opens Edit Mode without taint.
+  pcall(function()
+    local manager = rawget(_G, "EditModeManagerFrame")
+    local show = rawget(_G, "ShowUIPanel")
+    if type(show) == "function" and manager then show(manager) elseif manager and manager.Show then manager:Show() end
+  end)
+end
+
+local function build()
+  look = ns.Theme.optionsLook(currentSkin())
+  local o = O()
+  frame = CreateFrame("Frame", FRAME_NAME, UIParent, "BackdropTemplate")
+  frame:SetSize(o.width, o.height)
+  frame:SetFrameStrata("DIALOG")
+  frame:SetToplevel(true)
+  frame:SetClampedToScreen(true)
+  frame:EnableMouse(true)
+  frame:SetMovable(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
+  frame:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    savePosition(self)
+  end)
+  paints[#paints + 1] = paintFrame
+  paintFrame()
+
+  titleText = text(frame, 13, "text", true)
+  titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", o.pad, -7)
+  titleText:SetText("AnotherHUD")
+  versionText = text(frame, 11, "hint")
+  versionText:SetPoint("LEFT", titleText, "RIGHT", 8, 0)
+  versionText:SetText(ns.UI.Settings and ns.UI.Settings.version and ns.UI.Settings.version() or "")
+  local close = CreateFrame("Button", nil, frame)
+  close:SetSize(20, 20)
+  close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -3)
+  local x = text(close, 14, "hint", false, "CENTER")
+  x:SetPoint("CENTER", close, "CENTER", 0, 0)
+  x:SetText("x")
+  close:SetScript("OnClick", function() W.close() end)
+
+  local top = line(frame, "divider")
+  top:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -o.title)
+  top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -o.title)
+  top:SetHeight(1)
+  local navLine = line(frame, "divider")
+  navLine:SetPoint("TOPLEFT", frame, "TOPLEFT", o.nav, -o.title)
+  navLine:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o.nav, o.footer)
+  navLine:SetWidth(1)
+  local bottom = line(frame, "divider")
+  bottom:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 1, o.footer)
+  bottom:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -1, o.footer)
+  bottom:SetHeight(1)
+
+  local navHolder = CreateFrame("Frame", nil, frame)
+  navHolder:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+  navHolder:SetSize(o.nav, o.height)
+  buildNav(navHolder)
+
+  scroll = CreateFrame("ScrollFrame", nil, frame)
+  scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", o.nav + 1 + o.pagePad, -(o.title + 10))
+  scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(o.pagePad + o.scrollBar + 2), o.footer + 6)
+  scroll:SetSize(pageWidth(), o.height - o.title - o.footer - 16)
+  scroll:EnableMouseWheel(true)
+  scroll:SetScript("OnMouseWheel", function(_, delta)
+    scrollTo((scroll:GetVerticalScroll() or 0) - delta * 36)
+  end)
+  thumb = frame:CreateTexture(nil, "OVERLAY")
+  thumb:SetTexture(WHITE)
+  thumb:SetWidth(o.scrollBar)
+  paints[#paints + 1] = function() thumb:SetVertexColor(c("buttonEdge")) end
+  paints[#paints](look)
+
+  local edit = W.makeButton(frame, "Edit Mode", 90, W.openEditMode)
+  edit:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o.pad, 6)
+  local hint = text(frame, 11, "hint", false, "RIGHT")
+  hint:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -o.pad, 12)
+  hint:SetText("/ahud")
+
+  local special = rawget(_G, "UISpecialFrames")
+  if type(special) == "table" then table.insert(special, FRAME_NAME) end
+  frame:Hide()
+end
+
+-- Re-reads every row and repaints (also after a skin or profile change).
+function W.refresh()
+  if not frame then return end
+  look = ns.Theme.optionsLook(currentSkin())
+  for _, paint in ipairs(paints) do paint(look) end
+  paintNav()
+  for _, w in pairs(widgets) do w.refresh() end
+  for _, pg in pairs(pages) do layout(pg) end
+  W.updateThumb()
+end
+
+-- Opens the window on a page: `target` is a page name ("qol"), a module id
+-- (its page opens with the section that holds its switch) or nil (the page
+-- last shown, General the first time). An unknown id shows General.
+function W.open(target)
+  if not ns.db then return end
+  if not frame then build() end
+  local pageId, sectionId
+  if target == nil then
+    pageId = selected or "general"
+  else
+    local p, s = ns.OptionsPages.sectionOf(target)
+    pageId, sectionId = p or ns.OptionsPages.pageOf(target), s
+  end
+  place(frame)
+  frame:Show()
+  W.select(pageId)
+  W.refresh()
+  local pg = pages[pageId]
+  if pg and sectionId then
+    for _, sec in ipairs(pg.sections) do
+      if sec.data.id == sectionId and sec.data.fold then
+        pg.open[sectionId] = true
+        layout(pg)
+        scrollTo(sec.y or 0)
+      end
+    end
+  end
+end
+
+function W.close()
+  if frame then frame:Hide() end
+end
+
+function W.isShown()
+  return frame ~= nil and frame:IsShown() == true
+end
+
+function W.toggle()
+  if W.isShown() then W.close() else W.open() end
+end
+
+-- For tests and the other UI files: the widget of a row and the state.
+function W.widget(rowId) return widgets[rowId] end
+function W.page(id) return pages[id] end
+function W.selected() return selected end
+function W.frame() return frame end
+
+-- Forgets everything (tests build a fresh window each time).
+function W.reset()
+  frame, scroll, thumb, titleText, versionText, selected, look = nil, nil, nil, nil, nil, nil, nil
+  navItems, pages, order, widgets, paints = {}, {}, {}, {}, {}
+end

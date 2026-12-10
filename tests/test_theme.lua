@@ -336,3 +336,15 @@ h.test("barSkin: the bars' Blizzard skin has none of the unit frames' game art",
   h.eq(Theme.numberFontOf(bz), Theme.fontFiles.game)
   h.eq(Theme.ringArtOf(bz), nil)
 end)
+
+h.test("optionsLook: Blizzard skin gets the Blizzard window, every other skin the Modern one", function()
+  local Theme = load().Theme
+  local b = Theme.optionsLook("Blizzard")
+  h.eq({ b.id, Theme.colorToHex(b.colors.panel), Theme.colorToHex(b.colors.accent), b.border }, { "blizzard", "1b1510", "ffd100", "round" })
+  for _, skin in ipairs({ "Modern", "Slate", "Classic", "Forge", "nonsense" }) do
+    local m = Theme.optionsLook(skin)
+    h.eq({ m.id, Theme.colorToHex(m.colors.panel), Theme.colorToHex(m.colors.accent), m.border }, { "modern", "1c2234", "80d1ff", "rounded" }, skin)
+  end
+  h.eq(Theme.optionsLook(nil).id, "modern")
+  h.eq({ Theme.options.width, Theme.options.height, Theme.options.nav }, { 660, 420, 128 })
+end)

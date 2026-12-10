@@ -75,6 +75,7 @@ Core/QoLItemRules.lua
 Core/QoLMailRules.lua
 Core/QoLErrorRules.lua
 Core/QoLSummonRules.lua
+Core/QoLThanksRules.lua
 Core/CVarApply.lua
 Core/QoLCameraRules.lua
 Core/QoLShotRules.lua

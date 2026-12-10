@@ -455,6 +455,7 @@ local function showProfileDialog(which)
   local show = rawget(_G, "StaticPopup_Show")
   if type(show) == "function" then show(which) end
 end
+Settings.showProfileDialog = showProfileDialog
 
 -- The "Profiles" fold-out of the General page: the dropdown, and the New
 -- profile / Delete profile buttons (the 5-argument button form can assert on
@@ -620,6 +621,13 @@ function Settings.open(id)
   api.OpenToCategory(target:GetID())
 end
 
+-- The TOC version ("dev" when C_AddOns is missing).
+function Settings.version()
+  local addons = rawget(_G, "C_AddOns")
+  local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
+  return type(v) == "string" and v or "dev"
+end
+
 -- /abars <word>: "" opens the Action bars page, "rings" the ring setup,
 -- "fade" says the fade report, "version" (and any other word) the version.
 function Settings.barsCommand(msg)
@@ -634,9 +642,7 @@ function Settings.barsCommand(msg)
       for _, line in ipairs(fade.report()) do ns.Util.say(line) end
     end
   else
-    local addons = rawget(_G, "C_AddOns")
-    local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
-    ns.Util.say(string.format(L["version %s"], type(v) == "string" and v or "dev"))
+    ns.Util.say(string.format(L["version %s"], Settings.version()))
   end
 end
 

@@ -103,6 +103,110 @@ local function hoverTip(btn, row)
   end)
 end
 
+-- A flat text button (footer, button rows). `row` (optional) gives it a tooltip.
+local function makeButton(parent, label, width, onClick, row)
+  local b = flat(parent, "button", "buttonEdge")
+  b:SetSize(width, 22)
+  local fs = text(b, 12, "text")
+  fs:SetPoint("CENTER", b, "CENTER", 0, 0)
+  fs:SetText(L[label] or label)
+  b:EnableMouse(true)
+  b:SetScript("OnMouseUp", function(_, button)
+    if button == nil or button == "LeftButton" then onClick() end
+  end)
+  b:SetScript("OnEnter", function(self)
+    self.edge = "accent"
+    self.repaint()
+    if row then showTip(self, row.label or label, row.tooltip) end
+  end)
+  b:SetScript("OnLeave", function(self)
+    self.edge = "buttonEdge"
+    self.repaint()
+    hideTip()
+  end)
+  b.label = fs
+  return b
+end
+W.makeButton = makeButton
+
+-- The choice popup: a flat list under `anchor`, a click-away catcher behind
+-- it; at most MAX_CHOICES rows show, the wheel scrolls the rest.
+local MAX_CHOICES = 12
+local popup, catcher
+
+function W.closeChoices()
+  if popup then popup:Hide() end
+  if catcher then catcher:Hide() end
+end
+
+function W.openChoices(anchor, choices, current, onPick)
+  W.closeChoices()
+  local o = O()
+  if not catcher then
+    catcher = CreateFrame("Button", nil, UIParent)
+    catcher:SetAllPoints(UIParent)
+    catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    catcher:SetFrameLevel(1)
+    catcher:SetScript("OnClick", function() W.closeChoices() end)
+  end
+  if not popup then
+    popup = flat(UIParent, "inset", "edge")
+    popup:SetFrameStrata("FULLSCREEN_DIALOG")
+    popup:SetFrameLevel(10)
+    popup:EnableMouse(true)
+    popup.scroll = CreateFrame("ScrollFrame", nil, popup)
+    popup.scroll:SetPoint("TOPLEFT", popup, "TOPLEFT", 1, -1)
+    popup.scroll:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT", -1, 1)
+    popup.scroll:EnableMouseWheel(true)
+    popup.scroll:SetScript("OnMouseWheel", function(self, delta)
+      local maxScroll = math.max(0, (popup.total or 0) - (popup.viewH or 0))
+      self:SetVerticalScroll(math.min(maxScroll, math.max(0, (self:GetVerticalScroll() or 0) - delta * o.menuRow * 2)))
+    end)
+    popup.list = CreateFrame("Frame", nil, popup.scroll)
+    popup.scroll:SetScrollChild(popup.list)
+    popup.rows = {}
+  end
+  local count = #choices
+  local width = math.max(anchor:GetWidth() or o.control, o.control)
+  popup.viewH = math.min(count, MAX_CHOICES) * o.menuRow
+  popup.total = count * o.menuRow
+  popup:SetSize(width, popup.viewH + 2)
+  popup.list:SetSize(width - 2, popup.total)
+  popup.scroll:SetVerticalScroll(0)
+  for i, choice in ipairs(choices) do
+    local row = popup.rows[i]
+    if not row then
+      row = CreateFrame("Button", nil, popup.list)
+      row.fill = row:CreateTexture(nil, "BACKGROUND")
+      row.fill:SetTexture(WHITE)
+      row.fill:SetAllPoints(row)
+      row.fill:Hide()
+      row.label = text(row, 12, "text")
+      row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
+      row:SetScript("OnEnter", function(self) self.fill:Show() end)
+      row:SetScript("OnLeave", function(self) self.fill:Hide() end)
+      paints[#paints + 1] = function() row.fill:SetVertexColor(c("accent", 0.14)) end
+      paints[#paints](look)
+      popup.rows[i] = row
+    end
+    row:SetSize(width - 2, o.menuRow)
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", popup.list, "TOPLEFT", 0, -(i - 1) * o.menuRow)
+    row.label:SetText(L[choice[2]] or tostring(choice[2]))
+    row.label:SetTextColor(c(choice[1] == current and "accent" or "text"))
+    row:SetScript("OnClick", function()
+      W.closeChoices()
+      onPick(choice[1])
+    end)
+    row:Show()
+  end
+  for i = count + 1, #popup.rows do popup.rows[i]:Hide() end
+  popup:ClearAllPoints()
+  popup:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+  catcher:Show()
+  popup:Show()
+end
+
 -- Widgets -------------------------------------------------------------------
 -- Each maker returns a widget record { frame, refresh, height }; the record
 -- is put in `widgets` by the caller. `width` is the room the row may use.
@@ -157,6 +261,66 @@ function MAKE.text(parent, row, width)
     w.height = (type(h) == "number" and h > 0 and h or 14) + 8
     holder:SetHeight(w.height)
   end
+  return w
+end
+
+function MAKE.dropdown(parent, row, width)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(width, O().row)
+  local label = text(holder, 12, "text")
+  label:SetPoint("LEFT", holder, "LEFT", 0, 0)
+  label:SetText(L[row.label] or row.label)
+  local ctl = flat(holder, "inset", "buttonEdge")
+  ctl:SetSize(O().control, 20)
+  ctl:SetPoint("RIGHT", holder, "RIGHT", 0, 0)
+  ctl:EnableMouse(true)
+  local shown = text(ctl, 12, "text")
+  shown:SetPoint("LEFT", ctl, "LEFT", 6, 0)
+  shown:SetPoint("RIGHT", ctl, "RIGHT", -16, 0)
+  local arrow = ctl:CreateTexture(nil, "OVERLAY")
+  arrow:SetTexture(ns.Theme.textures.arrow)
+  arrow:SetSize(10, 10)
+  arrow:SetPoint("RIGHT", ctl, "RIGHT", -4, 0)
+  arrow:SetRotation(-math.pi / 2)
+  paints[#paints + 1] = function() arrow:SetVertexColor(c("accent")) end
+  paints[#paints](look)
+  local w = { row = row, frame = holder, value = nil, height = O().row }
+  function w.refresh()
+    w.value = row.get()
+    local name = tostring(w.value)
+    for _, choice in ipairs(row.choices()) do
+      if choice[1] == w.value then name = L[choice[2]] or tostring(choice[2]) end
+    end
+    shown:SetText(name)
+  end
+  ctl:SetScript("OnMouseUp", function(_, button)
+    if button ~= nil and button ~= "LeftButton" then return end
+    W.openChoices(ctl, row.choices(), w.value, function(v)
+      row.set(v)
+      w.refresh()
+    end)
+  end)
+  ctl:SetScript("OnEnter", function(self)
+    self.edge = "accent"
+    self.repaint()
+    showTip(self, row.label, row.tooltip)
+  end)
+  ctl:SetScript("OnLeave", function(self)
+    self.edge = "buttonEdge"
+    self.repaint()
+    hideTip()
+  end)
+  w.control = ctl
+  return w
+end
+
+function MAKE.button(parent, row, width)
+  local holder = CreateFrame("Frame", nil, parent)
+  holder:SetSize(width, O().row + 4)
+  local b = makeButton(holder, row.label, O().control, function() row.click() end, row)
+  b:SetPoint("LEFT", holder, "LEFT", 0, 0)
+  local w = { row = row, frame = holder, height = O().row + 4, button = b }
+  function w.refresh() end
   return w
 end
 
@@ -373,23 +537,6 @@ local function paintFrame()
   frame:SetBackdropBorderColor(c("edge"))
 end
 
--- A flat text button (footer, button rows, menus). Returns the frame.
-function W.makeButton(parent, label, width, onClick)
-  local b = flat(parent, "button", "buttonEdge")
-  b:SetSize(width, 22)
-  local fs = text(b, 12, "text")
-  fs:SetPoint("CENTER", b, "CENTER", 0, 0)
-  fs:SetText(L[label] or label)
-  b:EnableMouse(true)
-  b:SetScript("OnMouseUp", function(self, button)
-    if button == nil or button == "LeftButton" then onClick() end
-  end)
-  b:SetScript("OnEnter", function(self) self.edge = "accent"; self.repaint() end)
-  b:SetScript("OnLeave", function(self) self.edge = "buttonEdge"; self.repaint() end)
-  b.label = fs
-  return b
-end
-
 function W.openEditMode()
   local combat = rawget(_G, "InCombatLockdown")
   if type(combat) == "function" and combat() then
@@ -470,7 +617,7 @@ local function build()
   paints[#paints + 1] = function() thumb:SetVertexColor(c("buttonEdge")) end
   paints[#paints](look)
 
-  local edit = W.makeButton(frame, "Edit Mode", 90, W.openEditMode)
+  local edit = makeButton(frame, "Edit Mode", 90, W.openEditMode)
   edit:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o.pad, 6)
   local hint = text(frame, 11, "hint", false, "RIGHT")
   hint:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -o.pad, 12)
@@ -522,6 +669,7 @@ function W.open(target)
 end
 
 function W.close()
+  W.closeChoices()
   if frame then frame:Hide() end
 end
 
@@ -538,9 +686,11 @@ function W.widget(rowId) return widgets[rowId] end
 function W.page(id) return pages[id] end
 function W.selected() return selected end
 function W.frame() return frame end
+function W.popup() return popup end
 
 -- Forgets everything (tests build a fresh window each time).
 function W.reset()
   frame, scroll, thumb, titleText, versionText, selected, look = nil, nil, nil, nil, nil, nil, nil
   navItems, pages, order, widgets, paints = {}, {}, {}, {}, {}
+  popup, catcher = nil, nil
 end

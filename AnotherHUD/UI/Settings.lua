@@ -82,6 +82,8 @@ function Settings.setAll(key, value)
   end
   -- the action bars restyle (prints the /reload line itself when needed)
   if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
+  -- an open options window shows the new value (and look)
+  if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   return true
 end
 
@@ -383,6 +385,7 @@ function Settings.pickProfile(name)
   local before = ns.DB.chosenProfile()
   if not ns.DB.setProfile(name) then return false end
   if name ~= before then ns.Util.say(string.format(L["Profile %s: type /reload to apply"], name)) end
+  if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   return true
 end
 

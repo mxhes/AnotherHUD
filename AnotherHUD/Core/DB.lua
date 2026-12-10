@@ -21,6 +21,8 @@ DB.DEFAULT_PROFILE = "Default"
 
 DB.defaults = {
   version = 2,
+  minimapButton = true,
+  minimapAngle = 225,
   profiles = {},
   positions = {},
   panelOpen = {},

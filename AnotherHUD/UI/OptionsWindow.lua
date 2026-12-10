@@ -140,6 +140,7 @@ function W.closeChoices()
 end
 
 function W.openChoices(anchor, choices, current, onPick)
+  look = look or ns.Theme.optionsLook(currentSkin())
   W.closeChoices()
   local o = O()
   if not catcher then

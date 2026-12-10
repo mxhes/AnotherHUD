@@ -130,6 +130,7 @@ QoL/Screenshot.lua
 QoL/Graphics.lua
 UI/Settings.lua
 UI/OptionsWindow.lua
+UI/MinimapButton.lua
 UI/RingButtons.lua
 UI/RingSetup.lua
 UI/RingPicker.lua

@@ -83,8 +83,9 @@ function Settings.setAll(key, value)
   end
   -- the action bars restyle (prints the /reload line itself when needed)
   if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
-  -- an open options window shows the new value (and look)
+  -- an open options window shows the new value (and look); the minimap button follows the skin
   if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
+  if ns.UI.MinimapButton and ns.UI.MinimapButton.repaint then ns.UI.MinimapButton.repaint() end
   return true
 end
 
@@ -311,6 +312,12 @@ function Settings.barsCommand(msg)
   end
 end
 
+-- /ahud minimap: shows or hides the minimap button.
+function Settings.minimapCommand()
+  local button = ns.UI.MinimapButton
+  if button and ns.db then button.setShown(ns.db.minimapButton == false) end
+end
+
 -- /ahud and /anotherhud open the page; /abars and /anotherbars the Action
 -- bars page (barsCommand).
 function Settings.registerSlash()
@@ -318,7 +325,13 @@ function Settings.registerSlash()
   _G.SLASH_ANOTHERHUD1, _G.SLASH_ANOTHERHUD2 = "/ahud", "/anotherhud"
   _G.SlashCmdList.ANOTHERHUD = function(msg)
     local rest = string.match(tostring(msg or ""), "^%s*[Pp][Rr][Oo][Ff][Ii][Ll][Ee]%s*(.*)$")
-    if rest then Settings.profileCommand(rest) else Settings.open() end
+    if rest then
+      Settings.profileCommand(rest)
+    elseif string.lower(string.match(tostring(msg or ""), "^%s*(%S*)") or "") == "minimap" then
+      Settings.minimapCommand()
+    else
+      Settings.open()
+    end
   end
   _G.SLASH_ANOTHERBARS1, _G.SLASH_ANOTHERBARS2 = "/abars", "/anotherbars"
   _G.SlashCmdList.ANOTHERBARS = function(msg) Settings.barsCommand(msg) end

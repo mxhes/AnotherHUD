@@ -46,6 +46,8 @@ function Core.init()
     if not ok and geterrorhandler then geterrorhandler()(err) end
     ns.UI.Settings.registerSlash()
   end
+  -- the minimap button (the `minimapButton` option)
+  if ns.UI and ns.UI.MinimapButton then ns.UI.MinimapButton.refresh() end
   local em = ns.EditMode
   em.Glue.registerAll()
   if em.System then em.System.attachAll() end

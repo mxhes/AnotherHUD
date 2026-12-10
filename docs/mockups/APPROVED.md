@@ -279,3 +279,15 @@ per step.
   Accept quests, Quieter error text (off).
 - Step 4 Done: Edit Mode, the minimap button or /ahud, Run setup again; an
   Edit Mode button next to Finish.
+
+## 15. Look overrides (`15-look-overrides.html`)
+
+Approved 2026-12-10: four rows (Bar texture, Border, Background,
+Background opacity) in a "Frame look" section of the General page and in the
+Look section of every Edit Mode panel.
+
+- Global values: Follow skin first; Bar texture Smooth, Flat, Gloss,
+  Blizzard; Border Rounded, Round, Bevel, Thin, None; Background Flat dark,
+  Stone, None; opacity 10 to 100 percent (fill only). "Reset to skin" button.
+- A frame's own pick wins over the global rows, which win over the skin; its
+  first value is Follow look.

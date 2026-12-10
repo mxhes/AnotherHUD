@@ -365,3 +365,9 @@ h.test("colorsOf: a fill colour or alpha gives a derived palette, cached; plain 
   h.eq(half.panelArtTint[4], Theme.palettes.blizzard.panelArtTint[4] * 0.5)
   h.eq(Theme.palettes.blizzard.panelTint[4] ~= half.panelTint[4], true)
 end)
+
+h.test("ringShades: a skin whose border has no lines (None) keeps a 1 px ring", function()
+  local Theme = load().Theme
+  h.eq(Theme.ringShades({ border = "none" }), { 1 })
+  h.eq(#Theme.ringShades({ border = "bevel" }) > 1, true)
+end)

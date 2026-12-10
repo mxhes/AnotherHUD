@@ -455,6 +455,14 @@ ns.Locale.register("deDE", {
   ["Edge of the frame; Follow look takes the options window's Frame look."] = "Rand des Fensters; \"Wie Gesamtstil\" übernimmt den Rahmenstil aus dem Optionsfenster.",
   ["Fill behind the frame; Follow look takes the options window's Frame look."] = "Füllung hinter dem Fenster; \"Wie Gesamtstil\" übernimmt den Rahmenstil aus dem Optionsfenster.",
   ["How solid the fill is; 100 follows the options window's Frame look."] = "Wie deckend die Füllung ist; 100 übernimmt den Rahmenstil aus dem Optionsfenster.",
+  ["Frame look"] = "Gesamtstil",
+  ["applies to every frame, bar and window; a frame's own pick in Edit Mode wins"] = "gilt für alle Fenster, Leisten und Fenster; die eigene Wahl eines Fensters im Bearbeitungsmodus gilt vorrangig",
+  ["Look of the bar fill on all frames and bars."] = "Aussehen der Balkenfüllung auf allen Fenstern und Leisten.",
+  ["Edge of all frames, bars and windows."] = "Rand aller Fenster, Leisten und Fenster.",
+  ["Fill behind all frames, bars and windows."] = "Füllung hinter allen Fenstern, Leisten und Fenstern.",
+  ["How solid the fill behind all frames is; borders, bars and texts stay solid."] = "Wie deckend die Füllung hinter allen Fenstern ist; Ränder, Balken und Texte bleiben deckend.",
+  ["Reset to skin"] = "Auf Stil zurücksetzen",
+  ["Sets the four Frame look rows back to Follow skin; a frame's own picks stay."] = "Setzt die vier Gesamtstil-Zeilen auf \"Wie Stil\" zurück; die eigene Wahl eines Fensters bleibt.",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

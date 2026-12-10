@@ -70,6 +70,10 @@ The page also has the text options for all frames: Font, Outline (None, Thin or 
 
 After a fresh install a short setup opens by itself, once: pick a look (Modern, Classic, Forge, Slate or Blizzard; your frames change as you click), choose which parts AnotherHUD draws (unit frames, resource and XP bars, action bars, minimap), switch on a few helpers (thanks for buffs, fast loot, sell junk, auto repair, accept quests, quieter error text), and learn where Edit Mode and the options window are. Every choice applies at once and can be changed later. Skip setup, Esc and Finish all end it. Turning a part off needs a /reload, which the last step reminds you of. Run it again from the Setup page or the Run setup again button of the options window, from the minimap button's menu, or with `/ahud setup`. Players who had AnotherHUD before the setup existed are not asked.
 
+### Frame look
+
+Under Skin, Font and Outline the General page has a Frame look section with four rows that sit on top of the skin and reach every frame, bar, the minimap, the tooltip and the action bars: Bar texture (Smooth, Flat, Gloss, Blizzard), Border (Rounded, Round, Bevel, Thin, None), Background (Flat dark, Stone, None) and Background opacity (10 to 100 percent; only the fill, borders, bars and texts stay solid). Each starts at Follow skin, so nothing changes until you pick. A frame's own panel in Edit Mode has the same four rows under Look; a pick there wins over the Frame look for that frame, and Follow look hands it back. Reset to skin sets the four rows back. The Blizzard action bars keep Blizzard's own button art whatever the Border says.
+
 ### Minimap button
 
 A small round button on the minimap rim (a tiny unit frame). Left click opens or closes the options window, right click opens a menu (Open options, Edit Mode, Hide this button), and you can drag it around the rim. `/ahud minimap` hides or shows it again. With the addon container on, the button sits in the container with the other addon buttons.

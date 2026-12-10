@@ -8,6 +8,16 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+Look overrides (`Core/LookRules.lua`, mockup 15), built 2026-12-10, not run in the client yet:
+
+- [ ] The Frame look rows sit under the text rows of the General page; the slider drags, clicks and takes the wheel (`GetCursorPosition` with the rail's scale); the value shows as a percent.
+- [ ] Each Border value (Rounded, Round, Bevel, Thin, None) changes unit frames, cast bars, XP bar, resource bar, minimap, container, tooltip and action bars; None leaves no gap or error and the layout offsets follow.
+- [ ] Each Background value (Flat dark, Stone, None) fills panels as in mockup 15; Stone on Modern uses the game's stone with its dark tint; opacity 10 % on every skin, including the Blizzard stone, keeps borders, bars and texts solid.
+- [ ] Bar texture follows on the unit frames, cast bars, XP bar and resource bar; the Blizzard skin shows its bar texture without pinning; back on Modern the bars are Smooth again; a frame with its own pick keeps it.
+- [ ] A frame's Edit Mode Look section (Bar texture, Border, Background, Background opacity): its pick wins over the Frame look; Follow look hands it back; the minimap panel has no Bar texture.
+- [ ] The action bars restyle at once (no /reload) when a row changes; the Blizzard skin's native button art keeps its edge.
+- [ ] Reset to skin clears the four rows and leaves each frame's own picks alone.
+
 First-run setup (`UI/SetupWizard.lua`, mockup 14), built 2026-12-10, not run in the client yet:
 
 - [ ] A fresh account (no `AnotherHUDDB`) opens the setup at the first login; an account with saved data does not; `/ahud setup` and the Setup page / footer button / minimap menu entry open it on step 1.

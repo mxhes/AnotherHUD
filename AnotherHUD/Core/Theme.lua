@@ -719,6 +719,8 @@ function Theme.ringShades(skin)
   if skin.border == "round" then return Theme.ringRoundShades end
   local list = {}
   for i, r in ipairs(Theme.edgeRects(skin.border)) do list[i] = r.shade end
+  -- a border without lines (None) still keeps a 1 px portrait ring
+  if #list == 0 then list[1] = 1 end
   return list
 end
 

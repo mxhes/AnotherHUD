@@ -68,7 +68,7 @@ The page also has the text options for all frames: Font, Outline (None, Thin or 
 
 ### Minimap button
 
-A small round button on the minimap rim (a tiny unit frame). Left click opens or closes the options window, right click opens a menu (Open options, Edit Mode, Hide this button), and you can drag it around the rim. `/ahud minimap` hides or shows it again.
+A small round button on the minimap rim (a tiny unit frame). Left click opens or closes the options window, right click opens a menu (Open options, Edit Mode, Hide this button), and you can drag it around the rim. `/ahud minimap` hides or shows it again. With the addon container on, the button sits in the container with the other addon buttons.
 
 ### Profiles
 

@@ -17,7 +17,8 @@ Options window and minimap button (`UI/OptionsWindow.lua`, `Core/OptionsPages.lu
 - [ ] Changing the skin with the window open repaints it (Blizzard look on the Blizzard skin, Modern otherwise) and the minimap button.
 - [ ] The window opens in combat (nothing secure is touched); the Edit Mode button says it cannot open in combat; out of combat it opens Edit Mode (`ShowUIPanel(EditModeManagerFrame)` without taint).
 - [ ] Options > AddOns > AnotherHUD shows one page with "Open AnotherHUD options" (`RegisterCanvasLayoutCategory`); the button opens the window.
-- [ ] The minimap button sits on the rim of the round and the square minimap at the saved angle, drags around the rim, is not collected into the addon container, shows the tooltip, and right click opens the menu below it; "Hide this button" hides it and `/ahud minimap` brings it back.
+- [ ] With the addon container on, the button is collected into it like the other addon buttons (scaled to the container's button size, right click menu still opens, left click toggles the window); with the container off it sits on the rim.
+- [ ] The minimap button sits on the rim of the round and the square minimap at the saved angle, drags around the rim, shows the tooltip, and right click opens the menu below it; "Hide this button" hides it and `/ahud minimap` brings it back.
 
 One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
 

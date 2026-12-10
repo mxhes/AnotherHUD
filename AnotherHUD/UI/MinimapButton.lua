@@ -54,6 +54,8 @@ end
 local function place()
   local map = minimap()
   if not button or not map then return end
+  -- in the container (another parent) its layout owns the spot
+  if button:GetParent() ~= map then return end
   local radius = (map:GetWidth() or 140) / 2 + RIM_PADDING
   local x, y = B.offset(angle(), radius)
   button:ClearAllPoints()
@@ -117,13 +119,31 @@ local function disc(parent, size, layer)
   return t
 end
 
-local function bar(parent, y, r, g, b)
+local function bar(parent, r, g, b)
   local t = parent:CreateTexture(nil, "OVERLAY")
   t:SetTexture(ns.Theme.textures.line)
-  t:SetSize(8, 3)
-  t:SetPoint("TOPLEFT", parent, "CENTER", 1, y)
   t:SetVertexColor(r, g, b, 1)
   return t
+end
+
+-- Sizes and places every piece for the button's current size (31 px on the
+-- rim, smaller in the container).
+local function fit(f)
+  local w = f:GetWidth()
+  local k = (type(w) == "number" and w > 0 and w or SIZE) / SIZE
+  local function size(tex, s) tex:SetSize(s * k, s * k) end
+  size(f.edge, SIZE)
+  size(f.disc, SIZE - 2)
+  size(f.ring, 12)
+  size(f.hole, 8.8)
+  size(f.core, 4)
+  f.ring:ClearAllPoints()
+  f.ring:SetPoint("CENTER", f, "CENTER", -4 * k, 2 * k)
+  for _, spec in ipairs({ { f.bar1, 6 }, { f.bar2, 1 } }) do
+    spec[1]:SetSize(8 * k, 3 * k)
+    spec[1]:ClearAllPoints()
+    spec[1]:SetPoint("TOPLEFT", f, "CENTER", 1 * k, spec[2] * k)
+  end
 end
 
 local function build()
@@ -141,13 +161,14 @@ local function build()
   f.disc:SetPoint("CENTER", f, "CENTER", 0, 0)
   -- icon A: ring, hole, gold center on the left; a green and a blue bar on the right
   f.ring = disc(f, 12, "ARTWORK")
-  f.ring:SetPoint("CENTER", f, "CENTER", -4, 2)
   f.hole = disc(f, 8.8, "OVERLAY")
   f.hole:SetPoint("CENTER", f.ring, "CENTER", 0, 0)
   f.core = disc(f, 4, "OVERLAY")
   f.core:SetPoint("CENTER", f.ring, "CENTER", 0, 0)
-  bar(f, 6, 0.45, 0.85, 0.35)
-  bar(f, 1, 0.30, 0.72, 1.00)
+  f.bar1 = bar(f, 0.45, 0.85, 0.35)
+  f.bar2 = bar(f, 0.30, 0.72, 1.00)
+  fit(f)
+  f:SetScript("OnSizeChanged", fit)
 
   f:SetScript("OnClick", function(_, mouseButton)
     if mouseButton == "RightButton" then

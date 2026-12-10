@@ -291,7 +291,9 @@ end
 function Settings.version()
   local addons = rawget(_G, "C_AddOns")
   local v = type(addons) == "table" and addons.GetAddOnMetadata and addons.GetAddOnMetadata("AnotherHUD", "Version")
-  return type(v) == "string" and v or "dev"
+  -- the packager fills in the TOC's @project-version@; unpackaged it stays as is
+  if type(v) ~= "string" or v == "" or string.sub(v, 1, 1) == "@" then return "dev" end
+  return v
 end
 
 -- /abars <word>: "" opens the Action bars page, "rings" the ring setup,

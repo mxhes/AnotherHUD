@@ -108,6 +108,15 @@ Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section i
 
 Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`): all checked in the client (2026-12-05).
 
+Thank buffs (`QoL/Thanks.lua`, `Core/QoLThanksRules.lua`, Requests section): built 2026-12-10, not run in the client yet.
+
+- [ ] Another player buffs you in the open world: you do the thank emote once (chat shows "You thank <name>."), no Lua error.
+- [ ] Same player buffs again within a minute: no second emote; after a minute: thanked again.
+- [ ] No emote in a dungeon, raid, arena or battleground (`IsInInstance()` is not `"none"`), nor in combat.
+- [ ] No emote for your own buffs, your pet's or an NPC's; none at login or after a loading screen.
+- [ ] `UNIT_AURA` `updateInfo.addedAuras` entries carry `isHelpful` and `sourceUnit` out of combat, and `DoEmote("THANK", name)` is allowed from addon code (no taint message).
+- [ ] Switch off in Requests: no more emotes, no reload needed; on again: works.
+
 Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settings.lua`):
 
 - [ ] The "Profiles" fold-out on the General page opens and shows the Profile dropdown listing "Default" and any others.

@@ -532,7 +532,7 @@ Theme.options = {
 -- swatches are the skin cards' fill and edge (hex), in Theme.skinChoices order.
 Theme.setup = {
   width = 560, height = 380, title = 26, footer = 40, pad = 18, gap = 8,
-  cardHeight = 72, rowHeight = 40, rowHeightTall = 46, rowGap = 6,
+  cardHeight = 72, rowHeight = 40, rowHeightTall = 66, rowGap = 6,
 }
 Theme.skinSwatches = {
   Modern = { fill = "1c2234", edge = "80d1ff" }, Classic = { fill = "261910", edge = "ffd100" },

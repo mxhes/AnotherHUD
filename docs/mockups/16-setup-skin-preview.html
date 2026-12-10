@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 16: setup skin preview</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .win { --panel:#1c2234; --edge:#3a4566; --inset:#161b2a; --btn:#232a40; --btnedge:#2e3650; --sky:#80d1ff;
+    --gold:#e6ba66; --hint:#9aa8bd; --div:#2e3650; --text:#fff;
+    width: 560px; height: 380px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--edge);
+    border-radius:6px; font:12px Inter,"Segoe UI",sans-serif; color:var(--text); box-shadow:0 6px 24px rgba(0,0,0,.55); overflow:hidden; }
+  .title { height:26px; display:flex; align-items:center; padding:0 10px; border-bottom:1px solid var(--div); font-weight:600; font-size:13px; }
+  .title small { color:var(--hint); font-weight:400; margin-left:8px; }
+  .title .skip { margin-left:auto; color:var(--hint); font-weight:400; font-size:11px; }
+  .step { flex:1; padding:12px 18px 0; overflow:hidden; }
+  .step h3 { margin:0 0 3px; font-size:15px; color:var(--gold); font-weight:600; }
+  .step p { margin:0 0 10px; color:var(--hint); line-height:1.4; }
+  .foot { height:40px; border-top:1px solid var(--div); display:flex; align-items:center; gap:8px; padding:0 12px; }
+  .dots { display:flex; gap:6px; margin:0 auto; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:var(--div); display:block; }
+  .dots i.on { background:var(--sky); }
+  .btn { height:24px; line-height:22px; padding:0 16px; background:var(--btn); border:1px solid var(--btnedge); border-radius:4px; color:#fff; }
+  .btn.off { color:#66758a; border-color:var(--div); }
+  .btn.pri { border-color:var(--sky); }
+
+  /* skin cards: a mini unit frame in each skin */
+  .cards { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .card { border:1px solid var(--btnedge); border-radius:5px; padding:5px; text-align:center; background:var(--inset); color:var(--hint); }
+  .card.on { border-color:var(--sky); color:#fff; box-shadow:0 0 0 1px var(--sky) inset; }
+  .card .lbl { margin-top:4px; }
+
+  /* the mini frames (same pieces in the cards and the large preview) */
+  .uf { position:relative; display:flex; align-items:center; gap:5px; padding:5px; }
+  .uf .ring { flex:none; border-radius:50%; background:radial-gradient(circle at 40% 35%,#7a8, #364 60%,#1a2a1c); }
+  .uf .bars { flex:1; display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .uf .nm { font-size:9px; line-height:1; white-space:nowrap; overflow:hidden; display:flex; justify-content:space-between; }
+  .uf .hp, .uf .pw { position:relative; background:#0b0d14; overflow:hidden; }
+  .uf .hp i, .uf .pw i { position:absolute; left:0; top:0; bottom:0; display:block; }
+  .uf .hp i { width:78%; background:#3fa34d; }
+  .uf .pw i { width:55%; background:#3c7dd9; }
+
+  .s-modern { background:#1c2234; border:1px solid #3a4566; border-radius:5px; font-family:Inter,"Segoe UI",sans-serif; }
+  .s-modern .ring { border:2px solid #80d1ff; }
+  .s-modern .hp, .s-modern .pw { border-radius:2px; }
+  .s-modern .hp i { background:linear-gradient(#49b559,#3a9a49); } .s-modern .pw i { background:linear-gradient(#4a8be6,#3a74c8); }
+
+  .s-classic { background:#261910; border:2px solid #8c6b3e; border-radius:8px; font-family:Georgia,serif; box-shadow:0 0 0 1px #000 inset; }
+  .s-classic .ring { border:2px solid #ffd100; box-shadow:0 0 0 1px #000; }
+  .s-classic .hp, .s-classic .pw { border:1px solid #000; }
+  .s-classic .hp i { background:#3fa34d; } .s-classic .pw i { background:#3c7dd9; }
+
+  .s-forge { background:#2a1c10; border:3px solid; border-color:#d8b46a #5a4020 #3a2810 #b08a48; font-family:Georgia,serif; }
+  .s-forge .ring { border:3px solid; border-color:#d8b46a #5a4020 #3a2810 #b08a48; }
+  .s-forge .hp, .s-forge .pw { border:1px solid; border-color:#000 #6a5030 #6a5030 #000; }
+  .s-forge .hp i { background:linear-gradient(#4cb85c,#2f8040); } .s-forge .pw i { background:linear-gradient(#4a8be6,#2a5aa8); }
+
+  .s-slate { background:#232830; border:1px solid #9aa8bd; font-family:Georgia,serif; }
+  .s-slate .ring { border:1px solid #9aa8bd; }
+  .s-slate .hp i, .s-slate .pw i { filter:saturate(.7); }
+
+  .s-blizzard { background:linear-gradient(135deg,rgba(80,72,64,.92),rgba(52,46,40,.94)); border:2px solid #8c6b3e; border-radius:6px; font-family:"Friz Quadrata TT",Georgia,serif; box-shadow:0 0 0 1px #000 inset; }
+  .s-blizzard .ring { border:2px solid #ffd100; box-shadow:0 0 0 1px #000, 0 0 4px rgba(255,209,0,.5); }
+  .s-blizzard .hp, .s-blizzard .pw { border:1px solid #000; background:#1a1612; }
+  .s-blizzard .hp i { background:linear-gradient(#5bbf5e,#2f7d33); } .s-blizzard .pw i { background:linear-gradient(#5a9ae8,#2b5fb0); }
+
+  .card .uf { font-size:9px; }
+  .card .ring { width:20px; height:20px; }
+  .card .hp { height:7px; } .card .pw { height:5px; }
+  .card .nm { display:none; }
+
+  /* large preview of the picked skin */
+  .pv { margin-top:10px; padding:10px; border:1px solid var(--div); border-radius:5px; background:var(--inset); display:flex; gap:12px; align-items:center; }
+  .pv .col { display:flex; flex-direction:column; gap:7px; }
+  .pv .uf { width:180px; }
+  .pv .ring { width:34px; height:34px; }
+  .pv .hp { height:11px; } .pv .pw { height:7px; }
+  .pv .nm { font-size:11px; color:#fff; margin-bottom:1px; }
+  .pv .cast { width:180px; height:13px; position:relative; overflow:hidden; background:#0b0d14; font-size:9px; line-height:13px; text-align:center; color:#fff; }
+  .pv .cast i { position:absolute; left:0; top:0; bottom:0; width:62%; background:#d8a03a; z-index:0; }
+  .pv .cast b { position:relative; font-weight:400; z-index:1; }
+  .pv .side { display:flex; flex-direction:column; gap:7px; align-items:flex-start; }
+  .btns { display:flex; gap:4px; }
+  .btns u { display:block; width:26px; height:26px; text-decoration:none; background:linear-gradient(135deg,#6a5a4a,#2a241c); }
+  .pv.p-modern .btns u { border:1px solid #3a4566; border-radius:4px; background:linear-gradient(135deg,#4a5a7a,#1a2036); }
+  .pv.p-classic .btns u { border:2px solid #8c6b3e; border-radius:3px; }
+  .pv.p-forge .btns u { border:2px solid; border-color:#d8b46a #5a4020 #3a2810 #b08a48; }
+  .pv.p-slate .btns u { border:1px solid #9aa8bd; }
+  .pv.p-blizzard .btns u { border:2px solid #8c6b3e; box-shadow:0 0 0 1px #000; }
+  .mm { width:56px; height:56px; background:radial-gradient(circle at 40% 40%,#5d7a52,#2c3d2a); position:relative; }
+  .mm:after { content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:#fff; }
+  .pv.p-modern .mm { border:2px solid #3a4566; border-radius:8px; }
+  .pv.p-classic .mm, .pv.p-blizzard .mm { border:3px solid #8c6b3e; border-radius:50%; box-shadow:0 0 0 1px #000; }
+  .pv.p-forge .mm { border:3px solid; border-color:#d8b46a #5a4020 #3a2810 #b08a48; }
+  .pv.p-slate .mm { border:1px solid #9aa8bd; }
+  .cap { color:#b9ae9a; font-size:12px; margin:0 0 6px; }
+  .grid { display:flex; gap:26px; flex-wrap:wrap; margin:10px 0 24px; }
+  .pick { margin-top:14px; padding:10px 12px; border:1px solid #3a2e1f; color:#b9ae9a; max-width:1000px; line-height:1.5; }
+</style></head>
+<body>
+<h1>Mockup 16: setup, skin preview</h1>
+<p class="lead">Step 1 of the setup with a real preview. Each skin card now shows a small unit frame in that skin (border style, portrait ring, bar fill). Below the cards a larger preview of the picked skin shows a Player frame, a cast bar, a Target frame, action buttons and a minimap corner, so the choice is visible even when the real frames sit behind the window. The preview follows the card you click; the real frames still change as before.</p>
+
+<div class="grid">
+
+<div><div class="cap">Step 1, Modern picked</div>
+<div class="win">
+  <div class="title">AnotherHUD setup<small>1 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>Welcome to AnotherHUD</h3>
+    <p>Pick a look. It applies to all unit frames, bars and the minimap at once, and you can change it any time in the options window.</p>
+    <div class="cards">
+      <div class="card on"><div class="uf s-modern"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Modern</div></div>
+      <div class="card"><div class="uf s-classic"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Classic</div></div>
+      <div class="card"><div class="uf s-forge"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Forge</div></div>
+      <div class="card"><div class="uf s-slate"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Slate</div></div>
+      <div class="card"><div class="uf s-blizzard"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Blizzard</div></div>
+    </div>
+    <div class="pv p-modern">
+      <div class="col">
+        <div class="uf s-modern"><span class="ring"></span><span class="bars"><span class="nm"><span>Wren</span><span>5.2K</span></span><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div>
+        <div class="s-modern cast"><i></i><b>Frostbolt</b></div>
+      </div>
+      <div class="col">
+        <div class="uf s-modern"><span class="ring" style="background:radial-gradient(circle at 40% 35%,#c88,#633 60%,#2a1010)"></span><span class="bars"><span class="nm"><span>Gruk</span><span>100%</span></span><span class="hp"><i style="width:100%;background:#c44"></i></span><span class="pw"><i style="width:30%"></i></span></span></div>
+      </div>
+      <div class="side"><div class="btns"><u></u><u></u><u></u></div><div class="mm"></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn off">Back</span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><span class="btn pri">Next</span></div>
+</div></div>
+
+<div><div class="cap">Step 1, Blizzard picked (window turns into the Blizzard look; same layout)</div>
+<div class="win" style="--panel:#1b1510;--edge:#6b5a33;--inset:#0b0907;--btn:#3a2a14;--btnedge:#8a6d2f;--sky:#ffd100;--gold:#ffd100;--hint:#b9a97f;--div:#4a3b1f;font-family:'Friz Quadrata TT',Georgia,serif;border:2px solid #6b5a33;border-radius:3px">
+  <div class="title">AnotherHUD setup<small>1 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>Welcome to AnotherHUD</h3>
+    <p>Pick a look. It applies to all unit frames, bars and the minimap at once, and you can change it any time in the options window.</p>
+    <div class="cards">
+      <div class="card"><div class="uf s-modern"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Modern</div></div>
+      <div class="card"><div class="uf s-classic"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Classic</div></div>
+      <div class="card"><div class="uf s-forge"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Forge</div></div>
+      <div class="card"><div class="uf s-slate"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Slate</div></div>
+      <div class="card on"><div class="uf s-blizzard"><span class="ring"></span><span class="bars"><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div><div class="lbl">Blizzard</div></div>
+    </div>
+    <div class="pv p-blizzard">
+      <div class="col">
+        <div class="uf s-blizzard"><span class="ring"></span><span class="bars"><span class="nm"><span>Wren</span><span>5.2K</span></span><span class="hp"><i></i></span><span class="pw"><i></i></span></span></div>
+        <div class="s-blizzard cast"><i></i><b>Frostbolt</b></div>
+      </div>
+      <div class="col">
+        <div class="uf s-blizzard"><span class="ring" style="background:radial-gradient(circle at 40% 35%,#c88,#633 60%,#2a1010)"></span><span class="bars"><span class="nm"><span>Gruk</span><span>100%</span></span><span class="hp"><i style="width:100%;background:#c44"></i></span><span class="pw"><i style="width:30%"></i></span></span></div>
+      </div>
+      <div class="side"><div class="btns"><u></u><u></u><u></u></div><div class="mm"></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn off">Back</span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><span class="btn pri">Next</span></div>
+</div></div>
+
+</div>
+
+<div class="pick">Also in this change (no art): the step 3 option rows get more height so the longer hint lines no longer run into the row below. The other skins (Classic, Forge, Slate) use the same preview pieces with their own border, ring and bar fill; only Modern and Blizzard are shown in full here.</div>
+</body></html>

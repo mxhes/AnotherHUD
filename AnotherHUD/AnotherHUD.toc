@@ -80,6 +80,7 @@ Core/CVarApply.lua
 Core/QoLCameraRules.lua
 Core/QoLShotRules.lua
 Core/QoLGraphicsRules.lua
+Core/OptionsPages.lua
 EditMode/Snap.lua
 EditMode/Panel.lua
 EditMode/Glue.lua
@@ -130,7 +131,8 @@ QoL/Camera.lua
 QoL/Screenshot.lua
 QoL/Graphics.lua
 UI/Settings.lua
-UI/SettingsSection.xml
+UI/OptionsWindow.lua
+UI/MinimapButton.lua
 UI/RingButtons.lua
 UI/RingSetup.lua
 UI/RingPicker.lua

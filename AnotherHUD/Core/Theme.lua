@@ -520,6 +520,43 @@ Theme.skins = {
 Theme.skinOrder = { "modern", "classic", "forge", "slate", "blizzard" }
 Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate", "Blizzard" }
 
+-- The options window (APPROVED.md §13, mockup 13). Sizes in px. Two looks:
+-- Blizzard skin -> "blizzard", every other skin -> "modern" (Polaris).
+Theme.options = {
+  width = 660, height = 420, title = 26, nav = 128, navItem = 24, navGap = 2, navBar = 2,
+  footer = 34, pad = 10, pagePad = 14, row = 22, box = 14, fold = 22, control = 150,
+  colGap = 16, scrollBar = 4, menuWidth = 170, menuRow = 22,
+}
+
+local OPTIONS_LOOKS = {
+  modern = {
+    panel = "1c2234", edge = "3a4566", inset = "161b2a", button = "232a40", buttonEdge = "2e3650",
+    accent = "80d1ff", gold = "e6ba66", hint = "9aa8bd", divider = "2e3650", text = "ffffff",
+    font = Theme.fontFiles.inter, fontBold = Theme.fontFiles.interSemiBold, border = "rounded",
+  },
+  blizzard = {
+    panel = "1b1510", edge = "6b5a33", inset = "0b0907", button = "3a2a14", buttonEdge = "8a6d2f",
+    accent = "ffd100", gold = "ffd100", hint = "b9a97f", divider = "4a3b1f", text = "ffffff",
+    font = Theme.fontFiles.game, fontBold = Theme.fontFiles.game, border = "round",
+  },
+}
+
+-- The window look for a skin (a label such as "Blizzard", an id, or nil):
+-- { id, colors = { name = {r, g, b, 1} }, font, fontBold, border }.
+function Theme.optionsLook(skin)
+  local id = type(skin) == "string" and string.lower(skin) or nil
+  local key = id == "blizzard" and "blizzard" or "modern"
+  local def = OPTIONS_LOOKS[key]
+  local colors = {}
+  for name, hex in pairs(def) do
+    if name ~= "font" and name ~= "fontBold" and name ~= "border" then
+      local r, g, b = Theme.hexToRGB(hex)
+      colors[name] = { r, g, b, 1 }
+    end
+  end
+  return { id = key, colors = colors, font = def.font, fontBold = def.fontBold, border = def.border }
+end
+
 -- What the action bars draw differently from Theme.skins (AnotherBars
 -- v0.1.0): the Blizzard skin keeps Blizzard's own button art (native, the
 -- bars' Look.native) and its own palette. Read with Theme.barSkin. A false

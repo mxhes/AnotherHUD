@@ -6,7 +6,7 @@ local fakes = dofile("tests/fakes.lua")
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
     "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua", "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua",
-    "EditMode/Checklist.lua", "UI/Settings.lua" })
+    "EditMode/Checklist.lua", "UI/Settings.lua", "Core/OptionsPages.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   ns.applied = {}
   local function skinned(id)
@@ -58,90 +58,6 @@ h.test("the dropdown shows the shared skin, else the last pick, else the Player'
   h.eq(ns.UI.Settings.currentSkin(), "Classic")
   ns.Options.set("minimap", "skin", "Slate")
   h.eq(ns.UI.Settings.currentSkin(), "Classic", "mixed: the last pick here")
-end)
-
-h.test("register builds a page with the skin dropdown", function()
-  local ns = load()
-  local made = {}
-  local api = {
-    VarType = { String = "string", Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function(name)
-      made.name = name
-      return { GetID = function() return 7 end }, {}
-    end,
-    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
-      made[var] = { type = vartype, label = label, default = default, get = get, set = set }
-      made.order = made.order or {}
-      made.order[#made.order + 1] = var
-      return var
-    end,
-    CreateDropdown = function(_, setting, options, tooltip)
-      made[setting].control, made[setting].options, made[setting].tooltip = "dropdown", options, tooltip
-    end,
-    CreateCheckbox = function(_, setting, tooltip)
-      made[setting].control, made[setting].tooltip = "checkbox", tooltip
-    end,
-    CreateControlTextContainer = function()
-      local data = {}
-      return { Add = function(_, v, text) data[#data + 1] = { v, text } end, GetData = function() return data end }
-    end,
-    RegisterAddOnCategory = function() made.registered = true end,
-    OpenToCategory = function(id) made.opened = id end,
-  }
-  fakes.withGlobals({ Settings = api }, function()
-    ns.UI.Settings.register()
-    h.eq(made.name, "AnotherHUD")
-    h.eq(made.order, { "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW", "ANOTHERHUD_PROFILE",
-      "ANOTHERHUD_TOOLTIP_CLASSCOLOR", "ANOTHERHUD_TOOLTIP_SHOWTARGET",
-      "ANOTHERHUD_TOOLTIP_GUILDRANK", "ANOTHERHUD_TOOLTIP_SHOWIDS" })
-    local skin = made.ANOTHERHUD_SKIN
-    h.eq(skin.default, "Modern")
-    h.eq(skin.get(), "Modern")
-    skin.set("Forge")
-    h.eq(ns.Options.get("minimap", "skin"), "Forge")
-    h.eq(skin.options()[1], { "Modern", "Modern" })
-    local font = made.ANOTHERHUD_FONT
-    h.eq({ font.label, font.default, font.control }, { "Font", "Skin font", "dropdown" })
-    h.eq(font.options()[1], { "Skin font", "Skin font" })
-    h.eq(#font.options(), #ns.Fonts.names)
-    font.set("Arial Narrow")
-    h.eq(ns.Options.get("target", "fontFace"), "Arial Narrow")
-    local outline = made.ANOTHERHUD_OUTLINE
-    h.eq({ outline.default, outline.control }, { "Thin", "dropdown" })
-    h.eq(outline.options()[3], { "Thick", "Thick" })
-    local shadow = made.ANOTHERHUD_SHADOW
-    h.eq({ shadow.type, shadow.default, shadow.control, shadow.get() }, { "boolean", false, "checkbox", false })
-    shadow.set(true)
-    h.eq(ns.Options.get("player", "fontShadow"), true)
-    h.eq(made.registered, true)
-    ns.UI.Settings.open("player")
-    h.eq(made.opened, 7)
-  end)
-end)
-
-h.test("a register that fails half way leaves open() without a category", function()
-  local ns = load()
-  local opened = 0
-  local api = {
-    VarType = { String = "string", Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
-    RegisterProxySetting = function() error("boom") end,
-    OpenToCategory = function() opened = opened + 1 end,
-  }
-  fakes.withGlobals({ Settings = api }, function()
-    h.eq((pcall(ns.UI.Settings.register)), false)
-    ns.UI.Settings.open()
-    h.eq(opened, 0)
-  end)
-end)
-
-h.test("without Blizzard's Settings API nothing breaks", function()
-  local ns = load()
-  fakes.withGlobals({ Settings = fakes.NIL, SlashCmdList = fakes.NIL }, function()
-    ns.UI.Settings.register()
-    ns.UI.Settings.open()
-    ns.UI.Settings.registerSlash()
-  end)
 end)
 
 h.test("/ahud and /anotherhud open the page", function()
@@ -308,151 +224,6 @@ h.test("qolGroups lists QoL group modules only", function()
   h.eq(ns.UI.Settings.qolGroups(), { { id = "qolsystems", label = "Edit Mode frames", tooltip = "Adds a Hide checkbox" } })
 end)
 
-h.test("register adds one checkbox per QoL group that toggles the module", function()
-  local ns = qolNs()
-  local made, headers = {}, {}
-  local api = {
-    VarType = { String = "string", Boolean = "boolean" },
-    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
-      made[var] = { type = vartype, label = label, default = default, get = get, set = set }
-      return var
-    end,
-    CreateDropdown = function() end,
-    CreateCheckbox = function(_, setting, tooltip) made[setting].control, made[setting].tooltip = "checkbox", tooltip end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-    RegisterAddOnCategory = function() end,
-  }
-  local layout = { AddInitializer = function(_, init) headers[#headers + 1] = init.text end }
-  api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
-  -- the header maker is a global in Blizzard's UI, not a Settings field
-  fakes.withGlobals({ Settings = api,
-    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
-    ns.UI.Settings.register()
-    local box = made.ANOTHERHUD_QOL_QOLSYSTEMS
-    h.eq({ box.type, box.label, box.default, box.control, box.tooltip },
-      { "boolean", "Edit Mode frames", false, "checkbox", "Adds a Hide checkbox" })
-    h.eq(box.get(), false)
-    box.set(true)
-    h.eq(ns.Modules.isEnabled("qolsystems"), true)
-    h.eq(box.get(), true)
-    h.eq(headers, { "Profiles", "Quality of life", "Tooltip" })
-  end)
-end)
-
-h.test("no section header when the header API is missing", function()
-  local ns = qolNs()
-  local made = {}
-  local api = {
-    VarType = {},
-    RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, {} end,
-    RegisterProxySetting = function(_, var) made[var] = true return var end,
-    CreateDropdown = function() end, CreateCheckbox = function() end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-    RegisterAddOnCategory = function() end,
-  }
-  fakes.withGlobals({ Settings = api, CreateSettingsListSectionHeaderInitializer = fakes.NIL }, function()
-    ns.UI.Settings.register()
-    h.eq(made.ANOTHERHUD_QOL_QOLSYSTEMS, true)
-  end)
-end)
-
-h.test("the Windows list has one checkbox per window and no button; the checkbox ticks the child",
-  function()
-    local ns = qolNs()
-    ns.Modules.define{ id = "qolwindows", label = "Windows", kind = "misc", qol = true, defaultEnabled = false,
-      tooltip = "Lets you move windows", onToggle = function() end }
-    for _, w in ipairs({ { "character", "Character" }, { "bags", "Bags" } }) do
-      ns.Modules.define{ id = "qol:" .. w[1], parent = "qolwindows", kind = "misc", label = w[2],
-        defaultEnabled = false, entry = { id = w[1] } }
-    end
-    local checked = {}
-    ns.QoL = { Windows = {
-      setChecked = function(id, on) checked[#checked + 1] = { id, on }; ns.Modules.setEnabled(id, on) end,
-    } }
-    local made, order, inits = {}, {}, {}
-    local api = {
-      VarType = { String = "string", Boolean = "boolean" },
-      RegisterProxySetting = function(_, var, vartype, label, default, get, set)
-        made[var] = { type = vartype, label = label, default = default, get = get, set = set }
-        return var
-      end,
-      CreateDropdown = function() end,
-      CreateCheckbox = function(_, setting, tooltip)
-        made[setting].control, made[setting].tooltip = "checkbox", tooltip
-        order[#order + 1] = setting
-        inits[#inits + 1] = "box:" .. made[setting].label
-      end,
-      CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-      RegisterAddOnCategory = function() end,
-    }
-    local layout = { AddInitializer = function(_, init)
-      inits[#inits + 1] = init.name and ("button:" .. init.name) or ("header:" .. init.text)
-    end }
-    api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
-    -- Forever's button maker takes no click handler and asserts: never called
-    fakes.withGlobals({ Settings = api,
-      CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end,
-      CreateSettingsButtonInitializer = function() error("assertion failed!") end }, function()
-      ns.UI.Settings.register()
-    end)
-    h.eq(inits, { "box:Text shadow", "header:Profiles", "header:Quality of life", "box:Edit Mode frames",
-      "header:Tooltip", "box:Class colors", "box:Show target", "box:Show guild rank",
-      "box:Show item / spell IDs", "header:Windows", "box:Windows", "box:Character", "box:Bags" })
-    local char = made.ANOTHERHUD_QOL_WINDOW_CHARACTER
-    h.eq({ char.type, char.label, char.default, char.control, char.tooltip },
-      { "boolean", "Character", false, "checkbox", "Move in Edit Mode" })
-    h.eq(made.ANOTHERHUD_QOL_WINDOW_BAGS.label, "Bags")
-    h.eq(char.get(), false)
-    char.set(true)
-    h.eq(checked, { { "qol:character", true } })
-    -- the child's own flag: ticked even while the switch is off
-    h.eq(ns.Modules.isEnabled("qolwindows"), false)
-    h.eq(char.get(), true)
-    char.set(false)
-    h.eq(char.get(), false)
-  end)
-
--- A fake Settings API recording categories, subcategories and what went where.
-local function pagesApi(opts)
-  opts = opts or {}
-  local rec = { subs = {}, settings = {}, opened = {}, headers = {} }
-  local function cat(n) return { GetID = function() return n end, n = n } end
-  local main = cat(7)
-  rec.main = main
-  rec.mainLayout = { name = "main", AddInitializer = function(_, init)
-    rec.headers[#rec.headers + 1] = init.text or init.name
-  end }
-  local api = {
-    VarType = { String = "string", Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function() return main, rec.mainLayout end,
-    RegisterProxySetting = function(c, var, _, label)
-      rec.settings[var] = { cat = c, label = label }
-      return var
-    end,
-    CreateDropdown = function() end,
-    CreateCheckbox = function() end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-    RegisterAddOnCategory = function(c) rec.registered = (rec.registered or 0) + 1; rec.registeredCat = c end,
-    OpenToCategory = function(id) rec.opened[#rec.opened + 1] = id end,
-  }
-  if opts.sub == "nolayout" then
-    api.RegisterVerticalLayoutSubcategory = function(parent, name)
-      local c = cat(8 + #rec.subs)
-      rec.subs[#rec.subs + 1] = { parent = parent, name = name, cat = c }
-      return c, nil
-    end
-  elseif opts.sub == "ok" then
-    api.RegisterVerticalLayoutSubcategory = function(parent, name)
-      local c = cat(8 + #rec.subs)
-      rec.subs[#rec.subs + 1] = { parent = parent, name = name, cat = c }
-      return c, { name = name, AddInitializer = function(_, init) rec.headers[#rec.headers + 1] = init.text or init.name end }
-    end
-  elseif opts.sub == "throws" then
-    api.RegisterVerticalLayoutSubcategory = function() error("boom") end
-  end
-  return api, rec
-end
-
 local function pagesNs()
   local ns = qolNs()
   ns.Modules.define{ id = "bar1", label = "Action Bar 1", kind = "bar", group = "actionbars" }
@@ -483,53 +254,6 @@ h.test("pageOf sorts a module id into its options page", function()
   h.eq(pageOf("general"), "general")
 end)
 
-h.test("with sub-pages: General on the main page, QoL and Windows on their own", function()
-  local ns = pagesNs()
-  local api, rec = pagesApi({ sub = "ok" })
-  fakes.withGlobals({ Settings = api }, function()
-    ns.UI.Settings.register()
-    h.eq(#rec.subs, 2)
-    h.eq({ rec.subs[1].name, rec.subs[2].name }, { "Action bars", "Quality of life" })
-    h.eq(rec.subs[1].parent == rec.main and rec.subs[2].parent == rec.main, true)
-    h.eq(rec.registered, 1)
-    h.eq(rec.registeredCat == rec.main, true)
-    for _, var in ipairs({ "ANOTHERHUD_SKIN", "ANOTHERHUD_FONT", "ANOTHERHUD_OUTLINE", "ANOTHERHUD_SHADOW" }) do
-      h.eq(rec.settings[var].cat == rec.main, true, var)
-    end
-    local qol = rec.subs[2].cat
-    h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == qol, true)
-    h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == qol, true)
-    ns.UI.Settings.open("bar1")
-    ns.UI.Settings.open("qolsystems")
-    ns.UI.Settings.open("player")
-    ns.UI.Settings.open()
-    ns.UI.Settings.open("qol")
-    h.eq(rec.opened, { 8, 9, 7, 7, 9 })
-  end)
-end)
-
-for _, mode in ipairs({ "missing", "throws", "nolayout" }) do
-  h.test("without the subcategory call (" .. mode .. ") everything is on the main page", function()
-    local ns = pagesNs()
-    local api, rec = pagesApi({ sub = mode })
-    local headers = {}
-    fakes.withGlobals({ Settings = api,
-      CreateSettingsListSectionHeaderInitializer = function(text) headers[#headers + 1] = text return { text = text } end },
-      function()
-        ns.UI.Settings.register()
-        h.eq(#rec.subs, mode == "nolayout" and 2 or 0)
-        -- a subcategory without its layout: the whole page goes on the main one
-        h.eq(rec.settings.ANOTHERHUD_BAR_BAR1.cat == rec.main, true)
-        h.eq(rec.headers, { "Profiles", "Action bars", "Quality of life", "Tooltip", "Windows" })
-        h.eq(rec.settings.ANOTHERHUD_QOL_QOLSYSTEMS.cat == rec.main, true)
-        h.eq(rec.settings.ANOTHERHUD_QOL_WINDOW_CHAT.cat == rec.main, true)
-        h.eq(rec.registered, 1)
-        ns.UI.Settings.open("bar1")
-        h.eq(rec.opened, { 7 })
-      end)
-  end)
-end
-
 local function barsNs()
   local ns = pagesNs()
   ns.Modules.define{ id = "micromenu", label = "Micro menu", kind = "misc", group = "actionbars" }
@@ -548,53 +272,6 @@ h.test("bars lists the bar modules of the toc in order, not the micro menu, bag 
     h.eq(type(b.label), "string", b.id)
   end
   h.eq(ids, { "bar1", "bar2", "bar3", "bar4", "bar5", "bar6", "bar7", "bar8", "stance", "petbar", "totem" })
-end)
-
-h.test("the Action bars page: a box per bar and the Rings button", function()
-  local ns = barsNs()
-  local api, rec = pagesApi({ sub = "ok" })
-  local boxes, args = {}, nil
-  local rings = 0
-  ns.UI.RingSetup = { open = function() rings = rings + 1 end }
-  api.RegisterProxySetting = function(c, var, vartype, label, default, get, set)
-    rec.settings[var] = { cat = c, label = label, type = vartype, default = default, get = get, set = set }
-    return var
-  end
-  api.CreateCheckbox = function(_, setting, tooltip) boxes[#boxes + 1] = { setting, tooltip } end
-  fakes.withGlobals({ Settings = api,
-    CreateSettingsButtonInitializer = function(...) args = { n = select("#", ...), ... }
-      return { name = "button", click = args[3] } end }, function()
-    ns.UI.Settings.register()
-    local bars = rec.subs[1].cat
-    for _, id in ipairs({ "BAR1", "TOTEM" }) do
-      local s = rec.settings["ANOTHERHUD_BAR_" .. id]
-      h.eq({ s.cat == bars, s.type, s.default }, { true, "boolean", true }, id)
-      h.eq(#s.label <= 24, true)
-      h.eq(s.get(), true)
-    end
-    h.eq(rec.settings.ANOTHERHUD_BAR_BAGBAR, nil)
-    h.eq(rec.settings.ANOTHERHUD_BAR_MICROMENU, nil)
-    for _, b in ipairs(boxes) do
-      if b[1] == "ANOTHERHUD_BAR_BAR1" then h.eq(b[2], "Turns this bar's look on or off") end
-    end
-    h.eq({ args.n, args[1], args[2], args[4], args[5] }, { 5, "Rings", "Rings...", "Opens the radial menu setup", true })
-    args[3]()
-    h.eq(rings, 1)
-    h.eq(rec.settings.ANOTHERHUD_BAR_BAR1.set ~= nil, true)
-  end)
-end)
-
-h.test("a throwing button maker leaves the Action bars page built and open() working", function()
-  local ns = barsNs()
-  local api, rec = pagesApi({ sub = "ok" })
-  fakes.withGlobals({ Settings = api, CreateSettingsButtonInitializer = function() error("assertion failed!") end },
-    function()
-      ns.UI.Settings.register()
-      h.eq(rec.settings.ANOTHERHUD_BAR_BAR1 ~= nil, true)
-      h.eq(rec.registered, 1)
-      ns.UI.Settings.open("bar1")
-      h.eq(rec.opened, { 8 })
-    end)
 end)
 
 h.test("toggleBar: off needs a reload, on creates the bar once and attaches its panel", function()
@@ -627,38 +304,6 @@ h.test("toggleBar of a bar with a default position registers it with the Edit Mo
     System = { attachAll = function() end } }
   h.eq(ns.UI.Settings.toggleBar("totem", true), false)
   h.eq(registered, 1)
-end)
-
-h.test("a bar box setter says the /reload line when the change needs one", function()
-  local ns = barsNs()
-  local api, rec = pagesApi({ sub = "ok" })
-  local said = {}
-  ns.Util.say = function(t) said[#said + 1] = t end
-  api.RegisterProxySetting = function(c, var, _, label, _, _, set)
-    rec.settings[var] = { cat = c, label = label, set = set }
-    return var
-  end
-  ns.Modules.get("bar1").blizzard = { "MainMenuBar" }
-  ns.Modules.get("bar1").frame = {}
-  fakes.withGlobals({ Settings = api }, function()
-    ns.UI.Settings.register()
-    rec.settings.ANOTHERHUD_BAR_BAR1.set(false)
-    h.eq(said, { "Type /reload to apply" })
-  end)
-end)
-
-h.test("open does nothing before register, for an unknown id, or without OpenToCategory", function()
-  local ns = pagesNs()
-  local api, rec = pagesApi({ sub = "ok" })
-  fakes.withGlobals({ Settings = api }, function()
-    ns.UI.Settings.open("nonsense")
-    ns.UI.Settings.open(nil)
-    h.eq(rec.opened, {})
-    ns.UI.Settings.register()
-    api.OpenToCategory = nil
-    ns.UI.Settings.open("bar1")
-    h.eq(rec.opened, {})
-  end)
 end)
 
 h.test("setAll tells the action bars' Style which option changed", function()
@@ -724,304 +369,8 @@ h.test("npcShortcuts lists the npc group in order", function()
   })
 end)
 
-h.test("register adds the NPC shortcuts header and boxes between the switches and Windows", function()
-  local ns = npcNs()
-  local made, headers = {}, {}
-  local api = {
-    VarType = { Boolean = "boolean" },
-    RegisterProxySetting = function(_, var, vartype, label, default, get, set)
-      made[var] = { label = label, default = default, get = get, set = set }
-      return var
-    end,
-    CreateDropdown = function() end,
-    CreateCheckbox = function(_, setting, tooltip) made[setting].tooltip = tooltip end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-    RegisterAddOnCategory = function() end,
-  }
-  local layout = { AddInitializer = function(_, init) headers[#headers + 1] = init.text end }
-  api.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, layout end
-  fakes.withGlobals({ Settings = api,
-    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
-    ns.UI.Settings.register()
-    h.eq(headers, { "Profiles", "Quality of life", "NPC shortcuts", "Looting", "Quests", "Mail", "Items", "Requests", "Errors", "Tooltip", "Camera", "Screenshots", "Graphics", "Windows" })
-    local box = made.ANOTHERHUD_QOL_QOLBANK
-    h.eq({ box.label, box.default, box.tooltip }, { "Instant bank", false, "Opens the bank" })
-    h.eq(box.get(), false)
-    box.set(true)
-    h.eq(ns.Modules.isEnabled("qolbank"), true)
-    h.eq(made.ANOTHERHUD_QOL_QOLREPAIR.label, "Auto repair")
-  end)
-end)
-
--- A fake Settings API with sub-pages and Blizzard's fold-out section maker:
--- records the Quality of life page's initializers in order; every checkbox
--- initializer keeps its shown predicates.
-local function foldApi(maker)
-  local rec = { qol = {}, boxes = {}, sections = {}, settings = {}, dropdowns = {} }
-  local function cat(n) return { GetID = function() return n end } end
-  local api = {
-    VarType = { Boolean = "boolean" },
-    RegisterVerticalLayoutCategory = function() return cat(7), { AddInitializer = function() end } end,
-    RegisterProxySetting = function(_, var, _, label, _, get, set)
-      local setting = { var = var, label = label, get = get, set = set }
-      rec.settings[var] = setting
-      return setting
-    end,
-    CreateDropdown = function(_, setting, options)
-      local init = { label = setting.label, shown = {}, options = options }
-      rec.dropdowns[setting.var] = options()
-      function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
-      rec.boxes[setting.label] = init
-      return init
-    end,
-    CreateCheckbox = function(_, setting)
-      local init = { label = setting.label, shown = {} }
-      function init:AddShownPredicate(fn) self.shown[#self.shown + 1] = fn end
-      rec.boxes[setting.label] = init
-      rec.qolLast = init
-      return init
-    end,
-    CreateControlTextContainer = function()
-      local data = {}
-      return { Add = function(_, v, t) data[#data + 1] = { v, t } end, GetData = function() return data end }
-    end,
-    RegisterAddOnCategory = function() end,
-  }
-  api.RegisterVerticalLayoutSubcategory = function(_, name)
-    return cat(8), { AddInitializer = function(_, init)
-      if name == "Quality of life" then rec.qol[#rec.qol + 1] = init.text or init.title end
-    end }
-  end
-  local globals = { Settings = api,
-    CreateSettingsListSectionHeaderInitializer = function(text) return { text = "header:" .. text } end,
-    CreateSettingsExpandableSectionInitializer = maker or function(title)
-      local s = { title = "section:" .. title, data = { expanded = false } }
-      rec.sections[title] = s
-      return s
-    end }
-  return globals, rec
-end
-
--- Whether a checkbox initializer is shown (all its predicates true).
-local function shown(init)
-  for _, fn in ipairs(init.shown) do if not fn() then return false end end
-  return true
-end
-
-h.test("Quality of life page: plain switches, then fold-out NPC shortcuts, Looting and Windows", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local globals, rec = foldApi()
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    -- no heading repeating the page title; three sections, closed
-    h.eq(rec.qol, { "section:NPC shortcuts", "section:Looting", "section:Quests", "section:Mail", "section:Items", "section:Requests", "section:Errors", "section:Tooltip", "section:Camera", "section:Screenshots", "section:Graphics", "section:Windows" })
-    h.eq(shown(rec.boxes["Edit Mode frames"]), true)
-    for _, label in ipairs({ "Instant bank", "Auto repair", "Fast loot", "Windows", "Character" }) do
-      h.eq(shown(rec.boxes[label]), false, label)
-    end
-    rec.sections["Looting"].data.expanded = true
-    h.eq(shown(rec.boxes["Fast loot"]), true)
-    h.eq(shown(rec.boxes["Accept quests"]), false)
-    rec.sections["Quests"].data.expanded = true
-    h.eq(shown(rec.boxes["Accept quests"]), true)
-    h.eq(shown(rec.boxes["Open all mail"]), false)
-    rec.sections["Mail"].data.expanded = true
-    h.eq(shown(rec.boxes["Open all mail"]), true)
-    h.eq(shown(rec.boxes["Auto-type DELETE"]), false)
-    rec.sections["Items"].data.expanded = true
-    h.eq(shown(rec.boxes["Auto-type DELETE"]), true)
-    h.eq(shown(rec.boxes["Decline duels"]), false)
-    rec.sections["Requests"].data.expanded = true
-    h.eq(shown(rec.boxes["Decline duels"]), true)
-    rec.sections["NPC shortcuts"].data.expanded = true
-    h.eq(shown(rec.boxes["Instant bank"]), true)
-    h.eq(shown(rec.boxes["Windows"]), false)
-    rec.sections["Windows"].data.expanded = true
-    h.eq(shown(rec.boxes["Windows"]), true)
-    h.eq(shown(rec.boxes["Character"]), true)
-  end)
-end)
-
-h.test("the Tooltip fold-out has Class colors and Show target, on by default, saved in the Tooltip options", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local globals, rec = foldApi()
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    h.eq(shown(rec.boxes["Class colors"]), false)
-    h.eq(shown(rec.boxes["Show target"]), false)
-    rec.sections["Tooltip"].data.expanded = true
-    h.eq(shown(rec.boxes["Class colors"]), true)
-    h.eq(shown(rec.boxes["Show target"]), true)
-    local setting = rec.settings and rec.settings.ANOTHERHUD_TOOLTIP_CLASSCOLOR
-    h.eq(setting ~= nil, true)
-    h.eq(setting.get(), true)
-    setting.set(false)
-    h.eq(ns.Options.get("tooltip", "classColor"), false)
-    h.eq(rec.settings.ANOTHERHUD_TOOLTIP_SHOWTARGET.get(), true)
-  end)
-end)
-
-h.test("the Camera fold-out: a dropdown and a checkbox, default until changed, saved in the Camera options", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local globals, rec = foldApi()
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
-      h.eq(shown(rec.boxes[label]), false, label)
-    end
-    rec.sections["Camera"].data.expanded = true
-    for _, label in ipairs({ "Camera follow", "Reduce camera motion" }) do
-      h.eq(shown(rec.boxes[label]), true, label)
-    end
-    local follow, calm = rec.settings.ANOTHERHUD_CAMERA_FOLLOW, rec.settings.ANOTHERHUD_CAMERA_CALM
-    h.eq({ follow.get(), calm.get() }, { "default", false })
-    h.eq(rec.dropdowns.ANOTHERHUD_CAMERA_FOLLOW, { { "default", "Game default" }, { "smart", "Smart" },
-      { "always", "Always" }, { "never", "Never" } })
-    follow.set("999") -- not a choice: ignored
-    h.eq(ns.Options.get("camera", "follow"), "default")
-    follow.set("never")
-    calm.set(true)
-    h.eq({ ns.Options.get("camera", "follow"), ns.Options.get("camera", "calm") }, { "never", true })
-    h.eq({ follow.get(), calm.get() }, { "never", true })
-  end)
-end)
-
-h.test("the Screenshots fold-out has the switch, hidden until opened, and it turns the module on", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local globals, rec = foldApi()
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    h.eq(shown(rec.boxes["Hide UI for screenshots"]), false)
-    rec.sections["Screenshots"].data.expanded = true
-    h.eq(shown(rec.boxes["Hide UI for screenshots"]), true)
-    local s = rec.settings.ANOTHERHUD_QOL_QOLSHOT
-    h.eq(s.get(), false)
-    s.set(true)
-    h.eq(ns.Modules.isEnabled("qolshot"), true)
-    h.eq(ns.UI.Settings.pageOf("qolshot"), "qol")
-  end)
-end)
-
-h.test("the Graphics fold-out: a checkbox and four dropdowns, default until changed, saved in the Graphics options", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local globals, rec = foldApi()
-  local labels = { "HDR output", "HDR strength", "Grass density", "View distance", "Bloom" }
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    for _, label in ipairs(labels) do h.eq(shown(rec.boxes[label]), false, label) end
-    rec.sections["Graphics"].data.expanded = true
-    for _, label in ipairs(labels) do h.eq(shown(rec.boxes[label]), true, label) end
-    local S = rec.settings
-    local hdr, factor, grass, distance, bloom = S.ANOTHERHUD_GRAPHICS_HDR, S.ANOTHERHUD_GRAPHICS_HDRFACTOR,
-      S.ANOTHERHUD_GRAPHICS_GRASS, S.ANOTHERHUD_GRAPHICS_DISTANCE, S.ANOTHERHUD_GRAPHICS_BLOOM
-    h.eq({ hdr.get(), factor.get(), grass.get(), distance.get(), bloom.get() },
-      { false, "default", "default", "default", "default" })
-    h.eq(rec.dropdowns.ANOTHERHUD_GRAPHICS_GRASS[1], { "default", "Game default" })
-    h.eq(#rec.dropdowns.ANOTHERHUD_GRAPHICS_BLOOM, 4)
-    grass.set("999") -- not a choice: ignored
-    h.eq(ns.Options.get("graphics", "grass"), "default")
-    hdr.set(true)
-    factor.set("1.3")
-    grass.set("128")
-    distance.set("9")
-    bloom.set("soft")
-    local o = function(k) return ns.Options.get("graphics", k) end
-    h.eq({ o("hdr"), o("hdrFactor"), o("grass"), o("distance"), o("bloom") }, { true, "1.3", "128", "9", "soft" })
-    h.eq({ hdr.get(), factor.get(), grass.get(), distance.get(), bloom.get() }, { true, "1.3", "128", "9", "soft" })
-  end)
-end)
-
 h.test("pageOf sorts the Graphics module into qol", function()
   h.eq(npcNs().UI.Settings.pageOf("graphics"), "qol")
-end)
-
-h.test("a fold-out section answers its height (Forever's maker leaves GetExtent to the caller)", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local made = {}
-  local globals = foldApi(function(title)
-    local s = { title = "section:" .. title, data = {},
-      GetExtent = function() error("Implement GetExtent") end }
-    made[#made + 1] = s
-    return s
-  end)
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    h.eq(#made, 13)
-    for _, s in ipairs(made) do
-      local ok, extent = pcall(s.GetExtent, s)
-      h.eq(ok and type(extent) == "number" and extent > 0, true, s.title)
-    end
-  end)
-end)
-
-h.test("a fold-out section draws with AnotherHUD's template", function()
-  local ns = npcNs()
-  ns.QoL = { Windows = { setChecked = function() end } }
-  local made = {}
-  local globals = foldApi(function(title)
-    local s = { title = "section:" .. title, data = { name = title }, frameTemplate = "SettingsExpandableSectionTemplate" }
-    made[#made + 1] = s
-    return s
-  end)
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    h.eq(made[1].frameTemplate, "AnotherHUDSettingsSectionTemplate")
-    h.eq(made[1].data.name, "Profiles")
-  end)
-end)
-
--- A fake section frame of the template: Button.Right records its atlas.
-local function sectionFrame(init)
-  local f = { Button = { Right = {} } }
-  function f.Button.Right:SetAtlas(a) self.atlas = a end
-  function f:GetElementData() return init end
-  function f:SetHeight(v) self.height = v end
-  return f
-end
-
-h.test("the section template: height, arrow and a list redraw on a click", function()
-  load()
-  local M = _G.AnotherHUDSettingsSectionMixin
-  local init = { data = { name = "Windows", expanded = false } }
-  local f = sectionFrame(init)
-  for k, v in pairs(M) do f[k] = v end
-  local repaired, parentInit = 0, 0
-  fakes.withGlobals({
-    SettingsInbound = { RepairDisplay = function() repaired = repaired + 1 end },
-    SettingsExpandableSectionMixin = { Init = function(self, i) parentInit = parentInit + 1; self.inited = i end },
-  }, function()
-    h.eq(f:CalculateHeight(), 25)
-    f:Init(init)
-    h.eq({ parentInit, f.inited == init, f.Button.Right.atlas }, { 1, true, "Options_ListExpand_Right" })
-    init.data.expanded = true
-    f:OnExpandedChanged(true)
-    h.eq(f.Button.Right.atlas, "Options_ListExpand_Right_Expanded")
-    h.eq(repaired, 1)
-  end)
-  -- without the redraw call: no error
-  fakes.withGlobals({ SettingsInbound = fakes.NIL }, function() f:OnExpandedChanged(false) end)
-  h.eq(f.Button.Right.atlas, "Options_ListExpand_Right")
-end)
-
-h.test("a missing or throwing fold-out maker leaves plain headers with every row shown", function()
-  for _, maker in ipairs({ fakes.NIL, function() error("assertion failed!") end }) do
-    local ns = npcNs()
-    ns.QoL = { Windows = { setChecked = function() end } }
-    local globals, rec = foldApi(maker)
-    fakes.withGlobals(globals, function()
-      ns.UI.Settings.register()
-      h.eq(rec.qol, { "header:NPC shortcuts", "header:Looting", "header:Quests", "header:Mail", "header:Items", "header:Requests", "header:Errors", "header:Tooltip", "header:Camera", "header:Screenshots", "header:Graphics", "header:Windows" })
-      for _, label in ipairs({ "Instant bank", "Fast loot", "Windows", "Character" }) do
-        h.eq(shown(rec.boxes[label]), true, label)
-      end
-    end)
-  end
 end)
 
 h.test("pageOf sorts the NPC shortcuts into qol", function()
@@ -1036,33 +385,6 @@ end)
 
 h.test("pageOf sorts Fast loot into qol", function()
   h.eq(npcNs().UI.Settings.pageOf("qolfastloot"), "qol")
-end)
-
-h.test("the Looting box turns Fast loot on", function()
-  local ns = npcNs()
-  local made = {}
-  local api = {
-    VarType = { Boolean = "boolean" },
-    RegisterProxySetting = function(_, var, _, label, default, get, set)
-      made[var] = { label = label, default = default, get = get, set = set }
-      return var
-    end,
-    CreateDropdown = function() end,
-    CreateCheckbox = function() end,
-    CreateControlTextContainer = function() return { Add = function() end, GetData = function() return {} end } end,
-    RegisterAddOnCategory = function() end,
-  }
-  api.RegisterVerticalLayoutCategory = function()
-    return { GetID = function() return 7 end }, { AddInitializer = function() end }
-  end
-  fakes.withGlobals({ Settings = api,
-    CreateSettingsListSectionHeaderInitializer = function(text) return { text = text } end }, function()
-    ns.UI.Settings.register()
-    local box = made.ANOTHERHUD_QOL_QOLFASTLOOT
-    h.eq({ box.label, box.default, box.get() }, { "Fast loot", false, false })
-    box.set(true)
-    h.eq(ns.Modules.isEnabled("qolfastloot"), true)
-  end)
 end)
 
 h.test("pageOf sorts Quieter error text into qol", function()
@@ -1139,15 +461,6 @@ h.test("removeProfile deletes others and refuses Default and the active one", fu
   h.eq(#ns.said, 3)
 end)
 
-h.test("the General page has a fold-out Profiles; without a button maker nothing breaks", function()
-  local ns = profileNs()
-  local globals, rec = foldApi()
-  fakes.withGlobals(globals, function()
-    ns.UI.Settings.register()
-    h.eq(rec.sections["Profiles"] ~= nil, true)
-  end)
-end)
-
 h.test("/ahud profile commands list, use, create and delete", function()
   local ns = profileNs()
   ns.UI.Settings.profileCommand("")
@@ -1163,17 +476,72 @@ h.test("/ahud profile commands list, use, create and delete", function()
   h.eq(ns.said[1]:find("Can't delete", 1, true), nil)
 end)
 
-h.test("a working button maker puts both buttons into the layout", function()
-  local ns = profileNs()
-  local globals, rec = foldApi()
-  local added = {}
-  globals.CreateSettingsButtonInitializer = function(_, text) return { button = text } end
-  local general = { AddInitializer = function(_, init) added[#added + 1] = init.button or init.text end }
-  globals.Settings.RegisterVerticalLayoutCategory = function() return { GetID = function() return 7 end }, general end
-  fakes.withGlobals(globals, function()
+-- The window entry points ---------------------------------------------------
+h.test("open routes to the options window with the id", function()
+  local ns = load()
+  local got = {}
+  ns.UI.OptionsWindow = { open = function(id) got[#got + 1] = id or "none" end }
+  ns.UI.Settings.open("qolsummon")
+  ns.UI.Settings.open("bars")
+  ns.UI.Settings.open()
+  h.eq(got, { "qolsummon", "bars", "none" })
+end)
+
+h.test("open without a window does nothing", function()
+  local ns = load()
+  ns.UI.Settings.open("bars")
+end)
+
+h.test("register makes a page with a button that opens the window", function()
+  local ns = load()
+  local made, added = {}, {}
+  local api = {
+    RegisterCanvasLayoutCategory = function(frame, name) made.frame, made.name = frame, name return { GetID = function() return 9 end } end,
+    RegisterAddOnCategory = function(cat) added[#added + 1] = cat end,
+  }
+  local opened = 0
+  ns.UI.OptionsWindow = { open = function() opened = opened + 1 end }
+  local client = fakes.client{}
+  fakes.withGlobals({ Settings = api }, function()
     ns.UI.Settings.register()
-    local n = 0
-    for _, text in ipairs(added) do if text == "New profile..." or text == "Delete profile..." then n = n + 1 end end
-    h.eq(n, 2)
   end)
+  client.restore()
+  h.eq(made.name, "AnotherHUD")
+  h.eq(#added, 1)
+  h.eq(ns.UI.Settings.stub, made.frame)
+end)
+
+h.test("register without the canvas API, or when it fails, does nothing", function()
+  local ns = load()
+  local client = fakes.client{}
+  fakes.withGlobals({ Settings = fakes.NIL }, function() ns.UI.Settings.register() end)
+  fakes.withGlobals({ Settings = { RegisterCanvasLayoutCategory = function() error("boom") end,
+    RegisterAddOnCategory = function() end } }, function() ns.UI.Settings.register() end)
+  client.restore()
+  h.eq(ns.UI.Settings.stub, nil)
+end)
+
+h.test("setAll and pickProfile refresh an open options window", function()
+  local ns = load()
+  local n = 0
+  ns.UI.OptionsWindow = { refresh = function() n = n + 1 end }
+  ns.Util.say = function() end
+  ns.db.profiles.Alpha = { modules = {} }
+  ns.UI.Settings.setAll("skin", "Slate")
+  h.eq(n, 1)
+  ns.UI.Settings.pickProfile("Alpha")
+  h.eq(n, 2)
+end)
+
+h.test("version: the TOC version, dev for a missing one or the unfilled packager placeholder", function()
+  local ns = load()
+  local function with(v, expect)
+    fakes.withGlobals({ C_AddOns = v and { GetAddOnMetadata = function() return v end } or fakes.NIL }, function()
+      h.eq(ns.UI.Settings.version(), expect)
+    end)
+  end
+  with("v0.2.0", "v0.2.0")
+  with("@project-version@", "dev")
+  with("", "dev")
+  with(nil, "dev")
 end)

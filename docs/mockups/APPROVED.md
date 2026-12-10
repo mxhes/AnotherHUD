@@ -249,3 +249,18 @@ Approved 2026-12-05: choice 2.
 - Hover keeps priority: under the mouse the edge is sky blue (Modern) or
   the skin's hover color, the glow stays. Classic and Slate: the same green
   on their own edge lines. Blizzard skin: Blizzard's own art, unchanged.
+
+## 13. Options window and minimap button (`13-options-window.html`)
+
+Approved 2026-12-10: icon A, window and menu as shown.
+
+- Options window: AnotherLedger's layout (title bar with version, category
+  list on the left with a 2 px sky-blue bar on the chosen page, fold-out
+  sections, footer buttons "Run setup again" and "Edit Mode"). Pages: General,
+  Action bars, Quality of life, Profiles, then Setup and About. Modern uses
+  the Polaris palette; the Blizzard skin version uses the game's gold and
+  brown.
+- Minimap button: 31 px round, icon A (a small unit frame: a sky-blue ring
+  with a gold center and two bars, green and blue). Left click opens or
+  closes the window, right click opens the menu (Open options, Edit Mode,
+  Run setup again, Hide this button), drag moves it around the rim.

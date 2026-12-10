@@ -397,6 +397,18 @@ ns.Locale.register("deDE", {
   ["Accepts a summon from your group after 5 seconds, not in combat. Decline or accept yourself in that time."] = "Nimmt eine Beschwörung aus deiner Gruppe nach 5 Sekunden an, nicht im Kampf. Nimm sie in der Zeit selbst an oder lehne ab.",
   ["Accepting summon from %s in %d seconds"] = "Beschwörung von %s wird in %d Sekunden angenommen",
   ["Accepted summon from %s"] = "Beschwörung von %s angenommen",
+  -- Options window and minimap button (UI/OptionsWindow.lua, UI/MinimapButton.lua, Core/OptionsPages.lua)
+  ["General"] = "Allgemein",
+  ["About"] = "Info",
+  ["Edit Mode"] = "Bearbeitungsmodus",
+  ["Edit Mode can't open in combat"] = "Der Bearbeitungsmodus lässt sich im Kampf nicht öffnen",
+  ["Open AnotherHUD options"] = "AnotherHUD-Optionen öffnen",
+  ["Open options"] = "Optionen öffnen",
+  ["Hide this button"] = "Diesen Button ausblenden",
+  ["Left click: options"] = "Linksklick: Optionen",
+  ["Right click: menu"] = "Rechtsklick: Menü",
+  ["Drag: move the button"] = "Ziehen: Button verschieben",
+  ["Open this window with the minimap button or /ahud. Edit Mode moves the frames and bars."] = "Dieses Fenster öffnest du mit dem Minimap-Button oder /ahud. Im Bearbeitungsmodus verschiebst du Rahmen und Leisten.",
   -- Thank buffs (QoL/Thanks.lua)
   ["Thank buffs"] = "Danke für Buffs",
   ["Says thanks with an emote when another player buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",

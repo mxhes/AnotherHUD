@@ -21,6 +21,7 @@ Core/BarsCopy.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua
+Core/LookRules.lua
 Core/Look.lua
 Core/Fade.lua
 Core/Totems.lua

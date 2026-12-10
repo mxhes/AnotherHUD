@@ -348,3 +348,20 @@ h.test("optionsLook: Blizzard skin gets the Blizzard window, every other skin th
   h.eq(Theme.optionsLook(nil).id, "modern")
   h.eq({ Theme.options.width, Theme.options.height, Theme.options.nav }, { 660, 420, 128 })
 end)
+
+h.test("colorsOf: a fill colour or alpha gives a derived palette, cached; plain skins keep theirs", function()
+  local Theme = load().Theme
+  local modern = Theme.skins.modern
+  h.eq(rawequal(Theme.colorsOf(modern), Theme.palettes.polaris), true)
+  local flat = { palette = "polaris", fillColor = { 0.1, 0.2, 0.3 } }
+  local p = Theme.colorsOf(flat)
+  h.eq({ p.panelTint[1], p.panelTint[2], p.panelTint[3] }, { 0.1, 0.2, 0.3 })
+  h.eq(p.panelTint[4], Theme.palettes.polaris.panelTint[4])
+  h.eq(p.goldLine, Theme.palettes.polaris.goldLine)
+  h.eq(rawequal(Theme.colorsOf(flat), p), true)
+  h.eq(Theme.palettes.polaris.panelTint[1] ~= 0.1, true)
+  local half = Theme.colorsOf({ palette = "blizzard", fillAlpha = 0.5 })
+  h.eq(half.panelTint[4], Theme.palettes.blizzard.panelTint[4] * 0.5)
+  h.eq(half.panelArtTint[4], Theme.palettes.blizzard.panelArtTint[4] * 0.5)
+  h.eq(Theme.palettes.blizzard.panelTint[4] ~= half.panelTint[4], true)
+end)

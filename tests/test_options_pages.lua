@@ -64,11 +64,11 @@ local function row(s, id)
   for _, r in ipairs(s.rows) do if r.id == id then return r end end
 end
 
-h.test("the pages are General, Action bars, Quality of life, Profiles, About, in that order", function()
+h.test("the pages are General, Action bars, Quality of life, Profiles, Setup, About, in that order", function()
   local ns = load()
   local ids = {}
   for _, p in ipairs(ns.OptionsPages.pages()) do ids[#ids + 1] = p.id end
-  h.eq(ids, { "general", "bars", "qol", "profiles", "about" })
+  h.eq(ids, { "general", "bars", "qol", "profiles", "setup", "about" })
 end)
 
 h.test("General: skin, font, outline and text shadow work on every frame", function()
@@ -171,6 +171,20 @@ h.test("Profiles: the dropdown, New and Delete", function()
   h.eq(shown, "ANOTHERHUD_PROFILE_DELETE")
 end)
 
+h.test("Setup: a text and a button that opens the wizard", function()
+  local ns = load()
+  local opened
+  ns.UI.SetupWizard = { open = function(step) opened = step end }
+  local s = page(ns, "setup").sections[1]
+  h.eq(s.rows[1].type, "text")
+  h.eq(s.rows[2].type, "button")
+  h.eq(s.rows[2].id, "setup-run")
+  s.rows[2].click()
+  h.eq(opened, 1)
+  ns.UI.SetupWizard = nil
+  s.rows[2].click()
+end)
+
 h.test("About: the version and where to open the window", function()
   local ns = load()
   local s = page(ns, "about").sections[1]
@@ -202,7 +216,7 @@ h.test("pageOf sorts a module id into its options page", function()
   for _, id in ipairs({ "qolsystems", "qol:chat", "qol:unknown", "qolsummon", "graphics", "camera" }) do h.eq(pageOf(id), "qol", id) end
   for _, id in ipairs({ "player", "nonsense", false }) do h.eq(pageOf(id), "general", tostring(id)) end
   h.eq(pageOf(nil), "general")
-  for _, id in ipairs({ "general", "bars", "qol", "profiles", "about" }) do h.eq(pageOf(id), id) end
+  for _, id in ipairs({ "general", "bars", "qol", "profiles", "setup", "about" }) do h.eq(pageOf(id), id) end
   h.eq(pageOf("ring:1"), "bars")
 end)
 

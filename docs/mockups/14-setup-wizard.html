@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherHUD mockup 14: first-run setup</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .win { --panel:#1c2234; --edge:#3a4566; --inset:#161b2a; --btn:#232a40; --btnedge:#2e3650; --sky:#80d1ff;
+    --gold:#e6ba66; --hint:#9aa8bd; --div:#2e3650; --text:#fff;
+    width: 560px; height: 380px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--edge);
+    border-radius:6px; font:12px Inter,"Segoe UI",sans-serif; color:var(--text); box-shadow:0 6px 24px rgba(0,0,0,.55); overflow:hidden; }
+  .win.bliz { --panel:#1b1510; --edge:#6b5a33; --inset:#0b0907; --btn:#3a2a14; --btnedge:#8a6d2f; --sky:#ffd100;
+    --gold:#ffd100; --hint:#b9a97f; --div:#4a3b1f; font-family:"Friz Quadrata TT","Palatino Linotype",Georgia,serif; border:2px solid #6b5a33; border-radius:3px; }
+  .title { height:26px; display:flex; align-items:center; padding:0 10px; border-bottom:1px solid var(--div); font-weight:600; font-size:13px; }
+  .title small { color:var(--hint); font-weight:400; margin-left:8px; }
+  .title .skip { margin-left:auto; color:var(--hint); font-weight:400; font-size:11px; }
+  .step { flex:1; padding:14px 18px; overflow:hidden; }
+  .step h3 { margin:0 0 4px; font-size:15px; color:var(--gold); font-weight:600; }
+  .step p { margin:0 0 12px; color:var(--hint); line-height:1.45; }
+  .foot { height:40px; border-top:1px solid var(--div); display:flex; align-items:center; gap:8px; padding:0 12px; }
+  .dots { display:flex; gap:6px; margin:0 auto; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:var(--div); display:block; }
+  .dots i.on { background:var(--sky); }
+  .btn { height:24px; line-height:22px; padding:0 16px; background:var(--btn); border:1px solid var(--btnedge); border-radius:4px; color:#fff; }
+  .btn.pri { border-color:var(--sky); }
+  .btn.off { color:#66758a; border-color:var(--div); }
+  .cards { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .card { border:1px solid var(--btnedge); border-radius:5px; padding:6px; text-align:center; background:var(--inset); color:var(--hint); }
+  .card.on { border-color:var(--sky); color:#fff; box-shadow:0 0 0 1px var(--sky) inset; }
+  .mini { height:44px; border-radius:4px; margin-bottom:5px; position:relative; }
+  .mini:before { content:""; position:absolute; left:6px; top:7px; width:20px; height:20px; border-radius:50%; border:2px solid; border-color:inherit; }
+  .mini:after { content:""; position:absolute; left:32px; top:10px; right:6px; height:8px; border-radius:2px; background:#3fa34d; box-shadow:0 12px 0 -1px #3d7dd9; }
+  .m-modern { background:#1c2234; border:1px solid #3a4566; border-color:#80d1ff; }
+  .m-classic { background:#261910; border:1px solid #8c6b3e; border-color:#ffd100; }
+  .m-forge { background:#2a1c10; border:1px solid #a07a40; border-color:#c9a24a; }
+  .m-slate { background:#232830; border:1px solid #4d5666; border-color:#9aa8bd; }
+  .m-blizzard { background:#1a1612; border:1px solid #8c6b3e; border-color:#ffd100; }
+  .live { margin-top:12px; padding:10px; border:1px dashed var(--div); border-radius:5px; color:var(--hint); }
+  .list { display:flex; flex-direction:column; gap:4px; }
+  .opt { display:flex; align-items:flex-start; gap:9px; padding:7px 8px; border:1px solid var(--div); border-radius:5px; background:var(--inset); }
+  .opt b.box { flex:none; width:14px; height:14px; margin-top:1px; border-radius:3px; border:1px solid var(--btnedge); position:relative; display:inline-block; }
+  .opt.on b.box { border-color:var(--sky); }
+  .opt.on b.box:after { content:""; position:absolute; left:3px; top:0; width:4px; height:8px; border:solid var(--sky); border-width:0 2px 2px 0; transform:rotate(40deg); }
+  .opt span { display:block; font-weight:600; }
+  .opt small { display:block; color:var(--hint); font-weight:400; margin-top:1px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+  .tick { color:var(--sky); }
+  .big { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .big div { display:flex; gap:10px; align-items:center; }
+  .kbd { display:inline-block; padding:1px 7px; border:1px solid var(--btnedge); border-radius:4px; background:var(--btn); color:#fff; }
+  .mmicon { width:31px; height:31px; border-radius:50%; background:#1c2234; border:1px solid #3a4566; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .grid { display:flex; gap:26px; flex-wrap:wrap; margin:10px 0 24px; }
+  .cap { color:#b9ae9a; font-size:12px; margin-bottom:6px; }
+  .pick { margin-top:18px; padding:10px 12px; border:1px solid #3a2e1f; color:#b9ae9a; max-width:980px; }
+</style></head>
+<body>
+<h1>Mockup 14: first-run setup</h1>
+<p class="lead">Shown once per account after the first install: a four-step window in the options window's look (Modern, or Blizzard when the Blizzard skin is picked; the window repaints at once when you pick a skin). Back / Next at the bottom, Skip at the top right (skips the rest and keeps what you picked so far), a dot per step. Every choice applies as you make it and can be changed later in the options window; "Run setup again" (options window footer, minimap button menu) reopens it.</p>
+
+<div class="grid">
+<div><div class="cap">Step 1: Skin</div>
+<div class="win">
+  <div class="title">AnotherHUD setup<small>1 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>Welcome to AnotherHUD</h3>
+    <p>Pick a look. It applies to all unit frames, bars and the minimap at once, and you can change it any time in the options window.</p>
+    <div class="cards">
+      <div class="card on"><div class="mini m-modern"></div>Modern</div>
+      <div class="card"><div class="mini m-classic"></div>Classic</div>
+      <div class="card"><div class="mini m-forge"></div>Forge</div>
+      <div class="card"><div class="mini m-slate"></div>Slate</div>
+      <div class="card"><div class="mini m-blizzard"></div>Blizzard</div>
+    </div>
+    <div class="live">Your unit frames and bars change as you click a card, so you see the result right away.</div>
+  </div>
+  <div class="foot"><span class="btn off">Back</span><div class="dots"><i class="on"></i><i></i><i></i><i></i></div><span class="btn pri">Next</span></div>
+</div></div>
+
+<div><div class="cap">Step 2: What AnotherHUD replaces</div>
+<div class="win">
+  <div class="title">AnotherHUD setup<small>2 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>What should AnotherHUD draw?</h3>
+    <p>Everything is on to start. Turn off a part to keep Blizzard's own version of it.</p>
+    <div class="list">
+      <div class="opt on"><b class="box"></b><div><span>Unit frames</span><small>Player, Target, Target of Target, Focus, Pet, Party, Boss and the cast bar</small></div></div>
+      <div class="opt on"><b class="box"></b><div><span>Resource and XP bars</span><small>Class resource bar, XP / reputation / honor bar</small></div></div>
+      <div class="opt on"><b class="box"></b><div><span>Action bars</span><small>Action bars 1-8, Stance, Pet, totem bar and the radial menu rings</small></div></div>
+      <div class="opt on"><b class="box"></b><div><span>Minimap</span><small>Round or square map with zone name, clock, mail and the addon container</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn">Back</span><div class="dots"><i></i><i class="on"></i><i></i><i></i></div><span class="btn pri">Next</span></div>
+</div></div>
+
+<div><div class="cap">Step 3: Quality of life</div>
+<div class="win">
+  <div class="title">AnotherHUD setup<small>3 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>Small helpers</h3>
+    <p>These are the most useful ones. All of them, and many more, are in the options window under Quality of life.</p>
+    <div class="two">
+      <div class="opt on"><b class="box"></b><div><span>Thank buffs</span><small>Says thanks when someone buffs you in the open world</small></div></div>
+      <div class="opt"><b class="box"></b><div><span>Fast loot</span><small>Takes all loot at once</small></div></div>
+      <div class="opt"><b class="box"></b><div><span>Sell junk</span><small>Sells grey items at vendors</small></div></div>
+      <div class="opt"><b class="box"></b><div><span>Auto repair</span><small>Repairs at vendors, guild money first</small></div></div>
+      <div class="opt"><b class="box"></b><div><span>Accept quests</span><small>Skips the quest windows at NPCs</small></div></div>
+      <div class="opt"><b class="box"></b><div><span>Quieter error text</span><small>Hides spam like "Ability is not ready"</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn">Back</span><div class="dots"><i></i><i></i><i class="on"></i><i></i></div><span class="btn pri">Next</span></div>
+</div></div>
+
+<div><div class="cap">Step 4: Done</div>
+<div class="win">
+  <div class="title">AnotherHUD setup<small>4 of 4</small><span class="skip"></span></div>
+  <div class="step">
+    <h3>You're set</h3>
+    <p>Three things worth knowing:</p>
+    <div class="big">
+      <div><span class="kbd">Edit Mode</span><span>Move and scale every frame and bar there. The "Edit Mode" button below opens it now.</span></div>
+      <div><span class="mmicon"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="7" cy="9" r="5" fill="none" stroke="#80d1ff" stroke-width="1.6"/><circle cx="7" cy="9" r="2" fill="#e6ba66"/><rect x="12" y="5" width="8" height="3" rx="1" fill="#73d959"/><rect x="12" y="10" width="8" height="3" rx="1" fill="#4db8ff"/></svg></span><span>The minimap button (or <span class="kbd">/ahud</span>) opens the options window.</span></div>
+      <div><span class="kbd">Run setup again</span><span>in the options window or the minimap button's menu shows this setup once more.</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn">Back</span><div class="dots"><i></i><i></i><i></i><i class="on"></i></div><span class="btn">Edit Mode</span><span class="btn pri">Finish</span></div>
+</div></div>
+
+<div><div class="cap">Step 1 with the Blizzard skin picked (the window repaints)</div>
+<div class="win bliz">
+  <div class="title">AnotherHUD setup<small>1 of 4</small><span class="skip">Skip setup</span></div>
+  <div class="step">
+    <h3>Welcome to AnotherHUD</h3>
+    <p>Pick a look. It applies to all unit frames, bars and the minimap at once, and you can change it any time in the options window.</p>
+    <div class="cards">
+      <div class="card"><div class="mini m-modern"></div>Modern</div>
+      <div class="card"><div class="mini m-classic"></div>Classic</div>
+      <div class="card"><div class="mini m-forge"></div>Forge</div>
+      <div class="card"><div class="mini m-slate"></div>Slate</div>
+      <div class="card on"><div class="mini m-blizzard"></div>Blizzard</div>
+    </div>
+    <div class="live">Your unit frames and bars change as you click a card, so you see the result right away.</div>
+  </div>
+  <div class="foot"><span class="btn off">Back</span><div class="dots"><i class="on"></i><i></i><i></i><i></i></div><span class="btn pri">Next</span></div>
+</div></div>
+</div>
+
+<h2>Where it opens and how it behaves</h2>
+<p class="note">Opens by itself at the first login after install (once per account, remembered in the account data; a /reload mid-way reopens it on the step you were on). Not shown in combat: it waits for the end of combat. Skip or Finish both count as done. Choices apply immediately: skin through the same call as the options window, the switches through the Edit Mode checklist toggles (turning a part off needs a /reload, the last step then says so). The options window gets a "Setup" entry at the bottom of its page list and a "Run setup again" footer button; the minimap button's menu gets the same entry. `/ahud setup` runs it too.</p>
+
+<div class="pick"><b>To approve:</b> the four steps and their texts, the helper list in step 3 (which six), the skin cards, and where Run setup again lives. Tell me what to change.</div>
+</body></html>

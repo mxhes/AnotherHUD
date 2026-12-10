@@ -528,6 +528,18 @@ Theme.options = {
   colGap = 16, scrollBar = 4, menuWidth = 170, menuRow = 22,
 }
 
+-- The first-run setup window (APPROVED.md §14, mockup 14). Sizes in px; the
+-- swatches are the skin cards' fill and edge (hex), in Theme.skinChoices order.
+Theme.setup = {
+  width = 560, height = 380, title = 26, footer = 40, pad = 18, gap = 8,
+  cardHeight = 72, rowHeight = 40, rowHeightTall = 46, rowGap = 6,
+}
+Theme.skinSwatches = {
+  Modern = { fill = "1c2234", edge = "80d1ff" }, Classic = { fill = "261910", edge = "ffd100" },
+  Forge = { fill = "2a1c10", edge = "c9a24a" }, Slate = { fill = "232830", edge = "9aa8bd" },
+  Blizzard = { fill = "1a1612", edge = "ffd100" },
+}
+
 local OPTIONS_LOOKS = {
   modern = {
     panel = "1c2234", edge = "3a4566", inset = "161b2a", button = "232a40", buttonEdge = "2e3650",

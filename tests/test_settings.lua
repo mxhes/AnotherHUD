@@ -545,3 +545,20 @@ h.test("version: the TOC version, dev for a missing one or the unfilled packager
   with("", "dev")
   with(nil, "dev")
 end)
+
+h.test("/ahud setup opens the setup on step 1", function()
+  local ns = load()
+  local list = {}
+  fakes.withGlobals({ SlashCmdList = list, SLASH_ANOTHERHUD1 = fakes.NIL, SLASH_ANOTHERHUD2 = fakes.NIL }, function()
+    ns.UI.Settings.registerSlash()
+    local step, opened = nil, 0
+    ns.UI.SetupWizard = { open = function(s) step = s end }
+    ns.UI.Settings.open = function() opened = opened + 1 end
+    list.ANOTHERHUD("setup")
+    h.eq(step, 1)
+    h.eq(opened, 0)
+    ns.UI.SetupWizard = nil
+    list.ANOTHERHUD("setup")
+    h.eq(opened, 0)
+  end)
+end)

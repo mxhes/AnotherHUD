@@ -8,6 +8,15 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+First-run setup (`UI/SetupWizard.lua`, mockup 14), built 2026-12-10, not run in the client yet:
+
+- [ ] A fresh account (no `AnotherHUDDB`) opens the setup at the first login; an account with saved data does not; `/ahud setup` and the Setup page / footer button / minimap menu entry open it on step 1.
+- [ ] The window looks as in mockup 14 on Modern and on Blizzard (cards, rows, dots, buttons); picking a skin card changes the frames at once and repaints the wizard and the options window.
+- [ ] Step 2: each part's box matches reality; turning a part off hides its frames (unit frames and minimap live; action bars and Blizzard-hiding modules say /reload); the last step shows the /reload line only then.
+- [ ] Step 3: each helper switches its option (same state as the Quality of life page).
+- [ ] Skip setup, Esc and Finish end it and it does not come back at the next login; a /reload on step 3 reopens on step 3.
+- [ ] Logging in in combat waits for the end of combat; the Edit Mode button on the last step opens Edit Mode; Esc with the options window also open does not error.
+
 Options window and minimap button (`UI/OptionsWindow.lua`, `Core/OptionsPages.lua`, `UI/MinimapButton.lua`, mockup 13), built 2026-12-10, not run in the client yet:
 
 - [ ] `/ahud`, the minimap button (left click) and an Edit Mode panel's Settings button open the window; Esc closes it; it can be dragged and reopens where it was left.

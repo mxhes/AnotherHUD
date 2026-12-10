@@ -111,18 +111,21 @@ h.test("right click opens the menu; each entry does its job", function()
   with(function(ns, B)
     B.refresh()
     local b = B.button()
-    local opened, edit = 0, 0
+    local opened, edit, setup = 0, 0, nil
+    ns.UI.SetupWizard = { open = function(step) setup = step end }
     ns.UI.OptionsWindow.open = function() opened = opened + 1 end
     ns.UI.OptionsWindow.openEditMode = function() edit = edit + 1 end
     local shown
     ns.UI.OptionsWindow.openChoices = function(anchor, choices, current, onPick) shown = { anchor = anchor, choices = choices, pick = onPick } end
     b._scripts.OnClick(b, "RightButton")
     h.eq(shown.anchor, b)
-    h.eq(shown.choices, { { "open", "Open options" }, { "edit", "Edit Mode" }, { "hide", "Hide this button" } })
+    h.eq(shown.choices, { { "open", "Open options" }, { "edit", "Edit Mode" }, { "setup", "Run setup again" }, { "hide", "Hide this button" } })
     shown.pick("open")
     h.eq(opened, 1)
     shown.pick("edit")
     h.eq(edit, 1)
+    shown.pick("setup")
+    h.eq(setup, 1)
     shown.pick("hide")
     h.eq(ns.db.minimapButton, false)
     h.eq(b._shown, false)
@@ -213,8 +216,8 @@ h.test("the menu opens before the options window was ever built", function()
     b._scripts.OnClick(b, "RightButton")
     local popup = ns.UI.OptionsWindow.popup()
     h.eq(popup._shown, true)
-    h.eq(popup.rows[3].label._text, "Hide this button")
-    popup.rows[3]._scripts.OnClick(popup.rows[3])
+    h.eq(popup.rows[4].label._text, "Hide this button")
+    popup.rows[4]._scripts.OnClick(popup.rows[4])
     h.eq(ns.db.minimapButton, false)
   end)
 end)

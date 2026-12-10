@@ -7,6 +7,8 @@ local ADDON, ns = ...
 --                              taken from it when LibEditMode is missing)
 --   panelOpen[moduleId][section] = true | false   (Edit Mode panel folds)
 --   rings[charName] = { list = { ring, ... } }   (Core/RingStore.lua)
+--   setup = { done, step }   (first-run wizard; done is true for saved data
+--                             from before it existed, step is 1..4)
 --   barsCopied = true   (set once the AnotherBars settings were copied in,
 --                        Core/BarsCopy.lua; no default: unset until then)
 -- Character (AnotherHUDCharDB):
@@ -43,7 +45,14 @@ end
 function DB.init(saved, charSaved)
   -- saved data from before versions were stored counts as version 1
   if type(saved) == "table" and saved.version == nil then saved.version = 1 end
+  -- the setup wizard (UI/SetupWizard.lua) opens by itself only on a fresh
+  -- install: saved data from before counts as done
+  local hadData = type(saved) == "table" and next(saved) ~= nil
   local db = ns.Util.merge(type(saved) == "table" and saved or {}, DB.defaults)
+  if type(db.setup) ~= "table" then db.setup = { done = hadData, step = 1 } end
+  db.setup.done = db.setup.done == true
+  local step = db.setup.step
+  if type(step) ~= "number" or step < 1 or step > 4 or step ~= math.floor(step) then db.setup.step = 1 end
   local chardb = ns.Util.merge(type(charSaved) == "table" and charSaved or {}, DB.charDefaults)
   if type(db.rings) ~= "table" then db.rings = {} end
   if type(chardb.profile) ~= "string" or chardb.profile == "" then

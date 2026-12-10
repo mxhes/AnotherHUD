@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Setup: a four-step first-run setup (skin, what AnotherHUD draws, a few helpers, closing note) opens once after a fresh install; Skip and Esc end it too. Run it again from the options window (Setup page, footer button), the minimap button's menu or `/ahud setup`.
 - Options: AnotherHUD has its own options window (minimap button, `/ahud`, or the Settings button in Edit Mode) with pages General, Action bars, Quality of life, Profiles and About; it follows the skin (Blizzard look on the Blizzard skin, Modern look otherwise). The game's Options window keeps a single AnotherHUD page with a button that opens it.
 - Minimap: a button on the rim opens the options window (left click), a menu (right click) or moves around the rim (drag); `/ahud minimap` hides or shows it. With the addon container on, it goes into the container with the other addon buttons.
 - Quality of life: Thank buffs (on by default, "Requests" fold-out) does the thank emote when another player buffs you in the open world; not in instances, arenas or battlegrounds, not in combat, once a minute per player.

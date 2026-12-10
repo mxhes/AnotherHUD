@@ -193,6 +193,20 @@ local function profilesPage()
   } } } }
 end
 
+-- Setup -----------------------------------------------------------------------
+local function runSetup()
+  local wizard = ns.UI and ns.UI.SetupWizard
+  if wizard and wizard.open then wizard.open(1) end
+end
+
+local function setupPage()
+  return { id = "setup", label = "Setup", sections = { { id = "setup", label = "Setup", fold = false, rows = {
+    { type = "text", id = "setup-text",
+      text = "The setup picks a look, the parts AnotherHUD draws and a few helpers. It opened once after the first install; run it again any time." },
+    { type = "button", id = "setup-run", label = "Run setup...", tooltip = "Opens the setup again", click = runSetup },
+  } } } }
+end
+
 -- About -----------------------------------------------------------------------
 local function aboutPage()
   local S = settings()
@@ -207,7 +221,7 @@ end
 -- The pages, in window order. Built on each call: modules can be defined
 -- after the first one.
 function OptionsPages.pages()
-  return { generalPage(), barsPage(), qolPage(), profilesPage(), aboutPage() }
+  return { generalPage(), barsPage(), qolPage(), profilesPage(), setupPage(), aboutPage() }
 end
 
 local QOL_GROUPS = { npc = true, loot = true, quests = true, mail = true, items = true, requests = true,
@@ -218,7 +232,7 @@ local QOL_GROUPS = { npc = true, loot = true, quests = true, mail = true, items 
 -- "general" (everything else, nil and unknown ids too). A page name passes
 -- through as is.
 function OptionsPages.pageOf(id)
-  if id == "general" or id == "bars" or id == "qol" or id == "profiles" or id == "about" then return id end
+  if id == "general" or id == "bars" or id == "qol" or id == "profiles" or id == "setup" or id == "about" then return id end
   if type(id) ~= "string" then return "general" end
   if string.sub(id, 1, 5) == "ring:" then return "bars" end
   local spec = ns.Modules.get(id)

@@ -89,10 +89,13 @@ local function menu()
   local W = ns.UI.OptionsWindow
   if not W then return end
   W.openChoices(button, {
-    { "open", "Open options" }, { "edit", "Edit Mode" }, { "hide", "Hide this button" },
+    { "open", "Open options" }, { "edit", "Edit Mode" }, { "setup", "Run setup again" }, { "hide", "Hide this button" },
   }, nil, function(pick)
     if pick == "open" then W.open()
     elseif pick == "edit" then W.openEditMode()
+    elseif pick == "setup" then
+      local wizard = ns.UI.SetupWizard
+      if wizard and wizard.open then wizard.open(1) end
     elseif pick == "hide" then B.setShown(false) end
   end)
 end

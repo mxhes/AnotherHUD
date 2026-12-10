@@ -20,7 +20,7 @@ local L = ns.L
 local FRAME_NAME = "AnotherHUDOptions"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
-local frame, scroll, thumb, titleText, versionText
+local frame, scroll, thumb, titleText, versionText, footerSetup
 local navItems = {}   -- page id -> nav button
 local pages = {}      -- page id -> page record (built on first select)
 local order = {}      -- page ids in window order
@@ -553,6 +553,24 @@ function W.openEditMode()
   end)
 end
 
+-- The drawing pieces for other windows (UI/SetupWizard.lua): the same flat
+-- look, repainted by W.refresh() when the skin changes. Each call makes sure
+-- a look exists first, so they work before the options window was built.
+local function ensureLook()
+  if not look then look = ns.Theme.optionsLook(currentSkin()) end
+end
+
+W.kit = {
+  look = function() ensureLook() return look end,
+  color = function(name, alpha) ensureLook() return c(name, alpha) end,
+  flat = function(parent, fill, edge) ensureLook() return flat(parent, fill, edge) end,
+  text = function(parent, size, colorName, bold, justify) ensureLook() return text(parent, size, colorName, bold, justify) end,
+  line = function(parent, colorName) ensureLook() return line(parent, colorName) end,
+  makeButton = function(parent, label, width, onClick, row) ensureLook() return makeButton(parent, label, width, onClick, row) end,
+  -- registers fn(look) to run now and on every refresh
+  paint = function(fn) ensureLook() paints[#paints + 1] = fn fn(look) end,
+}
+
 local function build()
   look = ns.Theme.optionsLook(currentSkin())
   local o = O()
@@ -620,6 +638,11 @@ local function build()
 
   local edit = makeButton(frame, "Edit Mode", 90, W.openEditMode)
   edit:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", o.pad, 6)
+  footerSetup = makeButton(frame, "Run setup again", 120, function()
+    local wizard = ns.UI.SetupWizard
+    if wizard and wizard.open then wizard.open(1) end
+  end)
+  footerSetup:SetPoint("LEFT", edit, "RIGHT", 6, 0)
   local hint = text(frame, 11, "hint", false, "RIGHT")
   hint:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -o.pad, 12)
   hint:SetText("/ahud")
@@ -631,9 +654,9 @@ end
 
 -- Re-reads every row and repaints (also after a skin or profile change).
 function W.refresh()
-  if not frame then return end
   look = ns.Theme.optionsLook(currentSkin())
   for _, paint in ipairs(paints) do paint(look) end
+  if not frame then return end
   paintNav()
   for _, w in pairs(widgets) do w.refresh() end
   for _, pg in pairs(pages) do layout(pg) end
@@ -687,11 +710,12 @@ function W.widget(rowId) return widgets[rowId] end
 function W.page(id) return pages[id] end
 function W.selected() return selected end
 function W.frame() return frame end
+function W.footerSetup() return footerSetup end
 function W.popup() return popup end
 
 -- Forgets everything (tests build a fresh window each time).
 function W.reset()
-  frame, scroll, thumb, titleText, versionText, selected, look = nil, nil, nil, nil, nil, nil, nil
+  frame, scroll, thumb, titleText, versionText, footerSetup, selected, look = nil, nil, nil, nil, nil, nil, nil, nil
   navItems, pages, order, widgets, paints = {}, {}, {}, {}, {}
   popup, catcher = nil, nil
 end

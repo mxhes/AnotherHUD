@@ -2,7 +2,7 @@ local h = ...
 
 -- The options window as data (Core/OptionsPages.lua).
 local function load()
-  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua",
+  local ns = h.load({ "Core/Util.lua", "Core/Locale.lua", "Locales/deDE.lua", "Core/Theme.lua", "Core/Fonts.lua", "Core/LookRules.lua",
     "Core/ProfileRules.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua", "Core/Options.lua",
     "Core/QoLCameraRules.lua", "Core/QoLGraphicsRules.lua", "EditMode/Checklist.lua", "UI/Settings.lua",
     "Core/OptionsPages.lua" })
@@ -225,4 +225,36 @@ h.test("sectionOf finds the page and section of a module switch", function()
   h.eq({ ns.OptionsPages.sectionOf("qolsummon") }, { "qol", "requests" })
   h.eq({ ns.OptionsPages.sectionOf("bar1") }, { "bars", "bars" })
   h.eq({ ns.OptionsPages.sectionOf("nonsense") }, {})
+end)
+
+h.test("General: the Frame look rows after the text rows", function()
+  local ns = load()
+  local s = page(ns, "general").sections[2]
+  h.eq(s.id, "framelook")
+  h.eq(s.fold, false)
+  local ids = {}
+  for _, r in ipairs(s.rows) do ids[#ids + 1] = r.id end
+  h.eq(ids, { "look-title", "look:barTexture", "look:border", "look:background", "look:opacity", "look-reset" })
+  h.eq(s.rows[1].type, "text")
+  local lists = { ["look:barTexture"] = ns.LookRules.textures, ["look:border"] = ns.LookRules.borders,
+    ["look:background"] = ns.LookRules.backgrounds }
+  for id, list in pairs(lists) do
+    local r = row(s, id)
+    h.eq(r.type, "dropdown", id)
+    h.eq(#r.choices(), #list, id)
+    h.eq(r.choices()[1], { "Follow skin", "Follow skin" }, id)
+    h.eq(r.get(), "Follow skin", id)
+    h.eq(#r.label <= 24, true, id)
+  end
+  local border = row(s, "look:border")
+  border.set("Bevel")
+  h.eq(border.get(), "Bevel")
+  h.eq(ns.DB.profile().look.border, "Bevel")
+  local o = row(s, "look:opacity")
+  h.eq({ o.type, o.min, o.max, o.step, o.get() }, { "slider", 10, 100, 5, 100 })
+  o.set(60)
+  h.eq(o.get(), 60)
+  row(s, "look-reset").click()
+  h.eq({ border.get(), o.get() }, { "Follow skin", 100 })
+  h.eq(row(s, "look-reset").type, "button")
 end)

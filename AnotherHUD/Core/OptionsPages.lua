@@ -58,6 +58,34 @@ local function optionDropdown(module, key, label, tooltip, choices)
 end
 
 -- General -------------------------------------------------------------------
+-- The Frame look rows: the global Bar texture, Border, Background and
+-- Background opacity under every frame's own Edit Mode pick (Core/LookRules.lua).
+local function framelookSection()
+  local S = settings()
+  local R = ns.LookRules
+  local function lookDropdown(key, label, tooltip, list)
+    return { type = "dropdown", id = "look:" .. key, label = label, tooltip = tooltip,
+      get = function() return S.look(key) end,
+      set = function(v) S.setLook(key, v) end,
+      choices = function() return pairsOf(list) end }
+  end
+  return { id = "framelook", label = "Frame look", fold = false, rows = {
+    { type = "text", id = "look-title", label = "Frame look",
+      text = "applies to every frame, bar and window; a frame's own pick in Edit Mode wins" },
+    lookDropdown("barTexture", "Bar texture", "Look of the bar fill on all frames and bars.", R.textures),
+    lookDropdown("border", "Border", "Edge of all frames, bars and windows.", R.borders),
+    lookDropdown("background", "Background", "Fill behind all frames, bars and windows.", R.backgrounds),
+    { type = "slider", id = "look:opacity", label = "Background opacity",
+      tooltip = "How solid the fill behind all frames is; borders, bars and texts stay solid.",
+      min = R.OPACITY.min, max = R.OPACITY.max, step = R.OPACITY.step,
+      get = function() return S.look("opacity") end,
+      set = function(v) S.setLook("opacity", v) end },
+    { type = "button", id = "look-reset", label = "Reset to skin",
+      tooltip = "Sets the four Frame look rows back to Follow skin; a frame's own picks stay.",
+      click = function() S.resetLook() end },
+  } }
+end
+
 local function generalPage()
   local S = settings()
   local function allDropdown(key, label, tooltip, list)
@@ -76,7 +104,7 @@ local function generalPage()
       tooltip = "A soft shadow under the texts of all frames and bars.",
       get = function() return S.current("fontShadow") == true end,
       set = function(v) S.setAll("fontShadow", v and true or false) end },
-  } } } }
+  } }, framelookSection() } }
 end
 
 -- Action bars -----------------------------------------------------------------

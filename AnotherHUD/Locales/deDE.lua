@@ -463,6 +463,11 @@ ns.Locale.register("deDE", {
   ["How solid the fill behind all frames is; borders, bars and texts stay solid."] = "Wie deckend die Füllung hinter allen Fenstern ist; Ränder, Balken und Texte bleiben deckend.",
   ["Reset to skin"] = "Auf Stil zurücksetzen",
   ["Sets the four Frame look rows back to Follow skin; a frame's own picks stay."] = "Setzt die vier Gesamtstil-Zeilen auf \"Wie Stil\" zurück; die eigene Wahl eines Fensters bleibt.",
+  ["NPCs and mail"] = "NSCs und Post",
+  ["Loot and items"] = "Beute und Gegenstände",
+  ["Requests and messages"] = "Anfragen und Meldungen",
+  ["Interface"] = "Oberfläche",
+  ["Game settings"] = "Spieleinstellungen",
   -- Action bars (from AnotherBars; keys AnotherHUD already had keep its text)
   -- Bars (Core/BarList.lua)
   ["Action Bar 1"] = "Aktionsleiste 1",

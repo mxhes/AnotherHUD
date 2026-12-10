@@ -86,7 +86,7 @@ The Profiles options page lets you manage profiles. A profile holds the look and
 
 The game tooltip that pops up at its usual spot (over units in the world, unit frames, bags, buffs and most buttons) can be moved: in Edit Mode drag the "Tooltip" frame where you want it. The tooltip grows away from the nearest screen edge, so near the top left it opens downwards and to the right. Turn on "Pin to cursor" and it follows the mouse instead; "Cursor offset X" and "Cursor offset Y" set how far right of and above the pointer it sits. "Scale" makes it smaller or bigger. Tooltips that an addon or Blizzard place somewhere on purpose (next to a talent, for example) stay where they are. Turned off in the AnotherHUD box, the tooltip goes back to Blizzard's spot and size at once.
 
-Four more tooltip options, **on by default** except the last and independent of the move / scale part (they work with the Tooltip switched off): the Quality of life page has a "Tooltip" fold-out with them, and the Tooltip's Edit Mode panel a "Unit info" section. **Class colors** colors a player's name in the tooltip by their class, and **Show target** adds a line with the unit's target ("Targeting: you" when it is you). **Show guild rank** turns a player's `<Guild>` line into `<Guild> - Rank`, and **Show item / spell IDs** (off by default) adds a dim "ID 12345" line to item and spell tooltips.
+Four more tooltip options, **on by default** except the last and independent of the move / scale part (they work with the Tooltip switched off): the Quality of life page has them under "Tooltip" in the "Interface" fold-out, and the Tooltip's Edit Mode panel a "Unit info" section. **Class colors** colors a player's name in the tooltip by their class, and **Show target** adds a line with the unit's target ("Targeting: you" when it is you). **Show guild rank** turns a player's `<Guild>` line into `<Guild> - Rank`, and **Show item / spell IDs** (off by default) adds a dim "ID 12345" line to item and spell tooltips.
 
 ## Quality of life
 
@@ -121,7 +121,7 @@ Good to know:
 
 ### NPC shortcuts
 
-Five switches on the options page, in the "NPC shortcuts" section of the Quality of life page, each on its own and off by default:
+Five switches on the options page, in the "NPC shortcuts" part of the "NPCs and mail" fold-out of the Quality of life page, each on its own and off by default:
 
 - **Instant bank**: talking to a banker opens the bank right away, without the chat window.
 - **Instant flight map**: talking to a flight master opens the flight map right away.
@@ -180,7 +180,7 @@ A switch on the options page, in the "Screenshots" section of the Quality of lif
 
 ### Graphics
 
-A "Graphics" section on the Quality of life page with extra graphics settings. Some of them may overlap with sliders in Blizzard's own graphics window; while a row here is changed, it wins over the game's slider at the next loading screen. Every row starts at "Game default" (or unticked): the addon changes nothing until you do. **HDR output** turns the game's HDR picture on (HDR must be switched on in Windows and your monitor must support it), **HDR strength** sets how bright HDR lights get, **Grass density** how much grass and small clutter is drawn, **View distance** how far the world is drawn and **Bloom** how strong the glow around bright lights is. Setting a row back to "Game default" (or unticking it) gives you the value the game had before. The settings are applied when you log in and after every loading screen. A setting the game does not have is skipped, and a few may need a loading screen or a restart to show.
+A "Graphics" part of the "Game settings" fold-out on the Quality of life page with extra graphics settings. Some of them may overlap with sliders in Blizzard's own graphics window; while a row here is changed, it wins over the game's slider at the next loading screen. Every row starts at "Game default" (or unticked): the addon changes nothing until you do. **HDR output** turns the game's HDR picture on (HDR must be switched on in Windows and your monitor must support it), **HDR strength** sets how bright HDR lights get, **Grass density** how much grass and small clutter is drawn, **View distance** how far the world is drawn and **Bloom** how strong the glow around bright lights is. Setting a row back to "Game default" (or unticking it) gives you the value the game had before. The settings are applied when you log in and after every loading screen. A setting the game does not have is skipped, and a few may need a loading screen or a restart to show.
 
 ## Known gaps
 

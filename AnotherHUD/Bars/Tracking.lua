@@ -406,7 +406,7 @@ ns.Modules.define({
   id = ID, label = "XP / Reputation", kind = "bar",
   defaults = {
     width = S.width, height = S.height, text = "Hover", fontSize = S.textFont,
-    skin = "Modern", barTexture = lookDefaults.barTexture, border = lookDefaults.border,
+    skin = "Graphite", barTexture = lookDefaults.barTexture, border = lookDefaults.border,
     background = lookDefaults.background, opacity = lookDefaults.opacity, showXP = true, showReputation = true, showHonor = false,
     outOfCombat = 100, mouseover = true, fontFace = fontDefaults.fontFace,
     fontOutline = fontDefaults.fontOutline, fontShadow = fontDefaults.fontShadow,

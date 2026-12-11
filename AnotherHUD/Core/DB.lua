@@ -17,12 +17,14 @@ local ADDON, ns = ...
 -- passes the saved variables and stores the result in ns.db / ns.chardb.
 -- version 2 (Modern skin): Modern became the default skin; DB.keepClassic
 -- moves saved data from before onto Classic where it had no skin stored.
+-- version 3 (Graphite skin): Graphite became the default; DB.keepModern keeps
+-- Modern where saved data had no skin stored.
 local DB = {}
 
 DB.DEFAULT_PROFILE = "Default"
 
 DB.defaults = {
-  version = 2,
+  version = 3,
   minimapButton = true,
   minimapAngle = 225,
   profiles = {},
@@ -98,6 +100,25 @@ function DB.keepClassic(db, ids, choices)
     end
   end
   db.version = 2
+end
+
+-- Saved data from before version 3: every profile (and each module in `ids`)
+-- keeps Modern where it had no skin stored, so the new Graphite default
+-- changes nobody's look. Sets version 3; does nothing on version 3 and up.
+function DB.keepModern(db, ids)
+  if (tonumber(db.version) or 1) >= 3 then return end
+  for _, profile in pairs(db.profiles) do
+    if type(profile) == "table" then
+      if profile.skin == nil then profile.skin = "Modern" end
+      if type(profile.modules) == "table" then
+        for _, id in ipairs(ids) do
+          if type(profile.modules[id]) ~= "table" then profile.modules[id] = {} end
+          if profile.modules[id].skin == nil then profile.modules[id].skin = "Modern" end
+        end
+      end
+    end
+  end
+  db.version = 3
 end
 
 -- The active profile table (ns.db / ns.chardb, set by Boot after DB.init).

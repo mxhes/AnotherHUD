@@ -3,8 +3,8 @@ local ADDON, ns = ...
 -- All look-and-feel values live here so the art can be swapped in one place.
 -- Ported from AnotherLedger; the ledger-only parts (coins, rows, tabs, window
 -- sizes, color presets) are left out. Each skin names its palette and font
--- (Theme.colorsOf / Theme.fontOf): Modern brings Ledger's Polaris colors and
--- Inter, the other skins the leather colors and the game font.
+-- (Theme.colorsOf / Theme.fontOf): Graphite brings Ledger's charcoal and gold
+-- colors and Inter, Modern Ledger's Polaris colors and Inter, the other skins the leather colors and the game font.
 local Theme = {}
 
 Theme.textures = {
@@ -452,24 +452,13 @@ local POLARIS = {
   buttonEdgeHover = "80d1ff", inputFill = "161b2a", tipTitle = "e6ba66", tipLabel = "ccbd9e",
   glow = "e6ba66", hoverFill = "80d1ff",
 }
-local function polaris()
-  local out = {}
-  for k, c in pairs(Theme.colors) do
-    local copy = { c[1], c[2], c[3], c[4] }
-    local hex = POLARIS[k]
-    if hex then copy[1], copy[2], copy[3] = Theme.hexToRGB(hex) end
-    out[k] = copy
-  end
-  return out
-end
--- Blizzard (approved mockup 10, shared with AnotherBars and AnotherLedger):
--- the game windows' dark body, bronze edge, gold trim and labels.
--- panelArtTint: the tint of the stone texture under a Blizzard panel.
-local BLIZZARD = {
-  panelTint = "1a1612", panelBorder = "8c6b3e", gold = "e6c35c", goldLine = "c9a24a",
-  divider = "c9a24a", hint = "9a948a", buttonFill = "8a2b12", buttonEdge = "c9a24a",
-  buttonEdgeHover = "ffd100", inputFill = "0e0c0a", tipTitle = "ffd100", tipLabel = "ccbd9e",
-  glow = "ffd100", hoverFill = "ffd100",
+-- Graphite (approved mockup 17): AnotherLedger's base colors, charcoal panel
+-- and gold accents.
+local GRAPHITE = {
+  panelTint = "17181b", panelBorder = "3a3d44", gold = "f2b632", goldLine = "f2b632",
+  divider = "2e3036", hint = "9aa0aa", buttonFill = "202227", buttonEdge = "3a3d44",
+  buttonEdgeHover = "f2b632", inputFill = "111214", tipTitle = "f2b632", tipLabel = "b8bdc6",
+  glow = "f2b632", hoverFill = "f2b632",
 }
 local function palette(overrides, extra)
   local out = {}
@@ -482,7 +471,17 @@ local function palette(overrides, extra)
   for k, c in pairs(extra or {}) do out[k] = c end
   return out
 end
-Theme.palettes = { leather = Theme.colors, polaris = polaris(),
+local function polaris() return palette(POLARIS) end
+-- Blizzard (approved mockup 10, shared with AnotherBars and AnotherLedger):
+-- the game windows' dark body, bronze edge, gold trim and labels.
+-- panelArtTint: the tint of the stone texture under a Blizzard panel.
+local BLIZZARD = {
+  panelTint = "1a1612", panelBorder = "8c6b3e", gold = "e6c35c", goldLine = "c9a24a",
+  divider = "c9a24a", hint = "9a948a", buttonFill = "8a2b12", buttonEdge = "c9a24a",
+  buttonEdgeHover = "ffd100", inputFill = "0e0c0a", tipTitle = "ffd100", tipLabel = "ccbd9e",
+  glow = "ffd100", hoverFill = "ffd100",
+}
+Theme.palettes = { leather = Theme.colors, polaris = polaris(), graphite = palette(GRAPHITE),
   blizzard = palette(BLIZZARD, { panelArtTint = { 0.42, 0.38, 0.34, 0.94 } }) }
 
 -- The action bars' Blizzard palette (AnotherBars v0.1.0, APPROVED.md §10):
@@ -495,10 +494,12 @@ Theme.palettes.blizzardBars = palette(BLIZZARD_BARS, { panelArtTint = { 0.42, 0.
 Theme.palettes.blizzardBars.panelTint[4] = 0.92
 
 -- Skins by id; Theme.skinOrder is the order of the choice list and
--- Theme.skinChoices the Skin dropdown values (in the same order). Modern is
+-- Theme.skinChoices the Skin dropdown values (in the same order). Graphite is
 -- the default of new profiles. ringShades: the ring line shades (outside
 -- in) when they differ from the border's (Modern: a 2 px ring).
 Theme.skins = {
+  graphite = { id = "graphite", label = "Graphite", border = "rounded", ringShades = { 1, 1 }, buttons = "flat",
+    lines = "plain", listBox = false, palette = "graphite", font = Theme.fontFiles.inter },
   modern = { id = "modern", label = "Modern", border = "rounded", ringShades = { 1, 1 }, buttons = "flat",
     lines = "plain", listBox = false, palette = "polaris", font = Theme.fontFiles.inter },
   classic = { id = "classic", label = "Classic", border = "round", buttons = "bronze",
@@ -517,11 +518,11 @@ Theme.skins = {
     panelArt = Theme.textures.rock, ringArt = "button", gameIcons = true, barTexture = "Blizzard",
     castSpark = Theme.textures.castSpark, xpPips = 20 },
 }
-Theme.skinOrder = { "modern", "classic", "forge", "slate", "blizzard" }
-Theme.skinChoices = { "Modern", "Classic", "Forge", "Slate", "Blizzard" }
+Theme.skinOrder = { "graphite", "modern", "classic", "forge", "slate", "blizzard" }
+Theme.skinChoices = { "Graphite", "Modern", "Classic", "Forge", "Slate", "Blizzard" }
 
--- The options window (APPROVED.md §13, mockup 13). Sizes in px. Two looks:
--- Blizzard skin -> "blizzard", every other skin -> "modern" (Polaris).
+-- The options window (APPROVED.md §13, mockup 13). Sizes in px. Three looks:
+-- Blizzard skin -> "blizzard", Graphite -> "graphite", every other skin -> "modern" (Polaris).
 Theme.options = {
   width = 660, height = 420, title = 26, nav = 128, navItem = 24, navGap = 2, navBar = 2,
   footer = 34, pad = 10, pagePad = 14, row = 22, box = 14, fold = 22, control = 150,
@@ -538,15 +539,20 @@ Theme.setup.preview = { height = 104, frameW = 170, frameH = 44, cardFrameH = 30
 
 -- The pieces the setup draws for a skin label: the real skin table, its
 -- palette, its bar texture and whether its border is the round one (ring and
--- map shape). An unknown label gives Modern.
+-- map shape). An unknown label gives Graphite.
 function Theme.skinPreview(label)
-  local id = type(label) == "string" and string.lower(label) or "modern"
-  local skin = Theme.skins[id] or Theme.skins.modern
+  local id = type(label) == "string" and string.lower(label) or "graphite"
+  local skin = Theme.skins[id] or Theme.skins.graphite
   return { skin = skin, colors = Theme.colorsOf(skin), texture = Theme.barTextures[skin.barTexture or "Smooth"],
     round = skin.border == "round" }
 end
 
 local OPTIONS_LOOKS = {
+  graphite = {
+    panel = "17181b", edge = "3a3d44", inset = "111214", button = "202227", buttonEdge = "3a3d44",
+    accent = "f2b632", gold = "f2b632", hint = "9aa0aa", divider = "2e3036", text = "ececec",
+    font = Theme.fontFiles.inter, fontBold = Theme.fontFiles.interSemiBold, border = "rounded",
+  },
   modern = {
     panel = "1c2234", edge = "3a4566", inset = "161b2a", button = "232a40", buttonEdge = "2e3650",
     accent = "80d1ff", gold = "e6ba66", hint = "9aa8bd", divider = "2e3650", text = "ffffff",
@@ -563,7 +569,7 @@ local OPTIONS_LOOKS = {
 -- { id, colors = { name = {r, g, b, 1} }, font, fontBold, border }.
 function Theme.optionsLook(skin)
   local id = type(skin) == "string" and string.lower(skin) or nil
-  local key = id == "blizzard" and "blizzard" or "modern"
+  local key = (id == "blizzard" or id == "graphite") and id or "modern"
   local def = OPTIONS_LOOKS[key]
   local colors = {}
   for name, hex in pairs(def) do

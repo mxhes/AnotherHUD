@@ -60,15 +60,15 @@ h.test("font sizes scale from the hotkey size", function()
   h.eq(Look.fontSizes(nil).hotkey, 10)
 end)
 
-h.test("skin comes from the profile by label or id, Modern when unknown", function()
+h.test("skin comes from the profile by label or id, Graphite when unknown", function()
   h.eq(load("Classic").Look.skin().id, "classic")
   h.eq(load("classic").Look.skin().id, "classic")
   h.eq(load("Slate").Look.wantedId(), "slate")
-  h.eq(load("gilded").Look.skin().id, "modern") -- removed skin
-  h.eq(load("nope").Look.skin().id, "modern")
+  h.eq(load("gilded").Look.skin().id, "graphite") -- removed skin
+  h.eq(load("nope").Look.skin().id, "graphite")
   local ns = load()
   ns.DB.profile().skin = nil
-  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.Look.skin().id, "graphite")
   local b = load("Blizzard").Look.skin()
   h.eq(b.native, true)
   h.eq(b.border, "native")

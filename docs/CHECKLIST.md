@@ -8,6 +8,12 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+Graphite skin (mockup 17), built 2026-12-12, not run in the client yet:
+
+- [ ] Graphite is the default on a fresh install; a profile saved before keeps Modern (check a profile with no skin stored).
+- [ ] Graphite on unit frames, bars, minimap, action bars, tooltip and the options window: charcoal panel, gold accents, Inter; matches AnotherLedger's Graphite.
+- [ ] Setup step 1 shows six skin cards; "Graphite" fits its card.
+
 Setup skin preview (mockup 16), built 2026-12-10, not run in the client yet:
 
 - [ ] Step 1: each skin card shows a mini frame with that skin's border, ring and bar texture; the larger preview (Player frame with cast bar, Target frame, three buttons, map corner) follows the picked card and matches the real frames.

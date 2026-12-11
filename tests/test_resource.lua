@@ -378,8 +378,8 @@ end)
 h.test("a saved skin that is no longer a choice reads as the default", function()
   withBar({ class = "PALADIN" }, function(ns)
     ns.DB.profile().modules.player = { skin = "Gilded" }
-    h.eq(ns.Options.get("player", "skin"), "Modern")
-    h.eq(ns.Units.Base.skinOf(ns.Modules.get("player").frame).id, "modern")
+    h.eq(ns.Options.get("player", "skin"), "Graphite")
+    h.eq(ns.Units.Base.skinOf(ns.Modules.get("player").frame).id, "graphite")
   end)
 end)
 

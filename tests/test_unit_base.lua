@@ -686,7 +686,7 @@ h.test("portrait off: no ring, level before the name", function()
     ns.Units.Base.update(frame)
     h.eq(frame.ring.frame:IsShown(), false)
     h.eq(frame.L.bars.left, frame.L.w - frame.L.bars.right, "bars edge to edge")
-    local gold = ns.Theme.colorToHex(ns.Theme.colorsOf(ns.Theme.skins.modern).gold)
+    local gold = ns.Theme.colorToHex(ns.Theme.colorsOf(ns.Theme.skins.graphite).gold)
     h.eq(frame.bars.name._fmt, "|cff" .. gold .. "%d|r|cff" .. gold .. "+|r %s")
     h.eq(frame.bars.name._args, { 82, "Hogger" })
   end)
@@ -804,7 +804,7 @@ h.test("skinOf: a frame's own look pick beats the global row, which beats the sk
     local frame = make(ns, spec)
     local Base = ns.Units.Base
     h.eq(Base.skinOf(frame).border, "rounded")
-    h.eq(rawequal(Base.skinOf(frame), ns.Theme.skins.modern), true)
+    h.eq(rawequal(Base.skinOf(frame), ns.Theme.skins.graphite), true)
     ns.DB.profile().look = { border = "Bevel" }
     h.eq(Base.skinOf(frame).border, "bevel")
     ns.Options.set("target", "border", "Thin")
@@ -812,7 +812,7 @@ h.test("skinOf: a frame's own look pick beats the global row, which beats the sk
     ns.Options.set("target", "border", "Follow look")
     ns.Options.set("target", "opacity", 60)
     h.eq(Base.skinOf(frame).fillAlpha, 0.6)
-    h.eq(Base.skinOf(frame).palette, "polaris")
+    h.eq(Base.skinOf(frame).palette, "graphite")
   end)
 end)
 

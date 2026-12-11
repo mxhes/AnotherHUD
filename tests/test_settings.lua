@@ -32,7 +32,7 @@ end
 
 h.test("skin choices are the Skin dropdown values", function()
   local ns = load()
-  h.eq(ns.UI.Settings.skinChoices(), { "Modern", "Classic", "Forge", "Slate", "Blizzard" })
+  h.eq(ns.UI.Settings.skinChoices(), { "Graphite", "Modern", "Classic", "Forge", "Slate", "Blizzard" })
 end)
 
 h.test("picking a skin sets every frame's skin", function()

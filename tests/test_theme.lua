@@ -4,15 +4,15 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/Theme.lua" })
 end
 
-h.test("theme has five skins, Modern first, no Gilded", function()
+h.test("theme has six skins, Graphite first, no Gilded", function()
   local Theme = load().Theme
   for _, id in ipairs({ "modern", "classic", "forge", "slate", "blizzard" }) do
     h.eq(type(Theme.skins[id]), "table", id)
     h.eq(Theme.skins[id].id, id)
   end
   h.eq(Theme.skins.gilded, nil)
-  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate", "blizzard" })
-  h.eq(Theme.skinChoices, { "Modern", "Classic", "Forge", "Slate", "Blizzard" })
+  h.eq(Theme.skinOrder, { "graphite", "modern", "classic", "forge", "slate", "blizzard" })
+  h.eq(Theme.skinChoices, { "Graphite", "Modern", "Classic", "Forge", "Slate", "Blizzard" })
   for i, id in ipairs(Theme.skinOrder) do h.eq(Theme.skins[id].label, Theme.skinChoices[i]) end
   h.eq(Theme.skins.modern.border, "rounded")
   h.eq(Theme.skins.modern.lines, "plain")
@@ -380,12 +380,23 @@ h.test("skinPreview: the real skin, palette and bar texture; unknown falls back 
   h.eq(b.round, true)
   h.eq(Theme.skinPreview("Modern").round, false)
   h.eq(Theme.skinPreview("Slate").texture, Theme.barTextures.Smooth)
-  h.eq(Theme.skinPreview(nil).skin.id, "modern")
-  h.eq(Theme.skinPreview("Foo").skin.id, "modern")
+  h.eq(Theme.skinPreview(nil).skin.id, "graphite")
+  h.eq(Theme.skinPreview("Foo").skin.id, "graphite")
   for _, label in ipairs(Theme.skinChoices) do
     local c = Theme.skinPreview(label).colors
     h.eq(#c.panelTint >= 3, true, label)
     h.eq(type(c.panelBorder), "table", label)
   end
   h.eq(Theme.setup.preview.height > 0, true)
+end)
+
+h.test("Graphite: Ledger's charcoal and gold, Modern's shape, its own options look", function()
+  local Theme = load().Theme
+  local g = Theme.skins.graphite
+  h.eq(g.border, "rounded")
+  h.eq(g.palette, "graphite")
+  h.eq(Theme.colorToHex(Theme.colorsOf(g).panelTint), "17181b")
+  h.eq(Theme.colorToHex(Theme.colorsOf(g).gold), "f2b632")
+  h.eq(Theme.optionsLook("Graphite").id, "graphite")
+  h.eq(Theme.optionsLook("Modern").id, "modern")
 end)

@@ -58,6 +58,7 @@ ns.Locale.register("deDE", {
   ["Border and decoration style of the frame."] = "Rahmen- und Zierstil.",
   -- Options page (UI/Settings.lua)
   ["Border and decoration style of all frames and bars. Blizzard needs a /reload for the bars."] = "Rahmen- und Zierstil aller Rahmen und Leisten. Blizzard braucht für die Leisten ein /reload.",
+  ["Graphite"] = "Graphit",
   ["Modern"] = "Modern", -- same word in German (as in AnotherLedger)
   ["Classic"] = "Klassisch",
   ["Forge"] = "Schmiede",

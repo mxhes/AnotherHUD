@@ -78,7 +78,7 @@ builders["Text"] = function(d, opts)
 end
 
 builders["Look"] = function(d)
-  d.skin, d.classColor = "Modern", true
+  d.skin, d.classColor = "Graphite", true
   local controls = {
     dropdown("skin", "Skin", "Border and decoration style of the frame.",
       ns.Theme.skinChoices),

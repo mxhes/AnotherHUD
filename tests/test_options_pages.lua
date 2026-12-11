@@ -11,7 +11,7 @@ local function load()
   ns.Util.say = function(msg) ns.said[#ns.said + 1] = msg end
   ns.applied = {}
   local function skinned(id)
-    local defaults = { skin = "Modern" }
+    local defaults = { skin = "Graphite" }
     ns.Modules.define{ id = id, label = id, kind = "unit", defaults = defaults,
       settings = { { section = "Look", controls = {
         { key = "skin", type = "dropdown", label = "Skin", tooltip = "t", values = ns.Theme.skinChoices } } },
@@ -77,8 +77,8 @@ h.test("General: skin, font, outline and text shadow work on every frame", funct
   h.eq({ s.rows[1].id, s.rows[2].id, s.rows[3].id, s.rows[4].id }, { "all:skin", "all:fontFace", "all:fontOutline", "all:fontShadow" })
   local skin = s.rows[1]
   h.eq(skin.type, "dropdown")
-  h.eq(skin.choices()[1], { "Modern", "Modern" })
-  h.eq(skin.get(), "Modern")
+  h.eq(skin.choices()[1], { "Graphite", "Graphite" })
+  h.eq(skin.get(), "Graphite")
   skin.set("Slate")
   h.eq(skin.get(), "Slate")
   h.eq(ns.Options.get("player", "skin"), "Slate")

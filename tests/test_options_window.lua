@@ -18,7 +18,7 @@ local function with(fn, extra)
     ns.db, ns.chardb = ns.DB.init(nil, nil)
     ns.said = {}
     ns.Util.say = function(msg) ns.said[#ns.said + 1] = msg end
-    local defaults = { skin = "Modern" }
+    local defaults = { skin = "Graphite" }
     ns.Modules.define{ id = "player", label = "player", kind = "unit", defaults = defaults,
       settings = { { section = "Look", controls = {
         { key = "skin", type = "dropdown", label = "Skin", tooltip = "t", values = ns.Theme.skinChoices } } },
@@ -195,7 +195,7 @@ end)
 h.test("the Blizzard skin gives the window the Blizzard look", function()
   with(function(ns, W)
     W.open()
-    h.eq(ns.Theme.colorToHex(W.frame()._bgColor), "1c2234")
+    h.eq(ns.Theme.colorToHex(W.frame()._bgColor), "17181b")
     ns.UI.Settings.setAll("skin", "Blizzard")
     h.eq(ns.Theme.colorToHex(W.frame()._bgColor), "1b1510")
     ns.UI.Settings.setAll("skin", "Slate")
@@ -207,7 +207,7 @@ h.test("a dropdown shows the label of get(), opens the list and a pick calls set
   with(function(ns, W)
     W.open("general")
     local w = W.widget("all:skin")
-    h.eq(w.value, "Modern")
+    h.eq(w.value, "Graphite")
     local picked
     local orig = W.openChoices
     W.openChoices = function(anchor, choices, current, onPick)
@@ -216,8 +216,8 @@ h.test("a dropdown shows the label of get(), opens the list and a pick calls set
     end
     w.control._scripts.OnMouseUp(w.control, "LeftButton")
     W.openChoices = orig
-    h.eq(picked.current, "Modern")
-    h.eq(picked.choices[1], { "Modern", "Modern" })
+    h.eq(picked.current, "Graphite")
+    h.eq(picked.choices[1], { "Graphite", "Graphite" })
     h.eq(w.value, "Slate")
     h.eq(ns.Options.get("player", "skin"), "Slate")
   end)

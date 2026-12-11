@@ -27,7 +27,7 @@ local function pageValue(key)
 end
 
 -- The skin id the options page shows (its value, else the profile's), as an
--- id; a label ("Modern") maps to its id. Modern (Theme.skinOrder[1]) when
+-- id; a label ("Modern") maps to its id. Graphite (Theme.skinOrder[1]) when
 -- missing or unknown: the bars never fall back to Classic.
 function Look.wantedId()
   local T = ns.Theme

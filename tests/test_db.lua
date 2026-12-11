@@ -79,7 +79,7 @@ end)
 h.test("keepClassic: a new install and a second run change nothing", function()
   local DB = load().DB
   local db = DB.init(nil, nil)
-  h.eq(db.version, 2)
+  h.eq(db.version, 3)
   DB.keepClassic(db, { "player" })
   h.eq(db.profiles.Default.modules.player, nil)
   local old = DB.init({ version = 1, profiles = { Default = { modules = {} } } }, nil)
@@ -198,4 +198,29 @@ h.test("a character whose profile was deleted falls back at init", function()
   local db, chardb = ns.DB.init({ profiles = { Default = { modules = {} } } }, { profile = "Gone" })
   h.eq(chardb.profile, "Default")
   h.eq(db.profiles.Gone, nil)
+end)
+
+h.test("keepModern: saved data from before Graphite keeps Modern where no skin is stored", function()
+  local DB = load().DB
+  local db = DB.init({ version = 2, profiles = {
+    Default = { modules = { target = { skin = "Forge" } } }, Alt = { skin = "Slate" } } }, nil)
+  DB.keepModern(db, { "player", "target" })
+  h.eq(db.profiles.Default.skin, "Modern")
+  h.eq(db.profiles.Default.modules.player.skin, "Modern")
+  h.eq(db.profiles.Default.modules.target.skin, "Forge")
+  h.eq(db.profiles.Alt.skin, "Slate")
+  h.eq(db.version, 3)
+end)
+
+h.test("keepModern: a new install and a second run change nothing", function()
+  local DB = load().DB
+  local db = DB.init(nil, nil)
+  DB.keepModern(db, { "player" })
+  h.eq(db.profiles.Default.skin, nil)
+  h.eq(db.profiles.Default.modules.player, nil)
+  local old = DB.init({ version = 2, profiles = { Default = { modules = {} } } }, nil)
+  DB.keepModern(old, { "player" })
+  old.profiles.Default.skin = "Graphite"
+  DB.keepModern(old, { "player" })
+  h.eq(old.profiles.Default.skin, "Graphite")
 end)

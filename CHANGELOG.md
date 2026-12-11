@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New Graphite skin (charcoal and gold, AnotherLedger's look) and the default for new profiles; profiles you had before keep Modern.
 - Setup: the skin cards show a mini frame in their skin and a preview of the picked skin; the helper rows no longer overflow.
 
 ## v0.2.0

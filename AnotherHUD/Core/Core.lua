@@ -30,6 +30,8 @@ function Core.init()
     if spec.defaults and spec.defaults.skin ~= nil then skinned[#skinned + 1] = spec.id end
   end
   ns.DB.keepClassic(ns.db, skinned, ns.Theme.skinChoices)
+  -- ... and Modern in profiles saved before Graphite (version 3)
+  ns.DB.keepModern(ns.db, skinned)
   -- AnotherBars is part of AnotherHUD now: its saved settings are copied in
   -- once, before any module creates a frame (a copied enabled = false keeps
   -- that bar off from the start)

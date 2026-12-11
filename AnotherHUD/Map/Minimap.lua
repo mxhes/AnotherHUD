@@ -593,7 +593,7 @@ local lookControls = ns.LookRules.controls(lookDefaults)
 
 ns.Modules.define({
   id = ID, label = "Minimap", kind = "misc",
-  defaults = { size = ns.Theme.sizes.minimap.size, skin = "Modern", shape = "Square", wheelZoom = true,
+  defaults = { size = ns.Theme.sizes.minimap.size, skin = "Graphite", shape = "Square", wheelZoom = true,
     showZone = true, showClock = true, showCalendar = true, showCoords = false,
     showMail = true, showQueue = true, showTracking = true, showContainer = true,
     border = lookDefaults.border, background = lookDefaults.background, opacity = lookDefaults.opacity,

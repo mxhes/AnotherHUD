@@ -97,18 +97,18 @@ h.test("a font change keeps the drawn skin when a unit frame's own skin differs"
   -- frame's own Edit Mode skin, here Blizzard, while the bars are Modern
   local vals = {}
   local ns, rec = load(vals)
-  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.Look.skin().id, "graphite")
   vals.skin = "Blizzard"
   vals.fontFace = "Inter"
   h.eq(ns.ActionBars.Style.changed("fontFace"), false)
-  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.Look.skin().id, "graphite")
   h.eq(rec.say, {})
   h.eq(rec.relayout, PER_RESTYLE)
   h.eq(ns.Look.style().file, ns.Theme.fontFiles.inter)
-  -- the skin was not re-read either: Classic on the frame, still Modern
+  -- the skin was not re-read either: Classic on the frame, still Graphite
   vals.skin = "Classic"
   ns.ActionBars.Style.changed("fontOutline")
-  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.Look.skin().id, "graphite")
   client.restore()
 end)
 

@@ -21,6 +21,10 @@ function Core.watchFonts()
   end)
 end
 
+-- QoL parts started by Core.init through their refresh(), in this order.
+local QOL_REFRESH = { "Gossip", "Merchant", "Loot", "Quests", "Items", "Mail", "Requests", "Errors",
+  "Screenshot", "Summons", "Thanks" }
+
 function Core.init()
   AnotherHUDDB, AnotherHUDCharDB = ns.DB.init(AnotherHUDDB, AnotherHUDCharDB)
   ns.db, ns.chardb = AnotherHUDDB, AnotherHUDCharDB
@@ -71,31 +75,16 @@ function Core.init()
   end
   -- the windows' boxes follow the switch; its watcher starts while it is on
   if ns.QoL and ns.QoL.Windows then ns.QoL.Windows.refreshAll() end
-  -- NPC shortcuts: listen while a switch is on
-  if ns.QoL and ns.QoL.Gossip then ns.QoL.Gossip.refresh() end
-  if ns.QoL and ns.QoL.Merchant then ns.QoL.Merchant.refresh() end
-  -- Fast loot: listens while its switch is on
-  if ns.QoL and ns.QoL.Loot then ns.QoL.Loot.refresh() end
-  -- Quick quests: listen while a switch is on
-  if ns.QoL and ns.QoL.Quests then ns.QoL.Quests.refresh() end
-  -- Auto-type DELETE: hooks the popup once the switch is on
-  if ns.QoL and ns.QoL.Items then ns.QoL.Items.refresh() end
-  -- Open all mail: listens and shows its button while the switch is on
-  if ns.QoL and ns.QoL.Mail then ns.QoL.Mail.refresh() end
-  -- Decline duels / guild invites: listen while a switch is on
-  if ns.QoL and ns.QoL.Requests then ns.QoL.Requests.refresh() end
-  -- Quieter error text: takes UI_ERROR_MESSAGE over while on
-  if ns.QoL and ns.QoL.Errors then ns.QoL.Errors.refresh() end
-  -- Camera: applies the rows at PLAYER_ENTERING_WORLD
-  if ns.QoL and ns.QoL.Camera then ns.QoL.Camera.listen() end
-  -- Clean screenshots: listens while on
-  if ns.QoL and ns.QoL.Screenshot then ns.QoL.Screenshot.refresh() end
-  -- Graphics: applies the rows at PLAYER_ENTERING_WORLD
-  if ns.QoL and ns.QoL.Graphics then ns.QoL.Graphics.listen() end
-  -- Accept summons: listens while on
-  if ns.QoL and ns.QoL.Summons then ns.QoL.Summons.refresh() end
-  -- Thank buffs: listens while on
-  if ns.QoL and ns.QoL.Thanks then ns.QoL.Thanks.refresh() end
+  -- the Quality of life helpers: each listens (or hooks) while its switch is
+  -- on; Camera and Graphics apply their rows at PLAYER_ENTERING_WORLD
+  if ns.QoL then
+    for _, name in ipairs(QOL_REFRESH) do
+      local part = ns.QoL[name]
+      if part then part.refresh() end
+    end
+    if ns.QoL.Camera then ns.QoL.Camera.listen() end
+    if ns.QoL.Graphics then ns.QoL.Graphics.listen() end
+  end
   -- Tooltip unit info (class colors, target): hooks even with the Tooltip off
   if ns.Tooltip then ns.Tooltip.hook() end
   if em.Glue.lib() then

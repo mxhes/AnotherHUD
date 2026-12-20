@@ -272,7 +272,7 @@ local function onEvent(spec, event, _, token)
   update(spec)
 end
 
-local UNIT_EVENTS = { "UNIT_POWER_FREQUENT", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
+local UNIT_EVENTS = { "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
   "PLAYER_SPECIALIZATION_CHANGED" }
 -- Checked in the client: RUNE_POWER_UPDATE fires on Forever when a
 -- rune starts or ends recharging.

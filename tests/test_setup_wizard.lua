@@ -167,8 +167,18 @@ h.test("closing it any other way (Esc) counts as Skip", function()
   with(function(ns, W)
     W.open()
     h.eq(ns.db.setup.done, false)
+    W.frame():Hide() -- the client hides first, then runs OnHide
     W.frame()._scripts.OnHide(W.frame())
     h.eq(ns.db.setup.done, true)
+  end)
+end)
+
+h.test("a hidden UIParent (Alt-Z, a cinematic) is no Skip", function()
+  with(function(ns, W)
+    W.open()
+    -- only the parent hid: the wizard's own shown flag stays set
+    W.frame()._scripts.OnHide(W.frame())
+    h.eq(ns.db.setup.done, false)
   end)
 end)
 

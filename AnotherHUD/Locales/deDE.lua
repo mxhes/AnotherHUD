@@ -5,7 +5,6 @@ local ADDON, ns = ...
 ns.Locale.register("deDE", {
   -- Edit Mode panel button (EditMode/Glue.lua)
   ["Settings"] = "Einstellungen",
-  ["Settings window comes later"] = "Das Einstellungsfenster kommt später",
   -- Checklist toggles (EditMode/Checklist.lua)
   ["Type /reload to apply"] = "Mit /reload übernehmen",
   ["Reopen Edit Mode to move it"] = "Zum Verschieben Bearbeitungsmodus neu öffnen",
@@ -67,7 +66,6 @@ ns.Locale.register("deDE", {
   ["Class colors"] = "Klassenfarben",
   ["Color the health bar by class."] = "Färbt die Gesundheitsleiste nach Klasse.",
   ["Bar texture"] = "Balkentextur",
-  ["Look of the bar fill."] = "Aussehen der Balkenfüllung.",
   ["Smooth"] = "Weich",
   ["Flat"] = "Flach",
   ["Gloss"] = "Glanz",
@@ -442,7 +440,7 @@ ns.Locale.register("deDE", {
   ["Type /reload to apply your choices."] = "Tippe /reload, um deine Auswahl zu übernehmen.",
   -- Thank buffs (QoL/Thanks.lua)
   ["Thank buffs"] = "Danke für Buffs",
-  ["Says thanks with an emote when another player buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",
+  ["Says thanks with an emote when another player outside your group buffs you in the open world, once a minute per player."] = "Bedankt sich mit einer Emote, wenn dich ein anderer Spieler außerhalb deiner Gruppe in der offenen Welt buffed, höchstens einmal pro Minute und Spieler.",
   ["Border"] = "Rahmen",
   ["Background"] = "Hintergrund",
   ["Background opacity"] = "Hintergrund-Deckkraft",
@@ -507,7 +505,6 @@ ns.Locale.register("deDE", {
   ["Space between buttons; 0 joins the bar into one frame"] = "Abstand zwischen den Knöpfen; 0 fasst die Leiste in einen Rahmen",
   ["The Stance Bar re-lays out in combat; its gaps return to Blizzard's until combat ends"] = "Die Haltungsleiste ordnet sich im Kampf neu; bis zum Kampfende gelten dort Blizzards Abstände",
   -- Settings window (moved in from AnotherBars' UI/Settings.lua; the Action bars page)
-  ["Border and decoration style of all bars"] = "Rahmen und Verzierung aller Leisten",
   ["Turns this bar's look on or off"] = "Schaltet das Aussehen dieser Leiste ein oder aus",
   -- Totem bar (ActionBars/Totem.lua)
   ["Totem bar"] = "Totemleiste",

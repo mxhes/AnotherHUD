@@ -48,8 +48,8 @@ function Blizzard.regions(b)
   add(method(b, "GetPushedTexture"))
   add(method(b, "GetCheckedTexture"))
   -- by key, else by global name: on Forever the equipped-item border is only
-  -- <button>Border (seen with /fstack 2026-12-05). It stays (the green frame
-  -- on an equipped item); the skin only stretches it over the button.
+  -- <button>Border (seen with /fstack 2026-12-05). Skin/Button.lua hides it
+  -- and draws its own green edge on an equipped item (mockup 12).
   local name = type(b.GetName) == "function" and b:GetName() or nil
   local function find(k) return field(b, k) or (name and region(rawget(_G, name .. k))) or nil end
   out.border = find("Border")

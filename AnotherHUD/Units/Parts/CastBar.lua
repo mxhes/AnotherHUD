@@ -327,8 +327,9 @@ function CastBar:update(event, ...)
   local unit = self.unit
   local casting, channel, name, texture, flag = readCast(unit)
   if not casting then
-    -- The STOP after a kick: the hold ends by itself.
-    if not self.holding then hide(self) end
+    -- The STOP after a kick: the hold ends by itself. A new unit (target or
+    -- focus changed, the world) ends it at once: the kick was the old unit's.
+    if not self.holding or string.sub(event, 1, 15) ~= "UNIT_SPELLCAST_" then hide(self) end
     return
   end
   endHold(self)

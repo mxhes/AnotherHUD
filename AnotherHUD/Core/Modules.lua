@@ -20,11 +20,24 @@ local ADDON, ns = ...
 -- `system = { name = ... }`: the module sits on one of Blizzard's Edit Mode
 -- panels (an action bar): Glue.registerAll skips it (no AddFrame, no Hide),
 -- Core.init creates it (spec.create) when enabled.
--- `group = "<name>"`: a family of modules; "actionbars" is left out of the
--- Edit Mode checklist (the Action bars page switches them).
+-- `group = "<name>"`: a family of modules; "actionbars" and the groups in
+-- Modules.QOL_GROUPS are left out of the Edit Mode checklist (the Action bars
+-- and Quality of life pages switch them).
 -- `spec.frame` is set by the module's create path once its frame exists;
 -- setEnabled uses it to tell whether a /reload is needed.
 local Modules = {}
+
+-- The Quality of life switches without a frame in Edit Mode: listed on the
+-- Quality of life page only (Core/OptionsPages.lua, EditMode/Checklist.lua).
+-- A new group of such switches goes here.
+Modules.QOL_GROUPS = { npc = true, loot = true, quests = true, mail = true, items = true, requests = true,
+  errors = true, camera = true, screenshots = true, graphics = true }
+
+-- True for a module the Edit Mode checklist leaves out: a child (it follows
+-- its parent), an action bar or a Quality of life switch.
+function Modules.optionsOnly(spec)
+  return spec.parent ~= nil or spec.group == "actionbars" or Modules.QOL_GROUPS[spec.group] == true
+end
 
 local KINDS = { unit = true, bar = true, misc = true }
 

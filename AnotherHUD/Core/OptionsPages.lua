@@ -12,6 +12,7 @@ local ADDON, ns = ...
 -- row     = { type, id, label, tooltip, get, set }
 --   type "checkbox": get() -> boolean, set(boolean)
 --   type "dropdown": get() -> value, set(value), choices() -> { { value, label }... }
+--   type "slider":   get() -> number, set(number), min, max, step
 --   type "button":   click()
 --   type "text":     text (a line of plain text; label is the optional title)
 -- A row for a module's switch also has `module = <module id>`.
@@ -269,8 +270,6 @@ function OptionsPages.pages()
   return { generalPage(), barsPage(), qolPage(), profilesPage(), setupPage(), aboutPage() }
 end
 
-local QOL_GROUPS = { npc = true, loot = true, quests = true, mail = true, items = true, requests = true,
-  errors = true, camera = true, screenshots = true, graphics = true }
 
 -- The page a module id belongs to: "bars" (an action bar module or a `ring:`
 -- button), "qol" (a QoL module, a group switch or a `qol:` window) or
@@ -282,7 +281,7 @@ function OptionsPages.pageOf(id)
   if string.sub(id, 1, 5) == "ring:" then return "bars" end
   local spec = ns.Modules.get(id)
   if spec and spec.group == "actionbars" then return "bars" end
-  if (spec and (spec.qol == true or QOL_GROUPS[spec.group])) or string.sub(id, 1, 4) == "qol:" then
+  if (spec and (spec.qol == true or ns.Modules.QOL_GROUPS[spec.group])) or string.sub(id, 1, 4) == "qol:" then
     return "qol"
   end
   return "general"

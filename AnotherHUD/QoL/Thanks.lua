@@ -47,8 +47,18 @@ local function inCombat()
   return f ~= nil and f() and true or false
 end
 
+-- Whether `source` is in the player's party or raid (group auras and
+-- re-buffs come back on every range change: no thanks for them).
+local function groupmate(source)
+  local party, raid = fn("UnitInParty"), fn("UnitInRaid")
+  local inParty = party and ns.Util.plain(party(source))
+  local inRaid = raid and ns.Util.plain(raid(source))
+  return (inParty ~= nil and inParty ~= false) or (inRaid ~= nil and inRaid ~= false)
+end
+
 -- The name of the player behind a helpful aura, and whether that player is
--- another, friendly player; nil, false when anything cannot be read.
+-- another, friendly player outside the group; nil, false when anything
+-- cannot be read.
 local function bufferOf(aura)
   if type(aura) ~= "table" then return nil, false end
   -- a secret flag or source (a tainted aura event) cannot be read: skip it
@@ -58,7 +68,7 @@ local function bufferOf(aura)
   if not (isPlayer and isFriend and isUnit and unitName) then return nil, false end
   local other = isPlayer(source) == true and isUnit(source, "player") ~= true
   local friendly = isFriend("player", source) == true
-  return ns.Util.plainString(unitName(source)), other and friendly
+  return ns.Util.plainString(unitName(source)), other and friendly and not groupmate(source)
 end
 
 local function thank(aura)
@@ -99,7 +109,7 @@ end
 
 ns.Modules.define({
   id = ID, label = "Thank buffs", kind = "misc", group = "requests", defaultEnabled = true,
-  tooltip = "Says thanks with an emote when another player buffs you in the open world, once a minute per player.",
+  tooltip = "Says thanks with an emote when another player outside your group buffs you in the open world, once a minute per player.",
   onToggle = function() Thanks.refresh() end,
 })
 

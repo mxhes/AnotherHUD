@@ -339,10 +339,10 @@ h.test("power events of another resource are ignored", function()
     client.fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
     h.eq(seg.slots[1].full._value, 4, "combo event handled")
     r.power[4] = 2
-    client.fire("UNIT_POWER_UPDATE", "player")
+    client.fire("UNIT_POWER_FREQUENT", "player")
     h.eq(seg.slots[1].full._value, 2, "missing token updates")
     r.power[4] = 1
-    client.fire("UNIT_POWER_UPDATE", "player", fakes.secret("COMBO_POINTS"))
+    client.fire("UNIT_POWER_FREQUENT", "player", fakes.secret("COMBO_POINTS"))
     h.eq(seg.slots[1].full._value, 1, "secret token updates")
     _G.UnitPower = orig
   end)

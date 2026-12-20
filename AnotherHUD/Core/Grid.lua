@@ -50,7 +50,7 @@ function Grid.repack(offsets, w, h, padding)
   return Grid.offsets(Grid.cells(offsets, w, h), w, h, padding)
 end
 
--- The gap passed to Grid.repack: `padding` above 0; at 0 the buttons
+-- The gap between buttons (Layout.repack): `padding` above 0; at 0 the buttons
 -- overlap so their icons (inset by `edge`) sit 1 px apart.
 function Grid.spacing(padding, edge)
   if padding > 0 then return padding end

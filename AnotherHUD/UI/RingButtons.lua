@@ -178,7 +178,7 @@ function RingButtons.refresh()
 end
 
 -- After a skin change: the look of every button made so far (out of combat,
--- as Settings.setSkin calls it).
+-- as ActionBars.Style.restyle calls it).
 function RingButtons.relayoutAll()
   for _, st in pairs(buttons) do layout(st) end
 end

@@ -1,9 +1,12 @@
 # AnotherHUD
 
-## Unreleased
+## v0.3.0
 
 - New Graphite skin (charcoal and gold, AnotherLedger's look) and the default for new profiles; profiles you had before keep Modern.
 - Setup: the skin cards show a mini frame in their skin and a preview of the picked skin; the helper rows no longer overflow.
+- Thank buffs no longer thanks party and raid members.
+- Fewer updates: power changes update each frame once instead of twice; the minimap clock and the options sliders do less work.
+- Fixes: Escape closes an open dropdown list with the options window, and lists stay on screen; the Profile row updates after New or Delete profile, and the delete box takes the name in any case; the minimap button stays on the rim when the Map size changes; turning the minimap off in combat leaves no empty spot; the setup shows the /reload note after picking Blizzard, and Alt-Z no longer counts as Skip; a party member who comes into view out of range fades at once; changing target during "Interrupted" hides the cast bar; the Open all mail button shows at once when switched on at an open mailbox.
 
 ## v0.2.0
 

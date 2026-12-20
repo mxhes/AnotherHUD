@@ -361,8 +361,8 @@ local function npcNs()
   return ns
 end
 
-h.test("npcShortcuts lists the npc group in order", function()
-  h.eq(npcNs().UI.Settings.npcShortcuts(), {
+h.test("groupModules lists the npc group in order", function()
+  h.eq(npcNs().UI.Settings.groupModules("npc"), {
     { id = "qolbank", label = "Instant bank", tooltip = "Opens the bank" },
     { id = "qolrepair", label = "Auto repair", tooltip = "Repairs" },
   })

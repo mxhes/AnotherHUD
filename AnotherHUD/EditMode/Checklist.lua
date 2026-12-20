@@ -1,10 +1,10 @@
 local ADDON, ns = ...
 
 -- Module toggles in Blizzard's Edit Mode window: one checkbox per module in
--- a small box under the window. `entries` and `toggle` are plain Lua;
+-- a small box to the right of the window. `entries` and `toggle` are plain Lua;
 -- `attach` builds the box on the window's first show.
 -- Taint: only our own frames are touched. The box is parented to UIParent,
--- anchored under EditModeManagerFrame and shown / hidden through
+-- anchored to EditModeManagerFrame's right edge and shown / hidden through
 -- HookScript("OnShow" / "OnHide") on it; nothing is written into
 -- Blizzard's tables or frames.
 ns.EditMode = ns.EditMode or {}
@@ -19,13 +19,9 @@ local BOX_WIDTH = 220
 function Checklist.entries()
   local out = {}
   for _, spec in ipairs(ns.Modules.list()) do
-    -- children follow their parent; the action bars, the NPC shortcuts,
-    -- Fast loot, the quick quests, Open all mail, Auto-type DELETE and the request switches (no frame in
-    -- Edit Mode) switch on the options page
-    if not spec.parent and spec.group ~= "actionbars" and spec.group ~= "npc" and spec.group ~= "loot"
-      and spec.group ~= "quests" and spec.group ~= "mail" and spec.group ~= "items" and spec.group ~= "requests"
-      and spec.group ~= "errors" and spec.group ~= "camera" and spec.group ~= "screenshots"
-      and spec.group ~= "graphics" then
+    -- children follow their parent; the action bars and the Quality of life
+    -- switches (no frame in Edit Mode) switch on the options window
+    if not ns.Modules.optionsOnly(spec) then
       out[#out + 1] = { id = spec.id, label = L[spec.label], checked = ns.Modules.isEnabled(spec.id) }
     end
   end

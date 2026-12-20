@@ -4,7 +4,7 @@ local ADDON, ns = ...
 -- category list on the left and one scrolling page on the right, drawing the
 -- page model of Core/OptionsPages.lua (rows are get / set pairs, so what the
 -- window shows is always what the option holds). Look: Theme.optionsLook
--- (Blizzard skin -> Blizzard look, every other skin -> Modern look);
+-- (each skin's own options look: Blizzard, Graphite, else Modern);
 -- W.refresh() re-reads every row and repaints. Widgets are adapted from
 -- AnotherLedger's UI/OptionsPanel.lua. Client-only; every client call sits
 -- inside a function. No secure frame is touched, so it also opens in combat.
@@ -23,7 +23,6 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local frame, scroll, thumb, titleText, versionText, footerSetup
 local navItems = {}   -- page id -> nav button
 local pages = {}      -- page id -> page record (built on first select)
-local order = {}      -- page ids in window order
 local widgets = {}    -- row id -> widget record { row, frame, refresh }
 local paints = {}     -- functions (look) that repaint one thing
 local selected        -- the page id on show
@@ -127,7 +126,6 @@ local function makeButton(parent, label, width, onClick, row)
   b.label = fs
   return b
 end
-W.makeButton = makeButton
 
 -- The choice popup: a flat list under `anchor`, a click-away catcher behind
 -- it; at most MAX_CHOICES rows show, the wheel scrolls the rest.
@@ -154,6 +152,7 @@ function W.openChoices(anchor, choices, current, onPick)
     popup = flat(UIParent, "inset", "edge")
     popup:SetFrameStrata("FULLSCREEN_DIALOG")
     popup:SetFrameLevel(10)
+    popup:SetClampedToScreen(true)
     popup:EnableMouse(true)
     popup.scroll = CreateFrame("ScrollFrame", nil, popup)
     popup.scroll:SetPoint("TOPLEFT", popup, "TOPLEFT", 1, -1)
@@ -368,7 +367,6 @@ function MAKE.slider(parent, row, width)
     commit(row.min + math.floor((raw - row.min) / row.step + 0.5) * row.step)
   end
   function w.step(n) commit((w.value or row.min) + n * row.step) end
-  local dragging = false
   -- UNVERIFIED (check in client): GetCursorPosition with the rail's scale
   local function fromCursor()
     local cx = select(1, GetCursorPosition())
@@ -379,11 +377,11 @@ function MAKE.slider(parent, row, width)
   end
   track:SetScript("OnMouseDown", function(_, button)
     if button ~= nil and button ~= "LeftButton" then return end
-    dragging = true
     fromCursor()
+    -- follow the cursor only while the button is held
+    track:SetScript("OnUpdate", fromCursor)
   end)
-  track:SetScript("OnMouseUp", function() dragging = false end)
-  track:SetScript("OnUpdate", function() if dragging then fromCursor() end end)
+  track:SetScript("OnMouseUp", function() track:SetScript("OnUpdate", nil) end)
   track:SetScript("OnMouseWheel", function(_, delta) w.step(delta > 0 and 1 or -1) end)
   track:SetScript("OnEnter", function(self) showTip(self, row.label, row.tooltip) end)
   track:SetScript("OnLeave", hideTip)
@@ -556,7 +554,6 @@ local function buildNav(parent)
   local o = O()
   local y = o.title + 8
   for _, p in ipairs(ns.OptionsPages.pages()) do
-    order[#order + 1] = p.id
     local btn = CreateFrame("Button", nil, parent)
     btn:SetSize(o.nav, o.navItem)
     btn:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
@@ -726,6 +723,9 @@ local function build()
 
   local special = rawget(_G, "UISpecialFrames")
   if type(special) == "table" then table.insert(special, FRAME_NAME) end
+  -- Escape hides the window through UISpecialFrames, past W.close: an open
+  -- dropdown list and its click catcher must go with it
+  frame:SetScript("OnHide", function() W.closeChoices() end)
   frame:Hide()
 end
 
@@ -793,6 +793,6 @@ function W.popup() return popup end
 -- Forgets everything (tests build a fresh window each time).
 function W.reset()
   frame, scroll, thumb, titleText, versionText, footerSetup, selected, look = nil, nil, nil, nil, nil, nil, nil, nil
-  navItems, pages, order, widgets, paints = {}, {}, {}, {}, {}
+  navItems, pages, widgets, paints = {}, {}, {}, {}
   popup, catcher = nil, nil
 end

@@ -24,7 +24,7 @@ end
 local function fill(dst, key, src)
   if not isTable(src) or next(src) == nil then return false end
   if not isTable(dst[key]) then dst[key] = {} end
-  ns.Util.merge(dst[key], ns.Util.copy(src))
+  ns.Util.merge(dst[key], src) -- merge copies each value it fills in
   return true
 end
 

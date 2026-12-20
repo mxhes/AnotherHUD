@@ -233,7 +233,7 @@ Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`)
    bullet; no internals (refactors, tests, caches), no option details or
    reasons (those go in `README.md`).
 6. Tag `main` with the new version as a maintainer (`git tag -a vX.Y.Z -m ...`,
-   then `git push origin vX.Y.Z`; the last release was `v0.2.0`, which shipped the bars merge). The tag's workflow run gets the repository secret `CF_API_KEY` (the CurseForge API token, set under Settings > Secrets and variables > Actions). The `package` job builds
+   then `git push origin vX.Y.Z`; the last release was `v0.3.0`; `v0.2.0` shipped the bars merge). The tag's workflow run gets the repository secret `CF_API_KEY` (the CurseForge API token, set under Settings > Secrets and variables > Actions). The `package` job builds
    the zip (the `.toc` version comes from the tag), uploads it to CurseForge
    (project 1821061, `## X-Curse-Project-ID` in the `.toc`) and keeps it as the run's artifact for 30 days.
 7. Check the `package` job log: `CurseForge ID: 1821061 [token set]` near the

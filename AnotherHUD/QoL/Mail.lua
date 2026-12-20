@@ -175,7 +175,11 @@ function Mail.refresh()
   if not on then
     Mail.stop()
     if button then button:Hide() end
+    return
   end
+  -- switched on with the mailbox open: the button shows at once
+  local inbox = rawget(_G, "InboxFrame")
+  if inbox and type(inbox.IsVisible) == "function" and inbox:IsVisible() then Mail.onEvent("MAIL_SHOW") end
 end
 
 ns.Modules.define({

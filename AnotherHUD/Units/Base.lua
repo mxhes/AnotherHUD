@@ -16,7 +16,7 @@ local Base = {}
 local THROTTLE = 0.2 -- targettarget refresh, seconds
 
 local UNIT_EVENTS = {
-  "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER",
+  "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER",
   "UNIT_DISPLAYPOWER", "UNIT_NAME_UPDATE", "UNIT_LEVEL", "UNIT_PORTRAIT_UPDATE", "UNIT_MODEL_CHANGED",
   "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED", "UNIT_CONNECTION", "UNIT_FLAGS",
 }
@@ -532,7 +532,11 @@ function Base.create(spec, o)
 
   -- Shown by the state driver (a new unit): its values at once, not from
   -- the last unit it showed.
-  frame:HookScript("OnShow", function(self) Base.update(self) end)
+  -- (and its range fade, not the last unit's opacity until the next check)
+  frame:HookScript("OnShow", function(self)
+    Base.update(self)
+    Base.fade(self)
+  end)
 
   frame.eventOpts = { castBar = o.castBar, roster = o.roster, role = o.role }
   frame.listening = false

@@ -13,7 +13,7 @@ local ADDON, ns = ...
 --                        Core/BarsCopy.lua; no default: unset until then)
 -- Character (AnotherHUDCharDB):
 --   profile = "Default"                                  (active profile name)
--- DB.init works on the tables it is given and touches no globals; Boot
+-- DB.init works on the tables it is given and touches no globals; Core.init
 -- passes the saved variables and stores the result in ns.db / ns.chardb.
 -- version 2 (Modern skin): Modern became the default skin; DB.keepClassic
 -- moves saved data from before onto Classic where it had no skin stored.
@@ -72,8 +72,13 @@ function DB.init(saved, charSaved)
   if type(db.profiles[chardb.profile]) ~= "table" then
     chardb.profile = DB.DEFAULT_PROFILE
   end
-  for _, profile in pairs(db.profiles) do
-    if type(profile.modules) ~= "table" then profile.modules = {} end
+  for name, profile in pairs(db.profiles) do
+    -- a broken entry (not a table) is dropped; clearing a field during pairs is allowed
+    if type(profile) ~= "table" then
+      db.profiles[name] = nil
+    elseif type(profile.modules) ~= "table" then
+      profile.modules = {}
+    end
   end
   return db, chardb
 end
@@ -82,7 +87,8 @@ end
 -- module in `ids` (those with a Skin setting) that had no skin stored, or a
 -- skin that is no longer one of `choices` (a removed skin such as Gilded;
 -- nil: any stored skin is kept), so the new Modern default changes nobody's
--- look. Sets version 2; does nothing on version 2 and up.
+-- look; the profile-wide skin (the options page row, the action bars) keeps
+-- Classic too. Sets version 2; does nothing on version 2 and up.
 function DB.keepClassic(db, ids, choices)
   if (tonumber(db.version) or 1) >= 2 then return end
   local valid
@@ -91,6 +97,7 @@ function DB.keepClassic(db, ids, choices)
     for _, v in ipairs(choices) do valid[v] = true end
   end
   for _, profile in pairs(db.profiles) do
+    if type(profile) == "table" and profile.skin == nil then profile.skin = "Classic" end
     if type(profile) == "table" and type(profile.modules) == "table" then
       for _, id in ipairs(ids) do
         if type(profile.modules[id]) ~= "table" then profile.modules[id] = {} end
@@ -121,7 +128,7 @@ function DB.keepModern(db, ids)
   db.version = 3
 end
 
--- The active profile table (ns.db / ns.chardb, set by Boot after DB.init).
+-- The active profile table (ns.db / ns.chardb, set by Core.init after DB.init).
 function DB.profile()
   return ns.db.profiles[ns.chardb.profile]
 end

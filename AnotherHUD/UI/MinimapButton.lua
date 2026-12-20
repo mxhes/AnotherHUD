@@ -2,12 +2,13 @@ local ADDON, ns = ...
 
 -- The minimap button (APPROVED.md §13, icon A: a small unit frame, a ring
 -- with a gold center and two bars). Left click shows / hides the options
--- window, right click opens a small menu (Open options, Edit Mode, Hide this
--- button), dragging moves it around the minimap rim. Shown unless the
--- account option `minimapButton` is off (/ahud minimap toggles it); the angle
--- is `minimapAngle`. Adapted from AnotherLedger's UI/Minimap.lua. Client-only;
--- every client call sits inside a function. The container (Map/Container.lua)
--- never takes it: MinimapRules.isAddonButton skips names starting AnotherHUD.
+-- window, right click opens a small menu (Open options, Edit Mode, Run setup
+-- again, Hide this button), dragging moves it around the minimap rim. Shown
+-- unless the account option `minimapButton` is off (/ahud minimap toggles it);
+-- the angle is `minimapAngle`. Adapted from AnotherLedger's UI/Minimap.lua.
+-- Client-only; every client call sits inside a function. While the addon
+-- container (Map/Container.lua) is on, it collects this button too
+-- (MinimapRules.isAddonButton takes AnotherHUDMinimapButton).
 -- UNVERIFIED (check in client): the button on the rim of a round and a square
 -- minimap, drag math with the cursor scale.
 ns.UI = ns.UI or {}
@@ -197,6 +198,12 @@ local function build()
     local tip = rawget(_G, "GameTooltip")
     if tip then tip:Hide() end
   end)
+  -- the minimap module and its Map size slider resize Blizzard's Minimap
+  -- after the button was placed: stay on the rim (once per build, a hook)
+  -- UNVERIFIED (check in client): HookScript OnSizeChanged on Minimap leaves no taint.
+  if type(map.HookScript) == "function" then
+    map:HookScript("OnSizeChanged", function() place() end)
+  end
   return f
 end
 

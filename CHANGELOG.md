@@ -4,6 +4,14 @@
 
 - New Graphite skin (charcoal and gold, AnotherLedger's look) and the default for new profiles; profiles you had before keep Modern.
 - Setup: the skin cards show a mini frame in their skin and a preview of the picked skin; the helper rows no longer overflow.
+- Thank buffs no longer thanks party and raid members (their group auras came back on every range change).
+- Options window: Escape also closes an open dropdown list; lists stay on screen at the screen edge.
+- Profiles: the Profile row updates right after New profile or Delete profile; the delete box takes the name in any case.
+- Minimap: the button stays on the rim when the Map size changes; turning the minimap off in combat leaves no empty spot.
+- Setup: picking the Blizzard skin shows the /reload note at the end; hiding the interface (Alt-Z) no longer counts as Skip.
+- Unit frames: a party member who comes into view out of range fades at once; changing target during "Interrupted" hides the cast bar.
+- Open all mail: the button shows at once when switched on at an open mailbox.
+- Fewer updates: power changes update each frame once instead of twice; the minimap clock and the options sliders do less work per frame.
 
 ## v0.2.0
 

@@ -39,7 +39,7 @@ local function inGroup(name)
   -- the name may carry a realm tag ("Name-Realm"): try the bare name
   local short = tostring(name):gsub("%-.*$", "")
   if short ~= name then
-    return (party and party(short)) or (raid and raid(short)) and true or false
+    return ((party and party(short)) or (raid and raid(short))) and true or false
   end
   return false
 end
@@ -69,8 +69,8 @@ end
 
 function Summons.onEvent(event)
   if not ns.Modules.isEnabled(ID) then return end
-  run = run + 1
   if event ~= "CONFIRM_SUMMON" then return end
+  run = run + 1 -- a newer summon: a pending accept of an older one stops
   local api, timer = summonApi(), rawget(_G, "C_Timer")
   if not api or type(api.GetSummonConfirmSummoner) ~= "function" then return end
   if type(timer) ~= "table" or type(timer.After) ~= "function" then return end
@@ -90,14 +90,12 @@ function Summons.refresh()
   end
   if not frame then return end
   -- CONFIRM_SUMMON_CANCELLED does not exist on Forever (registering it
-  -- raised an error); the pcall keeps any event the client does not know from
-  -- breaking the switch. Without the event, accept() checks that the same
-  -- summon is still pending.
-  for _, e in ipairs({ "CONFIRM_SUMMON", "CONFIRM_SUMMON_CANCELLED" }) do
-    pcall(function()
-      if on then frame:RegisterEvent(e) else frame:UnregisterEvent(e) end
-    end)
-  end
+  -- raised an error, checked in the client): accept() checks instead that the
+  -- same summon is still pending. The pcall keeps the switch working should
+  -- a client not know CONFIRM_SUMMON either.
+  pcall(function()
+    if on then frame:RegisterEvent("CONFIRM_SUMMON") else frame:UnregisterEvent("CONFIRM_SUMMON") end
+  end)
   if not on then run = run + 1 end
 end
 

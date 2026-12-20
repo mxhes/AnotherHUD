@@ -254,11 +254,8 @@ h.test("settings button opens the settings window", function()
     local a = define(ns, "a")
     ns.EditMode.Glue.registerAll()
     local buttons = lem.buttons[a.frame]
-    -- Settings: no Settings window yet, a chat line instead
-    local said
-    ns.Util.say = function(msg) said = msg end
+    -- without a Settings window the button does nothing (no error)
     buttons[1].click()
-    h.eq(said, "Settings window comes later")
     local opened
     ns.UI = { Settings = { open = function(id) opened = id end } }
     buttons[1].click()

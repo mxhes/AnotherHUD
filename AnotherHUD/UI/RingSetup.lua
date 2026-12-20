@@ -87,7 +87,7 @@ function W.text(parent, size, c)
 end
 
 -- Repaints every text, tint and widget in the active skin's font and
--- palette (Settings.setSkin and every window open).
+-- palette (ActionBars.Style.restyle and every window open).
 function W.restyle()
   for fs, t in pairs(texts) do setFont(fs, t.size, t.key) end
   for tex, t in pairs(tints) do tintKey(tex, t.key, t.alpha) end

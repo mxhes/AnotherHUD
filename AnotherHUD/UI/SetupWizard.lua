@@ -240,7 +240,8 @@ local function buildSkin(body)
     k.paint(function() rec.refresh() end)
     card:SetScript("OnMouseUp", function(_, button)
       if button ~= nil and button ~= "LeftButton" then return end
-      S().setAll("skin", skin)
+      local _, reload = S().setAll("skin", skin)
+      if reload then needsReload = true end
       for _, c in pairs(cards) do c.refresh() end
     end)
     cards[skin] = rec
@@ -384,8 +385,11 @@ local function build()
   frame:RegisterForDrag("LeftButton")
   frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
   frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-  frame:SetScript("OnHide", function()
-    -- Esc (UISpecialFrames) and any other hide count as Skip
+  frame:SetScript("OnHide", function(self)
+    -- Esc (UISpecialFrames) and any other hide of the wizard count as Skip;
+    -- a hidden UIParent (Alt-Z, Hide UI for screenshots, a cinematic) leaves
+    -- the wizard's own shown flag set and is no Skip
+    if self:IsShown() then return end
     if not closing and ns.db and ns.db.setup then ns.db.setup.done = true end
   end)
   k.panel(frame)

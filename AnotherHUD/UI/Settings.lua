@@ -60,7 +60,7 @@ end
 -- Gives every frame with option `key` the value `value`; each module
 -- re-applies itself (out of combat, Options.set). The frames can still be
 -- changed one by one in Edit Mode afterwards. False for a value the option
--- does not take.
+-- does not take; else true and whether the action bars need a /reload.
 function Settings.setAll(key, value)
   local choices = choicesOf(key)
   local ok = false
@@ -77,11 +77,12 @@ function Settings.setAll(key, value)
   -- A skin with its own bar texture (Blizzard) shows it on every frame that
   -- follows the look (LookRules.textureOf), so nothing is pinned here.
   -- the action bars restyle (prints the /reload line itself when needed)
-  if ns.ActionBars and ns.ActionBars.Style then ns.ActionBars.Style.changed(key) end
+  local reload = false
+  if ns.ActionBars and ns.ActionBars.Style then reload = ns.ActionBars.Style.changed(key) == true end
   -- an open options window shows the new value (and look); the minimap button follows the skin
   if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   if ns.UI.MinimapButton and ns.UI.MinimapButton.repaint then ns.UI.MinimapButton.repaint() end
-  return true
+  return true, reload
 end
 
 -- The global Frame look rows (Core/LookRules.lua): Bar texture, Border,
@@ -158,12 +159,6 @@ function Settings.groupModules(group)
   return out
 end
 
--- The NPC shortcuts (`group == "npc"`, QoL/Gossip.lua, QoL/Merchant.lua) in
--- define order.
-function Settings.npcShortcuts()
-  return Settings.groupModules("npc")
-end
-
 -- The QoL windows (children `qol:<id>` of `qolwindows`), in define order.
 function Settings.qolWindows()
   local out = {}
@@ -178,7 +173,6 @@ end
 -- The options page a module id belongs to (see OptionsPages.pageOf).
 function Settings.pageOf(id) return ns.OptionsPages.pageOf(id) end
 
--- General: skin, font, outline, text shadow (all frames).
 -- Profiles ------------------------------------------------------------------
 -- A profile holds the look and options of the frames, bars and QoL switches
 -- (account-wide); each character remembers its own (ns.chardb.profile). A
@@ -205,6 +199,7 @@ function Settings.newProfile(name)
     return false
   end
   ns.Util.say(string.format(L["Profile %s: type /reload to apply"], clean))
+  if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   return true
 end
 
@@ -215,6 +210,7 @@ function Settings.removeProfile(name)
     return false
   end
   ns.Util.say(string.format(L["Profile %s deleted"], name))
+  if ns.UI.OptionsWindow and ns.UI.OptionsWindow.refresh then ns.UI.OptionsWindow.refresh() end
   return true
 end
 
@@ -257,7 +253,9 @@ local function profileDialogs()
       timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3 }
   end
   all.ANOTHERHUD_PROFILE_NEW = dialog(L["Name of the new profile (a copy of this one):"], Settings.newProfile)
-  all.ANOTHERHUD_PROFILE_DELETE = dialog(L["Type the name of the profile to delete (characters using it fall back to Default):"], Settings.removeProfile)
+  all.ANOTHERHUD_PROFILE_DELETE = dialog(L["Type the name of the profile to delete (characters using it fall back to Default):"], function(text)
+    Settings.removeProfile(ns.DB.findProfile(text) or text)
+  end)
 end
 
 local function showProfileDialog(which)

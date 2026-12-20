@@ -195,23 +195,26 @@ local function updateAll(spec)
   updateCalendar(spec)
 end
 
--- One OnUpdate for the clock and the coordinates, only while one of them shows.
+-- One OnUpdate for the clock and the coordinates, only while one of them
+-- shows. The two switches are read here, not each frame: every change of
+-- them re-applies the module, which starts the ticker again.
 local function ticker(spec, on)
   if not on then
     spec.elements:SetScript("OnUpdate", nil)
     return
   end
   local S = ns.Theme.sizes.minimap
+  local clock, coords = opt("showClock") == true, opt("showCoords") == true
   spec.clockAcc, spec.coordAcc = 0, 0
   spec.elements:SetScript("OnUpdate", function(_, elapsed)
-    if opt("showClock") == true then
+    if clock then
       spec.clockAcc = spec.clockAcc + elapsed
       if spec.clockAcc >= S.clockTick then
         spec.clockAcc = 0
         updateClock(spec)
       end
     end
-    if opt("showCoords") == true then
+    if coords then
       spec.coordAcc = spec.coordAcc + elapsed
       if spec.coordAcc >= S.coordTick then
         spec.coordAcc = 0
@@ -483,7 +486,9 @@ local function apply(spec)
   local frame = spec.frame
   if not frame then return end
   if not ns.Modules.isEnabled(ID) then
-    frame:Hide()
+    -- hidden together with the hand-back (place is queued in combat), so
+    -- Blizzard's Minimap never sits in a hidden frame of ours
+    ns.Combat.after("minimap:shown", function() frame:Hide() end)
     ticker(spec, false)
     place(spec)
     placeCorners(spec)

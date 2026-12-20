@@ -19,7 +19,7 @@ local function with(globals, fn)
 end
 
 -- Fake client. `s.instance` ("none" by default), `s.combat`, `s.now`;
--- `s.units[token] = { name, player, friend, me }`; emotes land in `s.calls`.
+-- `s.units[token] = { name, player, friend, me, party, raid }`; emotes land in `s.calls`.
 local function thanks(s)
   s.calls, s.units, s.now = {}, s.units or {}, s.now or 1000
   s.instance = s.instance or "none"
@@ -33,6 +33,8 @@ local function thanks(s)
     UnitIsUnit = function(a, b)
       return (a == b) or (b == "player" and s.units[a] ~= nil and s.units[a].me == true)
     end,
+    UnitInParty = function(u) return s.units[u] ~= nil and s.units[u].party == true end,
+    UnitInRaid = function(u) return s.units[u] ~= nil and s.units[u].raid or nil end,
     DoEmote = function(token, target) s.calls[#s.calls + 1] = token .. ":" .. tostring(target) end,
   }
 end
@@ -63,6 +65,18 @@ h.test("a friendly player's buff in the open world is thanked", function()
     ns.QoL.Thanks.refresh()
     client.fire("UNIT_AURA", "player", update(buff("party1")))
     h.eq(s.calls, { "THANK:Gina" })
+  end)
+end)
+
+h.test("party and raid members are not thanked (group auras come back on every range change)", function()
+  local s = { units = {
+    party1 = { name = "Gina", player = true, friend = true, party = true },
+    raid3 = { name = "Rolf", player = true, friend = true, raid = 3 },
+  } }
+  with(thanks(s), function(ns, client)
+    ns.QoL.Thanks.refresh()
+    client.fire("UNIT_AURA", "player", update(buff("party1"), buff("raid3")))
+    h.eq(s.calls, {})
   end)
 end)
 

@@ -255,12 +255,7 @@ local function onExit() setEditing(false) end
 
 local function openSettings(spec)
   local ui = ns.UI and ns.UI.Settings
-  if ui and type(ui.open) == "function" then
-    ui.open(spec.id)
-    return
-  end
-  local say = ns.Util and ns.Util.say or print
-  say(L["Settings window comes later"])
+  if ui and type(ui.open) == "function" then ui.open(spec.id) end
 end
 
 -- Only Settings: the library's dialog has its own Reset Settings (calls each

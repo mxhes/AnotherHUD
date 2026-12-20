@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- Saved radial menu rings, per character:
 --   ns.db.rings[charKey] = { list = { ring, ... } }
 --   ring = { uid, name, key, button = false, slots = {} }
--- `uid` is stable within one character's list. Reads ns.db (set by Boot);
+-- `uid` is stable within one character's list. Reads ns.db (set by Core.init);
 -- client calls (UnitFullName, UnitName) only inside functions.
 local RingStore = {}
 
@@ -97,7 +97,8 @@ function RingStore.new(name)
   local list = RingStore.mine().list
   local uid = 0
   for _, ring in ipairs(list) do
-    if ring.uid > uid then uid = ring.uid end
+    -- (a ring copied in from AnotherBars may lack its uid)
+    if type(ring.uid) == "number" and ring.uid > uid then uid = ring.uid end
   end
   local ring = { uid = uid + 1, name = name, key = nil, button = false, slots = {} }
   list[#list + 1] = ring

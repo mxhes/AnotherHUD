@@ -62,7 +62,14 @@ local function onUpdate(d, elapsed)
     d.wait = POLL
     d.mouse = mouseOver(d.bar, d.buttons)
   end
-  local target = ns.Fade.target(d.opts, { combat = shared.combat, editMode = shared.editMode, mouse = d.mouse })
+  -- one state table per bar, filled in place (this runs every frame)
+  local state = d.state
+  if not state then
+    state = {}
+    d.state = state
+  end
+  state.combat, state.editMode, state.mouse = shared.combat, shared.editMode, d.mouse
+  local target = ns.Fade.target(d.opts, state)
   -- Our own value, never GetAlpha: the client keeps alpha as a 32-bit
   -- float (it would never read back equal), and an outside change must not
   -- be fought. Once at the target nothing is written any more.

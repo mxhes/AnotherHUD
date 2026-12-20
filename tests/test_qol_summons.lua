@@ -99,7 +99,8 @@ h.test("a cancelled summon is not accepted", function()
   with(summons(s), function(ns, client)
     on(ns)
     client.fire("CONFIRM_SUMMON")
-    client.fire("CONFIRM_SUMMON_CANCELLED")
+    -- no cancel event on Forever: the summon is simply no longer pending
+    s.summoner = nil
     s.timers[1].f()
     h.eq(s.calls, {})
   end)

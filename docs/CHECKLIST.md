@@ -8,6 +8,15 @@ and remove both once it is confirmed.
 
 ## Open checks
 
+Code cleanup from the 2026-12-20 review, not run in the client yet:
+
+- [ ] Unit frames and resource bar listen to `UNIT_POWER_FREQUENT` only (`UNIT_POWER_UPDATE` dropped): power and resource still update at once.
+- [ ] Thank buffs skips party and raid members.
+- [ ] Options window: Esc closes an open dropdown list too; the list stays on screen at the screen edge.
+- [ ] Minimap button stays on the rim after changing the Map size.
+- [ ] Setup: picking Blizzard in step 1 shows the /reload note in step 4.
+- [ ] Cast bar: changing target during "Interrupted" hides the bar.
+
 Graphite skin (mockup 17), built 2026-12-12, not run in the client yet:
 
 - [ ] Graphite is the default on a fresh install; a profile saved before keeps Modern (check a profile with no skin stored).
@@ -46,11 +55,11 @@ Options window and minimap button (`UI/OptionsWindow.lua`, `Core/OptionsPages.lu
 - [ ] The window draws as in mockup 13: nav list with the accent bar, fold-out headers with an arrow that turns, checkboxes two to a line, thin scroll thumb, wheel scrolling (BackdropTemplate, ScrollFrame, UISpecialFrames, the ChatFrame expand arrow rotated).
 - [ ] Every option of the old page is there and works: Skin / Font / Outline / Text shadow, an Action bar switch (with the /reload line), the Rings button, every Quality of life switch and fold-out (five folds: NPCs and mail, Loot and items, Requests and messages, Interface, Game settings; each with small headings for the old groups; `/ahud` on a module id opens its fold), Profiles (pick, New, Delete popups).
 - [ ] A dropdown opens a list under it; a long one (Font) scrolls; a click picks and closes; a click elsewhere closes it.
-- [ ] Changing the skin with the window open repaints it (Blizzard look on the Blizzard skin, Modern otherwise) and the minimap button.
+- [ ] Changing the skin with the window open repaints it (Blizzard look on the Blizzard skin, Graphite look on Graphite, Modern otherwise) and the minimap button.
 - [ ] The window opens in combat (nothing secure is touched); the Edit Mode button says it cannot open in combat; out of combat it opens Edit Mode (`ShowUIPanel(EditModeManagerFrame)` without taint).
 - [ ] Options > AddOns > AnotherHUD shows one page with "Open AnotherHUD options" (`RegisterCanvasLayoutCategory`); the button opens the window.
 - [ ] With the addon container on, the button is collected into it like the other addon buttons (scaled to the container's button size, right click menu still opens, left click toggles the window); with the container off it sits on the rim.
-- [ ] The minimap button sits on the rim of the round and the square minimap at the saved angle, drags around the rim, shows the tooltip, and right click opens the menu below it; "Hide this button" hides it and `/ahud minimap` brings it back.
+- [ ] The minimap button sits on the rim of the round and the square minimap at the saved angle, drags around the rim, shows the tooltip, and right click opens the menu below it (Open options, Edit Mode, Run setup again, Hide this button); "Hide this button" hides it and `/ahud minimap` brings it back.
 
 One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the client yet:
 
@@ -59,8 +68,6 @@ One-time copy of the AnotherBars settings (`Core/BarsCopy.lua`), not run in the 
 - [ ] The second login prints nothing.
 - [ ] Disable AnotherBars, /reload: nothing changes (settings, positions, rings stay).
 - [ ] AnotherBars disabled from the start: no line, no error; enabling both later still copies once.
-
-Options window fold-out sections (the old Blizzard-page template): replaced by the own window below.
 
 Action bars, equipped item frame (APPROVED.md 12) and Modern edge above the icon
 (APPROVED.md 11): all checked in the client (2026-12-05).
@@ -74,7 +81,7 @@ Quality of life ("Hide in Edit Mode"): all checked in the client (2026-12-03 and
 - [x] The "Quality of life" header shows on our own Edit Mode panels with the switch on and goes away with it off.
 - [x] Turning the switch on and off gives every frame back with no `/reload`; Edit Mode shows hidden frames so they can be selected and un-hidden.
 - [x] No taint: `/console taintLog 1`, switch on, hide and un-hide frames in and out of combat, open Edit Mode; the log names no AnotherHUD line.
-- [x] The options page shows the "Quality of life" header (`UI/Settings.lua`).
+- [x] The options page shows the "Quality of life" header (then `UI/Settings.lua`; now the top of the Quality of life page in `Core/OptionsPages.lua`).
 - [x] Turning the switch on while Edit Mode is open: do the Hide rows show on an already selected panel? (If not, a "reopen Edit Mode" hint may be needed; `QoL/QoL.lua`.)
 
 Quality of life ("Screen elements"): all checked in the client (2026-12-04):
@@ -110,7 +117,7 @@ Quality of life ("Windows"): Character and Bags checked in the client (2026-12-0
 
 Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). AnotherBars v0.1.0 checked all of this in the client; UNVERIFIED again under the new names and core:
 
-- [ ] Every bar (Action Bars 1-8, Stance, Pet Bar, totem bar) is skinned in all five skins (General Skin on the options page; switching into or out of Blizzard needs a /reload), and looks as in AnotherBars v0.1.0.
+- [ ] Every bar (Action Bars 1-8, Stance, Pet Bar, totem bar) is skinned in all six skins (General Skin on the options page; switching into or out of Blizzard needs a /reload), and looks as in AnotherBars v0.1.0.
 - [ ] Own padding, padding 0 (one bar frame; in Blizzard edge to edge without a frame) and Hide Blizzard art on each bar, also after Edit Mode and a zone change.
 - [ ] Fading: Opacity out of combat and Full on mouse-over on each bar and the totem bar; full in combat and in Edit Mode.
 - [ ] Proc glow (our halo in the drawn skins, Blizzard's flipbook in Blizzard) on reactive spells and proc buffs.
@@ -120,14 +127,12 @@ Action bars (bars merge, Plan 2: AnotherBars' code under AnotherHUD's names). An
 - [ ] Micro menu and bag bar: Hide bar and Opacity on their Blizzard panels; shown fully in Edit Mode; key bindings still work while hidden.
 - [ ] The bars' Edit Mode panels (Blizzard's bar panels and the totem bar's) show no Quality of life Hide row, and the Edit Mode checklist box lists no bar rows.
 - [ ] Bar settings on Blizzard's panels (`System.attachAll`, ActionBar with `EditModeActionBarSystemIndices`, MicroMenu, Bags) show on each panel and their Settings button opens the options page.
-- [ ] UNVERIFIED (check in client): `Settings.RegisterVerticalLayoutSubcategory(parent, name)` on Forever (`UI/Settings.lua` `subPage`): "Action bars" and "Quality of life" appear under AnotherHUD in Options > AddOns, are searchable, and each actually OPENS (not only appears; `OpenToCategory` with a sub-page id is unverified) from its Edit Mode panel's Settings button and from /abars (an action bar's panel opens Action bars, a QoL panel Quality of life, others General); /ahud opens General. With the call missing or failing, everything is on the main page (the Quality of life and Windows headers stay).
-- [ ] UNVERIFIED (check in client): the Action bars page (`UI/Settings.lua` `barsPage`): each bar's box turns it off (asks for /reload, Blizzard's bar returns after it) and on (works at once, the bar's Edit Mode panel gets its settings, no duplicate bar after on / off / on); the Rings... button (5-argument `CreateSettingsButtonInitializer`) opens the ring setup window, or, if the game refuses the button (the page still builds, only the button is missing), `/abars rings` does (Task 3); the first ring can be created again from the setup. The General page's tooltips say "of all frames and bars".
-- [ ] UNVERIFIED (check in client): `/abars` and `/anotherbars` open the Action bars page; `/abars rings` opens the ring setup window; `/abars fade` prints the fade report lines; `/abars version` (or any other word) prints the version; `/ahud` still opens the General page.
+- [ ] UNVERIFIED (check in client): `/abars` and `/anotherbars` open the Action bars page; `/abars rings` opens the ring setup window; `/abars fade` prints the fade report lines; `/abars version` (or any other word) prints the version; `/ahud` still opens the options window.
 - [ ] UNVERIFIED (check in client): `FontString:GetShadowOffset` / `GetShadowColor` exist and answer on Forever (`Core/Look.lua` `rememberShadow`): Text shadow on, then off, takes the shadow off the ring counts, ring buttons, totem times and button texts at once, and Blizzard's hotkey keeps its own shadow.
 - [ ] The cooldown countdown font: Text shadow on the options page reaches it (`Look.setFont` calls `SetShadowOffset` on the `CreateFont` object made by `Skin/Draw.lua` `cooldownFont`).
 - [ ] In the Blizzard skin the bars keep Blizzard's own fonts (as AnotherBars v0.1.0): the General Font, Outline and Text shadow change nothing on the bar texts there (by design; other skins follow them).
 - [ ] German client: the bar panels' Button shading dropdown says "Design" for its Skin value and in its tooltip, and the Text section reads "Texte" (AnotherHUD's words win over AnotherBars' "Skin" / "Text").
-- [ ] Switching Skin, Font, Outline and Text shadow on the options page restyles at once the bars, the ring buttons, the totem bar and the cooldown texts (also after a fight when changed in combat); no reload between Modern, Classic, Forge and Slate.
+- [ ] Switching Skin, Font, Outline and Text shadow on the options page restyles at once the bars, the ring buttons, the totem bar and the cooldown texts (also after a fight when changed in combat); no reload between Graphite, Modern, Classic, Forge and Slate.
 - [ ] Switching into or out of Blizzard prints "Type /reload to apply" and leaves the bars as drawn until the /reload; switching back to the drawn skin before reloading needs no reload.
 - [ ] Bars in the Blizzard skin keep Blizzard's fonts when Font / Outline / Text shadow change.
 - [ ] Taint log (`/console taintLog 1`) with the bars skinned, padded and faded, a ring used, in and out of combat: no AnotherHUD line.
@@ -136,62 +141,61 @@ NPC shortcuts (`QoL/Gossip.lua`, `QoL/Merchant.lua`, `Core/QoLNpcRules.lua`): al
 
 Skip single gossip (`qolsingle` in `QoL/Gossip.lua`, `QoLNpcRules.pickSingle`): all checked in the client (2026-12-05).
 
-Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Fast loot (`QoL/Loot.lua`, `Core/QoLLootRules.lua`, Looting heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Quick quests (`QoL/Quests.lua`, `Core/QoLQuestRules.lua`, Quests heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Open all mail (`QoL/Mail.lua`, `Core/QoLMailRules.lua`, Mail heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Auto-type DELETE (`QoL/Items.lua`, `Core/QoLItemRules.lua`, Items heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`, Requests section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Decline duels and guild invites (`QoL/Requests.lua`, `Core/QoLRequestRules.lua`, Requests heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors section in `UI/Settings.lua`): all checked in the client (2026-12-05).
+Quieter error text (`QoL/Errors.lua`, `Core/QoLErrorRules.lua`, Errors heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
 - [ ] "Ability is not ready yet" (`ERR_ABILITY_COOLDOWN`, added 2026-12-05 after the player saw it still showing), "Spell is not ready yet" and "Item is not ready yet" are hidden too; other errors still show.
 
-Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, in the Requests section of `UI/Settings.lua`): all checked in the client (2026-12-05).
+Accept summons (`QoL/Summons.lua`, `Core/QoLSummonRules.lua`, Requests heading in `Core/OptionsPages.lua`): all checked in the client (2026-12-05).
 
-Thank buffs (`QoL/Thanks.lua`, `Core/QoLThanksRules.lua`, Requests section): built 2026-12-10, not run in the client yet.
+Thank buffs (`QoL/Thanks.lua`, `Core/QoLThanksRules.lua`, Requests heading): built 2026-12-10, not run in the client yet.
 
 - [ ] Another player buffs you in the open world: you do the thank emote once (chat shows "You thank <name>."), no Lua error.
 - [ ] Same player buffs again within a minute: no second emote; after a minute: thanked again.
 - [ ] No emote in a dungeon, raid, arena or battleground (`IsInInstance()` is not `"none"`), nor in combat.
 - [ ] No emote for your own buffs, your pet's or an NPC's; none at login or after a loading screen.
 - [ ] `UNIT_AURA` `updateInfo.addedAuras` entries carry `isHelpful` and `sourceUnit` out of combat, and `DoEmote("THANK", name)` is allowed from addon code (no taint message).
-- [ ] Switch off in Requests: no more emotes, no reload needed; on again: works.
+- [ ] Switch off under Requests: no more emotes, no reload needed; on again: works.
 
-Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, Profiles section in `UI/Settings.lua`):
+Profiles (`Core/ProfileRules.lua`, `Core/DB.lua`, the Profiles page in `Core/OptionsPages.lua`, popups in `UI/Settings.lua`):
 
-- [ ] The "Profiles" fold-out on the General page opens and shows the Profile dropdown listing "Default" and any others.
-- [ ] "New profile..." and "Delete profile..." buttons show (`CreateSettingsButtonInitializer` 5-argument form; it asserted on the Windows page, so the buttons may be missing: `/ahud profile` is the fallback) and their popups (`StaticPopupDialogs` with `hasEditBox`, the box as `editBox` / `EditBox`) take a name and Enter.
+- [ ] The options window's Profiles page shows the Profile dropdown listing "Default" and any others, and the "New profile..." and "Delete profile..." buttons; their popups (`StaticPopupDialogs` with `hasEditBox`, the box as `editBox` / `EditBox`) take a name and Enter.
 - [ ] New profile: copies the current look, switches this character to it and says to /reload; after /reload the look is the copy's, and changing it leaves "Default" alone.
 - [ ] Picking another profile in the dropdown changes nothing until /reload (the look stays, edits go to the running profile); after /reload that profile's look loads and the dropdown shows it. The dropdown shows the pick before the reload.
 - [ ] A second character on "Default" keeps it while the first uses another profile.
 - [ ] Delete: refuses "Default" and the profile in use; a deleted profile used by another character falls back to "Default" at its next login.
-- [ ] `/ahud profile`, `use`, `new`, `delete` work in chat; `/ahud` alone still opens the page.
+- [ ] `/ahud profile`, `use`, `new`, `delete` work in chat; `/ahud` alone still opens the options window.
 
 Richer tooltips (`Misc/Tooltip.lua` Unit info, `Core/TooltipRules.lua`):
 
-- [ ] The Tooltip's Edit Mode panel shows a "Unit info" section with Class colors, Show target and Show guild rank ticked and Show item / spell IDs unticked on a fresh profile; the Quality of life page has a "Tooltip" fold-out (after Errors) with the same four boxes, and ticking one there changes the Edit Mode panel too.
+- [ ] The Tooltip's Edit Mode panel shows a "Unit info" section with Class colors, Show target and Show guild rank ticked and Show item / spell IDs unticked on a fresh profile; the Quality of life page has a "Tooltip" heading in the "Interface" fold-out with the same four boxes, and ticking one there changes the Edit Mode panel too.
 - [ ] Class colors: a player's name in the tooltip takes their class color; a creature's name stays as it is. Which hook runs on Forever (`TooltipDataProcessor.AddTooltipPostCall` or `OnTooltipSetUnit`), `GameTooltip:GetUnit()` giving a unit token, `UnitClass`'s second return, `RAID_CLASS_COLORS`.
 - [ ] Show target: a mob attacking someone shows "Targeting: name"; one attacking you shows "Targeting: you" in a warm color; a unit without a target adds no line. The line stays after the tooltip resizes (`AddDoubleLine`, `Show`).
 - [ ] Hovering a fighting mob or player for several seconds: exactly one "Targeting:" line, never two (the post call runs again when the tooltip refreshes).
 - [ ] Show guild rank: a guilded player's second line reads `<Guild> - Rank` (UNVERIFIED: `GetGuildInfo(unit)` giving guild and rank, the guild line being `GameTooltipTextLeft2` with exactly `<Guild>`, `SetText` keeping the tooltip's width); an unguilded player and a creature are unchanged.
-- [ ] Show item / spell IDs (off by default): with it ticked, item and spell tooltips end in a dim "ID n" line (buff tooltips are not covered); only with `TooltipDataProcessor`: on the `OnTooltipSetUnit` fallback there is no ID line, once per hover (UNVERIFIED: `Enum.TooltipDataType.Item` / `.Spell` post calls and `data.id` on Forever); off, no line. The Quality of life fold-out and the Edit Mode panel show the same four boxes.
+- [ ] Show item / spell IDs (off by default): with it ticked, item and spell tooltips end in a dim "ID n" line (buff tooltips are not covered); only with `TooltipDataProcessor`: on the `OnTooltipSetUnit` fallback there is no ID line, once per hover (UNVERIFIED: `Enum.TooltipDataType.Item` / `.Spell` post calls and `data.id` on Forever); off, no line. The Quality of life page and the Edit Mode panel show the same four boxes.
 - [ ] Both options off: the tooltip is as before. The Tooltip module off (Edit Mode checklist) leaves the unit options working; with the options off too, the tooltip is Blizzard's.
 - [ ] No error or taint line when mousing over units in combat, in a raid and on secret units (names that are secret values).
 
 Camera (`QoL/Camera.lua`, `Core/QoLCameraRules.lua`):
 
-- [ ] The Quality of life page has a "Camera" fold-out (after Tooltip, before Windows) with Camera follow and Reduce camera motion, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
+- [ ] The Quality of life page has a "Camera" heading in the "Game settings" fold-out with Camera follow and Reduce camera motion, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
 - [ ] Camera follow: Smart / Always / Never change how the camera follows while moving (`cameraSmoothStyle` 1 / 2 / 0 is UNVERIFIED on Forever); back to default restores it.
 - [ ] Reduce camera motion: bobbing is off and turning is gentler (`cameraBobbing`, `cameraYawSmoothSpeed`, `cameraPitchSmoothSpeed`; the calm values 0 / 90 / 90 are UNVERIFIED); unticking restores the old values.
 - [ ] After a /reload, a relog and opening the game's own camera options, the settings are still ours (`PLAYER_ENTERING_WORLD` re-applies them; the game's own values are only read then, after its synced settings are in: going back to default must give the value you had before, also on a second PC); a missing CVar leaves no error.
 
 Clean screenshots (`QoL/Screenshot.lua`, `Core/QoLShotRules.lua`):
 
-- [ ] The Quality of life page has a "Screenshots" fold-out (after Camera, before Windows) with "Hide UI for screenshots", off by default; it is not in the Edit Mode checklist.
+- [ ] The Quality of life page has a "Screenshots" heading in the "Interface" fold-out (after Windows) with "Hide UI for screenshots", off by default; it is not in the Edit Mode checklist.
 - [ ] Switch on, press the screenshot key out of combat: the UI disappears for the shot and returns right after; the saved picture has no UI (UNVERIFIED: `SCREENSHOT_STARTED` / `SCREENSHOT_SUCCEEDED` / `SCREENSHOT_FAILED` exist on Forever and fire before the picture is taken; `UIParent:Hide()` / `Show()` from addon code).
 - [ ] In combat: the shot is taken with the UI, nothing breaks. A fight starting right after a shot (before the UI is back): the UI returns when the fight ends, no "blocked" popup.
 - [ ] With Edit Mode open: the shot keeps the UI and Edit Mode stays open. After shots, with `/console taintLog 1`, no blocked action in a fight (hiding `UIParent` from addon code might taint).
@@ -201,7 +205,7 @@ Clean screenshots (`QoL/Screenshot.lua`, `Core/QoLShotRules.lua`):
 
 Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`):
 
-- [ ] The Quality of life page has a "Graphics" fold-out (after Screenshots, before Windows) with HDR output, HDR strength, Grass density, View distance and Bloom, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
+- [ ] The Quality of life page has a "Graphics" heading in the "Game settings" fold-out (after Camera) with HDR output, HDR strength, Grass density, View distance and Bloom, all at the game's default on a fresh profile; it is not in the Edit Mode checklist.
 - [ ] Each game setting exists on Forever and takes effect (UNVERIFIED: `HDROutput`, `HDRFactor`, `groundEffectDensity`, `graphicsViewDistance`, `bloomEnable`, `bloomUserMult`; `/dump GetCVar("name")` before and after, and whether a loading screen or a restart is needed).
 - [ ] Grass density 256 and View distance 9 really reach beyond what the game's own graphics window allows (or are clamped back, as the camera zoom was).
 - [ ] HDR output on a monitor with HDR switched on in Windows: the picture changes; HDR strength changes the brightness; unticking returns to the old picture.
@@ -215,9 +219,7 @@ Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`)
 1. `main` is green: `lua tests/run.lua` passes locally and the `test` jobs
    (Lua 5.1 and 5.4) and the `lint` job pass in GitHub Actions.
 2. The open checks above are done in the client, or knowingly left for a
-   later release. The bars merge ships as one combined release (Plans 1-4);
-   the old AnotherBars CurseForge project is the player's to delete or keep
-   (nothing here touches it).
+   later release.
 3. `## Interface:` in `AnotherHUD/AnotherHUD.toc` matches the client
    (`/dump select(4, GetBuildInfo())`, 16001 today).
 4. Run the CI workflow by hand on `main` (Actions > CI > Run workflow): the `package-dry-run` job's log lists one
@@ -230,8 +232,8 @@ Graphics (`QoL/Graphics.lua`, `Core/QoLGraphicsRules.lua`, `Core/CVarApply.lua`)
    each, about ten bullets at most, small fixes together in one "Fixes:"
    bullet; no internals (refactors, tests, caches), no option details or
    reasons (those go in `README.md`).
-6. Tag `main` with the version as a maintainer (`git tag -a v0.1.0 -m ...`,
-   then `git push origin v0.1.0`). The tag's workflow run gets the repository secret `CF_API_KEY` (the CurseForge API token, set under Settings > Secrets and variables > Actions). The `package` job builds
+6. Tag `main` with the new version as a maintainer (`git tag -a vX.Y.Z -m ...`,
+   then `git push origin vX.Y.Z`; the last release was `v0.2.0`, which shipped the bars merge). The tag's workflow run gets the repository secret `CF_API_KEY` (the CurseForge API token, set under Settings > Secrets and variables > Actions). The `package` job builds
    the zip (the `.toc` version comes from the tag), uploads it to CurseForge
    (project 1821061, `## X-Curse-Project-ID` in the `.toc`) and keeps it as the run's artifact for 30 days.
 7. Check the `package` job log: `CurseForge ID: 1821061 [token set]` near the
